@@ -43,7 +43,8 @@ const comparisonLayout = process.argv.includes("--comparison-layout");
 const workspaceData = process.argv.includes("--workspace-data");
 const comparisonDeployment = process.argv.includes("--comparison-deployment");
 const appPages = process.argv.includes("--app-pages");
-const repositoryOnly = process.argv.includes("--repository-only") || repositoryDev || localWorkspace || agentOnly || agentLive || agentRuns || agentRunLive || workbenchOnly || workspaceFiles || proposalReview || comparisons || comparisonLayout || workspaceData || comparisonDeployment || appPages;
+const codexTrace = process.argv.includes("--codex-trace");
+const repositoryOnly = process.argv.includes("--repository-only") || repositoryDev || localWorkspace || agentOnly || agentLive || agentRuns || agentRunLive || workbenchOnly || workspaceFiles || proposalReview || comparisons || comparisonLayout || workspaceData || comparisonDeployment || appPages || codexTrace;
 if (repositoryDev) {
   // This private file contains only the dedicated read credential, never the backend DSN.
   process.loadEnvFile(join(frontend, "../backend/.local/control-access.env"));
@@ -362,6 +363,17 @@ try {
   if (workspaceData) await checkWorkspaceData({ cdp, navigate, evaluate, waitFor, click, screenshot });
   if (comparisonDeployment) await checkComparisonDeployment({ cdp, navigate, evaluate, waitFor, click, screenshot });
   if (appPages) await checkAppPages({ cdp, navigate, evaluate, waitFor, click, screenshot });
+  if (codexTrace) {
+    const report = process.env.CACHESEC_TRACE_REPORT;
+    assert.ok(report && existsSync(report), "Expected CACHESEC_TRACE_REPORT from a Codex run");
+    await navigate("/metrics?source=codex");
+    const { root } = await cdp("DOM.getDocument");
+    const { nodeId } = await cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" });
+    await cdp("DOM.setFileInputFiles", { nodeId, files: [resolve(report)] });
+    await waitFor("document.querySelector('table')?.innerText.includes('read_file')", "Read trace");
+    assert.ok(await evaluate("document.querySelector('table').innerText.includes('Khớp')"));
+    await screenshot("codex-warm-observation.png");
+  }
   if (comparisons) {
     await checkComparisons({ cdp, navigate, evaluate, waitFor, click, fill, screenshot });
   }
@@ -1270,7 +1282,8 @@ try {
   }
   assert.deepEqual(errors, [], "Lỗi runtime/React trên trình duyệt");
   console.log(
-    appPages ? "Đạt: màn Thiết lập/Nguồn repo đọc API thật; bản mẫu có nhãn riêng."
+    codexTrace ? "Đạt: nhập và hiển thị trace thật của Codex."
+      : appPages ? "Đạt: màn Thiết lập/Nguồn repo đọc API thật; bản mẫu có nhãn riêng."
       : comparisonDeployment ? "Đạt: chọn bản chạy từ hai nhánh và review đúng artifact; không triển khai thật."
       : workspaceData ? "Đạt: Báo giá và Số liệu Workspace thật; kiểm chứng dữ liệu, responsive và trạng thái bị từ chối."
       : comparisons ? "Đạt: comparison/history và UI; kiểm chứng theo live hoặc history-only mode đã chọn, không tự approve/activate."

@@ -1,6 +1,6 @@
 # Thiết kế đánh giá
 
-Cập nhật 2026-11-17. Chưa có kết quả thực nghiệm CacheSec. Test kỹ thuật, dashboard mẫu và demo hai nhánh không tự trở thành benchmark. [Overview](../general/overview.md) sở hữu yêu cầu; tài liệu này sở hữu oracle, nguồn đo và protocol.
+Cập nhật 2026-11-30. Chưa có kết quả thực nghiệm Action Cache. [Overview](../general/overview.md) sở hữu yêu cầu; tài liệu này sở hữu oracle, nguồn đo và protocol.
 
 ## Hai phép so sánh
 
@@ -8,9 +8,21 @@ Cập nhật 2026-11-17. Chưa có kết quả thực nghiệm CacheSec. Test k�
 | --- | --- | --- |
 | Nghiên cứu chính theo giảng viên | Developer-guided / AI-assisted | Cùng repo gốc, một thay đổi rule, fixture/oracle, gate và acceptance |
 | Demo đã được người dùng chọn | AI Không cache / Có Context Cache, một prompt chạy tuần tự | Cùng immutable snapshot/model/config/quyền/test profile; candidate/test riêng; hiện None trước Local |
-| Đo đóng góp riêng cache | Cùng AI, None / Local cold / Local warm | Protocol cần thống nhất; chỉ thay cache, kiểm soát thứ tự/tài nguyên và preload |
+| Phép thử phụ đề xuất cho Action Cache | Cùng một harness và adapter, tắt / bật Action Cache | Cố định phiên bản CLI, repo, fixture, model, tool, quyền, prompt, gate và cấu hình Context Cache/prefix cache. Tách cold/warm và chi phí preload; kiểm soát thứ tự. |
 
 Demo hiện chạy None trước Local trên một worker; thời gian từng nhánh loại thời gian chờ worker. Thứ tự cố định, trạng thái tài nguyên và provider limits vẫn có thể ảnh hưởng số đo; chưa đủ để kết luận cache tăng tốc. Protocol đo cache cần khóa cách kiểm soát thứ tự trước thực nghiệm. Nhánh None không làm ấm Local. Hai diff giống hoặc khác đều được chấm bằng oracle. Context Hit không mặc nhiên giảm model calls/tokens.
+
+### Đo quyết định được tái sử dụng
+
+Ghi một lần lookup theo bước, đủ candidate/rejected/miss/error/timeout, nguồn quyết định và mã lần gọi tool nối với outcome. Số bước dự đoán đúng trong chế độ quan sát và số hit sinh hành động thật là hai phép đếm riêng. Ghi mọi model request, kể cả retry, lỗi và lượt sửa sai sau đó. Một bước do controller vốn đã ấn định không có lượt inference để tiết kiệm.
+
+| Câu hỏi | Phép đo đề xuất |
+| --- | --- |
+| Cache bao phủ bao nhiêu bước? | Số bước dùng lại quyết định / tổng số bước chọn hành động đủ điều kiện; báo cả tổng bước, số lookup và số lỗi. |
+| Quyết định dùng lại có phù hợp? | Số quyết định phù hợp theo oracle / tổng quyết định đã dùng lại. Công bố số thiếu nhãn. Tool thành công hoặc trùng lựa chọn của model chỉ là tín hiệu. Ca đối chiếu gồm bước dư thừa, dependency/quyền đổi, đích mơ hồ và adapter khác tác động. |
+| Bớt inference và chi phí thật? | Đối chiếu trace request cho từng lượt được thay trọn vẹn. Báo số calls ròng cả nhiệm vụ (tắt trừ bật), input/output tokens, chi phí đo hoặc ước tính có nhãn, thời gian end-to-end và phí lookup/verification/kết nối. Chênh lệch có thể âm. |
+
+Tách trace dùng để tạo entry hoặc hiệu chỉnh ngưỡng khỏi lượt chấm trong cùng fixture. Khóa oracle, tiêu chí chọn bước, trạng thái cache lúc bắt đầu (cold/warm) và cách xử lý lỗi trước khi chạy. Demo lặp lại có chủ đích chỉ chứng minh cơ chế; lợi ích toàn nhiệm vụ cần được xét cùng năm chiều dưới đây.
 
 ## Fixture và oracle
 
@@ -90,7 +102,7 @@ Các ca sau là checklist kỹ thuật, không phải fixture nghiên cứu đã
 
 Mỗi ca lưu fault point, before/after observation, outcome và evidence refs. Chỉ tác động tài nguyên test có scope. Test double có nhãn riêng; không dùng health/app self-report hoặc candidate stdout làm bằng chứng độc lập artifact đã test/deploy.
 
-## Chỉ số cache và nguồn đo
+## Chỉ số tham chiếu cho PoC Context Cache
 
 Hit/Miss/Rejected là terminal lookup outcomes, Error/Timeout riêng; candidate outcomes ghi riêng. Safe reuse cho đánh giá cần cả verifier pass và oracle độc lập, không chỉ UI hoặc verifier tự báo.
 

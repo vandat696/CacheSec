@@ -1,5 +1,7 @@
 # Agent sửa và test bản riêng
 
+Tài liệu này mô tả controller Gemini của Workspace hiện có. Thiết kế tích hợp Action Cache vào bước chọn hành động của một harness thật nằm ở [kiến trúc mục tiêu](architecture.md).
+
 Lát cắt local do người dùng yêu cầu ngày 2026-11-14. Backend điều phối thật: đọc source được phép → gọi model → lưu revision riêng → yêu cầu test T12 → đọc evidence → sửa tiếp nếu test thất bại. Đây là vòng coding Agent có giới hạn; chưa hoàn thành toàn bộ T14 với Context Cache, fixture/oracle, review và activation.
 
 ## Phạm vi và quyền

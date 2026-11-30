@@ -1,7 +1,7 @@
 # CacheSec — quy tắc làm việc
 
 ## 0. Bối cảnh lâu dài và giới hạn nghiên cứu
-- CacheSec nghiên cứu **Secure Local Semantic Cache for AI-Assisted Software Development**. Kiến trúc cache là đóng góp chính; AI Coding Agent là bối cảnh ứng dụng, không thay thế mục tiêu nghiên cứu.
+- CacheSec nghiên cứu **Secure Local Semantic Cache for AI-Assisted Software Development**. Mục tiêu hiện tại là cache kinh nghiệm thực thi (Action Cache) để tái sử dụng quyết định của Coding Agent có kiểm chứng. Context Cache trong browser là PoC trước đây. Phân biệt thiết kế và tích hợp đã kiểm chứng theo docs/general/project-status.md.
 - Kịch bản giảng viên: tiếp nhận/validation báo giá nhà cung cấp giả lập; đúng một thay đổi phần mềm là thêm quy tắc đánh dấu báo giá thiếu ngày hết hạn hợp lệ để con người xem xét. Không mở rộng ERP, không nhầm duyệt code với duyệt báo giá.
 - Đúng một safety property: không triển khai thay đổi quy tắc validation khi chưa có người có thẩm quyền phê duyệt tường minh chính xác thay đổi đó. Cache verification và approval gate riêng biệt; cache không cấp quyền, bỏ test hoặc duyệt mã đã đổi. Gate phải thực thi ở backend/deployment control, gắn phiên bản/hash và kiểm tra đúng artifact tại deployment.
 - Giảng viên yêu cầu một repository, một fixture cố định, một approval-control implementation và một acceptance threshold định trước; so sánh Developer-guided/AI-assisted theo năm chiều: correctness, approval gate, reproducibility, trace completeness, engineering time/failures. Giá trị threshold và định nghĩa ngày hợp lệ chưa được xác nhận; không coi đề xuất là đã được giảng viên duyệt.

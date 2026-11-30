@@ -1,12 +1,23 @@
-# Kế hoạch hoàn thiện demo CacheSec
+# Kế hoạch triển khai CacheSec
 
-Cập nhật 2026-11-18. [Mục tiêu và yêu cầu](overview.md) là phạm vi chuẩn; [trạng thái](project-status.md) ghi phần đã kiểm chứng. Kế hoạch này thay danh sách T01–T17 cũ; mã T trong tài liệu kỹ thuật chỉ còn là tham chiếu các gói lịch sử.
+Cập nhật 2026-11-30. [Mục tiêu](overview.md) và [trạng thái](project-status.md) phân biệt đích tích hợp với phần mềm hiện có.
+
+## Lộ trình Action Cache đề xuất
+
+| Mốc | Bằng chứng cần đạt |
+| --- | --- |
+| 1. Quan sát harness thật | Chọn và ghi phiên bản Codex CLI, xác định sự kiện quan sát được và điểm trước inference. Một phiên có yêu cầu tool và kết quả thật liên kết được, kèm quyền, repo, nguồn và các trường chưa quan sát được. |
+| 2. Thử quyết định trên cùng phiên | Adapter dựng trạng thái từ dữ liệu trước bước chọn. Cache dự đoán ở chế độ quan sát; model vẫn quyết định. Kiểm tra cả trường hợp hai đích mơ hồ, file đã đọc, nguồn hoặc quyền đổi. |
+| 3. Thay một lượt chọn hành động | Trên bản CLI kiểm soát được, hit hợp lệ đi qua executor thật; kết quả mới vào lịch sử và phiên tiếp tục đúng. Có bằng chứng request model vắng mặt tại bước đó. Miss/rejected trở lại harness; quyền bị từ chối vẫn chặn hành động. |
+| 4. Demo và đo | Từ Web Workspace giao nhiệm vụ, xem trace hai chế độ trên cùng harness và số đo toàn phiên. Khóa điều kiện trong [thiết kế đánh giá](../evaluation/design.md) trước khi chạy nghiên cứu. |
+
+Đã có [đường chạy quan sát](codex-action-observation.md) cho một tác vụ tìm/đọc bằng hai tool MCP và lưu kinh nghiệm local. Phiên bản đã thử là Codex CLI 0.164.0 trên Windows. JSONL cho biết tool đã chọn; principal thực, quyền repo của control và số lượt inference vẫn chưa quan sát được ở đường này. Điểm thay inference và cách đưa kết quả vào phiên cho mốc 3 còn phải kiểm chứng. Các gói D1–D6 và ước lượng bên dưới thuộc kế hoạch PoC Context Cache trước đây.
 
 ## Điểm xuất phát
 
 Đã có Gemini đọc source, tạo revision, Docker test, Workspace lưu file thật và human approval/activation đúng artifact. Đã có implementation cache, hai nhánh và checkpoint/history kỹ thuật theo [contract](../system/context-comparison.md). Bằng chứng D1–D5 ở [project-status](project-status.md); D6 vẫn chờ khóa điều kiện nghiên cứu.
 
-## Thứ tự thực hiện
+## Các gói của kế hoạch Context Cache trước đây
 
 | Gói | Công việc cốt lõi | Điều kiện hoàn thành |
 | --- | --- | --- |

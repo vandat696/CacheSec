@@ -74,6 +74,7 @@ export function WorkspaceMetrics() {
       </div>
       <p className="metrics-footnote">Workflow không gồm hàng đợi. Token thiếu không tính thành 0; Cache Hit không đồng nghĩa tiết kiệm token.</p>
     </section>}
+    <Link href="/metrics?source=codex">Xem trace Codex</Link>
     <details><summary>Nguồn khác</summary><Link href="/metrics?source=sample">Dữ liệu mẫu</Link>{" · "}
       <Link href="/metrics?source=session">Phiên Chat mô phỏng</Link></details>
   </div>;

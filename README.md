@@ -1,6 +1,6 @@
 # CacheSec
 
-**Secure Local Semantic Cache for AI-Assisted Software Development.** CacheSec nghiên cứu tái sử dụng an toàn kết quả AI đã xử lý để giảm công việc lặp lại, thời gian, lượt gọi LLM và token, đồng thời kiểm tra tính đúng, quyền truy cập và hiệu lực nguồn. AI Coding Agent hỗ trợ Developer là bối cảnh ứng dụng; Secure Local Semantic Cache là kiến trúc nghiên cứu cốt lõi.
+**Secure Local Semantic Cache for AI-Assisted Software Development.** CacheSec nghiên cứu khi nào một Coding Agent có thể dùng lại quyết định hành động từ kinh nghiệm thực thi trước đó. Mục tiêu là tránh lượt gọi LLM chọn bước tiếp theo khi trạng thái, nguồn, quyền và công cụ hiện tại cho phép.
 
 ## Kịch bản và phạm vi
 
@@ -12,9 +12,9 @@ Thí nghiệm chính so sánh **Developer-guided baseline / AI-assisted workflow
 
 ## Kiến trúc mục tiêu
 
-Developer request → local lookup → authorization & cache verification → reuse hợp lệ hoặc authorized repository retrieval/RAG → AI Agent tạo patch → test → human approval gắn đúng thay đổi → deployment & audit.
+Harness hỏi CacheSec trước bước chọn hành động. Khi có quyết định phù hợp đã xác minh, harness thực thi tool thật. Khi cần quyết định mới, harness hỏi model. Codex CLI là host đầu tiên dự kiến kiểm chứng. Web Workspace phục vụ giao việc, quan sát trace và đo đạc. [Thiết kế Action Cache](docs/system/cache.md) · [Lộ trình tích hợp](docs/general/implementation-plan.md).
 
-Theo lựa chọn người dùng ngày **2026-11-07**, PoC bắt đầu bằng **Repository Context Cache trong trình duyệt cho web Workspace**; adapter IDE làm sau. Hit hợp lệ tái sử dụng ngữ cảnh repo đã chuẩn bị, LLM vẫn xử lý yêu cầu/tạo patch; chưa có bảo đảm giảm calls/tokens hoặc lợi ích đã đo. Backend phải xác minh identity/tenant/repo, intent/scope, mọi nguồn/version/hash, TTL, policy và toàn vẹn trước khi Agent dùng payload local. Answer Cache giữ làm hướng mở rộng. Similarity không phải quyền; cached context không chứng minh code hiện tại đúng.
+**Hiện có:** Agent Gemini và Repository Context Cache của Workspace; adapter quan sát Codex CLI 0.164.0 cùng lõi dự đoán ở chế độ shadow cho một tác vụ báo giá giả lập. Codex vẫn tự chọn tool ở mọi lượt. [Chạy phiên Codex và xem trace](docs/general/codex-action-observation.md).
 
 ## Trạng thái thực tế
 

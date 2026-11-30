@@ -92,6 +92,18 @@ export class LocalWorkspaceServer {
       });
     } catch (error) { return failure(error instanceof BodyTooLarge ? 413 : error instanceof SyntaxError ? 400 : 503); }
   }
+  async authorizeLocalAgent(request: Request): Promise<number> {
+    if (!this.trusted(request) || request.method !== "POST") return 403;
+    let session;
+    try { session = await this.store.session(sessionId(request), localOrigin); }
+    catch { return 401; }
+    try {
+      const config = await this.upstream("/api/v1/agent/config", session.token, request.signal);
+      if (!config.ok) return [401, 403].includes(config.status) ? config.status : 503;
+      const envelope = await config.json();
+      return envelope?.data?.automation?.can_start === true ? 200 : 403;
+    } catch { return 503; }
+  }
   async proxy(request: Request) {
     if (!this.trusted(request)) return failure(403);
     const url = new URL(request.url);

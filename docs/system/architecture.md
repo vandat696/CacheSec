@@ -1,6 +1,18 @@
 # Kiến trúc hệ thống
 
-Cập nhật 2026-11-18: Đã triển khai cache full-source và comparison/persistence theo [contract hiện hành](context-comparison.md). Phần khảo sát/Target cũ bên dưới ghi lịch sử thiết kế; không dùng mô tả thiếu cache ngày 02–15/11 làm hiện trạng.
+## Kiến trúc Action Cache mục tiêu từ 30/11/2026
+
+Web Workspace hoặc terminal giao nhiệm vụ cho harness. Adapter chuyển quan sát hiện tại sang contract trạng thái–hành động của CacheSec trước lượt chọn bước tiếp theo. Lõi độc lập với web, model, repo và tên tool; bản SDK và cách lưu local còn phải chọn. Chi tiết entry, matching và điều kiện reuse ở [thiết kế cache](cache.md).
+
+| Ranh giới | Trách nhiệm |
+| --- | --- |
+| Harness và adapter | Quản lý phiên và model, ánh xạ thao tác chuẩn sang tool cụ thể, bảo toàn schema/quyền/tác động, ghi nguồn quyết định. Executor của harness nhận cả hành động do cache chọn lẫn hành động do model chọn và đưa kết quả thật trở lại phiên. |
+| Lõi cache và verifier | Tra cứu kinh nghiệm, kiểm tra khả năng áp dụng; thành phần tin cậy xác minh identity, quyền, scope, nguồn và phiên bản hiện hành. Dữ liệu client hoặc log tool tự khai không cấp quyền. |
+| Web, app báo giá và deployment control | Web giao việc, xem trace và số liệu. App chạy độc lập. Candidate phải qua test và human approval gắn đúng artifact trước deployment. |
+
+Đã chạy một adapter quan sát **Codex CLI 0.164.0** cho fixture tìm/đọc. Nó xử lý JSONL, dùng cơ hội đọc sau tìm kiếm để tra kinh nghiệm và đối chiếu hành động thực tế. MCP cung cấp hai tool có phạm vi cho phiên kỹ thuật. Quyền của principal thật, điểm tích hợp trước inference và khả năng tiếp tục phiên sau khi bỏ lượt model vẫn cần kiểm chứng. [Cách chạy](../general/codex-action-observation.md) · [Vòng lặp Codex](https://openai.com/index/unrolling-the-codex-agent-loop/) · [Tài liệu hook](https://learn.chatgpt.com/docs/hooks#premodelrequest-and-postmodelrequest)
+
+Các phần sau ghi khảo sát và thiết kế Workspace/Repository Context Cache giai đoạn trước. Cấu hình đã triển khai theo [contract Context Cache](context-comparison.md); bằng chứng vận hành ở [trạng thái](../general/project-status.md).
 
 ## Phạm vi và trạng thái
 
@@ -23,7 +35,7 @@ Kiến trúc nghiên cứu là Secure Local Semantic Cache; bối cảnh mục t
 
 Trong code hiện tại chưa có IndexedDB/Dexie, matching/verification hoặc approval/deployment gate. Workspace có snapshot có quyền, revision/diff và test Docker kỹ thuật; [Agent assistance](api.md#agent-assistance) mặc định dùng Gemini 3.5 Flash-Lite cần key private, OpenAI adapter giữ riêng. [Vòng Agent local](agent-workflow.md) đã có controller tự tạo revision/test và sửa tiếp trong giới hạn, qua allowlist tools có quyền workflow riêng; không giao token/tool tùy ý cho model hoặc tự cấp quyền dev. Run registry chỉ trong một process, chưa là delegation/audit bền vững hoặc T14 hoàn chỉnh. Mô phỏng UI giữ riêng tại `/ui/workspace-preview`. Test nghiệp vụ nghiên cứu, reviewer/gate và deployment binding chưa có; xem [frontend](../frontend/design.md) và [project status](../general/project-status.md). Bảng khảo sát ban đầu bên trên ghi bốn màn cũ; điều hướng hiện tại thêm Workspace đứng đầu.
 
-## Target Architecture — ba ranh giới chính, một repository
+## Kiến trúc PoC Context Cache — ba ranh giới chính, một repository
 
 | Thành phần | Trách nhiệm mục tiêu |
 | --- | --- |
@@ -65,7 +77,7 @@ Adapter IDE/Agent nối vào bước lấy ngữ cảnh hoặc câu trả lời 
 
 Trải nghiệm mục tiêu là cài adapter phù hợp, cấu hình/xác thực, chọn workspace/repo được phép rồi làm việc với Agent như thường; trạng thái cache ngắn và chi tiết mở khi cần. PoC vẫn ưu tiên một đường tích hợp trong kịch bản đã khóa; hỗ trợ nhiều IDE là hướng mở rộng, không thêm workload/fixture hoặc biến việc phát triển extension thành thay đổi phần mềm thứ hai trong thí nghiệm. Hiện chỉ chốt quy tắc thiết kế này; contract cụ thể và adapter đầu tiên còn cần chọn trước triển khai.
 
-## Luồng mục tiêu tám bước
+## Luồng tám bước của PoC Context Cache
 
 ```mermaid
 flowchart TD

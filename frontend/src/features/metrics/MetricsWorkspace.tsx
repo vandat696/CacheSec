@@ -14,6 +14,7 @@ import { MetricsComparison } from "./MetricsComparison";
 import { MetricsTrend } from "./MetricsTrend";
 import { getMetricsPreview, previewConversations, type MetricsPreview } from "./metricsPreview";
 import { WorkspaceMetrics } from "./WorkspaceMetrics";
+import { CodexTraceView } from "../action-cache/CodexTraceView";
 
 const plotMetrics = [
   { value: "response", label: "Độ trễ", unit: "ms · end-to-end" },
@@ -195,6 +196,7 @@ function MetricsWorkspaceView({ showPreview }: { showPreview: boolean }) {
 
 export function MetricsWorkspace() {
   const source = useSearchParams().get("source");
+  if (source === "codex") return <CodexTraceView />;
   if (source !== "sample" && source !== "session") return <WorkspaceMetrics />;
   const showPreview = source === "sample";
   return <MetricsWorkspaceView key={showPreview ? "sample" : "session"} showPreview={showPreview} />;

@@ -1,10 +1,12 @@
 # Mục tiêu và phạm vi CacheSec
 
-Cập nhật 2026-11-18. Hiện trạng chạy thật ở [project-status](project-status.md); công việc tiếp theo ở [kế hoạch](implementation-plan.md).
+Cập nhật 2026-11-30. [Trạng thái](project-status.md) ghi phần đã kiểm chứng; [kế hoạch](implementation-plan.md) ghi việc tiếp theo.
 
 ## Mục tiêu
 
-Nghiên cứu **Secure Local Semantic Cache for AI-Assisted Software Development**: tái sử dụng context repository khi đúng ngữ nghĩa, đúng quyền và còn khớp nguồn. Coding Agent là ứng dụng kiểm chứng; đóng góp chính là cache và cơ chế xác minh reuse.
+CacheSec nghiên cứu **cache kinh nghiệm thực thi của Coding Agent (Action Cache)**. Câu hỏi là khi nào có thể dùng lại quyết định kế tiếp trong trạng thái hiện tại, tránh trọn một lượt suy luận mà vẫn hoàn thành đúng nhiệm vụ. Cần đo lợi ích ròng về calls, token, thời gian và chi phí, kể cả lượt sửa sai.
+
+Mục tiêu là cung cấp một thư viện độc lập (SDK) để developer gắn vào vòng thực thi của Agent qua một adapter và giao diện tích hợp có phiên bản. Lõi dùng được với các model, giao diện và repository khác nhau. Codex CLI là nơi đầu tiên dự kiến kiểm chứng. Khả năng dùng với nhiều Agent là mục tiêu dài hạn; mỗi tích hợp cần bằng chứng riêng.
 
 Demo dùng source, model, cache, test và runtime thật với dữ liệu báo giá mẫu. Đúng một thay đổi nghiệp vụ: thêm cờ `expiration_review` cho báo giá thiếu ngày hết hạn hợp lệ để con người xem xét. Reviewer duyệt code/artifact, không duyệt báo giá.
 
@@ -19,7 +21,11 @@ Demo dùng source, model, cache, test và runtime thật với dữ liệu báo 
 
 Nguồn: yêu cầu người dùng cung cấp ngày 2026-11-02. Acceptance threshold và protocol cụ thể chưa được giảng viên xác nhận.
 
-## Demo cuối đã thống nhất
+## Demo Action Cache dự kiến
+
+Từ web, gửi nhiệm vụ cho một phiên Agent thật, xem kết quả tìm/đọc/sửa/test và nguồn của từng quyết định. Cùng harness phải chạy được khi đóng web. Một ca cần cho thấy quyết định hợp lệ thay trọn lượt gọi model; ca đối chiếu đổi điều kiện (ví dụ định nghĩa đã được đọc) để quan sát cache từ chối và bước kế tiếp thật.
+
+## Demo Context Cache đã triển khai trước đây
 
 Một prompt chung chạy **Không cache / Có Context Cache** trên Workspace. Implementation hiện chạy tuần tự, Không cache trước Có Context Cache, trên một worker Control. Hai nhánh dùng cùng source snapshot, model, prompt, quyền và test profile; tạo candidate/revision/test riêng. Hai bản sửa có thể giống nhau.
 
@@ -48,16 +54,16 @@ Bytes source/artifact có thể ở kho blob bền hiện có; database lưu met
 | Identity PoC | Fixture do backend quản lý, công bố giới hạn; quyền/gate thực thi thật |
 | Human approval | Developer có quyền Reviewer được tự duyệt tường minh đúng artifact; Agent không được approve/deploy |
 | Storage/control | PostgreSQL metadata, blob local theo digest; Docker test/runtime và backend gate hiện có |
-| Tích hợp | Web Workspace trước; app báo giá, Agent/IDE và lõi cache độc lập trong cùng repo |
+| Tích hợp | App báo giá, Agent và lõi cache độc lập trong cùng repo. Web hiện nối Agent Gemini; hướng Action Cache nhắm đến harness thật qua adapter. |
 | UI | Nối backend đến đâu dùng được đến đó; ít chữ, chi tiết mở khi cần |
 
-App local đã có rule được duyệt; source baseline dùng để tái hiện nhiệm vụ phải chưa có rule, được chuẩn bị riêng. Chi tiết schema/API ở [api.md](../system/api.md), gate ở [authorization.md](../system/authorization.md), runtime ở [workspace-runtime.md](../system/workspace-runtime.md).
+Quy tắc ngày trong bảng là cấu hình kỹ thuật cho demo. Định nghĩa ngày và nhãn dùng để nghiệm thu nghiên cứu vẫn cần giảng viên xác nhận. App local đã có rule được duyệt; source baseline dùng để tái hiện nhiệm vụ phải chưa có rule và được chuẩn bị riêng. [API](../system/api.md) · [Approval gate](../system/authorization.md) · [Runtime](../system/workspace-runtime.md).
 
 ## Giả định và câu hỏi mở
 
 | Trước khi làm | Cần chốt |
 | --- | --- |
-| Mở rộng cache | Summary/selected chunks và calibration nghiên cứu; cấu hình full-source demo đã xác nhận ở [contract](../system/context-comparison.md) |
+| Action Cache | Chọn phiên bản Codex CLI, điểm tích hợp và cách tiếp tục phiên sau hit; chốt contract, tập hành động đủ điều kiện, chính sách nhận entry, dependency, lưu trữ và retention. |
 | Verification mở rộng | Offline/sharing ngoài principal và distributed execution; PoC online/full-source đã có registry/integrity/scope/epoch/source verification |
 | Lịch sử bền | Schema 006–007 và retention tới khi owner dọn đã xác nhận; endpoint xóa/retention tự động và assessment nghiên cứu còn mở |
 | Đóng băng fixture | Review từng nhãn oracle; cách một manifest liên kết ca báo giá/gate/reuse/trace; calibration/evaluation |

@@ -6,12 +6,13 @@
 | --- | --- |
 | [Mục tiêu và phạm vi](general/overview.md) | Yêu cầu demo, quyết định đã chốt và câu hỏi mở |
 | [Trạng thái](general/project-status.md) | Hiện trạng có bằng chứng và việc còn thiếu |
-| [Kế hoạch](general/implementation-plan.md) | Sáu gói D1–D6 và điều kiện hoàn thành |
+| [Kế hoạch](general/implementation-plan.md) | Lộ trình tích hợp Agent thật, mốc bằng chứng và kế hoạch Context Cache trước đây |
 | [Đánh giá](evaluation/design.md) | Fixture/oracle, chỉ số, nguồn đo và protocol |
 | [Cài đặt](general/setup.md) | Lệnh chạy, môi trường và xử lý lỗi local |
 | [Kiến trúc](system/architecture.md) | Ranh giới module, storage và runtime |
 | [API](system/api.md) | Contract, quyền, retry và trạng thái |
-| [Cache](system/cache.md) | Lookup, verification, metadata và lifecycle |
+| [Action Cache](system/cache.md) | Kinh nghiệm thực thi, trạng thái–hành động và điều kiện xác minh |
+| [Chạy Codex và xem trace](general/codex-action-observation.md) | Adapter thật, fixture chỉ đọc, dự đoán shadow và báo cáo trên web |
 | [Context Cache/so sánh](system/context-comparison.md) | Cấu hình PoC, API, persistence và demo riêng |
 | [Phân quyền](system/authorization.md) | Authority, gate, threat boundary và recovery |
 | [Sửa/test](system/change-workflow.md) | Revision, artifact, Docker test và evidence |

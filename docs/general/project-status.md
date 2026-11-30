@@ -1,6 +1,18 @@
 # Trạng thái CacheSec
 
-Cập nhật 2026-11-23. Đây là bản tổng hợp hiện trạng, thay nhật ký thao tác chi tiết. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+Cập nhật 2026-11-30. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+
+## 2026-11-30 — Quan sát quyết định thật của Codex CLI
+
+Đã thêm [adapter CLI và hướng dẫn chạy trên web](codex-action-observation.md), lõi dự đoán SQLite và trang Số liệu có thể nhập báo cáo hoặc yêu cầu chạy nhiệm vụ mẫu. Chỉ nhận web launch khi operator bật demo, phiên local hợp lệ và backend cho phép chạy Agent. Scope là fixture tổng hợp gồm hai file trong bộ nhớ và hai tool MCP chỉ đọc.
+
+CLI 0.164.0 đã chạy thật với tài khoản ChatGPT. Phiên đầu chưa quan sát được cặp tìm–đọc thành công. Sau khi mô tả hai tool là chỉ đọc, phiên cold chưa đề xuất và phiên warm dự đoán đúng file Codex chọn. Bản adapter xử lý sự kiện trực tiếp cũng khớp ở lượt warm. Không có inference nào được thay. Báo cáo private trong `backend/.local/action-cache/`. Đây là smoke kỹ thuật, chưa có triển khai replay hay benchmark.
+
+Kiểm chứng phần mới: 8 test Python cho quan sát/so khớp, 4 test frontend cho nhập trace và quyền chạy demo đạt. Typecheck, lint phần thay đổi và production build có route web mới đạt. Đã đối chiếu báo cáo warm với bộ đọc frontend. Khởi chạy Edge để kiểm tra giao diện bị chặn do bộ xét duyệt tự động hết hạn mức; chưa kiểm chứng trọn luồng bấm nút trên trình duyệt với Control và Codex thật.
+
+## 2026-11-30 — Chốt hướng nghiên cứu Action Cache
+
+Đã cập nhật thiết kế theo mục tiêu tái sử dụng quyết định từ kinh nghiệm thực thi của Coding Agent, với Codex CLI là host đầu tiên dự kiến khảo sát và web để giao việc, quan sát, đo đạc. Các mốc Gemini, IndexedDB và số liệu dưới đây thuộc PoC Repository Context Cache. Chưa triển khai SDK/adapter Action Cache, chưa chứng minh bỏ lượt gọi model trên Codex hoặc đo hiệu quả. Thay đổi lần này chỉ ở tài liệu.
 
 ## Hiện trạng đã kiểm chứng
 
@@ -196,7 +208,7 @@ Các thay đổi UI nhỏ và lỗi tooling đã xử lý không còn là đầu
 
 ## Việc tiếp theo
 
-Theo ưu tiên hiện tại, trau chuốt Báo giá và Số liệu thật, giữ Agent. Ingress dev đã khôi phục và các kiểm tra nêu trên đạt. Khi tiếp tục D5 trong [kế hoạch](implementation-plan.md), vẫn còn recovery tổng quát/reset/fault/revoke/expired trên scope demo riêng; lần khôi phục cụ thể không thay thế toàn gói. D6 chỉ bắt đầu khi fixture/oracle/acceptance/protocol được xác nhận.
+Theo [lộ trình Action Cache](implementation-plan.md), bước tiếp là kiểm chứng điểm tích hợp cho phép thay trọn một lượt inference và tiếp tục phiên trên một bản CLI cụ thể; đồng thời ràng buộc danh tính và nguồn thật trước khi dùng ngoài fixture. Các hạng mục recovery/reset/fault của PoC cũ vẫn được ghi ở D5. Thực nghiệm cần fixture/oracle/acceptance/protocol được xác nhận.
 
 Chưa có kết luận hiệu quả cache từ benchmark hoặc thực nghiệm chính; raw smoke telemetry không thay dữ liệu đánh giá theo protocol. Fixture/oracle/acceptance và baseline/số lặp còn phải xác nhận trước D6; không dùng 463 test kỹ thuật hoặc 21 nhóm harness làm ngưỡng nghiệm thu nghiên cứu.
 

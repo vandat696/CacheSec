@@ -1,5 +1,7 @@
 # Thiết kế frontend
 
+Workspace vẫn dùng Agent Gemini cho workflow sửa/test. Số liệu → Xem trace Codex có thể khởi chạy nhiệm vụ tìm/đọc cố định trên Codex CLI khi operator bật demo, hoặc mở báo cáo JSON có sẵn. Bảng hiển thị từng lần yêu cầu tool, kết quả, dự đoán và token quan sát được. [Cách chạy](../general/codex-action-observation.md).
+
 ## Các màn chính sau rà soát 2026-11-23
 
 - Sidebar ưu tiên Workspace → Báo giá → Số liệu → Nguồn repo → Thiết lập. Chat cũ giữ nguyên tại `/`, có nhãn **Chat mô phỏng**; không gọi nó là Agent thật.

@@ -1,6 +1,36 @@
 # Thiết kế Secure Local Semantic Cache
 
-## Hiện trạng và thành phần giữ lại
+## Action Cache — đối tượng nghiên cứu từ 30/11/2026
+
+CacheSec lưu **kinh nghiệm thực thi** ở cấp một quyết định. Mục tiêu là xác minh quyết định ở trạng thái mới và thay trọn lượt chọn hành động, sau đó để harness thực thi tool thật. Bản [quan sát Codex](../general/codex-action-observation.md) hiện mới tìm và đối chiếu dự đoán với lựa chọn thật của Agent, trong scope fixture chỉ đọc.
+
+### Từ trace đến entry
+
+Trace ghi các sự kiện theo phiên. Một entry chỉ giữ phần cần thiết để tra cứu và kiểm tra, cùng tham chiếu về bằng chứng.
+
+| Dữ liệu | Ý nghĩa |
+| --- | --- |
+| Trạng thái trước quyết định | Mục tiêu và phạm vi người dùng cho phép, giai đoạn nhiệm vụ, quan sát còn hiệu lực và thông tin còn thiếu. Chỉ dùng dữ kiện đã có trước lượt chọn hành động. |
+| Hành động | Thao tác chuẩn hóa có phiên bản, tham số cố định hoặc cách lấy giá trị từ quan sát hiện tại. Tên tool gốc, phiên bản harness và adapter phục vụ truy vết. |
+| Phụ thuộc và điều kiện | Repo, nguồn và revision/hash liên quan, quyền hiện tại, phạm vi tác động, cấu hình/policy và điều kiện khiến bước này còn cần thiết. |
+| Kết quả và chi phí | Liên kết yêu cầu tool với kết quả thực thi, lỗi hoặc trạng thái chưa biết; thời gian, lượt model/token nếu quan sát được và kết quả nhiệm vụ. Đây là bằng chứng sau bước chạy. Tool thành công riêng lẻ chưa đủ để nhận entry vào cache. |
+
+Ví dụ, Agent tìm được đúng một hàm validation nhưng chưa đọc nó trên revision đang xét. Kinh nghiệm là **đọc định nghĩa từ kết quả tìm kiếm hiện tại**. Adapter gắn vị trí đọc với kết quả mới, thay vì phát lại số dòng của phiên trước. Nếu Agent vừa đọc đúng phiên bản đó, hoặc có hai định nghĩa chưa phân biệt được, để harness chọn bước tiếp. Khi file đổi, nội dung đọc cũ hết hiệu lực; hành động đọc lại vẫn có thể phù hợp nếu mọi điều kiện được xác minh lại.
+
+### Tra cứu và thực thi
+
+1. Tìm ứng viên trong phạm vi principal/tenant/repo được phép. Exact hoặc semantic matching chỉ phục vụ tìm kiếm. Backend tin cậy xác minh identity, nguồn phụ thuộc, policy, hiệu lực và toàn vẹn trước khi cung cấp dữ liệu cache.
+2. Kiểm tra intent, tiến độ, dependency và khả năng của tool hiện tại. Adapter phải đối chiếu schema, mặc định, nguồn thực sự đọc (snapshot hay bản nháp), quyền và tác động. Cùng tên tool chưa đủ chứng minh tương đương. Khi chưa xác định đủ dependency, bỏ qua entry.
+3. Nếu đủ điều kiện, harness chạy hành động qua executor thông thường, kiểm quyền và phiên bản nguồn tại lúc dùng. Nếu miss hoặc entry bị loại, harness tiếp tục theo quyền hiện tại; lỗi verifier phải ghi riêng, không cho reuse. Lượt model trả nhiều hành động hoặc nội dung khác chỉ tính là bỏ được khi thay được cả lượt.
+4. Ghi ai yêu cầu (principal xác thực), harness/phiên nào chạy và nguồn quyết định (model, cache hoặc controller). Liên kết sự kiện yêu cầu tool với outcome bằng cùng mã lần gọi. Ghi phần quan sát được; giới hạn dữ liệu lưu theo quyền, không ghi credential hoặc toàn bộ nội dung nhạy cảm.
+
+Lát cắt đề xuất cho reuse tự động là tìm/đọc có phạm vi. Agent vẫn có thể đề xuất chỉnh sửa và nhận kết quả test thật. Approval, verdict test và kết quả triển khai không được phát lại. Thiết kế phân quyền, admission, retention và invalidation cần cụ thể hóa trước khi bật reuse; TTL hay điểm tương đồng không thay cho xác minh hiện tại.
+
+### Cơ sở nghiên cứu
+
+[TraceLab](https://arxiv.org/abs/2606.30560) và [nghiên cứu về GitHub Copilot](https://arxiv.org/abs/2608.00101v1) cung cấp dữ liệu về vòng model–tool; tỷ lệ prefix hit hoặc tỷ trọng token lịch sử không đo số quyết định có thể bỏ. [TRACER](https://arxiv.org/abs/2610.21267) xếp hạng tool, [AutoTool](https://arxiv.org/abs/2511.14650) đã dùng lịch sử để chọn tool và tham số, còn [Ledger](https://arxiv.org/abs/2608.00808) theo dõi trạng thái thực thi và kiểm tra kết quả còn hiệu lực. CacheSec tập trung kiểm chứng **điều kiện áp dụng lại quyết định trong repo và harness hiện tại**. Tính mới và lợi ích thực tế còn phải đánh giá.
+
+## Thiết kế và PoC trước 30/11 — Answer Cache và Context Cache
 
 Ngày 2026-11-18 đã triển khai Context Cache cho luồng so sánh Workspace. Cấu hình đã xác nhận, contract, lifecycle và giới hạn ở [Context Cache/so sánh](context-comparison.md); bằng chứng ở [project-status](../general/project-status.md). Chat cũ/dashboard/Thiết lập vẫn là mô phỏng hoặc bản nháp. Các mục dưới giữ thiết kế tổng quát; lựa chọn mở rộng không thay cấu hình PoC đã xác nhận.
 
