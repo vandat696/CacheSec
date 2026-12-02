@@ -12,6 +12,7 @@
 | [Kiến trúc](system/architecture.md) | Ranh giới module, storage và runtime |
 | [API](system/api.md) | Contract, quyền, retry và trạng thái |
 | [Action Cache](system/cache.md) | Kinh nghiệm thực thi, trạng thái–hành động và điều kiện xác minh |
+| [Prototype dự đoán tool](system/tool-prediction-shadow.md) | Shadow trực tiếp trong phiên Codex, baseline offline và giới hạn diễn giải |
 | [Chạy Codex và xem trace](general/codex-action-observation.md) | Adapter thật, fixture chỉ đọc, dự đoán shadow và báo cáo trên web |
 | [Agent Codex trong Workspace](system/codex-workspace.md) | Phiên app-server, tool có scope, trace, proposal/test và điều khiển trên web |
 | [Context Cache/so sánh](system/context-comparison.md) | Cấu hình PoC, API, persistence và demo riêng |

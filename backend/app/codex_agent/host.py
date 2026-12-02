@@ -6,6 +6,8 @@ import threading
 import time
 from pathlib import Path
 
+from cachesec.live_tool_shadow import LiveToolShadow
+
 from app.codex_agent.app_server import VERSION, AppServer
 from app.codex_agent.control_tools import ControlTools, ToolFailure, specifications
 
@@ -28,6 +30,7 @@ class CodexHost:
         self.cancelled = threading.Event()
         self.closed = False
         self.output_lock = threading.Lock()
+        self.shadow = LiveToolShadow(self.emit)
         self.turn = None
         self.started = None
         self.thread = None
@@ -91,6 +94,7 @@ class CodexHost:
                     raise ToolFailure("TURN_TIMEOUT")
                 self.tools.check(source=False)
             except Exception:
+                self.shadow.invalidate("authority_or_timeout")
                 self.cancelled.set()
                 self.emit("error", {"code": "TURN_AUTHORITY_OR_TIMEOUT"})
                 try:
@@ -108,6 +112,8 @@ class CodexHost:
 
     def failed(self):
         if not self.closed:
+            self.shadow.invalidate("disconnected")
+            self.shadow.finish("failed")
             self.cancelled.set()
             self.emit("error", {"code": "CODEX_DISCONNECTED"})
 
@@ -118,6 +124,7 @@ class CodexHost:
             self.emit("turn", {"turn_id": self.turn, "status": "inProgress"})
         elif method == "turn/completed":
             value = params["turn"]
+            self.shadow.finish(value["status"])
             self.completed_turns.add(value["id"])
             self.turn = None
             self.started = None
@@ -133,6 +140,7 @@ class CodexHost:
         elif method == "thread/tokenUsage/updated":
             self.emit("usage", params.get("tokenUsage", {}))
         elif method == "error":
+            self.shadow.invalidate("provider_error")
             self.emit("error", {"code": "CODEX_TURN_ERROR"})
 
     def tool(self, message):
@@ -155,10 +163,12 @@ class CodexHost:
             or call_id in self.calls
             or self.cancelled.is_set()
         ):
+            self.shadow.invalidate("call_denied")
             result, success = {"error": "CALL_DENIED"}, False
         else:
             self.calls.add(call_id)
             self.count += 1
+            self.shadow.requested(call_id, name)
             self.emit("tool_start", {"call_id": call_id, "tool": name, "arguments": args})
             try:
                 if self.count > 30:
@@ -166,12 +176,16 @@ class CodexHost:
                 result = self.tools.execute(name, args)
                 success = True
             except ToolFailure as error:
+                self.shadow.invalidate("tool_error")
                 result, success = {"error": str(error)}, False
             except Exception:
+                self.shadow.invalidate("tool_error")
                 result, success = {"error": "TOOL_FAILED"}, False
             self.emit(
                 "tool_end", {"call_id": call_id, "tool": name, "success": success, "result": result}
             )
+            outcome = str(result.get("status", "success")) if success else "failed"
+            self.shadow.completed(call_id, name, outcome)
         self.server.send(
             {
                 "id": message["id"],
@@ -185,6 +199,7 @@ class CodexHost:
     def command(self, value):
         action = value.get("action")
         if action == "stop":
+            self.shadow.invalidate("interrupted")
             self.cancelled.set()
             if self.turn:
                 self.server.call("turn/interrupt", {"threadId": self.thread, "turnId": self.turn})
@@ -195,6 +210,7 @@ class CodexHost:
             raise ToolFailure("INVALID_COMMAND")
         if self.turn:
             self.tools.check()
+            self.shadow.invalidate("steered")
             self.server.call(
                 "turn/steer",
                 {
@@ -211,6 +227,7 @@ class CodexHost:
             self.count = 0
             self.tools.edits = 0
             self.started = time.monotonic()
+            self.shadow.begin()
             result = self.server.call(
                 "turn/start",
                 {
@@ -228,6 +245,7 @@ class CodexHost:
         self.emit("user", {"text": prompt})
 
     def close(self):
+        self.shadow.finish("closed")
         self.closed = True
         self.cancelled.set()
         self.server.close()
@@ -245,6 +263,7 @@ def main():
                     break
                 host.command(value)
             except Exception as error:
+                host.shadow.invalidate("command_error")
                 code = str(error) if isinstance(error, ToolFailure) else (
                     "CODEX_RPC_TIMEOUT" if isinstance(error, TimeoutError)
                     else "CODEX_COMMAND_FAILED"

@@ -38,7 +38,7 @@ export function CodexAgentPanel({snapshotId, connected, hidden, onOpenProposal}:
       const sent = draft;
       void agent.send(sent).then(accepted => {if (accepted) setDraft(current => current === sent ? "" : current);});
     }}}>
-      <p className="agent-information-note">Source và yêu cầu được gửi tới Codex bằng tài khoản CLI trên máy. Cache chưa thay inference.</p>
+      <p className="agent-information-note">Source và yêu cầu gửi tới Codex qua tài khoản CLI. Shadow học trong phiên, chưa thay inference.</p>
       <div><textarea aria-label="Nhắn cho Codex" placeholder={running ? "Bổ sung chỉ dẫn…" : "Yêu cầu Codex đọc, sửa và test…"} rows={3} maxLength={4000} value={draft} disabled={!ready || agent.busy}
         onChange={event => setDraft(event.target.value)} onKeyDown={event => {if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {event.preventDefault(); event.currentTarget.form?.requestSubmit();}}} />
         <Button type="submit" aria-label={running ? "Gửi chỉ dẫn bổ sung" : "Gửi Codex"} disabled={!ready || agent.busy || !draft.trim()}><Icon name="send" /></Button>

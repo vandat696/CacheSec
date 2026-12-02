@@ -1,5 +1,6 @@
 import type { CodexEvent } from "./codexModel";
 import { codexErrors } from "./codexModel";
+import { CodexShadowSummary } from "./CodexShadowSummary";
 
 const labels: Record<string, string> = {list_files: "Liệt kê tệp", search_source: "Tìm trong source", read_file: "Đọc tệp", propose_change: "Tạo bản sửa", run_tests: "Chạy test Docker"};
 export function CodexTimeline({ events, onOpenProposal }: {events: CodexEvent[]; onOpenProposal: (id: string) => void}) {
@@ -11,6 +12,7 @@ export function CodexTimeline({ events, onOpenProposal }: {events: CodexEvent[];
   const shown = new Set<string>();
   return <>{events.map((event, index) => {
     const data = event.data;
+    if (event.kind === "shadow_summary") return <CodexShadowSummary key={index} data={data} />;
     if (event.kind === "user") return <article key={index} className="dev-message developer"><p>{String(data.text)}</p></article>;
     if (event.kind === "message" || event.kind === "message_delta") {
       const id = String(data.id);
@@ -22,12 +24,19 @@ export function CodexTimeline({ events, onOpenProposal }: {events: CodexEvent[];
       const end = events.find(item => item.kind === "tool_end" && item.data.call_id === data.call_id);
       const result = end?.data.result as Record<string, unknown> | undefined;
       const testStatus = data.tool === "run_tests" ? result?.status : undefined;
+      const shadow = events.find(item => item.kind === "shadow_match" && item.data.call_id === data.call_id)?.data;
+      const shadowTurn = Number(String(shadow?.prediction_id).split(":")[0]);
+      const summary = events.find(item => item.kind === "shadow_summary" && item.data.turn === shadowTurn)?.data;
       const label = !end ? "Đang chạy" : !end.data.success ? "Lỗi / bị chặn"
         : testStatus === "passed" ? "Test đạt" : testStatus ? "Test không đạt" : "Xong";
       return <details key={index} className="codex-tool"><summary>
         <span>{labels[String(data.tool)] ?? String(data.tool)}</span>
         <small>{label}</small>
-      </summary><div><strong>Đầu vào</strong><pre>{JSON.stringify(data.arguments, null, 2)}</pre>
+      </summary><div>
+        {shadow && <p className="codex-shadow-result">Shadow: {summary?.eligible === false ? "không chấm lượt này" : shadow.predicted
+          ? `${labels[String(shadow.predicted)] ?? String(shadow.predicted)} · ${shadow.matched ? "khớp" : "không khớp"}${summary ? "" : " (tạm thời)"}`
+          : "không đủ dữ liệu để dự đoán"}</p>}
+        <strong>Đầu vào</strong><pre>{JSON.stringify(data.arguments, null, 2)}</pre>
         {end && <><strong>Kết quả</strong><pre>{JSON.stringify(end.data.result, null, 2)}</pre></>}</div></details>;
     }
     if (event.kind === "proposal") return <button key={index} className="codex-proposal" onClick={() => onOpenProposal(String(data.proposal_id))}>Mở bản sửa · revision {String(data.revision)}</button>;

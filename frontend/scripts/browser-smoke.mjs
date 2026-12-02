@@ -25,6 +25,7 @@ import { checkWorkspaceData } from "./workspace-data-browser-check.mjs";
 import { checkComparisonDeployment } from "./comparison-deployment-browser-check.mjs";
 import { checkAppPages } from "./app-pages-browser-check.mjs";
 import { checkCodexAgent } from "./codex-agent-browser-check.mjs";
+import { checkCodexShadow } from "./codex-shadow-browser-check.mjs";
 import { checkComparisonLayout, checkComparisons } from "./comparison-browser-check.mjs";
 import { LocalSessionStore } from "../src/features/local-workspace/localSessionStore.ts";
 
@@ -45,7 +46,8 @@ const workspaceData = process.argv.includes("--workspace-data");
 const comparisonDeployment = process.argv.includes("--comparison-deployment");
 const appPages = process.argv.includes("--app-pages");
 const codexTrace = process.argv.includes("--codex-trace");
-const codexAgent = process.argv.includes("--codex-agent");
+const codexShadow = process.argv.includes("--codex-shadow");
+const codexAgent = process.argv.includes("--codex-agent") || codexShadow;
 const repositoryOnly = process.argv.includes("--repository-only") || repositoryDev || localWorkspace || agentOnly || agentLive || agentRuns || agentRunLive || workbenchOnly || workspaceFiles || proposalReview || comparisons || comparisonLayout || workspaceData || comparisonDeployment || appPages || codexTrace || codexAgent;
 if (repositoryDev) {
   // This private file contains only the dedicated read credential, never the backend DSN.
@@ -370,7 +372,7 @@ try {
   if (workspaceData) await checkWorkspaceData({ cdp, navigate, evaluate, waitFor, click, screenshot });
   if (comparisonDeployment) await checkComparisonDeployment({ cdp, navigate, evaluate, waitFor, click, screenshot });
   if (appPages) await checkAppPages({ cdp, navigate, evaluate, waitFor, click, screenshot });
-  if (codexAgent) await checkCodexAgent({ cdp, navigate, evaluate, waitFor, click, fill, screenshot });
+  if (codexAgent) await (codexShadow ? checkCodexShadow : checkCodexAgent)({ cdp, navigate, evaluate, waitFor, click, fill, screenshot });
   if (codexTrace) {
     const report = process.env.CACHESEC_TRACE_REPORT;
     assert.ok(report && existsSync(report), "Expected CACHESEC_TRACE_REPORT from a Codex run");
@@ -1290,7 +1292,8 @@ try {
   }
   assert.deepEqual(errors, [], "Lỗi runtime/React trên trình duyệt");
   console.log(
-    codexAgent ? "Đạt: Codex Workspace thật; proposal/test, gửi tiếp/Dừng, reload và ba bố cục."
+    codexShadow ? "Đạt: shadow trên Codex thật; chưa thay inference."
+      : codexAgent ? "Đạt: Codex Workspace thật; proposal/test, gửi tiếp/Dừng, reload và ba bố cục."
       : codexTrace ? "Đạt: nhập và hiển thị trace thật của Codex."
       : appPages ? "Đạt: màn Thiết lập/Nguồn repo đọc API thật; bản mẫu có nhãn riêng."
       : comparisonDeployment ? "Đạt: chọn bản chạy từ hai nhánh và review đúng artifact; không triển khai thật."

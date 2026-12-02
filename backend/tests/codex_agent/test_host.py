@@ -4,6 +4,7 @@ import threading
 from types import SimpleNamespace
 
 import pytest
+from cachesec.live_tool_shadow import LiveToolShadow
 
 from app.codex_agent.control_tools import ToolFailure
 from app.codex_agent.host import CodexHost
@@ -29,6 +30,7 @@ def host_fixture():
         execute=lambda name, args: executed.append((name, args)) or {"ok": True},
     )
     host.emit = lambda kind, data: events.append((kind, data))
+    host.shadow = LiveToolShadow(host.emit)
     return host, records, executed, events
 
 
@@ -91,3 +93,17 @@ def test_unknown_server_approval_request_never_grants_permission():
     host.tool({"id": 9, "method": "item/commandExecution/requestApproval", "params": {}})
     assert records[0]["error"]["code"] == -32601
     assert not executed
+
+
+def test_shadow_predictions_are_not_sent_to_model_or_used_to_dispatch():
+    host, records, executed, events = host_fixture()
+    host.shadow.begin()
+    host.tool(tool_call())
+    host.shadow.finish("completed")
+    host.shadow.begin()
+    host.tool(tool_call(callId="call-b", tool="read_file", arguments={"path": "current"}))
+    host.shadow.finish("completed")
+    assert executed[-1] == ("read_file", {"path": "current"})
+    assert records[-1]["result"]["contentItems"][0]["text"] == '{"ok": true}'
+    assert events[-1][1]["predicted"] == 1
+    assert events[-1][1]["matched"] == 0

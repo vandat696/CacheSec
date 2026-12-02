@@ -1,6 +1,20 @@
 # Trạng thái CacheSec
 
-Cập nhật 2026-12-02. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+Cập nhật 2026-12-03. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+
+## 2026-12-03 — Tích hợp shadow vào Codex thật
+
+Đã nối predictor vào host Codex và UI Workspace: ghi dự đoán trước request kế tiếp, đối chiếu tên tool, hiển thị summary và baseline tần suất. Học tối đa 100 lượt hợp lệ trước đó trong cùng phiên; không dùng dữ liệu phiên khác, không đưa dự đoán vào model hoặc thay lời gọi tool. Loại cả lượt khỏi chấm/học nếu có tool chồng lấp, steering, stop hoặc lỗi. [Contract/vòng đời](../system/tool-prediction-shadow.md).
+
+Kiểm chứng: **37 test Python** (core + adapter), **139 test frontend**, Ruff, ESLint, production build/typecheck đạt. Edge `--codex-shadow` chạy Codex thật qua web, reload trace và bố cục 1440/390 đạt. Phiên `a4553365-e707-4f6f-a405-329a6a5782c0`: lượt lạnh không dự đoán; lượt lặp khớp 1/1; đổi yêu cầu sang search khớp 0/1 nhưng Codex vẫn chạy search thật. Baseline tần suất có cùng kết quả. Lượt thứ tư khảo sát source tự nhiên gọi ba tool chồng lấp, được loại khỏi chấm/học với lý do parallel. Ba lượt đầu có chỉ dẫn tool cụ thể để kiểm cơ chế; không là benchmark hoặc bằng chứng tăng tốc. Trace private ở `backend/.local/codex-agent/traces/`, ảnh `frontend/test-results/browser/codex-shadow-*.png`.
+
+Ruff các file thay đổi đạt; khi mở rộng sang toàn `cachesec`, còn ba lỗi lint ở `codex_demo/observation.py` và `tool_server.py` cũ, ngoài phạm vi thay đổi. Không tạo proposal/test/approval/activation trong smoke này, không sửa source báo giá. Inference được thay = 0; chưa đo tiết kiệm token hoặc latency. Bộ nhớ học chưa bền qua phiên, chưa semantic/intent/parameter binding. Kết quả thực tế nêu rõ việc cần làm tiếp: phân biệt nhóm tool/model decision và bổ sung trạng thái mục tiêu trước khi xem xét thực thi từ cache.
+
+## 2026-12-03 — Prototype dự đoán tool offline
+
+Thêm [baseline shadow](../system/tool-prediction-shadow.md) độc lập Agent: dự đoán tool từ hai bước/outcome trước, abstain khi thiếu bằng chứng hoặc đồng hạng; so với tần suất tool toàn partition. Adapter đọc trace Workspace, tách owner/source/CLI/model, loại lượt parallel/steering/error/incomplete, chặn trace trùng giữa tập học và evaluation. Không xuất prompt/source/arguments, không nối executor hoặc sửa app demo. Đây chưa là semantic cache, chưa binding tham số hoặc thay inference.
+
+Kiểm chứng: 15 test cachesec (8 cũ, 7 mới) và Ruff đạt. Sandbox chặn thư mục tạm pytest; chạy lại ngoài sandbox đạt. Chưa chạy benchmark hoặc kết luận hiệu quả trên trace thật. Bước tiếp theo: khóa protocol khảo sát/đánh giá, kiểm tra khả năng quan sát batch và intent trước khi mở rộng matching/reuse. Không thay mục tiêu nghiên cứu hay acceptance còn mở.
 
 ## 2026-12-02 — Codex thật trong Workspace
 

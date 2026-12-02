@@ -60,6 +60,7 @@ export class CodexProcessStore {
     const python = join(this.workspaceRoot, "backend", ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
     const child = spawn(python, ["-X", "utf8", "-u", "-m", "app.codex_agent.host"], {
       cwd: join(this.workspaceRoot, "backend"), windowsHide: true, stdio: ["pipe", "pipe", "pipe"],
+      env: { ...process.env, PYTHONPATH: this.workspaceRoot },
     });
     const active: Active = { process: child, owner: owner.owner, view, lease: Date.now(), started: Date.now(), bytes: 0,
       timer: setInterval(() => {

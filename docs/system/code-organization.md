@@ -4,6 +4,10 @@
 
 ## Tooling local
 
+`cachesec/tool_prediction.py` sở hữu baseline dự đoán chuyển tiếp tool độc lập host; `cachesec/codex_demo/workspace_trace.py` là adapter/CLI phân tích offline trace Workspace, test ở `cachesec/tests/test_tool_prediction.py`. [Contract và giới hạn](tool-prediction-shadow.md). Không phụ thuộc backend nghiệp vụ, không dùng làm executor hoặc authorization.
+
+`cachesec/live_tool_shadow.py` quan sát và học trong phiên qua callback sự kiện; `app/codex_agent/host.py` lắp ghép vào vòng đời Codex. `CodexShadowSummary.tsx` và timeline hiển thị kết quả; smoke opt-in `--codex-shadow` ở `frontend/scripts/codex-shadow-browser-check.mjs`. Test state/hủy/parallel nằm ở `cachesec/tests/test_live_tool_shadow.py`; test backend kiểm shadow không đổi lời gọi tool hoặc nội dung gửi model.
+
 Launcher local ở `scripts/start-local.ps1`, helper cấu hình private ở `scripts/local_configuration.py`, unit test tại `scripts/tests/`. Đây là tooling phát triển, không phải dependency của backend hoặc runner nghiên cứu. `infra/quotation.compose.yaml` chỉ chạy runtime baseline đã đăng ký với DB local; không mount candidate hoặc source working tree.
 
 ## Frontend

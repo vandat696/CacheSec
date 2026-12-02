@@ -30,7 +30,7 @@ Trace JSONL private lưu thông báo, tool input/output, proposal, trạng thái
 
 Giới hạn: một host trong tiến trình Next local, 30 phút mỗi phiên; mỗi lượt 10 phút, 30 tool calls và tối đa ba revision. Tool test chờ tối đa 180 giây. Mất polling 45 giây hoặc hết phiên browser thì host đóng. Watchdog kiểm quyền mỗi 5 giây khi đang có lượt; từng tool còn kiểm lại riêng. Dừng Codex không hủy Docker job đã được Control nhận; kết quả job vẫn xem qua proposal.
 
-Reload có thể mở lại trace và tiếp tục host còn sống trong đúng phiên local. Restart frontend/host giữ trace nhưng không tự resume model; lượt cũ hiển thị đã đóng. Chuyển Agent/giao diện lâu hơn lease sẽ đóng host. Lõi Action Cache chưa can thiệp vào lượt inference của adapter này; chỉ có nền trace để phát triển tiếp. Demo shadow cũ ở `/metrics?source=codex` vẫn độc lập.
+Reload có thể mở lại trace và tiếp tục host còn sống trong đúng phiên local. Restart frontend/host giữ trace nhưng không tự resume model; lượt cũ hiển thị đã đóng. Chuyển Agent/giao diện lâu hơn lease sẽ đóng host. [Shadow trực tiếp](tool-prediction-shadow.md) học chuyển tiếp tool từ các lượt trước trong phiên và hiển thị dự đoán/đối chiếu; chưa can thiệp vào inference hoặc executor. Demo shadow cũ ở `/metrics?source=codex` vẫn độc lập.
 
 ## Chạy và kiểm tra
 
