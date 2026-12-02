@@ -4,6 +4,8 @@ Cập nhật 2026-11-30. [Mục tiêu](overview.md) và [trạng thái](project-
 
 ## Lộ trình Action Cache đề xuất
 
+Workspace đã có [Agent Codex thật](../system/codex-workspace.md) để giao việc, quan sát tool/proposal/test và điều khiển phiên; xem bằng chứng trong [trạng thái](project-status.md). Phần này cung cấp nền quan sát cho mốc 1, chưa hoàn tất điểm trước inference hoặc replay ở mốc 3. Bước tiếp theo là ánh xạ trace thành trạng thái–hành động và kiểm chứng điểm can thiệp, giữ tách biệt demo shadow cũ.
+
 | Mốc | Bằng chứng cần đạt |
 | --- | --- |
 | 1. Quan sát harness thật | Chọn và ghi phiên bản Codex CLI, xác định sự kiện quan sát được và điểm trước inference. Một phiên có yêu cầu tool và kết quả thật liên kết được, kèm quyền, repo, nguồn và các trường chưa quan sát được. |

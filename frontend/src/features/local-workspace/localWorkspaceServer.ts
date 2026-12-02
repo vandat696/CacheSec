@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cookieName, localOrigin, LocalSessionStore, sessionLifetime, sessionPath } from "./localSessionStore.ts";
 
 const uuid = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
@@ -103,6 +104,19 @@ export class LocalWorkspaceServer {
       const envelope = await config.json();
       return envelope?.data?.automation?.can_start === true ? 200 : 403;
     } catch { return 503; }
+  }
+  async codexSession(request: Request, snapshotId?: string) {
+    const status = await this.authorizeLocalAgent(request);
+    if (status !== 200) throw Object.assign(new Error("CODEX_SESSION_DENIED"), { status });
+    const value = sessionId(request);
+    const session = await this.store.session(value, localOrigin);
+    if (snapshotId) {
+      if (!new RegExp(`^${uuid}$`).test(snapshotId)) throw Object.assign(new Error("INVALID_REQUEST"), {status: 400});
+      const snapshot = await this.upstream(`/api/v1/repository/snapshots/${snapshotId}`, session.token, request.signal);
+      if (!snapshot.ok) throw Object.assign(new Error("CODEX_SESSION_DENIED"), {status: [401, 403, 404].includes(snapshot.status) ? snapshot.status : 503});
+    }
+    return { owner: createHash("sha256").update(value).digest("hex"), token: session.token,
+      expires: session.data.expires };
   }
   async proxy(request: Request) {
     if (!this.trusted(request)) return failure(403);

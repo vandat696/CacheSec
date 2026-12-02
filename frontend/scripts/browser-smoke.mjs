@@ -24,6 +24,7 @@ import { checkDeployedRule } from "./deployed-rule-browser-check.mjs";
 import { checkWorkspaceData } from "./workspace-data-browser-check.mjs";
 import { checkComparisonDeployment } from "./comparison-deployment-browser-check.mjs";
 import { checkAppPages } from "./app-pages-browser-check.mjs";
+import { checkCodexAgent } from "./codex-agent-browser-check.mjs";
 import { checkComparisonLayout, checkComparisons } from "./comparison-browser-check.mjs";
 import { LocalSessionStore } from "../src/features/local-workspace/localSessionStore.ts";
 
@@ -44,7 +45,8 @@ const workspaceData = process.argv.includes("--workspace-data");
 const comparisonDeployment = process.argv.includes("--comparison-deployment");
 const appPages = process.argv.includes("--app-pages");
 const codexTrace = process.argv.includes("--codex-trace");
-const repositoryOnly = process.argv.includes("--repository-only") || repositoryDev || localWorkspace || agentOnly || agentLive || agentRuns || agentRunLive || workbenchOnly || workspaceFiles || proposalReview || comparisons || comparisonLayout || workspaceData || comparisonDeployment || appPages || codexTrace;
+const codexAgent = process.argv.includes("--codex-agent");
+const repositoryOnly = process.argv.includes("--repository-only") || repositoryDev || localWorkspace || agentOnly || agentLive || agentRuns || agentRunLive || workbenchOnly || workspaceFiles || proposalReview || comparisons || comparisonLayout || workspaceData || comparisonDeployment || appPages || codexTrace || codexAgent;
 if (repositoryDev) {
   // This private file contains only the dedicated read credential, never the backend DSN.
   process.loadEnvFile(join(frontend, "../backend/.local/control-access.env"));
@@ -269,8 +271,13 @@ try {
       await click('#sidebar-collapse-toggle');
       await waitFor("document.querySelector('.app').dataset.sidebarCollapsed === 'false'");
     }
+    // Existing API-Agent checks explicitly select that adapter; Codex is the new UI default.
+    if (pathname === "/workspace" && repositoryOnly && !codexAgent && !codexTrace) {
+      await waitFor("!!document.querySelector('.workspace-agent-select')");
+      await evaluate("(() => {const el=document.querySelector('.workspace-agent-select'); el.value='api'; el.dispatchEvent(new Event('change',{bubbles:true}));})()");
+    }
     // Single-Agent checks opt out of the default two-branch mode.
-    if (pathname === "/workspace" && repositoryOnly && !comparisons && !comparisonLayout && !workspaceData && !comparisonDeployment && !appPages) {
+    if (pathname === "/workspace" && repositoryOnly && !codexAgent && !codexTrace && !comparisons && !comparisonLayout && !workspaceData && !comparisonDeployment && !appPages) {
       await waitFor("!!document.querySelector('#agent-comparison-toggle')");
       if (await evaluate("document.querySelector('#agent-comparison-toggle')?.getAttribute('aria-pressed') === 'true'")) {
         await click("#agent-comparison-toggle");
@@ -363,6 +370,7 @@ try {
   if (workspaceData) await checkWorkspaceData({ cdp, navigate, evaluate, waitFor, click, screenshot });
   if (comparisonDeployment) await checkComparisonDeployment({ cdp, navigate, evaluate, waitFor, click, screenshot });
   if (appPages) await checkAppPages({ cdp, navigate, evaluate, waitFor, click, screenshot });
+  if (codexAgent) await checkCodexAgent({ cdp, navigate, evaluate, waitFor, click, fill, screenshot });
   if (codexTrace) {
     const report = process.env.CACHESEC_TRACE_REPORT;
     assert.ok(report && existsSync(report), "Expected CACHESEC_TRACE_REPORT from a Codex run");
@@ -1282,7 +1290,8 @@ try {
   }
   assert.deepEqual(errors, [], "Lỗi runtime/React trên trình duyệt");
   console.log(
-    codexTrace ? "Đạt: nhập và hiển thị trace thật của Codex."
+    codexAgent ? "Đạt: Codex Workspace thật; proposal/test, gửi tiếp/Dừng, reload và ba bố cục."
+      : codexTrace ? "Đạt: nhập và hiển thị trace thật của Codex."
       : appPages ? "Đạt: màn Thiết lập/Nguồn repo đọc API thật; bản mẫu có nhãn riêng."
       : comparisonDeployment ? "Đạt: chọn bản chạy từ hai nhánh và review đúng artifact; không triển khai thật."
       : workspaceData ? "Đạt: Báo giá và Số liệu Workspace thật; kiểm chứng dữ liệu, responsive và trạng thái bị từ chối."

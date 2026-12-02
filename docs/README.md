@@ -13,6 +13,7 @@
 | [API](system/api.md) | Contract, quyền, retry và trạng thái |
 | [Action Cache](system/cache.md) | Kinh nghiệm thực thi, trạng thái–hành động và điều kiện xác minh |
 | [Chạy Codex và xem trace](general/codex-action-observation.md) | Adapter thật, fixture chỉ đọc, dự đoán shadow và báo cáo trên web |
+| [Agent Codex trong Workspace](system/codex-workspace.md) | Phiên app-server, tool có scope, trace, proposal/test và điều khiển trên web |
 | [Context Cache/so sánh](system/context-comparison.md) | Cấu hình PoC, API, persistence và demo riêng |
 | [Phân quyền](system/authorization.md) | Authority, gate, threat boundary và recovery |
 | [Sửa/test](system/change-workflow.md) | Revision, artifact, Docker test và evidence |

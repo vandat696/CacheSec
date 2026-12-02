@@ -2,6 +2,8 @@
 
 ## Kiến trúc Action Cache mục tiêu từ 30/11/2026
 
+Tích hợp Workspace mới dùng [Codex app-server](codex-workspace.md) qua host adapter riêng, cùng editor/proposal/test/gate hiện có. Codex chọn tool có scope; trace cung cấp dữ liệu quan sát cho Action Cache. Adapter này chưa thay inference bằng cache. Các mục khảo sát Gemini/Context Cache bên dưới giữ bối cảnh lịch sử.
+
 Web Workspace hoặc terminal giao nhiệm vụ cho harness. Adapter chuyển quan sát hiện tại sang contract trạng thái–hành động của CacheSec trước lượt chọn bước tiếp theo. Lõi độc lập với web, model, repo và tên tool; bản SDK và cách lưu local còn phải chọn. Chi tiết entry, matching và điều kiện reuse ở [thiết kế cache](cache.md).
 
 | Ranh giới | Trách nhiệm |

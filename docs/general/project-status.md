@@ -1,6 +1,22 @@
 # Trạng thái CacheSec
 
-Cập nhật 2026-11-30. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+Cập nhật 2026-12-02. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+
+## 2026-12-02 — Codex thật trong Workspace
+
+Đã tích hợp [Codex app-server 0.164.0](../system/codex-workspace.md) vào Workspace hiện có: chat nhiều lượt, tool input/output, proposal/revision, Docker test, gửi thêm chỉ dẫn, Dừng và lịch sử trace. Codex là lựa chọn mặc định; Agent API/Gemini vẫn có. Host chỉ cấp năm tool qua Control, kiểm quyền/manifest trước và sau thao tác; không cấp shell, ghi source, approve hoặc activate. Profile riêng không kế thừa plugin/MCP/hook của người dùng; Python host dùng UTF-8 để trao đổi tiếng Việt từ Next.
+
+Kiểm chứng: 14 test adapter Python, 139 test frontend, Ruff, ESLint và production build/typecheck đạt. Smoke Edge với Codex thật đạt luồng đọc → proposal → Docker test 21/21, gửi tiếp, interrupt, mở proposal, reload trace và bố cục 1440/820/390. Phiên private `86db5b74-154b-4045-b3c0-503155fa9978`, proposal `edb6a679-10a8-4f03-83ff-7d3199f95a14` revision 1, test `3f3aa58b-3f27-4bbb-a47b-0ea7e8c793f3`; trace ở `backend/.local/codex-agent/traces/`, ảnh ở `frontend/test-results/browser/codex-agent-*.png`. Lượt chẩn đoán trước có test 20/21 do prompt yêu cầu ngày bằng R không hợp lệ, trái fixture kỹ thuật; không tính lượt đó là đạt. Luồng web từng timeout sau handshake; sau sửa encoding/môi trường host đã chạy lại thành công.
+
+Không sửa source app báo giá hay triển khai proposal. Đối soát runtime xác nhận activation/approval/artifact/evidence/source/image/ingress cũ còn khớp. Đây là smoke tích hợp, không phải thí nghiệm nghiên cứu; quy ước ngày trong fixture không thay quyết định còn mở của giảng viên.
+
+Giới hạn: trace là hoạt động được API công bố, không phải toàn bộ suy luận nội bộ. Adapter chưa thay inference bằng Action Cache; demo shadow cũ độc lập. Tiếp theo là dựng trạng thái–hành động từ trace và kiểm chứng điểm can thiệp trước inference. Host local một phiên, trace chưa có retention tự động; Dừng không hủy test Docker đã nhận. Chi tiết quyền/vòng đời ở tài liệu tích hợp.
+
+## 2026-12-01 — Khôi phục runtime dev đã duyệt
+
+Launcher dừng ở `REGISTERED_RUNTIME_NOT_RUNNING` do app/gateway của activation `1a28b675-f0df-496d-abe0-432837c9544c` đều đã thoát với mã 255; Docker không ghi nguyên nhân cụ thể. Theo yêu cầu người dùng, đối soát activation đã hoàn tất, approval consumed đúng operation, artifact/evidence, source snapshot, image, mounts, environment và cấu hình ingress rồi khởi động lại đúng hai container. Kiểm tra HTTP đạt; target giữ version 1/artifact cũ/pending null, không tạo approval hoặc activation mới. Proof private: `backend/.local/launcher/review-runtime-20261201.json`. Launcher vẫn chưa tự phục hồi runtime đã dừng; đây là phục hồi có đối soát của owner.
+
+Chạy lại `start-local.ps1 -Studio` thành công: probe Control/database báo giá đạt, worker sẵn sàng, frontend 3000 và Studio 5555 trả HTTP 200; helper mở phiên Workspace hoàn tất. Cảnh báo Node module detection cũ còn. Không sửa code ứng dụng hoặc chạy lại bộ test; lượt này kiểm tra vận hành, chưa kiểm tương tác UI.
 
 ## 2026-11-30 — Quan sát quyết định thật của Codex CLI
 
@@ -20,7 +36,7 @@ Kiểm chứng phần mới: 8 test Python cho quan sát/so khớp, 4 test front
 | --- | --- | --- |
 | App báo giá | API/PostgreSQL, UI, rule ngày được human duyệt và chạy thật | Chưa đóng băng fixture/oracle nghiên cứu |
 | Workspace | Đọc ba file, editor/diff/revision, Ctrl+S ghi source thật, Docker test | Chỉ sửa quotation_validation.py; draft chưa lưu có thể mất khi reload |
-| Agent | Bộ chọn Gemini trong Workspace; controller ba lượt/mười phút, hai nhánh dùng chung model và có proposal/revision/test riêng | Solo registry còn in-memory; comparison có checkpoint bền, không tự resume model |
+| Agent | Codex app-server với tool/trace, proposal/test và điều khiển phiên; Agent API/Gemini giữ controller và hai nhánh cũ | Codex chưa replay Action Cache; trace local, không tự resume sau restart. Solo API registry còn in-memory; comparison có checkpoint bền |
 | Gate runtime | Backend/worker duyệt và activate đúng artifact/evidence | Chưa hoàn thiện operator reconciliation tổng quát, distributed fencing hoặc audit nghiên cứu |
 | Persistence | PostgreSQL/blob giữ pair/branch/events/usage/revision/test/assessment và journal source-write/approval/activation | Assessment nghiên cứu chưa khóa; in-flight có thể incomplete/null usage |
 | Context Cache | Dexie, Gemini query embedding 768 chiều, exact/semantic, backend verifier/registry, TTL/LRU/invalidation/logout | Full-source profile, online và riêng principal; chưa summary/Answer Cache/offline |

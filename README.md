@@ -16,6 +16,8 @@ Harness hỏi CacheSec trước bước chọn hành động. Khi có quyết đ
 
 **Hiện có:** Agent Gemini và Repository Context Cache của Workspace; adapter quan sát Codex CLI 0.164.0 cùng lõi dự đoán ở chế độ shadow cho một tác vụ báo giá giả lập. Codex vẫn tự chọn tool ở mọi lượt. [Chạy phiên Codex và xem trace](docs/general/codex-action-observation.md).
 
+Workspace có [Agent Codex](docs/system/codex-workspace.md) qua app-server: chat, timeline tool thật, proposal/test và lịch sử trace. Chọn Codex → Phiên mới; Agent API/Gemini vẫn có trong bộ chọn. Action Cache chưa thay lượt inference trong luồng này.
+
 ## Trạng thái thực tế
 
 Demo so sánh mới chạy riêng tại **http://127.0.0.1:3100/workspace**, app đã human duyệt tại cổng 18001; xem [contract/hướng dẫn](docs/system/context-comparison.md) và [trạng thái](docs/general/project-status.md). Stack dev 3000/8000/8001 dùng config cũ, không bị reset để làm demo.
