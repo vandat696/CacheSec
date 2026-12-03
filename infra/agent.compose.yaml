@@ -6,7 +6,7 @@ services:
       CONTROL_AGENT_CONFIG: /run/agent/gemini.env
     volumes:
       - type: bind
-        source: ${CACHESEC_ROOT:?Set CACHESEC_ROOT}/backend/.local/agent-config
+        source: ${CACHESEC_ROOT:?Set CACHESEC_ROOT}/backend/.local/config/agents
         target: /run/agent
         read_only: true
         bind:

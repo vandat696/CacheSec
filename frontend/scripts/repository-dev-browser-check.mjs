@@ -4,7 +4,7 @@ import { readEditorText } from "./editor-browser-actions.mjs";
 
 export async function checkRepositoryDev({ cdp, navigate, evaluate, waitFor, click, fill, screenshot }) {
   const token = process.env.CONTROL_REPOSITORY_READ_TOKEN;
-  assert.ok(token, "Load the private control-access.env before running the dev smoke.");
+  assert.ok(token, "Load the private config/control/access.env before running the dev smoke.");
   const expectedPaths = ["quotation_models.py", "quotation_service.py", "quotation_validation.py"]
     .map(name => `backend/app/quotation_demo/business/${name}`);
   const validation = (await readFile(new URL("../../backend/app/quotation_demo/business/quotation_validation.py", import.meta.url), "utf8"))

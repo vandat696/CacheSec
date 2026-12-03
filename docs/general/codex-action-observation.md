@@ -3,7 +3,7 @@
 Từ thư mục gốc, dùng Python 3.12 và Codex CLI **0.164.0** đã đăng nhập. Lệnh sau dùng hạn mức của tài khoản đang đăng nhập cho một phiên thật:
 
 ```powershell
-python -m cachesec.codex_demo --live
+python scripts/observe_codex.py --live
 ```
 
 Lệnh mở Codex ở thư mục tạm trống với sandbox chỉ đọc, tắt shell, app, plugin và hook trong lần chạy này. Hai tool MCP đọc dữ liệu báo giá giả lập trong bộ nhớ. Nhiệm vụ cố định là tìm hàm kiểm tra ngày hết hạn rồi giải thích trường hợp thiếu ngày. Codex tự chọn tool. Không truyền source của project, tài khoản control, lệnh terminal hoặc quyền triển khai qua hai tool này. Đăng nhập ChatGPT của CLI không xác thực principal CacheSec.
@@ -23,4 +23,4 @@ Route chỉ nhận POST cùng origin từ phiên Workspace local còn quyền ch
 - SQLite chỉ lưu trạng thái trong scope fixture local. Khác scope/repo/snapshot/intent/contract/symbol, đích mơ hồ, ngoài danh sách được đọc hoặc đã đọc thì lõi từ chối đề xuất. Đây là đối chiếu chính xác trên một tác vụ kỹ thuật, chưa có kiểm quyền đa người dùng, semantic matching hoặc tự động phát lại hành động.
 - JSON chỉ chứa metadata đã lọc, các nhãn tool/đích trong fixture, kết quả đối chiếu và token do CLI báo khi có. `turn.completed` không phải số request model. `model_requests=null` và `inference_bypassed=0` trong chế độ quan sát. Phiên mất sự kiện, chồng lấp các tool của fixture hoặc thoát lỗi không dùng để tạo kinh nghiệm.
 
-Lõi dự đoán thuộc [action_memory.py](../../cachesec/action_memory.py). Adapter thuộc [codex_demo](../../cachesec/codex_demo/); giao diện CLI dựa trên [luồng JSONL của Codex](https://developers.openai.com/codex/noninteractive). [Lộ trình](implementation-plan.md) ghi điều kiện trước khi tích hợp sâu vào bước chọn hành động.
+Lõi dự đoán thuộc [action_memory.py](../../cachesec/action_memory.py); contract và SQLite adapter tách riêng. Adapter thuộc [observation_demo](../../backend/app/agents/codex/observation_demo/); giao diện CLI dựa trên [luồng JSONL của Codex](https://developers.openai.com/codex/noninteractive). Lệnh cũ `python -m cachesec.codex_demo --live` vẫn dùng được qua entrypoint tương thích. [Lộ trình](implementation-plan.md) ghi điều kiện trước khi tích hợp sâu vào bước chọn hành động.

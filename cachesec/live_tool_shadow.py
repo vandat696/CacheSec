@@ -28,11 +28,17 @@ class LiveToolShadow:
         self.prediction_id = f"{self.serial}:{len(self.history)}"
         self.predicted = self.predictor.predict("session", tuple(self.history))
         self.baseline = self.predictor.winner(self.predictor.frequency.get("session", Counter()))
-        self.emit("shadow_prediction", {
-            "prediction_id": self.prediction_id, "predicted": self.predicted,
-            "training_turns": len(self.training), "baseline": self.baseline,
-            "mode": "shadow", "version": self.predictor.version,
-        })
+        self.emit(
+            "shadow_prediction",
+            {
+                "prediction_id": self.prediction_id,
+                "predicted": self.predicted,
+                "training_turns": len(self.training),
+                "baseline": self.baseline,
+                "mode": "shadow",
+                "version": self.predictor.version,
+            },
+        )
 
     def invalidate(self, reason):
         with self.lock:
@@ -47,8 +53,10 @@ class LiveToolShadow:
                 self.invalidate("parallel")
             self.pending.add(call_id)
             row = {
-                "prediction_id": self.prediction_id, "call_id": call_id,
-                "actual": tool, "predicted": self.predicted if not self.reason else None,
+                "prediction_id": self.prediction_id,
+                "call_id": call_id,
+                "actual": tool,
+                "predicted": self.predicted if not self.reason else None,
                 "baseline": self.baseline if not self.reason else None,
             }
             row["matched"] = tool == row["predicted"] if row["predicted"] else None
@@ -76,15 +84,22 @@ class LiveToolShadow:
                 self.invalidate("incomplete")
             eligible = self.reason is None
             rows = self.rows if eligible else []
-            self.emit("shadow_summary", {
-                "turn": self.serial, "eligible": eligible, "reason": self.reason,
-                "observed": len(self.rows), "evaluated": len(rows),
-                "predicted": sum(r["predicted"] is not None for r in rows),
-                "matched": sum(r["matched"] is True for r in rows),
-                "baseline_predicted": sum(r["baseline"] is not None for r in rows),
-                "baseline_matched": sum(r["baseline_matched"] is True for r in rows),
-                "training_turns": len(self.training), "inference_bypassed": 0,
-            })
+            self.emit(
+                "shadow_summary",
+                {
+                    "turn": self.serial,
+                    "eligible": eligible,
+                    "reason": self.reason,
+                    "observed": len(self.rows),
+                    "evaluated": len(rows),
+                    "predicted": sum(r["predicted"] is not None for r in rows),
+                    "matched": sum(r["matched"] is True for r in rows),
+                    "baseline_predicted": sum(r["baseline"] is not None for r in rows),
+                    "baseline_matched": sum(r["baseline_matched"] is True for r in rows),
+                    "training_turns": len(self.training),
+                    "inference_bypassed": 0,
+                },
+            )
             if eligible and self.history:
                 self.training.append(ToolSequence(str(self.serial), "session", tuple(self.history)))
                 self.training = self.training[-100:]

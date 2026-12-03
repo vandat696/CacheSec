@@ -105,9 +105,9 @@ def main():
     for port in (18000, 18001, 3100):
         with socket.socket() as check:
             check.bind(("127.0.0.1", port))
-    profile = load_test_profile(local / "test-profile.json")
+    profile = load_test_profile(local / "config/worker/test-profile.json")
     verify_images(profile)
-    key_file = local / "agent-config/gemini.env"
+    key_file = local / "config/agents/gemini.env"
     if not key_file.is_file():
         raise ValueError("Private Gemini configuration is required")
     settings = Settings(_env_file=ROOT / "backend/.env")

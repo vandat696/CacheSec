@@ -17,13 +17,13 @@ services:
       - /tmp:size=64m,mode=1777
     volumes:
       - type: bind
-        source: ${CACHESEC_ROOT:?Set CACHESEC_ROOT}/backend/.local/control-runtime.env
+        source: ${CACHESEC_ROOT:?Set CACHESEC_ROOT}/backend/.local/config/control/runtime.env
         target: /opt/control/.env
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ${CACHESEC_ROOT:?Set CACHESEC_ROOT}/backend/.local/repository.docker.json
+        source: ${CACHESEC_ROOT:?Set CACHESEC_ROOT}/backend/.local/config/repository/docker.json
         target: /run/control/repository.json
         read_only: true
         bind:

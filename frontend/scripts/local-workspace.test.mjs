@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -13,7 +13,8 @@ const token = "test-only-local-workspace-" + "a".repeat(40);
 async function fixture(t, fetcher = async () => Response.json({ data: {} })) {
   const root = await mkdtemp(join(tmpdir(), "cachesec-session-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const credential = join(root, "control-access.env");
+  await mkdir(join(root, "config/control"), { recursive: true });
+  const credential = join(root, "config/control/access.env");
   await writeFile(credential, `CONTROL_REPOSITORY_READ_TOKEN='${token}'\n`);
   const store = new LocalSessionStore(root);
   return { store, server: new LocalWorkspaceServer(store, fetcher), credential };
@@ -45,7 +46,7 @@ test("local launch is one use, race-safe, origin-bound and expires after 60 seco
   assert.equal(results.filter(r => r.status === "fulfilled").length, 1);
   await assert.rejects(store.consumeLaunch(launch, localOrigin, now));
   await assert.rejects(store.consumeLaunch(await store.issueLaunch(now), localOrigin, now + launchLifetime));
-  await assert.rejects(store.consumeLaunch("../../control-access.env", localOrigin, now));
+  await assert.rejects(store.consumeLaunch("../../config/control/access.env", localOrigin, now));
 });
 
 test("session survives a server restart, expires at 8 hours and cannot adopt rotated credentials", async t => {
@@ -187,7 +188,8 @@ test("local clients send same-origin session requests without Bearer; external a
 
 const quotationToken = "test-only-quotation-operator-" + "q".repeat(40);
 async function quotationAccess(store, value = quotationToken) {
-  await writeFile(join(store.root, "../quotation-access.json"), JSON.stringify({ operator_token: value }));
+  await mkdir(join(store.root, "../config/quotation"), { recursive: true });
+  await writeFile(join(store.root, "../config/quotation/access.json"), JSON.stringify({ operator_token: value }));
 }
 test("one owner launch binds separate existing realm credentials; quotation cursor and validate stay scoped", async t => {
   const seen = [];

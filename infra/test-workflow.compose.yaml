@@ -3,7 +3,7 @@ services:
   control:
     volumes:
       - type: bind
-        source: ${CACHESEC_ROOT:?Set CACHESEC_ROOT}/backend/.local/test-profile.json
+        source: ${CACHESEC_ROOT:?Set CACHESEC_ROOT}/backend/.local/config/worker/test-profile.json
         target: /run/control/test-profile.json
         read_only: true
         bind:

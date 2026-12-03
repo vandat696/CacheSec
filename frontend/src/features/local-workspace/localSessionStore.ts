@@ -19,8 +19,8 @@ export class LocalSessionStore {
   private readonly quotationFile: string;
   constructor(localRoot: string) {
     this.root = join(localRoot, "workspace-sessions");
-    this.credentialFile = join(localRoot, "control-access.env");
-    this.quotationFile = join(localRoot, "quotation-access.json");
+    this.credentialFile = join(localRoot, "config/control/access.env");
+    this.quotationFile = join(localRoot, "config/quotation/access.json");
   }
   async credential() {
     const raw = await readFile(this.credentialFile, "utf8");

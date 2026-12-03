@@ -49,6 +49,7 @@ App báo giá chạy HTTP độc lập với quyền fixture; control lấy tena
 | --- | --- |
 | `frontend/` | Next.js/TypeScript; UI hiện có. Dexie/IndexedDB đã có cho Context Cache trong luồng so sánh |
 | `backend/` | Python/FastAPI; Control, agents, projects, context comparison và execution theo owner; giữ gate/profile báo giá hiện có |
+| `cachesec/` | Prototype quyết định exact/shadow độc lập host; contract, matching và SQLite adapter tách biệt. Demo Codex thuộc backend, phân tích trace thuộc research |
 | `demo-projects/` | Vùng dành cho source/task của project mẫu mới; hiện có hướng dẫn, chưa có loader hoặc project mới |
 | `research/` | Phân tích và bản xuất kết quả/protocol; dataset là tập tham chiếu project/task, chưa có pipeline thực nghiệm |
 | `infra/` | Docker Compose và init SQL PostgreSQL/pgvector |

@@ -60,14 +60,14 @@ function Start-NodeService {
 
 try {
     foreach ($required in @($python, (Join-Path $frontendRoot 'node_modules'),
-            (Join-Path $localRoot 'control-runtime.env'), (Join-Path $localRoot 'test-profile.json'),
-            (Join-Path $localRoot 'test-worker.json'), (Join-Path $workspaceRoot 'infra\.env'))) {
+            (Join-Path $localRoot 'config/control/runtime.env'), (Join-Path $localRoot 'config/worker/test-profile.json'),
+            (Join-Path $localRoot 'config/worker/worker.json'), (Join-Path $workspaceRoot 'infra\.env'))) {
         if (-not (Test-Path -LiteralPath $required)) { throw "Missing $required. Complete docs/general/setup.md first." }
     }
     & docker info --format '{{.OSType}}' | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop with Linux containers first.' }
     New-Item -ItemType Directory -Path $logs -Force | Out-Null
-    $agentConfig = Join-Path $localRoot 'agent-config'
+    $agentConfig = Join-Path $localRoot 'config/agents'
     New-Item -ItemType Directory -Path $agentConfig -Force | Out-Null
     $agentKeyFile = Join-Path $agentConfig 'gemini.env'
     if (-not (Test-Path -LiteralPath $agentKeyFile)) {
@@ -76,10 +76,10 @@ try {
     $launcherLock = [IO.File]::Open((Join-Path $logs 'launcher.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
     & $python -X utf8 $helper prepare
     if ($LASTEXITCODE -ne 0) { throw 'Private configuration was not prepared.' }
-    $profile = Get-Content -LiteralPath (Join-Path $localRoot 'test-profile.json') -Raw | ConvertFrom-Json
+    $profile = Get-Content -LiteralPath (Join-Path $localRoot 'config/worker/test-profile.json') -Raw | ConvertFrom-Json
     $env:CACHESEC_ROOT = $workspaceRoot
     $env:CACHESEC_QUOTATION_RUNTIME_IMAGE = $profile.runtime_image
-    $bootstrapImageFile = Join-Path $localRoot 'bootstrap-runtime-image.txt'
+    $bootstrapImageFile = Join-Path $localRoot 'config/quotation/bootstrap-image.txt'
     if (Test-Path -LiteralPath $bootstrapImageFile) {
         $env:CACHESEC_QUOTATION_RUNTIME_IMAGE = (Get-Content -LiteralPath $bootstrapImageFile -Raw).Trim()
     }
@@ -121,7 +121,7 @@ try {
         Write-Host 'Worker lock already held; keeping the existing worker.'
     } else {
         $workerLog = Join-Path $logs 'worker.out.log'
-        $workerConfig = Join-Path $localRoot 'test-worker.json'
+        $workerConfig = Join-Path $localRoot 'config/worker/worker.json'
         $worker = Start-Process -FilePath $python -ArgumentList @('-X', 'utf8', '-m',
             'app.testing.test_worker', ('"{0}"' -f $workerConfig)) -WorkingDirectory $backendRoot `
             -WindowStyle Hidden -PassThru -RedirectStandardOutput $workerLog `

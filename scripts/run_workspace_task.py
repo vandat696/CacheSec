@@ -36,7 +36,8 @@ def main():
     destination = args.output.resolve()
     if not destination.is_relative_to(ROOT / "backend/.local") or destination.exists():
         raise ValueError("Use a new private output file under backend/.local")
-    token = dotenv_values(ROOT / "backend/.local/control-access.env")[
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    token = dotenv_values(ROOT / "backend/.local/config/control/access.env")[
         "CONTROL_REPOSITORY_READ_TOKEN"
     ]
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))

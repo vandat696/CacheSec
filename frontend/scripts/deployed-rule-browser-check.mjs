@@ -6,7 +6,7 @@ export async function checkDeployedRule({ cdp, navigate, evaluate, waitFor, clic
   const filename = process.env.CACHESEC_DEPLOYED_RULE_REPORT;
   assert.match(filename ?? "", /^[a-z0-9][a-z0-9_-]*\.json$/);
   const root = new URL("../../", import.meta.url);
-  const report = JSON.parse(await readFile(new URL("backend/.local/" + filename, root), "utf8"));
+  const report = JSON.parse(await readFile(new URL("backend/.local/reports/" + filename, root), "utf8"));
   assert.equal(report.artifact_digest, process.env.CACHESEC_REVIEW_ARTIFACT);
   assert.equal(report.proposal_id, process.env.CACHESEC_REVIEW_PROPOSAL_ID);
   assert.deepEqual(report.cases.map(value => value.case), ["missing", "valid_date", "iso_week_rejected"]);

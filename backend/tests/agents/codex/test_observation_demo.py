@@ -3,11 +3,22 @@ from dataclasses import replace
 
 import pytest
 
-from cachesec.action_memory import ActionMemory, ReadOpportunity
-from cachesec.codex_demo.fixture import FILES, SYMBOL
-from cachesec.codex_demo.observation import CodexObservation
+from app.agents.codex.observation_demo.fixture import FILES, SYMBOL
+from app.agents.codex.observation_demo.observation import CodexObservation
+from cachesec.action_memory import ActionMemory
+from cachesec.contracts import ReadOpportunity
+from cachesec.storage.sqlite_read_decisions import SqliteReadDecisionStore
 
 PATH = "quotation_validation.py"
+
+
+def test_moved_launcher_keeps_the_existing_private_store():
+    from pathlib import Path
+
+    from app.agents.codex.observation_demo.__main__ import PRIVATE, ROOT
+
+    assert ROOT == Path(__file__).resolve().parents[4]
+    assert PRIVATE == ROOT / "backend/.local/action-cache"
 
 
 def call(observer, name, args, data, key, **overrides):
@@ -48,13 +59,13 @@ def start(memory):
 
 
 def test_cold_warm_and_current_state(tmp_path):
-    memory = ActionMemory(tmp_path / "experience.sqlite")
+    memory = ActionMemory(SqliteReadDecisionStore(tmp_path / "experience.sqlite"))
     cold = start(memory)
     search(cold)
     assert cold.events[-1]["shadow"] == "abstain"
     read(cold)
     assert finish(cold)["observed_search_read"]
-    warm = start(ActionMemory(tmp_path / "experience.sqlite"))
+    warm = start(ActionMemory(SqliteReadDecisionStore(tmp_path / "experience.sqlite")))
     search(warm)
     assert warm.events[-1]["shadow"] == PATH
     read(warm)
@@ -67,7 +78,7 @@ def test_cold_warm_and_current_state(tmp_path):
 
 
 def test_matching_is_partitioned_and_can_abstain(tmp_path):
-    memory = ActionMemory(tmp_path / "memory")
+    memory = ActionMemory(SqliteReadDecisionStore(tmp_path / "memory"))
     state = start(memory).state
     opportunity = ReadOpportunity(state, (PATH,), frozenset(), frozenset({PATH}))
     memory.record(opportunity, PATH)
@@ -84,7 +95,7 @@ def test_matching_is_partitioned_and_can_abstain(tmp_path):
 
 @pytest.mark.parametrize("failure", ["exit", "error", "missing", "parallel", "other", "mismatch"])
 def test_invalid_sequence_cannot_seed_memory(tmp_path, failure):
-    memory = ActionMemory(tmp_path / "memory")
+    memory = ActionMemory(SqliteReadDecisionStore(tmp_path / "memory"))
     observer = start(memory)
     search(observer)
     if failure == "parallel":

@@ -28,12 +28,12 @@ def ensure_runtime(root: Path, *, check_only: bool = False) -> dict:
     from app.workspace_runtime.source_operations import SourceOperationsService
 
     local = root / "backend/.local"
-    worker = json.loads((local / "test-worker.json").read_text(encoding="utf-8"))
+    worker = json.loads((local / "config/worker/worker.json").read_text(encoding="utf-8"))
     if not worker.get("runtime"):
         return {"state": "baseline"}
     configuration = Settings(
         _env_file=root / "backend/.env",
-        control_repository_config=local / "repository.json",
+        control_repository_config=local / "config/repository/host.json",
         control_artifact_root=local / "control-store",
     )
     binding = load_repository_binding(configuration.control_repository_config)
@@ -48,12 +48,12 @@ def ensure_runtime(root: Path, *, check_only: bool = False) -> dict:
         PostgresWorkflowTransactions(database),
         create_repository_snapshot_service(configuration, (binding,)),
         FileSystemBlobStore(configuration.control_artifact_root),
-        load_test_profile(local / "test-profile.json"),
+        load_test_profile(local / "config/worker/test-profile.json"),
     )
     runtime = DockerLocalRuntime(
         Path(worker["workspace_root"]), UUID(worker["worker_id"]), worker["runtime"]
     )
-    token = dotenv_values(local / "control-access.env")["CONTROL_REPOSITORY_READ_TOKEN"]
+    token = dotenv_values(local / "config/control/access.env")["CONTROL_REPOSITORY_READ_TOKEN"]
     return CompletedDeploymentRecovery(
         SourceOperationsService(proposals, binding.profile.scope),
         DockerCompletedDeployment(runtime, check_only=check_only),

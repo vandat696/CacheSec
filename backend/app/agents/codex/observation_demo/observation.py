@@ -2,7 +2,8 @@
 
 import json
 
-from cachesec.action_memory import ActionMemory, DecisionState, ReadOpportunity
+from cachesec.action_memory import ActionMemory
+from cachesec.contracts import DecisionState, ReadOpportunity
 
 from .fixture import CONTRACT, FILES, SNAPSHOT, SYMBOL
 

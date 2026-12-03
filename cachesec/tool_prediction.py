@@ -56,21 +56,29 @@ class ToolPredictor:
                 # Compute prediction before exposing this step's tool or outcome.
                 prediction = self.predict(sequence.partition, tuple(history))
                 baseline = self.winner(self.frequency.get(sequence.partition, Counter()))
-                rows.append({
-                    "source_id": sequence.source_id, "step": index,
-                    "predicted": prediction, "actual": step.tool,
-                    "matched": prediction == step.tool if prediction else None,
-                    "frequency_baseline": baseline,
-                    "baseline_matched": baseline == step.tool if baseline else None,
-                })
+                rows.append(
+                    {
+                        "source_id": sequence.source_id,
+                        "step": index,
+                        "predicted": prediction,
+                        "actual": step.tool,
+                        "matched": prediction == step.tool if prediction else None,
+                        "frequency_baseline": baseline,
+                        "baseline_matched": baseline == step.tool if baseline else None,
+                    }
+                )
                 history.append(step)
         predicted = sum(row["predicted"] is not None for row in rows)
         matched = sum(row["matched"] is True for row in rows)
         return {
-            "version": self.version, "mode": "offline_shadow",
-            "steps": len(rows), "predicted": predicted, "matched": matched,
+            "version": self.version,
+            "mode": "offline_shadow",
+            "steps": len(rows),
+            "predicted": predicted,
+            "matched": matched,
             "coverage": predicted / len(rows) if rows else None,
             "agreement": matched / predicted if predicted else None,
-            "inference_bypassed": 0, "token_savings": None,
+            "inference_bypassed": 0,
+            "token_savings": None,
             "rows": rows,
         }

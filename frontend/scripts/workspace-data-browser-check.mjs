@@ -9,7 +9,7 @@ import { checkDeployedRule } from "./deployed-rule-browser-check.mjs";
 export async function checkWorkspaceData(context) {
   const { cdp, navigate, evaluate, waitFor, click, screenshot } = context;
   const local = new URL("../../backend/.local/", import.meta.url);
-  const report = JSON.parse(await readFile(new URL("workspace-rule-live-validation-20261116.json", local), "utf8"));
+  const report = JSON.parse(await readFile(new URL("reports/workspace-rule-live-validation-20261116.json", local), "utf8"));
   process.env.CACHESEC_DEPLOYED_RULE_REPORT = "workspace-rule-live-validation-20261116.json";
   process.env.CACHESEC_REVIEW_ARTIFACT = report.artifact_digest;
   process.env.CACHESEC_REVIEW_PROPOSAL_ID = report.proposal_id;

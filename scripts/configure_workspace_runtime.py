@@ -26,9 +26,9 @@ def main():
     args = parser.parse_args()
     profile = load_test_profile(args.profile.resolve(strict=True))
     local = ROOT / "backend/.local"
-    bootstrap_image = local / "bootstrap-runtime-image.txt"
-    previous_profile = load_test_profile(local / "test-profile.json")
-    token = dotenv_values(local / "control-access.env")["CONTROL_REPOSITORY_READ_TOKEN"]
+    bootstrap_image = local / "config/quotation/bootstrap-image.txt"
+    previous_profile = load_test_profile(local / "config/worker/test-profile.json")
+    token = dotenv_values(local / "config/control/access.env")["CONTROL_REPOSITORY_READ_TOKEN"]
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     request = urllib.request.Request(
         "http://127.0.0.1:8000/api/v1/repository", headers={"Authorization": "Bearer " + token}
@@ -36,13 +36,13 @@ def main():
     with opener.open(request, timeout=5) as response:
         repository = json.load(response)["data"]
     # App credentials stay the existing quotation fixture credentials; no control token enters it.
-    existing = dotenv_values(local / "quotation-runtime.env")
+    existing = dotenv_values(local / "config/quotation/runtime.env")
     runtime_password = secrets.token_hex(32)
     url = urlsplit(existing["QUOTATION_DATABASE_URL"])
     safe_url = urlunsplit(
         url._replace(netloc="cachesec_workspace_app:" + runtime_password + "@db:5432")
     )
-    environment = local / "quotation-workspace.env"
+    environment = local / "config/quotation/workspace.env"
     # Write the selected file only after all source/profile validation above has passed.
     values = {
         "QUOTATION_DATABASE_URL": safe_url,
@@ -52,7 +52,7 @@ def main():
     }
     if any(any(c in v for c in "\r\n\x00") for v in values.values()):
         raise ValueError("Invalid private environment")
-    pending_environment = local / "quotation-workspace.pending.env"
+    pending_environment = local / "config/quotation/workspace.pending.env"
     pending_environment.write_text(
         "".join(f"{k}={v}\n" for k, v in values.items()), encoding="utf-8"
     )
@@ -101,11 +101,11 @@ def main():
     if not bootstrap_image.exists():
         bootstrap_image.write_text(previous_profile.runtime_image + "\n", encoding="ascii")
     runtime["environment_file"] = str(environment)
-    worker_file = local / "test-worker.json"
+    worker_file = local / "config/worker/worker.json"
     worker = json.loads(worker_file.read_text(encoding="utf-8"))
     worker.update(source_root=str(ROOT), runtime=runtime)
     worker_file.write_text(json.dumps(worker, indent=2) + "\n", encoding="utf-8")
-    (local / "test-profile.json").write_text(
+    (local / "config/worker/test-profile.json").write_text(
         json.dumps(profile.metadata(), indent=2) + "\n", encoding="ascii"
     )
     print(process.stdout.decode("ascii").strip())

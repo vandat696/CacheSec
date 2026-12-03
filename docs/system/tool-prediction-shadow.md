@@ -29,7 +29,7 @@ Smoke gửi ba yêu cầu có chỉ dẫn tool rõ để kiểm cơ chế cold/w
 
 Đây là baseline thống kê, chưa hiểu mục tiêu, tham số hoặc nội dung source. Trùng lựa chọn model chỉ là agreement, không phải oracle tính đúng hoặc bằng chứng hành động nên được thực hiện. Không dùng kết quả để cấp quyền hay phát lại tool. Policy admission cho cache thực thi, semantic matching, binding tham số và threshold nghiên cứu còn mở.
 
-`cachesec/codex_demo/workspace_trace.py` đọc JSONL private của Workspace. Partition tách owner browser, CLI/model, manifest source và contract adapter năm tool. Phân vùng này bảo thủ, không phải kiểm quyền online; công cụ offline chỉ dành cho operator được phép đọc trace local. Không xuất prompt, arguments, source hay tool result; chỉ xuất tên tool, dự đoán, nhãn, mã nguồn trace băm và lý do loại lượt. Không phục vụ trace qua endpoint mới.
+`research/analysis/workspace_trace.py` đọc JSONL private của Workspace. Partition tách owner browser, CLI/model, manifest source và contract adapter năm tool. Phân vùng này bảo thủ, không phải kiểm quyền online; công cụ offline chỉ dành cho operator được phép đọc trace local. Không xuất prompt, arguments, source hay tool result; chỉ xuất tên tool, dự đoán, nhãn, mã nguồn trace băm và lý do loại lượt. Không phục vụ trace qua endpoint mới.
 
 Lượt parallel, có error, interrupted, thiếu terminal hoặc có user event trong lượt bị loại và được đếm riêng. ACK của turn/start có thể khiến user event ban đầu đến muộn: adapter loại bảo thủ thay vì đoán là steering. Không suy ra thứ tự quyết định model từ các tool chồng lấp. Outcome thành công của tool không chứng minh tác vụ đúng; trace hoàn tất chỉ đủ điều kiện phân tích thống kê.
 
@@ -38,7 +38,7 @@ Lượt parallel, có error, interrupted, thiếu terminal hoặc có user event
 Từ root, chọn tường minh các trace cho hai tập:
 
 ```powershell
-backend/.venv/Scripts/python.exe -m cachesec.codex_demo.workspace_trace --train PATH_TRAIN.jsonl --evaluate PATH_EVAL.jsonl
+backend/.venv/Scripts/python.exe -m research.analysis.workspace_trace --train PATH_TRAIN.jsonl --evaluate PATH_EVAL.jsonl
 ```
 
 Cùng nội dung trace ở cả hai tập bị từ chối, kể cả đổi tên file. Mỗi tập cũng từ chối file trùng nội dung. Không có chọn split tự động; hash không phát hiện mọi dạng dữ liệu gần trùng, nên operator vẫn phải kiểm soát session/task leakage khi chốt protocol. Không lấy kết quả trên tập hiệu chỉnh làm kết quả evaluation.

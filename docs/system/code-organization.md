@@ -4,11 +4,21 @@
 
 ## Tooling local
 
-`cachesec/tool_prediction.py` sở hữu baseline dự đoán chuyển tiếp tool độc lập host; `cachesec/codex_demo/workspace_trace.py` là adapter/CLI phân tích offline trace Workspace, test ở `cachesec/tests/test_tool_prediction.py`. [Contract và giới hạn](tool-prediction-shadow.md). Không phụ thuộc backend nghiệp vụ, không dùng làm executor hoặc authorization.
+### Lõi và adapter sau refactor 2026-12-03
+
+`cachesec/contracts.py` sở hữu DecisionState/ReadOpportunity; `action_memory.py` chỉ dùng port ReadDecisionStore để ghi/tra quyết định exact. SQLite nằm ở `cachesec/storage/sqlite_read_decisions.py`, giữ nguyên table/key `read_unique_v1`. Caller lắp ghép storage tường minh; ActionMemory không import backend, Codex, fixture hoặc database driver. Metadata caller truyền không tự chứng minh quyền; đây vẫn là prediction/shadow prototype, chưa là engine semantic reuse có thể thay inference.
+
+Demo quan sát Codex thuộc `backend/app/agents/codex/observation_demo/`; test ở `backend/tests/agents/codex/test_observation_demo.py`. CLI `scripts/observe_codex.py` lắp ghép root/backend import paths và chỉ chạy provider khi có `--live`. Frontend gọi CLI này. `cachesec/codex_demo/` chỉ giữ hai entrypoint cũ để tương thích lệnh, không còn fixture, MCP server hoặc parser implementation. Các shim cần checkout đầy đủ; chúng không là API của thư viện lõi.
+
+Reader và đánh giá trace offline thuộc `research/analysis/workspace_trace.py`, test cùng owner; backend runtime không import research. Chưa tạo các folder matching/verification/engine rỗng hoặc công bố SDK. `quotation_demo` và recipe/profile đã ghim giữ vị trí cho tới đợt migration binding sau runner/project contract; `demo-projects/` chưa có loader hoặc source bản sao.
+
+`cachesec/tool_prediction.py` sở hữu baseline dự đoán chuyển tiếp tool độc lập host; `research/analysis/workspace_trace.py` là adapter/CLI phân tích offline trace Workspace, test ở `cachesec/tests/test_tool_prediction.py`. [Contract và giới hạn](tool-prediction-shadow.md). Không phụ thuộc backend nghiệp vụ, không dùng làm executor hoặc authorization.
 
 `cachesec/live_tool_shadow.py` quan sát và học trong phiên qua callback sự kiện; `app/agents/codex/host.py` lắp ghép vào vòng đời Codex. `CodexShadowSummary.tsx` và timeline hiển thị kết quả; smoke opt-in `--codex-shadow` ở `frontend/scripts/codex-shadow-browser-check.mjs`. Test state/hủy/parallel nằm ở `cachesec/tests/test_live_tool_shadow.py`; test backend kiểm shadow không đổi lời gọi tool hoặc nội dung gửi model.
 
 Launcher local ở `scripts/start-local.ps1`, helper cấu hình private ở `scripts/local_configuration.py`, unit test tại `scripts/tests/`. Đây là tooling phát triển, không phải dependency của backend hoặc runner nghiên cứu. `infra/quotation.compose.yaml` chỉ chạy runtime baseline đã đăng ký với DB local; không mount candidate hoặc source working tree.
+
+`backend/.local/config/` gom cấu hình private theo `control`, `agents`, `repository`, `worker`, `quotation`; không gộp credential các realm. Runtime store giữ đường dẫn đã ghim ngoài config; báo cáo kiểm kỹ thuật/profile lịch sử thuộc `.local/reports/`, log/trạng thái launcher thuộc `.local/launcher/`. Không đặt source helper dùng một lần hoặc schema protocol sinh tự động lẫn với cấu hình active. [Danh mục và vòng đời dữ liệu local](../general/setup.md#dữ-liệu-local) ghi cây hiện tại và cách mở stack sau chuyển config. Launcher/Compose/host adapter dùng đường dẫn mới; không đổi mount source/artifact/receipt của app đã duyệt.
 
 ## Frontend
 

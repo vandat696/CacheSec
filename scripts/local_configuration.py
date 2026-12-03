@@ -54,17 +54,18 @@ def prepare():
     from app.change_workflow.test_profiles import load_test_profile
 
     local = ROOT / "backend/.local"
-    load_test_profile(local / "test-profile.json")
+    load_test_profile(local / "config/worker/test-profile.json")
     values = quotation_environment(
         dotenv_values(ROOT / "backend/.env"), dotenv_values(ROOT / "infra/.env")
     )
     # Docker Compose format:raw preserves $, # and quotes; no human/control credential is copied.
-    target = local / "quotation-runtime.env"
+    target = local / "config/quotation/runtime.env"
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
         "".join(f"{name}={value}\n" for name, value in values.items()), encoding="utf-8"
     )
     # The web adapter gets only the existing quotation operator credential, never its DSN.
-    (local / "quotation-access.json").write_text(
+    (local / "config/quotation/access.json").write_text(
         json.dumps({"operator_token": values["QUOTATION_FIXTURE_OPERATOR_TOKEN"]}) + "\n",
         encoding="utf-8",
     )
@@ -73,7 +74,9 @@ def prepare():
 def worker_state():
     from app.execution.worker_lock import WorkerLock
 
-    config = json.loads((ROOT / "backend/.local/test-worker.json").read_text(encoding="utf-8"))
+    config = json.loads(
+        (ROOT / "backend/.local/config/worker/worker.json").read_text(encoding="utf-8")
+    )
     root = Path(config["workspace_root"])
     if not root.is_absolute():
         raise ValueError("Worker root must be absolute.")
@@ -115,7 +118,7 @@ def probe_comparisons(opener, token):
 def probe_control():
     from app.change_workflow.test_profiles import load_test_profile
 
-    control = dotenv_values(ROOT / "backend/.local/control-access.env")
+    control = dotenv_values(ROOT / "backend/.local/config/control/access.env")
     token = control["CONTROL_REPOSITORY_READ_TOKEN"]
     request = urllib.request.Request(
         "http://127.0.0.1:8000/api/v1/changes/config", headers={"Authorization": "Bearer " + token}
@@ -123,7 +126,7 @@ def probe_control():
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(request, timeout=5) as response:
         data = json.load(response)
-    profile = load_test_profile(ROOT / "backend/.local/test-profile.json")
+    profile = load_test_profile(ROOT / "backend/.local/config/worker/test-profile.json")
     if (
         data["meta"]["contract_version"] != "v0.2"
         or data["data"]["profile_digest"] != profile.digest
@@ -153,11 +156,11 @@ class LocalRuntimeStateError(ValueError):
 
 def runtime_state():
     local = ROOT / "backend/.local"
-    worker = json.loads((local / "test-worker.json").read_text(encoding="utf-8"))
+    worker = json.loads((local / "config/worker/worker.json").read_text(encoding="utf-8"))
     if not worker.get("runtime"):
         print("baseline")
         return
-    token = dotenv_values(local / "control-access.env")["CONTROL_REPOSITORY_READ_TOKEN"]
+    token = dotenv_values(local / "config/control/access.env")["CONTROL_REPOSITORY_READ_TOKEN"]
     request = urllib.request.Request(
         "http://127.0.0.1:8000/api/v1/changes/workspace/config",
         headers={"Authorization": "Bearer " + token},

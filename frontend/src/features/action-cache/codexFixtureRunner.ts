@@ -28,7 +28,7 @@ export async function runCodexFixture(root: string, key: string): Promise<string
       : join(root, "backend", ".venv", "bin", "python");
     // No client-supplied command, prompt, paths, credentials or provider options.
     return await new Promise<string>((resolve, reject) => {
-      execFile(python, ["-m", "cachesec.codex_demo", "--live", "--json-report"], {
+      execFile(python, [join(root, "scripts", "observe_codex.py"), "--live", "--json-report"], {
         cwd: root, windowsHide: true, encoding: "utf8", timeout: 155000, maxBuffer: 1024 * 1024,
       }, (_error, stdout) => {
         try {

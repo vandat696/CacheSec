@@ -11,6 +11,7 @@ from urllib.error import HTTPError
 from scripts.local_configuration import (
     LocalComparisonStateError,
     LocalRuntimeStateError,
+    prepare,
     probe_comparisons,
     quotation_environment,
     runtime_state,
@@ -62,10 +63,40 @@ class LocalConfigurationTests(unittest.TestCase):
                 "QUOTATION_FIXTURE_OPERATOR_TOKEN",
             },
         )
+
         self.assertEqual(
             values["QUOTATION_FIXTURE_READER_TOKEN"], self.app["QUOTATION_FIXTURE_READER_TOKEN"]
         )
         self.assertIn("127.0.0.1", self.app["QUOTATION_DATABASE_URL"])
+
+    def test_prepare_keeps_realm_credentials_separate_in_the_grouped_layout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            local = root / "backend/.local"
+            agents = local / "config/agents"
+            agents.mkdir(parents=True)
+            key = agents / "gemini.env"
+            key.write_text("GEMINI_API_KEY=test-key-unchanged", encoding="utf-8")
+            with (
+                patch("scripts.local_configuration.ROOT", root),
+                patch(
+                    "scripts.local_configuration.dotenv_values",
+                    side_effect=[self.app, self.database],
+                ),
+                patch("app.change_workflow.test_profiles.load_test_profile") as profile,
+            ):
+                prepare()
+            profile.assert_called_once_with(local / "config/worker/test-profile.json")
+            quotation = local / "config/quotation"
+            access = json.loads((quotation / "access.json").read_text(encoding="utf-8"))
+            self.assertEqual(
+                access, {"operator_token": self.app["QUOTATION_FIXTURE_OPERATOR_TOKEN"]}
+            )
+            environment = (quotation / "runtime.env").read_text(encoding="utf-8")
+            self.assertNotIn(self.app["CONTROL_TEST_WORKER_TOKEN"], environment)
+            self.assertNotIn("CONTROL_", environment)
+            self.assertEqual(key.read_text(encoding="utf-8"), "GEMINI_API_KEY=test-key-unchanged")
+            self.assertEqual({p.name for p in local.iterdir()}, {"config"})
 
     def test_unrelated_hosts_credentials_databases_and_ports_fail_without_echoing_secrets(self):
         for url in (
@@ -98,9 +129,14 @@ class LocalConfigurationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             local = root / "backend/.local"
-            local.mkdir(parents=True)
-            (local / "test-worker.json").write_text(json.dumps({"runtime": {"port": 8001}}))
-            (local / "control-access.env").write_text("CONTROL_REPOSITORY_READ_TOKEN=" + "t" * 40)
+            (local / "config/worker").mkdir(parents=True)
+            (local / "config/control").mkdir(parents=True)
+            (local / "config/worker/worker.json").write_text(
+                json.dumps({"runtime": {"port": 8001}})
+            )
+            (local / "config/control/access.env").write_text(
+                "CONTROL_REPOSITORY_READ_TOKEN=" + "t" * 40
+            )
             for configured, pending in [(False, None), (True, "pending-operation")]:
                 with (
                     patch("scripts.local_configuration.ROOT", root),
@@ -127,9 +163,14 @@ class LocalConfigurationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             local = root / "backend/.local"
-            local.mkdir(parents=True)
-            (local / "test-worker.json").write_text(json.dumps({"runtime": {"port": 8001}}))
-            (local / "control-access.env").write_text("CONTROL_REPOSITORY_READ_TOKEN=" + "t" * 40)
+            (local / "config/worker").mkdir(parents=True)
+            (local / "config/control").mkdir(parents=True)
+            (local / "config/worker/worker.json").write_text(
+                json.dumps({"runtime": {"port": 8001}})
+            )
+            (local / "config/control/access.env").write_text(
+                "CONTROL_REPOSITORY_READ_TOKEN=" + "t" * 40
+            )
             artifact = "sha256:" + "a" * 64
             for observed in (artifact, "sha256:" + "b" * 64):
                 with (
@@ -170,9 +211,14 @@ class LocalConfigurationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             local = root / "backend/.local"
-            local.mkdir(parents=True)
-            (local / "test-worker.json").write_text(json.dumps({"runtime": {"port": 8001}}))
-            (local / "control-access.env").write_text("CONTROL_REPOSITORY_READ_TOKEN=" + "t" * 40)
+            (local / "config/worker").mkdir(parents=True)
+            (local / "config/control").mkdir(parents=True)
+            (local / "config/worker/worker.json").write_text(
+                json.dumps({"runtime": {"port": 8001}})
+            )
+            (local / "config/control/access.env").write_text(
+                "CONTROL_REPOSITORY_READ_TOKEN=" + "t" * 40
+            )
             artifact = "sha256:" + "a" * 64
 
             def observed(command, **kwargs):
@@ -210,9 +256,14 @@ class LocalConfigurationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             local = root / "backend/.local"
-            local.mkdir(parents=True)
-            (local / "test-worker.json").write_text(json.dumps({"runtime": {"port": 8001}}))
-            (local / "control-access.env").write_text("CONTROL_REPOSITORY_READ_TOKEN=" + "t" * 40)
+            (local / "config/worker").mkdir(parents=True)
+            (local / "config/control").mkdir(parents=True)
+            (local / "config/worker/worker.json").write_text(
+                json.dumps({"runtime": {"port": 8001}})
+            )
+            (local / "config/control/access.env").write_text(
+                "CONTROL_REPOSITORY_READ_TOKEN=" + "t" * 40
+            )
             for names, reason in (
                 (b"", "REGISTERED_RUNTIME_NOT_RUNNING"),
                 (b"dev-app\nother-app\n", "REGISTERED_RUNTIME_AMBIGUOUS"),

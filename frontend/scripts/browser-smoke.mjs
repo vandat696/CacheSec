@@ -51,7 +51,7 @@ const codexAgent = process.argv.includes("--codex-agent") || codexShadow;
 const repositoryOnly = process.argv.includes("--repository-only") || repositoryDev || localWorkspace || agentOnly || agentLive || agentRuns || agentRunLive || workbenchOnly || workspaceFiles || proposalReview || comparisons || comparisonLayout || workspaceData || comparisonDeployment || appPages || codexTrace || codexAgent;
 if (repositoryDev) {
   // This private file contains only the dedicated read credential, never the backend DSN.
-  process.loadEnvFile(join(frontend, "../backend/.local/control-access.env"));
+  process.loadEnvFile(join(frontend, "../backend/.local/config/control/access.env"));
 }
 const output = join(frontend, "test-results", "browser");
 const baseUrl = process.env.APP_URL ?? "http://127.0.0.1:3100";

@@ -24,7 +24,7 @@ export function RepositoryConnection({ busy, onConnect }: {
       onChange={(event) => setToken(event.target.value)} />
     <Button type="submit" loading={busy} loadingLabel="Đang mở mã nguồn…" disabled={!token.trim()}>Mở Workspace</Button>
     <details className="repository-token-help"><summary>Lấy token ở đâu?</summary>
-      <p>Mở <code>backend/.local/control-access.env</code>, chép giá trị của <code>CONTROL_REPOSITORY_READ_TOKEN</code>, bỏ dấu nháy nếu có.</p>
+      <p>Mở <code>backend/.local/config/control/access.env</code>, chép giá trị của <code>CONTROL_REPOSITORY_READ_TOKEN</code>, bỏ dấu nháy nếu có.</p>
     </details>
     </form></details>
   </div>;

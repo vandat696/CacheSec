@@ -26,11 +26,11 @@ Kiểm chứng không gọi provider: `APP_URL=http://127.0.0.1:3000` và `node 
 
 Review một proposal thật đã có evidence: đặt `CACHESEC_REVIEW_PROPOSAL_ID` và `CACHESEC_REVIEW_ARTIFACT` đúng UUID/digest cần xem, rồi chạy `node scripts/browser-smoke.mjs --proposal-review` từ frontend với APP_URL ở cổng 3000. Mặc định chỉ đọc, đối chiếu diff/evidence, mở rồi Hủy hộp human gate; không gọi model, approve hoặc activate. Thêm `--save-source` là thao tác ghi tường minh: Ctrl+S đưa candidate vào project rồi chạy test mới, giữ code đã lưu. Helper đối chiếu hai file read-only và target trước/sau, lưu ảnh cùng `test-results/browser/proposal-review.json` private/ignored. Không dùng chế độ ghi nếu muốn giữ source hiện tại.
 
-Sau activation đã được human phê duyệt, có thể kiểm lại UI với `--proposal-review --deployed-rule` và `CACHESEC_DEPLOYED_RULE_REPORT=workspace-rule-live-validation-20261116.json`. File private này ghi ba báo giá giả đã có (thiếu ngày/ngày hợp lệ/ISO tuần), proposal/artifact và target version. Helper chỉ đọc báo giá, bấm validation, đối chiếu response/flags/UI/active artifact và chụp desktop/mobile; không tạo báo giá, gửi model hoặc approve/deploy thêm. Hai báo giá giả bổ sung cho lượt kiểm kỹ thuật được giữ lại để demo; không phải fixture nghiên cứu.
+Sau activation đã được human phê duyệt, có thể kiểm lại UI với `--proposal-review --deployed-rule` và `CACHESEC_DEPLOYED_RULE_REPORT=workspace-rule-live-validation-20261116.json`. File private trong `backend/.local/reports/` này ghi ba báo giá giả đã có (thiếu ngày/ngày hợp lệ/ISO tuần), proposal/artifact và target version. Helper chỉ đọc báo giá, bấm validation, đối chiếu response/flags/UI/active artifact và chụp desktop/mobile; không tạo báo giá, gửi model hoặc approve/deploy thêm. Hai báo giá giả bổ sung cho lượt kiểm kỹ thuật được giữ lại để demo; không phải fixture nghiên cứu.
 
 `backend/tests/execution/manual_workspace_runtime.py PROFILE_JSON PRIVATE_ROOT` kiểm toàn luồng source/HTTP/PostgreSQL/Docker/gate trên project/cổng 18000–18001 riêng; cần PostgreSQL test tên cachesec-workspace-check-db trên network cachesec-workspace-check với credential giả được ghi rõ trong helper. Nó không gọi model và không dùng DB dev. Resource cleanup đối chiếu label/operation; lưu result.json private, không commit. Helper là kiểm chứng phát triển, không phải runner nghiên cứu.
 
-Nếu muốn khởi tạo một task rule ngày qua provider thật ngoài UI: đọc prompt trong `scripts/run_workspace_task.py`, rồi chạy `backend/.venv/Scripts/python.exe -X utf8 scripts/run_workspace_task.py --send-to-provider --output backend/.local/new-task-result.json`. Lệnh gửi ba source file/prompt/feedback tới provider đã cấu hình, tạo revision/test, không ghi working tree hoặc approve/deploy. Key vẫn private; source egress cần được người khởi tạo cho phép. File output mới lưu refs/checks/usage, không token/prompt/source. Lượt thật không phải benchmark.
+Nếu muốn khởi tạo một task rule ngày qua provider thật ngoài UI: đọc prompt trong `scripts/run_workspace_task.py`, rồi chạy `backend/.venv/Scripts/python.exe -X utf8 scripts/run_workspace_task.py --send-to-provider --output backend/.local/reports/new-task-result.json`. Lệnh gửi ba source file/prompt/feedback tới provider đã cấu hình, tạo revision/test, không ghi working tree hoặc approve/deploy. Key vẫn private; source egress cần được người khởi tạo cho phép. File output mới lưu refs/checks/usage, không token/prompt/source; script tạo thư mục cha nếu chưa có. Lượt thật không phải benchmark.
 
 ## Phạm vi hướng dẫn
 
@@ -46,13 +46,13 @@ Lệnh khởi động database, control API 8000, API báo giá 8001, test worke
 
 Có thể dùng lệnh npm quen thuộc, từ thư mục `frontend`: `npm run local` bật stack và mở Workspace; `npm run local -- -Studio` mở thêm Studio. Khi dịch vụ đã chạy, `npm run workspace` chỉ mở phiên/project, không bật lại stack.
 
-Workspace và Báo giá tự kết nối bằng cùng phiên local tối đa 8 giờ, không cần dán token hoặc nhập lại ID khi đổi trang. Hai màn giữ bản sửa, chat và form trong bộ nhớ; URL giữ ID proposal/báo giá để reload mở lại dữ liệu đã lưu qua backend. Reload không khôi phục draft chưa lưu. Launcher đọc credential dev hiện có trong `backend/.local/control-access.env` ở server, phát liên kết dùng một lần hết hạn sau 60 giây qua URL fragment; giao diện xóa fragment trước request, đổi sang cookie HttpOnly và tự mở source. Reload/quay lại Workspace dùng phiên còn hạn. Ngắt kết nối hủy phiên; hết hạn hoặc liên kết đã dùng thì chạy lại `npm run workspace`. Liên kết mở project là capability tạm, không chia sẻ; token dài hạn không đi vào URL/argv/browser. Node 24.21.0 là môi trường đã kiểm chứng cho helper phiên local.
+Workspace và Báo giá tự kết nối bằng cùng phiên local tối đa 8 giờ, không cần dán token hoặc nhập lại ID khi đổi trang. Hai màn giữ bản sửa, chat và form trong bộ nhớ; URL giữ ID proposal/báo giá để reload mở lại dữ liệu đã lưu qua backend. Reload không khôi phục draft chưa lưu. Launcher đọc credential dev hiện có trong `backend/.local/config/control/access.env` ở server, phát liên kết dùng một lần hết hạn sau 60 giây qua URL fragment; giao diện xóa fragment trước request, đổi sang cookie HttpOnly và tự mở source. Reload/quay lại Workspace dùng phiên còn hạn. Ngắt kết nối hủy phiên; hết hạn hoặc liên kết đã dùng thì chạy lại `npm run workspace`. Liên kết mở project là capability tạm, không chia sẻ; token dài hạn không đi vào URL/argv/browser. Node 24.21.0 là môi trường đã kiểm chứng cho helper phiên local.
 
-Chỉ hỗ trợ origin `http://127.0.0.1:3000` cho phiên local, không dùng địa chỉ LAN/localhost/cổng khác hoặc expose frontend ra mạng. Server Next cần quyền đọc `.local` private hiện có; không mount thư mục này vào candidate/Agent. [Ranh giới phiên local](../system/authorization.md#phiên-workspace-local) sở hữu chi tiết kiểm quyền, CSRF và giới hạn. Kết nối Bearer thủ công vẫn nằm trong mục thu gọn cho adapter/test. Màn Báo giá vẫn dùng realm riêng: helper launcher lấy đúng fixture operator hiện có từ `backend/.env` vào `backend/.local/quotation-access.json` chỉ đọc ở Next server, không mang DSN vào frontend. Capability mới gắn digest của cả hai credential; phiên cũ chỉ có control phải mở lại bằng `npm run workspace` một lần để kết nối cả hai màn. Ngắt kết nối local ở một màn đóng phiên chung. Worker có credential riêng; không thêm grants hoặc quyền duyệt/triển khai.
+Chỉ hỗ trợ origin `http://127.0.0.1:3000` cho phiên local, không dùng địa chỉ LAN/localhost/cổng khác hoặc expose frontend ra mạng. Server Next cần quyền đọc `.local` private hiện có; không mount thư mục này vào candidate/Agent. [Ranh giới phiên local](../system/authorization.md#phiên-workspace-local) sở hữu chi tiết kiểm quyền, CSRF và giới hạn. Kết nối Bearer thủ công vẫn nằm trong mục thu gọn cho adapter/test. Màn Báo giá vẫn dùng realm riêng: helper launcher lấy đúng fixture operator hiện có từ `backend/.env` vào `backend/.local/config/quotation/access.json` chỉ đọc ở Next server, không mang DSN vào frontend. Capability mới gắn digest của cả hai credential; phiên cũ chỉ có control phải mở lại bằng `npm run workspace` một lần để kết nối cả hai màn. Ngắt kết nối local ở một màn đóng phiên chung. Worker có credential riêng; không thêm grants hoặc quyền duyệt/triển khai.
 
 Các process mới chạy nền, log tại `backend/.local/launcher`; đóng terminal không dừng chúng. Các container giữ nguyên volume DB. Launcher cần private config T12, venv/dependencies và image đã đăng ký; không tự cài dependencies, tạo secret, migrate, cấp quyền hoặc rebuild runtime app. Khi target chưa deploy, API báo giá dùng image nền đã ghim. Khi target đã deploy, launcher xác minh và khôi phục đúng app/gateway của activation đã hoàn tất, gồm kết nối `bridge` đã đăng ký nếu bị mất. Nếu baseline ghim image đang chạy và chiếm cổng 8001, launcher chỉ dừng đúng baseline đã đối chiếu image/labels/mounts/cổng; không xóa container hoặc dữ liệu. Container demo có artifact khác không làm dev bị nhận nhầm. Không mount source working tree/candidate; profile phải khớp control và launcher từ chối đổi image của app baseline đã tồn tại. Env riêng chỉ sao chép DSN và hai token báo giá, đổi host/port từ loopback sang service DB sau khi đối chiếu `infra/.env`; file gốc giữ nguyên.
 
-Thông báo cũ `Runtime state needs reconciliation` khi app đã duyệt đang dừng được thay bằng recovery có kiểm chứng. `scripts/local_runtime_startup.py` dùng DSN host trong `backend/.env`, scope/source binding `backend/.local/repository.json`, blob store và worker config hiện có. Nó xác thực principal/quyền hiện tại, giữ authority lock chung với approve/activate/permit suốt đối soát và restart; kiểm activation succeeded, target version/hash/config, approval consumed đúng activation, revision/evidence/source bất biến, receipt, image, environment và app/ingress. Working tree hoặc draft mới không được đưa vào runtime. Không tạo approval/permit/activation mới hoặc sửa target; approval hết hạn chỉ là bằng chứng lịch sử của deployment đã hoàn tất.
+Thông báo cũ `Runtime state needs reconciliation` khi app đã duyệt đang dừng được thay bằng recovery có kiểm chứng. `scripts/local_runtime_startup.py` dùng DSN host trong `backend/.env`, scope/source binding `backend/.local/config/repository/host.json`, blob store và worker config hiện có. Nó xác thực principal/quyền hiện tại, giữ authority lock chung với approve/activate/permit suốt đối soát và restart; kiểm activation succeeded, target version/hash/config, approval consumed đúng activation, revision/evidence/source bất biến, receipt, image, environment và app/ingress. Working tree hoặc draft mới không được đưa vào runtime. Không tạo approval/permit/activation mới hoặc sửa target; approval hết hạn chỉ là bằng chứng lịch sử của deployment đã hoàn tất.
 
 Nếu dừng ở `Runtime recovery blocked`, xem mã trước đó: pending/unknown, sai quyền/profile/config/artifact/evidence/receipt, container bị xóa hoặc sai cấu hình vẫn cần owner xử lý. `REGISTERED_RUNTIME_MISSING` không tự tạo lại container; `REGISTERED_RUNTIME_AMBIGUOUS` không tự chọn một bản; `RUNTIME_PORT_CONFLICT` không dừng dịch vụ không liên quan. Không reset target, chạy baseline thay thế hoặc tái dùng approval để deploy mới. Lỗi host/DB khác chỉ in loại lỗi, không in DSN/token. Python venv cần kết nối được PostgreSQL host; DLL/driver bị chặn phải sửa môi trường, không bỏ kiểm chứng. Chưa có reconciliation tổng quát cho activation chưa hoàn tất.
 
@@ -62,11 +62,51 @@ Nếu gặp `COMPARISON_API_MISSING` hoặc `COMPARISON_HISTORY_UNAVAILABLE`, ki
 
 Frontend dùng production build hiện có, build lần đầu nếu chưa có `.next/BUILD_ID`. Khi sửa UI cần build/restart frontend theo mục 3; chạy launcher lại không tự thay tiến trình đang hoạt động. Worker lock xác định root đang được sử dụng, chưa phải health/heartbeat của worker. Các HTTP probe chỉ đọc cấu hình workflow/dữ liệu báo giá, không tạo record hoặc chạy thí nghiệm. Máy chưa provisioning cần thực hiện các mục setup, không dùng launcher như installer.
 
+### Dữ liệu local
+
+`backend/.local/` là dữ liệu private của máy dev, bị Git bỏ qua; không phải source hoặc dataset nghiên cứu. Cấu hình được gom theo thành phần sử dụng; dữ liệu runtime giữ riêng:
+
+```text
+backend/.local/
+  config/
+    control/       runtime.env, access.env, access.json
+    agents/        gemini.env, openai.env
+    repository/    host.json, docker.json
+    worker/        worker.json, credential.key, test-profile.json
+    quotation/     runtime.env, workspace.env, access.json, bootstrap-image.txt
+  control-store/
+  test-workspaces/
+  comparison-demo-20261118/
+  codex-agent/
+  action-cache/
+  workspace-sessions/
+  launcher/
+  reports/
+```
+
+| Nhóm | Nội dung và vòng đời |
+| --- | --- |
+| `config/agents/` | Key Gemini/OpenAI; chỉ điền provider cần dùng, không đưa vào Git hoặc gửi Agent |
+| `config/control/` | Env chạy Control, token truy cập và metadata principal/scope; giữ tách token human với worker/app |
+| `config/repository/` | Binding source trên host và trong Docker; cùng scope/profile, root khác nhau |
+| `config/worker/` | Worker config/credential và test profile; `workspace_root` trỏ kho runtime bên ngoài config |
+| `config/quotation/` | Env runtime báo giá, credential cho proxy local và image bootstrap đã ghim |
+| `control-store/`, `test-workspaces/` | Artifact, snapshot, receipt và working directory; có source đang được container đã duyệt mount, không xóa hoặc chuyển chỉ vì container đã dừng |
+| `comparison-demo-20261118/` | Môi trường demo riêng đã có binding/container; giữ đường dẫn hiện tại |
+| `codex-agent/`, `action-cache/` | Trace Agent và kinh nghiệm shadow; là dữ liệu quan sát, không tự coi là benchmark. `codex-agent/host-*` là login/profile tạm, chỉ dọn khi chắc process sở hữu đã kết thúc |
+| `workspace-sessions/` | Capability mở Workspace và phiên local; giữ phiên còn hạn và claim chống dùng lại. Hết hạn không có nghĩa mọi file sẽ được tự dọn |
+| `launcher/` | Log, lock và trạng thái khởi chạy gần nhất |
+| `reports/` | Báo cáo kiểm kỹ thuật, profile/fixture lịch sử; không là cấu hình active hoặc database thứ hai |
+
+Báo cáo kiểm thủ công mới đặt dưới `reports/`; `CACHESEC_DEPLOYED_RULE_REPORT` vẫn nhận tên file JSON đơn và helper đọc trong thư mục này. Fixture/runtime checks lưu trong `reports/` chỉ giữ bằng chứng lịch sử, không chạy lại trực tiếp vì đường dẫn private cũ không được migrate. Schema protocol sinh tự động, script thăm dò dùng một lần và cache pytest của những lần kiểm cũ đã được dọn. Không dọn kho artifact, receipt hoặc snapshot theo tuổi khi chưa đối chiếu authority/container và retention. Việc dọn ngày 2026-12-03 là thao tác một lần, chưa có job tự xóa lịch sử Agent hoặc dữ liệu runtime.
+
+Sau khi chuyển config trên máy hiện tại, mở stack bằng `npm --prefix frontend run local` để Compose nạp host mount mới cho Control; không Start trực tiếp container Control cũ có mount trỏ đường dẫn trước khi chuyển. Các đường dẫn bên trong container vẫn giữ nguyên. App/gateway đã được duyệt giữ nguyên snapshot mounts, receipt và runtime digest; không cần provisioning, approval mới hoặc reset DB chỉ để chuyển config. Frontend production cần build lại để đọc đường dẫn mới; đợt chuyển đã chạy build, chưa khởi động stack.
+
 <a id="agent-gpt-61-sol"></a>
 
 ### Agent Gemini
 
-Từ `frontend`, chạy `npm run local` rồi mở Workspace. Agent nằm cạnh editor; mô phỏng nằm ở `/ui/workspace-preview`. Provider mặc định là Gemini `gemini-3.5-flash-lite`. Tạo key trong [Google AI Studio](https://aistudio.google.com/apikey), điền `GEMINI_API_KEY=...` vào `backend/.local/agent-config/gemini.env` rồi lưu. Launcher chỉ tạo file trống nếu chưa có, không ghi đè key đã lưu. Mở **ⓘ Thông tin Agent** → **Tải lại cấu hình**. Không dán key vào chat hoặc đặt trong `NEXT_PUBLIC_*`; key đã lộ cần thu hồi và thay mới. Trạng thái Đã cấu hình chỉ chứng minh file có key đúng định dạng, chưa chứng minh quyền/quota hoặc provider trả lời thành công.
+Từ `frontend`, chạy `npm run local` rồi mở Workspace. Agent nằm cạnh editor; mô phỏng nằm ở `/ui/workspace-preview`. Provider mặc định là Gemini `gemini-3.5-flash-lite`. Tạo key trong [Google AI Studio](https://aistudio.google.com/apikey), điền `GEMINI_API_KEY=...` vào `backend/.local/config/agents/gemini.env` rồi lưu. Launcher chỉ tạo file trống nếu chưa có, không ghi đè key đã lưu. Mở **ⓘ Thông tin Agent** → **Tải lại cấu hình**. Không dán key vào chat hoặc đặt trong `NEXT_PUBLIC_*`; key đã lộ cần thu hồi và thay mới. Trạng thái Đã cấu hình chỉ chứng minh file có key đúng định dạng, chưa chứng minh quyền/quota hoặc provider trả lời thành công.
 
 `infra/agent.compose.yaml` đặt `CONTROL_AGENT_PROVIDER=gemini`, `CONTROL_AGENT_CONFIG=/run/agent/gemini.env` và mount thư mục cấu hình read-only chỉ vào control. Adapter đọc lại file mỗi lần dùng, không cần restart khi thay key. Thay provider/code cần build lại control image rồi chạy lại Compose/launcher; frontend thay code cần build/restart như mục 3. Chạy native đặt `CONTROL_AGENT_CONFIG` tới file private tuyệt đối. Adapter OpenAI giữ riêng: chọn tường minh `CONTROL_AGENT_PROVIDER=openai` và đường dẫn tới `openai.env` có `OPENAI_API_KEY`; không tự fallback hoặc lấy key của provider khác. Không đổi file OpenAI hiện có khi chuyển sang Gemini.
 
@@ -201,15 +241,15 @@ Kiểm tra `.\.venv\Scripts\python.exe -m pytest tests/artifacts tests/identity 
 
 Sau migration control 001–003, chuẩn bị binding JSON trên host tin cậy. [quotation-source.example.json](../../backend/config/quotation-source.example.json) đề xuất ba file business của app báo giá để đọc: models, service và validation. Profile không phát hiện secrets trong nội dung và chưa đủ dependency/runtime/test để tạo artifact. Không mở toàn backend hoặc cấp quyền sửa. UUID trong ví dụ chỉ minh họa, không phải registry đã cấp quyền.
 
-Từ backend, sao chép ví dụ vào backend/.local/repository.json được Git bỏ qua; đặt root tuyệt đối của checkout và UUID scope riêng. Review danh sách file trước áp dụng. Cấu hình DATABASE_URL và CONTROL_ARTIFACT_ROOT như mục 2c; thêm CONTROL_REPOSITORY_CONFIG là đường dẫn tuyệt đối đến JSON. Không đưa token hoặc quyền vào JSON này.
+Từ backend, sao chép ví dụ vào backend/.local/config/repository/host.json được Git bỏ qua; đặt root tuyệt đối của checkout và UUID scope riêng. Review danh sách file trước áp dụng. Cấu hình DATABASE_URL và CONTROL_ARTIFACT_ROOT như mục 2c; thêm CONTROL_REPOSITORY_CONFIG là đường dẫn tuyệt đối đến JSON. Không đưa token hoặc quyền vào JSON này.
 
 ```powershell
-New-Item -ItemType Directory -Path .local -Force | Out-Null
-Copy-Item config/quotation-source.example.json .local/repository.json
+New-Item -ItemType Directory -Path .local/config/repository -Force | Out-Null
+Copy-Item config/quotation-source.example.json .local/config/repository/host.json
 # Sửa root/UUIDs trong file local; kiểm tra không đọc source hoặc đổi DB.
-.\.venv\Scripts\python.exe -m app.control.configure_repository --config "$((Get-Location).Path)/.local/repository.json"
+.\.venv\Scripts\python.exe -m app.control.configure_repository --config "$((Get-Location).Path)/.local/config/repository/host.json"
 # Chỉ áp dụng sau review: thay UUID principal dưới đây bằng UUID riêng.
-.\.venv\Scripts\python.exe -m app.control.configure_repository --config "$((Get-Location).Path)/.local/repository.json" --apply --principal-id 33333333-3333-4333-8333-333333333333 --credential-version 1 --expected-epoch 0
+.\.venv\Scripts\python.exe -m app.control.configure_repository --config "$((Get-Location).Path)/.local/config/repository/host.json" --apply --principal-id 33333333-3333-4333-8333-333333333333 --credential-version 1 --expected-epoch 0
 ```
 
 CLI hỏi token qua getpass, không echo/in token hoặc nhận token trong argv; dùng secret ngẫu nhiên độc lập với app báo giá, giữ bằng công cụ lưu secret local. Cấp duy nhất repository.read. expected_epoch = 0 chỉ cho repo mới; repo đã có cần epoch hiện tại, CLI không tự ghi đè cấu hình cũ. Command **thay tập grants của principal được chỉ định thành read-only**, nên dùng principal riêng; không bảo toàn các grants khác của Reviewer. Đăng ký repo/principal/profile cùng transaction, lỗi rollback; rotation phải tăng credential version. Không có admin HTTP hoặc tự sync khi API startup. Không dùng token ví dụ/test làm token dev.
@@ -230,9 +270,9 @@ Môi trường dev ngày 2026-11-11 đã cấu hình API control tại http://12
 
 Control chạy UID/GID 10001, root filesystem read-only, drop ALL capabilities, no-new-privileges, tmpfs riêng; chỉ publish loopback 8000. Chỉ ba file business được mount read-only vào /source theo profile; không mount cả checkout, thư mục home hoặc Docker socket. Runtime vẫn là control tin cậy, dùng bridge network hiện có và DSN dev owner; **chưa có chặn egress, runtime DB role isolation hoặc sandbox cho code do Agent sửa**. Các cờ container không chứng minh safety property/gate.
 
-Cấu hình đã chuẩn bị tại backend/.local, bị Git bỏ qua; ACL thư mục chỉ tài khoản hiện tại và SYSTEM. repository.json là binding host; repository.docker.json giữ cùng scope/identity/paths/caps nhưng root = /source. Root không thuộc profile digest, nên hai binding có cùng profile digest; tính đúng của root mapping vẫn do host tin cậy chịu trách nhiệm. control-runtime.env chỉ chứa DATABASE_URL trỏ container DB, CORS_ORIGINS và hai đường dẫn control; API đọc qua mount riêng, không mount backend/.env đầy đủ. control-access.env chứa duy nhất CONTROL_REPOSITORY_READ_TOKEN cho người dùng, không mount vào API hoặc đưa vào image/frontend bundle. control-access.json giữ principal/scope/version/epoch, không chứa token.
+Cấu hình tại backend/.local/config bị Git bỏ qua; ACL thư mục chỉ tài khoản hiện tại và SYSTEM. `repository/host.json` là binding host; `repository/docker.json` giữ cùng scope/identity/paths/caps nhưng root = /source. Root không thuộc profile digest, nên hai binding có cùng profile digest; tính đúng của root mapping vẫn do host tin cậy chịu trách nhiệm. `control/runtime.env` giữ cấu hình API/container; API đọc qua mount riêng, không mount backend/.env đầy đủ. `control/access.env` chứa CONTROL_REPOSITORY_READ_TOKEN cho người dùng, không mount vào API hoặc đưa vào image/frontend bundle. `control/access.json` giữ principal/scope/version/epoch, không chứa token.
 
-Đã đăng ký một principal mới chỉ có repository.read và active profile ba file, không có Reviewer/deploy. Khi nhập Workspace, mở control-access.env bằng editor local và sao chép giá trị token, không bao gồm dấu nháy của dotenv. Không in token bằng lệnh terminal hoặc đưa vào NEXT_PUBLIC_*. Kho bytes ở .local/control-store. Những file private này thuộc môi trường máy hiện tại; clone mới phải chuẩn bị cấu hình và áp CLI ở mục 2d, không tự phát sinh grant khi worker khởi động. Nếu cần áp CLI bằng Docker, dùng compose run tương tác với --entrypoint python rồi app.control.configure_repository, --config /run/control/repository.json và expected_epoch hiện tại; không truyền token trong argv.
+Đã đăng ký một principal mới chỉ có repository.read và active profile ba file, không có Reviewer/deploy. Khi nhập Workspace, mở config/control/access.env bằng editor local và sao chép giá trị token, không bao gồm dấu nháy của dotenv. Không in token bằng lệnh terminal hoặc đưa vào NEXT_PUBLIC_*. Kho bytes ở .local/control-store. Những file private này thuộc môi trường máy hiện tại; clone mới phải chuẩn bị cấu hình và áp CLI ở mục 2d, không tự phát sinh grant khi worker khởi động. Nếu cần áp CLI bằng Docker, dùng compose run tương tác với --entrypoint python rồi app.control.configure_repository, --config /run/control/repository.json và expected_epoch hiện tại; không truyền token trong argv.
 
 Từ thư mục gốc, sau khi PostgreSQL hiện có đã chạy:
 
@@ -247,7 +287,7 @@ docker compose -f infra/control.compose.yaml stop control
 
 Nếu port 8000 đang có API khác, kiểm tra và dừng đúng process sở hữu trước; không để hai control worker cấu hình khác nhau tranh port. Compose không tự provision quyền hoặc chạy migration; `/health` chỉ liveness, `/ready` chỉ PostgreSQL. Khởi động lại container không cấp lại quyền bị revoke. Cách publish loopback theo [Docker](https://docs.docker.com/engine/network/port-publishing/).
 
-Đã kiểm chứng bytes/hash/size ba file HTTP khớp host, no-store/CORS/401; revoke đúng principal mới làm describe/get/file trả 403 không data rồi restore bằng epoch CAS trả 200. App/retry checksums và migration histories giữ nguyên. Browser dev smoke khác harness test tạm ở mục 2d: `$env:APP_URL='http://127.0.0.1:3000'` rồi `node scripts/browser-smoke.mjs --repository-dev` từ frontend; lệnh đọc riêng control-access.env, tạo một snapshot thật trong DB dev, không sửa source/quyền. Nó kiểm đúng ba file và ba bố cục 390/820/1440. Không dùng kết quả này làm fixture, acceptance hoặc run nghiên cứu.
+Đã kiểm chứng bytes/hash/size ba file HTTP khớp host, no-store/CORS/401; revoke đúng principal mới làm describe/get/file trả 403 không data rồi restore bằng epoch CAS trả 200. App/retry checksums và migration histories giữ nguyên. Browser dev smoke khác harness test tạm ở mục 2d: `$env:APP_URL='http://127.0.0.1:3000'` rồi `node scripts/browser-smoke.mjs --repository-dev` từ frontend; lệnh đọc riêng config/control/access.env, tạo một snapshot thật trong DB dev, không sửa source/quyền. Nó kiểm đúng ba file và ba bố cục 390/820/1440. Không dùng kết quả này làm fixture, acceptance hoặc run nghiên cứu.
 
 ## 2f. Bản sửa và test Docker T12
 
@@ -259,10 +299,10 @@ Từ root, dùng thêm override khi `CONTROL_TEST_PROFILE_CONFIG` đã cấu hì
 $env:CACHESEC_ROOT = (Get-Location).Path
 docker compose -f infra/control.compose.yaml -f infra/test-workflow.compose.yaml up -d --build --wait control
 $env:PYTHONPATH = "$env:CACHESEC_ROOT/backend"
-.\backend\.venv\Scripts\python.exe -m app.testing.test_worker backend/.local/test-worker.json
+.\backend\.venv\Scripts\python.exe -m app.testing.test_worker backend/.local/config/worker/worker.json
 ```
 
-Worker chạy foreground trong terminal riêng, giữ file lock; không chạy thêm worker cùng root. Python host không import psycopg/OpenSSL, không cần tắt App Control. Cấu hình private `test-worker.json` gồm `api_url` loopback, UUID `worker_id`, `credential_file` và `workspace_root` tuyệt đối. Credential file chỉ chứa secret worker; secret tương ứng nằm ở `CONTROL_TEST_WORKER_TOKEN` trong runtime env control. Không dùng token human cho worker, không đưa secret vào argv, browser hoặc image. `.local` cần ACL private như môi trường dev đã kiểm tra.
+Worker chạy foreground trong terminal riêng, giữ file lock; không chạy thêm worker cùng root. Python host không import psycopg/OpenSSL, không cần tắt App Control. Cấu hình private `config/worker/worker.json` gồm `api_url` loopback, UUID `worker_id`, `credential_file` và `workspace_root` tuyệt đối. Credential file chỉ chứa secret worker; secret tương ứng nằm ở `CONTROL_TEST_WORKER_TOKEN` trong runtime env control. Không dùng token human cho worker, không đưa secret vào argv, browser hoặc image. `.local` cần ACL private như môi trường dev đã kiểm tra.
 
 Chạy `npm run workspace` từ frontend → **sửa mã → Ctrl+S → Chạy test**. Snapshot/file mở sẵn; chỉ sửa bản riêng. Chạy test tự lưu nội dung chưa lưu trước khi tạo job; có thể test source nền chưa đổi. Proposal ID nằm trong Chi tiết để mở lại bản đã lưu sau reconnect/reload; bản nháp chưa lưu không tự khôi phục. Phiên local theo hướng dẫn đầu trang, bản sửa/evidence lưu backend. Khi bước tạo job lỗi, bản đã lưu vẫn hiện và có thể thử lại; kết quả cũ ghi Bản cũ khi revision tăng. Đây là technical smoke, chưa nghiên cứu hoặc triển khai.
 
