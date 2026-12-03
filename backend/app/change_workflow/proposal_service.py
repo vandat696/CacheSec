@@ -21,7 +21,7 @@ from app.identity.control_authority import (
     ControlCapability,
     ControlResourceUnavailable,
 )
-from app.repositories.snapshot_models import CapturedSourceFile, SnapshotIntegrityError
+from app.projects.snapshot_models import CapturedSourceFile, SnapshotIntegrityError
 
 
 def now() -> str:

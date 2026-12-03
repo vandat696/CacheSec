@@ -6,7 +6,7 @@
 
 `cachesec/tool_prediction.py` sở hữu baseline dự đoán chuyển tiếp tool độc lập host; `cachesec/codex_demo/workspace_trace.py` là adapter/CLI phân tích offline trace Workspace, test ở `cachesec/tests/test_tool_prediction.py`. [Contract và giới hạn](tool-prediction-shadow.md). Không phụ thuộc backend nghiệp vụ, không dùng làm executor hoặc authorization.
 
-`cachesec/live_tool_shadow.py` quan sát và học trong phiên qua callback sự kiện; `app/codex_agent/host.py` lắp ghép vào vòng đời Codex. `CodexShadowSummary.tsx` và timeline hiển thị kết quả; smoke opt-in `--codex-shadow` ở `frontend/scripts/codex-shadow-browser-check.mjs`. Test state/hủy/parallel nằm ở `cachesec/tests/test_live_tool_shadow.py`; test backend kiểm shadow không đổi lời gọi tool hoặc nội dung gửi model.
+`cachesec/live_tool_shadow.py` quan sát và học trong phiên qua callback sự kiện; `app/agents/codex/host.py` lắp ghép vào vòng đời Codex. `CodexShadowSummary.tsx` và timeline hiển thị kết quả; smoke opt-in `--codex-shadow` ở `frontend/scripts/codex-shadow-browser-check.mjs`. Test state/hủy/parallel nằm ở `cachesec/tests/test_live_tool_shadow.py`; test backend kiểm shadow không đổi lời gọi tool hoặc nội dung gửi model.
 
 Launcher local ở `scripts/start-local.ps1`, helper cấu hình private ở `scripts/local_configuration.py`, unit test tại `scripts/tests/`. Đây là tooling phát triển, không phải dependency của backend hoặc runner nghiên cứu. `infra/quotation.compose.yaml` chỉ chạy runtime baseline đã đăng ký với DB local; không mount candidate hoặc source working tree.
 
@@ -58,105 +58,162 @@ Trong quotations: quotationModel.ts sở hữu wire types/draft và bảo toàn 
 
 ## Backend
 
-`app/codex_agent` là adapter host Python cho Agent Codex: `app_server.py` quản lý transport/profile CLI, `control_tools.py` sở hữu tool có scope qua Control, `host.py` điều phối phiên/sự kiện. Test ở `tests/codex_agent`. Không phụ thuộc lõi cache hoặc domain báo giá. Web thuộc `features/codex-agent`: process store/HTTP handler ở server, hook/panel/timeline ở client; route chỉ lắp ghép. [Contract và giới hạn](codex-workspace.md).
+### Đề xuất thu gọn theo ứng dụng sở hữu — 2026-12-03
 
-`app/workspace_runtime` sở hữu source write và runtime local: source_operations/runtime_service/worker_service là use cases, operation_repository là port, postgres_operations lưu journal cùng transaction authority; filesystem_source_writer thực hiện atomic replace, docker_runtime và quotation_gateway thực thi app/ingress cố định. host_operations được worker host gọi; workspace_http chỉ transport; provision_local chỉ CLI owner tường minh. Test authority/transaction ở tests/control/test_workspace_runtime.py; manual_workspace_runtime.py chạy project/DB/cổng test riêng, không gọi provider. Frontend LocalRuntimeControls/ReviewAndRunDialog cùng workspaceRuntimeModel/workspaceOperations thuộc code-changes; browser --workspace-files kiểm ghi/undo thật rồi giữ nguyên bytes source gốc. scripts/configure_workspace_runtime.py cấu hình local, scripts/run_workspace_task.py là opt-in provider run không approve/deploy.
+Backend đã được phân nhóm bước đầu theo owner; [bản đồ thực tế](#bản-đồ-backend-đã-tổ-chức-lại-ngày-2026-12-03) ghi phần đã chuyển. Cấu trúc project/task và bộ chạy tổng quát dưới đây vẫn là thiết kế cần contract trước triển khai. Thay cho hai đề xuất trước (tách dataset theo một root khác và gom gần hết backend vào Control), thiết kế này ưu tiên một nơi sở hữu project/task, bộ chạy độc lập và phân nhóm theo công việc. Không tối ưu số thư mục bằng cách che các feature dưới một thư mục lớn; chỉ tạo module khi có implementation thực.
 
-Vòng Agent có giới hạn nằm cùng feature `app/agent_assistance`: `run_models.py` định nghĩa state/ports/limits, `run_service.py` điều phối, `run_store.py` lưu state local có khóa, `workflow_run_tools.py` là adapter authority/T12, `run_http.py` là transport. [Agent workflow](agent-workflow.md) sở hữu vòng đời và giới hạn; test `test_agent_run_loop.py` dùng doubles, `test_agent_runs.py` kiểm PostgreSQL/authority/revision/evidence với worker double. Frontend dùng `agentRunModel.ts`, `useAgentRun.ts`, `AgentRunStatus.tsx` trong feature Agent; browser smoke `agent-run-browser-check.mjs` giả lập transport run/model/executor và không chạy provider. `agent-run-live-browser-check.mjs` là smoke opt-in riêng với provider/worker thật, quan sát fetch không thay response, kiểm comment/AST/hash/binding và hỗ trợ đọc lại run đã có mà không gọi model thêm; quyền/source egress phải được xác nhận trước chạy.
+#### Một project chứa source và các task của chính nó
 
-`app/agent_assistance` tách generation contract/validation kết quả (`generation.py`), adapter Gemini (`gemini_generation.py`) và OpenAI Responses (`openai_generation.py`), prompt/schema dùng chung (`assistance_prompt.py`), HTTP/key loading giới hạn (`generation_transport.py`), use case có quyền/nguồn (`assistance_service.py`) và HTTP (`assistance_http.py`). Control entrypoint chỉ lắp ghép. Adapter nhận cấu hình private, không import quotation domain/cache hoặc tự ghi/chạy source. Test hành vi/HTTP/adapter nằm ở `tests/control/test_agent_assistance.py` và `test_gemini_generation.py`, dùng provider double có nhãn; không biến unit/integration thành kết quả model thật. `infra/agent.compose.yaml` chỉ mount cấu hình provider vào control.
+```text
+CacheSec/
+  cachesec/                         lõi cache độc lập host/nghiệp vụ
+  backend/                          API, điều phối và thực thi tin cậy
+  frontend/                         web hiện có, giao diện chính trước mắt
+  demo-projects/
+    python-api/
+      project.json                  mô tả project, source và profile tham chiếu
+      source/                       ứng dụng bình thường, có dependency/test riêng
+      tasks/
+        fix-validation/
+          task.json                 prompt, baseline, scope, fixture/oracle refs
+    typescript-utils/
+      project.json
+      source/
+      tasks/
+        fix-empty-input/
+          task.json
+  research/
+    analysis/                       script phân tích khi triển khai
+    results/                        bản xuất đã chọn cho phân tích/paper
+```
 
-Runtime dev control có backend/Dockerfile.control và backend/.dockerignore; infra/control.compose.yaml chỉ lắp ghép image, private config/store và ba source file read-only với PostgreSQL hiện có. Không đưa bootstrap/provisioning vào control_api hoặc chạy app báo giá trong process control. [Setup Docker dev](../general/setup.md#2e-control-dev-trong-docker-khi-python-windows-bị-chặn) sở hữu cách chạy và giới hạn. Browser smoke opt-in --repository-dev ở frontend/scripts/repository-dev-browser-check.mjs đọc riêng token dev local, tạo snapshot thật và đối chiếu UI với source host; --repository-only vẫn dành cho test server/database tạm.
+Cây trên là mục tiêu, không scaffold thư mục, app hoặc file cấu hình trong đợt thiết kế. Tên `project.json`/`task.json` là quy ước đề xuất; schema, version và validator phải được review trước khi triển khai loader.
 
-Công cụ xem DB local ở frontend/prisma.config.ts và script npm db:studio để dùng lại npm workspace hiện có. Đây là dev tooling, không import vào React/backend; nó chọn QUOTATION_DATABASE_URL của app, còn SQL migrations bên dưới tiếp tục do Python sở hữu. Cách chạy và ranh giới quyền ở [setup](../general/setup.md#xem-database-bằng-prisma-studio).
+- **Project** là một ứng dụng/repo logic có identity ổn định, root/scope và môi trường được đăng ký. Folder có thể nằm trong Git repo cha hoặc là checkout độc lập; không bắt buộc nested Git/submodule/remote. Registry xác minh identity/root, không dùng basename hoặc Git root cha để mở rộng scope.
+- **Source** là code Agent đọc/sửa trong run. `source/` có thể chứa API/frontend/library hoặc CLI của chính app và test phát triển. App chạy độc lập, không import CacheSec/Control để làm nghiệp vụ.
+- **Task** là bài thử trên project: prompt, snapshot xuất phát, scope, profile test và oracle. Một `task.json` đủ cho ca nhỏ; chỉ tách fixture/expected/test chấm thành file bổ sung khi thực sự có dữ liệu/logic tương ứng. Evaluator sở hữu tiêu chí chấm; Agent chỉ nhận nội dung/task input được cấp, không được sửa grader hay đọc file ngoài scope chỉ vì cùng parent folder.
+- **Run** là một lần thực thi task với Agent/config/cache mode cụ thể. Run không ghi đè `source/` hoặc `tasks/`; harness vật hóa snapshot vào working directory/runtime riêng và lưu config, events, patch/test/outcome bất biến theo phiên bản.
+
+Danh sách repo trên web được đọc từ project registry/manifest trong root đã cấp quyền; backend/CLI/IDE dùng cùng identity và descriptor. Có thể quét root để phát hiện ứng viên nhưng không tự chạy code, cấp grants hoặc tin command trong manifest chưa review. Repo ngoài có thể được đăng ký root riêng, không buộc copy source hoặc tạo filesystem symlink vào `demo-projects`.
+
+Không duy trì bản sao task/fixture thứ hai tại `research/datasets/`. Dataset nghiên cứu là danh sách task/snapshot/digest được chọn và phân vùng trong protocol có version; nhiều dataset có thể tham chiếu cùng task mà không chép source. Placeholder `.gitkeep` cũ của `research/datasets/` đã được bỏ sau khi xác nhận không có dữ liệu; chưa tạo thêm project/fixture hoặc loader mới. `demo-projects/README.md` chỉ dẫn tới thiết kế và ghi rõ app báo giá chuyển tiếp.
+
+Raw events/source/artifact/cache snapshot thuộc private runtime store được cấu hình và metadata hiện có; vị trí/transport cụ thể cần chốt cùng schema/retention. Dùng namespace theo run, không ghi kết quả sinh ra vào project mẫu hoặc Git. `research/results/` chỉ nhận bản xuất có provenance phục vụ phân tích/paper; không là một database kết quả thứ hai và không thay policy Git hiện tại.
+
+#### Backend theo công việc thực tế
 
 ```text
 backend/app/
-  control/
-    control_api.py                             lắp ghép health/readiness và HTTP repository
-    api/repository_routes.py                    HTTP describe/capture/get/file; schema response
-    api/repository_http_app.py                  ánh xạ lỗi HTTP snapshot
-    api/repository_request_middleware.py        body rỗng/cap, request ID/no-store, lỗi 500
-    repository_configuration.py                tải JSON binding host tin cậy, không ghi authority
-    configure_repository.py                     CLI host cấp read-only với expected_epoch
-    control_settings.py                        cấu hình control
-    health_routes.py                           các endpoint health/readiness
-    control_storage.py                         lắp ghép blob service, filesystem và PostgreSQL
-    control_snapshots.py                       lắp ghép snapshot với binding/root tường minh
-    migrate_control.py                         CLI migration control
-    database/control_migrations.py              schema/history/lock control riêng
-    database/migrations/001_artifact_blobs.sql   index bytes thô, không artifact-ready/approval
-    database/migrations/002_control_authority.sql registry repository/authority/principal/grants
-    database/migrations/003_repository_snapshots.sql active source profile, snapshot và file refs
-  shared/postgres_connection.py                PostgresDatabase, vòng đời connection
-  shared/postgres_migrations.py                mechanics migration dùng chung, không sở hữu schema
-  repositories/
-    source_profiles.py                        exact-file path policy, caps và canonical profile
-    snapshot_models.py                        snapshot/file refs và manifest content
-    snapshot_bundles.py                       canonical profile và complete snapshot bytes
-    filesystem_snapshot_workspace.py          prepare/verify source staging, không chạy code
-    filesystem_repository_source.py           đọc giới hạn, kiểm path/alias, hai lượt capture
-    repository_snapshots.py                    ports/use case capture/get/read_file có quyền
-    postgres_repository_snapshots.py           snapshot/index/authority chung connection
-    postgres_source_profiles.py                active profile digest/epoch CAS cho backend tin cậy
-  identity/
-    control_authority.py                       types/ports, authenticate/require, repository read service
-    postgres_control_authority.py              authority repository và transaction adapter
-    postgres_authority_administration.py       cấu hình tin cậy, epoch CAS và scope lock
-  artifacts/
-    blob_models.py                             digest/ref, cap và lỗi storage
-    blob_storage_service.py                    publish/register/read và các port do service dùng
-    filesystem_blob_store.py                   staging/publish no-overwrite, kiểm bytes/file path
-    postgres_blob_metadata.py                  index repository và transaction adapter
-    metadata_encoding.py                       cachesec-json-v1, không schema validator/attestation
-  quotation_demo/
-    quotation_api.py                           nối config, quyền, DB, HTTP/CORS (--factory)
-    quotation_settings.py                      cấu hình QUOTATION_ riêng
-    migrate_quotations.py                       lệnh chạy migration báo giá
-    api/
-      quotation_http_app.py                    cấu hình FastAPI và ánh xạ lỗi HTTP
-      quotation_routes.py                      endpoint tạo/danh sách/chi tiết/validate
-      quotation_responses.py                   model response/envelope HTTP
-      quotation_request_middleware.py          cap body và request ID
-      quotation_service_factory.py             tạo service gắn identity đã xác minh
-    business/
-      quotation_models.py                      QuotationCreate/Record/Page
-      quotation_service.py                     thao tác nghiệp vụ, quyền và transaction
-      quotation_validation.py                  điểm vào validator nền, flags và kết quả/rules
-      quotation_permissions.py                 capability, caller, interface kiểm quyền
-      quotation_repository_interface.py        interface lưu trữ/transaction, lỗi và retry
-    auth/fixture_identity.py                   kiểm token/quyền fixture hiện tại
-    database/
-      postgres_quotation_repository.py          các truy vấn SQL báo giá
-      postgres_quotation_transactions.py        commit/rollback và lỗi persistence
-      quotation_migrations.py                  đọc/chạy SQL, history/checksum/lock
-      migrations/001_create_quotations.sql       SQL đã version hóa
-      migrations/002_creation_requests.sql      metadata idempotency
+  control/                          ASGI composition/config/health và migration hiện có
+  agents/                           adapter phiên/model/tool, ví dụ Codex
+  projects/                         registry, source, snapshot và task descriptor
+  experiments/                      run, so sánh, events, đánh giá và truy vấn báo cáo
+  execution/                        worker/executor, workspace và test thực thi
+  identity/                         authority/capability hiện có
+  artifacts/                        blob/provenance hiện có
+  shared/                           connection/migration mechanics đã dùng chung
 ```
 
-Luồng đọc code: quotation_routes nhận request → quotation_service kiểm quyền và điều phối → postgres_quotation_repository truy vấn SQL trong postgres_quotation_transactions → PostgreSQL. quotation_api chỉ nối các thành phần; quotation_http_app giữ cấu hình/response lỗi thuộc HTTP, tách khỏi nghiệp vụ. Hai phần tạo/cấp service cũ đã gom vào quotation_service_factory, gồm interface nhỏ và implementation fixture cùng trách nhiệm.
+Đây là các nhóm mục tiêu của luồng nghiên cứu, không phải cây hiện tại hoặc yêu cầu tạo tám layer rỗng. HTTP/CLI chỉ lắp ghép/call use case; mỗi feature giữ domain/ports/adapters tương ứng khi có trách nhiệm thực. Báo cáo nhỏ có thể nằm cùng `experiments`, không cần một hệ thống metrics riêng. Core `cachesec/` vẫn ngoài backend; không đưa prototype shadow vào production chỉ bằng đổi tên.
 
-Với validate, service yêu cầu cả read và validate trước đọc record rồi gọi function thuần validate_quotation trong business/quotation_validation.py. Đây là điểm sửa code cho nhiệm vụ sau này; baseline công bố evaluated_rules rỗng, không parse ngày hoặc sinh cờ. Kết quả có quotation_id, profile nền và metadata runtime null, không cấp approval hoặc chứng minh đã test artifact. Không tạo rule registry/plug-in/interface validator khi chỉ có một implementation. UI thuộc QuotationValidationPanel.tsx, HTTP decoder ở quotationApi.ts và state/hủy request ở useQuotations.ts.
+| Phần đang có | Hướng sử dụng/chuyển tiếp |
+| --- | --- |
+| `app/control/` | Giữ entrypoint/config/migrations; route API thuộc feature sở hữu. Không biến Control thành thư mục chứa mọi nghiệp vụ. |
+| `app/agents/codex/`, `app/agents/api_agent/` | Đã tập trung transport/host/API Agent theo owner; `app/codex_agent/host.py` chỉ giữ CLI entrypoint cũ. Chỉ dẫn/tool còn gắn báo giá; package move không biến chúng thành Agent cho repo bất kỳ. |
+| `app/projects/`, repository HTTP/config | Là nền cho projects; bổ sung task/registry contract theo P1/P2. Phát hiện root không tự cấp quyền hoặc tạo test profile. |
+| `app/experiments/context_comparison/` | Giữ luồng Context Cache đã chạy; chỉ tái sử dụng phần phù hợp cho experiments. So sánh Action Cache cần model request events và oracle riêng, không đổi nhãn kết quả cũ. |
+| `app/execution/`, recipe trong `app/testing/` | Executor/worker/source writer/Docker adapters đã ở execution; use cases gate/journal vẫn ở workspace_runtime, recipe và CLI entrypoint cũ giữ riêng. Test suite thuộc `backend/tests/`; browser lifecycle của host Agent vẫn cần P1. |
+| `app/change_workflow/`, gate/journal trong `app/workspace_runtime/` | Giữ proposal/test/approval/deployment đã kiểm chứng. Không ép toàn bộ vào experiments hoặc gộp cache verifier với approval gate. |
+| `app/context_cache/` | Giữ implementation Context Cache và namespace hiện có; không tạo bản sao hoặc nhầm nó với lõi Action Cache. |
+| `app/quotation_demo/`, `app/shared/` | Giữ đường dẫn giai đoạn đầu vì profile/image/source hashes đã ghim. App mới nằm ngoài backend; chuyển app cũ cần một đợt migration binding riêng. |
+| `app/identity/`, `app/artifacts/` | Tái sử dụng ownership/contract và kiểm quyền hiện có; không di chuyển chỉ để giảm số thư mục cấp đầu. |
 
-business không nhập api/database/auth/control, FastAPI hoặc Psycopg. Nó sở hữu các Protocol nhỏ cho quyền và lưu trữ/transaction. QuotationService nhận dependencies qua constructor, kiểm quyền trước mở transaction và chỉ trả thành công sau commit; adapter chuyển lỗi driver sang lỗi nghiệp vụ lưu trữ, không che lỗi lập trình. Repository nhận connection, không tự cấp quyền hoặc commit. Factory app không import control/Agent/cache. tests/control, tests/shared và tests/quotation_demo đi theo module sở hữu.
+Vì còn các feature đang phục vụ demo cũ, target trên không có nghĩa xóa chúng hoặc làm tất cả việc di chuyển trong một lần. Không tạo `legacy/` để đổ code đang được dùng vào đó. Không gộp model/service/HTTP/PostgreSQL vào một file lớn hoặc đổi tên package/repository chỉ để trình bày cây mới.
 
-Đây là cách áp dụng OOP/SOLID theo trách nhiệm thực tế: capability port nhỏ, thay authority/storage qua composition, không kế thừa base class chung. Test double và PostgreSQL cùng được kiểm tra commit/rollback/retry; fake không được giả thành công khi contract yêu cầu lỗi. Không tạo interface cho từng function hoặc tầng service/controller rỗng.
+#### Thứ tự áp dụng
 
-OOP dùng cho đối tượng có trạng thái/phụ thuộc; logic thuần giữ function. Điểm khởi động đặt theo ứng dụng, không bắt buộc main.py. Từ refactor ngày 2026-11-09: control chạy uvicorn app.control.control_api:app, báo giá chạy uvicorn app.quotation_demo.quotation_api:create_app --factory, migration chạy python -m app.quotation_demo.migrate_quotations. Các path import/CLI cũ được thay bằng tên mới, không giữ module alias làm khó phân biệt. HTTP route, env QUOTATION_, schema và định danh/bytes/checksum SQL giữ nguyên; schema mới dùng migration forward.
+1. Giữ working tree và kiểm consumer/import graph; nhận diện rõ source đang chạy, ví dụ, generated artifacts và code thực sự không dùng. Chưa đề nghị xóa theo tên hoặc số dòng/file.
+2. Kiểm P0 trên một ca kỹ thuật có scope: chặn trước model request, chạy hành động đã xác minh và resume phiên. Đây là cổng khả thi; không cần refactor toàn backend hoặc viết extension trước khi thử.
+3. Làm một đường chạy độc lập theo P1/P2: một project/task descriptor → snapshot → Agent/cache → tool/test → durable events/outcome. Web và CLI gọi cùng use case, không nhân đôi orchestrator.
+4. Đưa hai chế độ vào runner theo P3/P4 từ cùng baseline/config; tách cache off/shadow/verified reuse và cold/warm. Hoàn thiện số liệu rồi tái sử dụng màn Project/Lượt chạy/Số liệu trên web theo P5.
+5. Chỉ refactor feature cần cho đường chạy đó. Di chuyển phải cập nhật tất cả imports/tests/scripts/Docker inputs/snippets/docs cùng đợt, chạy checks liên quan và rà diff. P6 chỉ chạy sau khi khóa điều kiện nghiên cứu.
 
-Blob storage không import HTTP, model báo giá, cache hoặc research; các adapter cùng thực hiện contract bytes/metadata và giữ lỗi thật. Wrapper quotation_migrations giữ các import Migration/MigrationError và load/apply_migrations hiện có, dùng shared mechanics cho đúng hai owner đã có; không thêm generic base repository hoặc layer trống. Migration control chạy python -m app.control.migrate_control; 002_control_authority.sql thêm registry quyền/repository, không seed principal/grants. tests/artifacts kiểm bytes/service/encoder; tests/identity kiểm quyền qua adapter thay thế; tests/control kiểm wiring/migration/DB thật, scope/rotation/epoch/lock. tests/conftest.py cấp DB ngẫu nhiên qua helper dùng chung, mỗi feature giữ fixture tên/scope riêng; không dọn DB từ URL nguồn.
+Bản đồ hiện trạng bên dưới vẫn ghi đường dẫn thực. Giữ các entrypoint đang cấu hình trong giai đoạn đầu: `app.control.control_api`, `app.codex_agent.host`, `app.testing.test_worker` và app báo giá. Không tạo alias chỉ để che consumer chưa sửa. Đổi entrypoint sau này phải có nhu cầu thực và cập nhật đầy đủ consumers.
 
-Registry domain không import FastAPI/Psycopg; RepositoryAccessService nhận transaction port rồi xác thực/kiểm repository.read trước trả metadata đã commit. Authorizer có thể dùng ngay authority repository của transaction control hiện tại, không tự mở connection tách biệt. Administration là adapter backend tin cậy, caller chịu trách nhiệm commit/rollback; không phải Agent tool hoặc route public. Registry metadata vẫn tách khỏi đọc source; snapshot use case do repositories sở hữu, control/api làm transport. describe_current lấy scope từ principal; snapshot service kiểm lại quyền trong transaction của thao tác. Frontend features/repositories dùng HTTP, không nhận source/token từ workflow mô phỏng.
+Đặc biệt không di chuyển `quotation_demo` hoặc sửa SQL migration bytes ở bước đầu: `EDITABLE_PATH`, `OVERLAY_PATHS`, snapshot/profile, Docker COPY/mounts và browser helpers đang ghim các đường dẫn đó. Không tự xây image mới, sửa private config, restart runtime hay đổi artifact đã duyệt theo thay đổi tài liệu này.
 
-RepositorySnapshotService nhận source, bytes store và SnapshotTransactions. Session chứa authority/blob index/snapshot ports cùng connection; không gọi ArtifactBlobStorage mở transaction riêng trong capture. PostgresSourceProfileAdministration đổi active profile cùng lock/epoch authority; worker chỉ đọc policy, không tự provision từ config. tests/repositories kiểm path/capture và adapter thay thế; tests/control/test_repository_snapshots_integration.py kiểm DB/commit/constraint/profile freshness. Không có shell/Git/test executor trong adapter đọc source.
+### Bản đồ backend đã tổ chức lại ngày 2026-12-03
 
-read_bundle tái sử dụng transaction ports hiện có và giữ authority lock cho mọi payload đến commit. snapshot_bundles sở hữu decode profile/canonical validation dùng chung với get/read_file; filesystem_snapshot_workspace chỉ vật hóa/verify bytes trong root tường minh, không import HTTP/Psycopg/app báo giá. Test filesystem Windows không cần driver DB; test integration kiểm COMMIT failure thật, lock và revoke. Không thêm migration, factory tự provision hoặc lớp executor rỗng.
+Các nhóm dưới đây đã có source thực; phần descriptor project/task và runner Action Cache tổng quát ở thiết kế phía trên vẫn chưa được triển khai. Luồng Context Cache và approval/deployment giữ contract, DB schema và scope hiện có.
+
+```text
+backend/app/
+  control/                              API composition, settings, health, migrations
+  agents/
+    api_agent/                          API/Gemini/OpenAI assistance và vòng sửa/test hiện có
+    codex/                              app_server, Control tools và host Codex
+  codex_agent/
+    host.py                             entrypoint JSON-lines ổn định, chỉ gọi implementation
+  projects/                             source profile, snapshot, filesystem/Postgres và HTTP
+  experiments/
+    context_comparison/                 workflow None/Local Context Cache hiện có
+  execution/
+    docker_commands.py                  CLI Docker bounded output/deadline
+    docker_test_executor.py             thực thi test candidate
+    worker_client.py                    kênh HTTP nội bộ của worker
+    worker_lock.py                      singleton lock theo host root
+    test_worker.py                      vòng worker thật
+    workspace/                          Docker runtime/gateway, source writer, host operations
+  testing/
+    test_worker.py                      entrypoint worker ổn định, chỉ gọi implementation
+    build_test_profile.py               CLI tạo profile recipe báo giá
+    image_inventory.py                  xác minh image/recipe đã ghim
+    http_smoke_harness.py                harness báo giá; giữ bytes và Docker input path
+    expiration_checks.py                ca kiểm ngày; giữ bytes và Docker input path
+  change_workflow/                       proposal/revision/test-job/evidence và transaction ports
+  workspace_runtime/                    use cases source-write/approval/activation/recovery
+  context_cache/                        Context Cache verifier/embedding/metadata
+  identity/                             authority/capability và administration
+  artifacts/                            blob bytes/index/provenance
+  quotation_demo/                        app báo giá độc lập, giữ source/profile đã ghim
+  shared/                               PostgreSQL connection và migration mechanics
+```
+
+`control/control_api.py` chỉ lắp ghép service và HTTP transport. Repository routes/middleware/configuration thuộc `projects/`, không còn nằm trong `control/api/`. Không tạo một thư mục `services/models/utils` gom mọi domain. Feature giữ type/port/use case và adapter thực sự cần; domain không nhận FastAPI/PostgreSQL thay cho interface nhỏ.
+
+`agents/codex/` quản lý Codex app-server, scoped tools và host/shadow. Chỉ dẫn/tool vẫn gắn báo giá, chưa là adapter cho mọi repo. CLI `python -m app.codex_agent.host` được giữ vì frontend đang gọi nó; file entrypoint chỉ import/call `main` của `agents/codex/host.py`, không sao chép implementation hoặc export lại các class nội bộ. Host vẫn dùng private root `backend/.local/codex-agent`; package move không làm đổi nơi lưu trace/login tạm. Frontend `features/codex-agent` không đổi public route, protocol hay cách spawn.
+
+`agents/api_agent/` sở hữu generation contract/prompt, Gemini/OpenAI adapters, bounded assistance/run loop và adapter tới workflow. LLM/embedding tách biệt: embedding của Context Cache vẫn thuộc `context_cache/`. Provider/worker doubles trong test không là kết quả model thật. `experiments/context_comparison/` là comparison đã có; không gọi nó là runner Action Cache hoặc benchmark nhiều repo mới.
+
+`projects/` sở hữu SourceProfile, RepositorySnapshotService, snapshot bundles, filesystem capture/materializer và PostgreSQL adapters, cùng HTTP/configuration repository. Source/snapshot reads kiểm profile/scope/hash trong authority transaction và không cung cấp shell/Git/test execution. `identity/` và `artifacts/` giữ domain ports và adapters riêng. Blob reads kiểm digest/size; public scope và quyền vẫn thuộc quan hệ registry, không được cấp bằng hash client.
+
+`execution/` sở hữu side effects trên host. `execution/workspace/` có `filesystem_source_writer`, `docker_runtime`, `docker_completed_deployment`, `quotation_gateway` và `host_operations`. Use cases/ports/journal/HTTP source-write/approval/activation vẫn ở `workspace_runtime/`, không đổi reservation, permit, single-use approval hoặc target version. CLI `python -m app.testing.test_worker CONFIG` giữ ổn định bằng entrypoint mỏng tới `execution/test_worker.py`; imports WorkerLock dùng trực tiếp `execution/worker_lock.py`.
+
+Recipe báo giá được giữ trong `testing/` vì Dockerfile.quotation-test và profile đã ghim image/suite/source. Hai file `http_smoke_harness.py` và `expiration_checks.py`, source app, shared module, SQL migrations và test-profile contract không đổi bytes. Gateway chuyển cùng Docker adapter nhưng raw script bytes không đổi để giữ ingress digest. Không rebuild image, đổi private config, migrate hoặc restart app đang chạy trong refactor source này.
+
+App `quotation_demo/` giữ các nhóm api/business/auth/database; có entrypoint `app.quotation_demo.quotation_api:create_app --factory` và migration CLI riêng. Business không import Control/Agent/cache/HTTP/PostgreSQL. QuotationService nhận authority/transaction dependencies qua port, repository không tự commit/grant quyền, validation giữ nguyên hành vi hiện có kể cả lỗi demo đã ghi nhận. Backend source không import script phân tích của research.
+
+Test suite đi theo owner:
+
+| Nhóm | Vị trí test |
+| --- | --- |
+| API Agent và Codex | `backend/tests/agents/api_agent/`, `backend/tests/agents/codex/` |
+| Source/snapshot/repository HTTP/config | `backend/tests/projects/` |
+| Context comparison | `backend/tests/experiments/context_comparison/` |
+| Worker/Docker/source writer/runtime adapters | `backend/tests/execution/` |
+| Proposal/test workflow | `backend/tests/change_workflow/` |
+| Gate/recovery domain | `backend/tests/workspace_runtime/` |
+| Context Cache | `backend/tests/context_cache/` |
+| Authority/blob/app/shared/control | Các thư mục cùng owner trong `backend/tests/` |
+| Recipe kiểm ngày đã ghim | `backend/tests/testing/` |
+
+`tests/conftest.py` cấp `temporary_database` và `control_database` dùng chung cho các feature; chỉ tạo/dọn DB tên ngẫu nhiên đã tạo thành công, không reset database từ URL nguồn. Test CLI entrypoints dùng doubles, không khởi động worker/Codex thật. Các manual Docker/browser checks đã cập nhật import/path, vẫn opt-in và không được chạy tự động trên app dev.
 
 ## Workflow sửa và test kỹ thuật
 
-`backend/app/change_workflow/` sở hữu proposal revision, job/evidence, transaction ports và adapters PostgreSQL, strict HTTP inputs/routes/middleware. `app/testing/` sở hữu profile image inventory, trusted HTTP harness và worker Docker host; không import driver PostgreSQL. Worker dùng snapshot materializer của repositories, không chuyển nghiệp vụ báo giá vào control hoặc cache. Dockerfile.quotation-test tạo runtime app và harness riêng, không chạy candidate trong image control.
+`backend/app/change_workflow/` sở hữu proposal revision, job/evidence, transaction ports và adapters PostgreSQL, strict HTTP inputs/routes/middleware. `app/execution/` sở hữu worker/Docker host; `app/testing/` giữ profile image inventory, trusted HTTP harness báo giá và worker CLI entrypoint ổn định. Worker dùng snapshot materializer của projects, không chuyển nghiệp vụ báo giá vào control hoặc cache. Dockerfile.quotation-test tạo runtime app và harness riêng, không chạy candidate trong image control.
 
-`frontend/src/features/code-changes/` sở hữu API client/hook, editor/diff và TestRunPanel; RepositoryPanel lắp ghép, useRepository chỉ cấp client theo phiên hiện tại. Tests thuộc `backend/tests/control/test_change_workflow_integration.py`, `backend/tests/testing/` và `frontend/scripts/code-changes*`; script Docker thủ công tách khỏi pytest/research. [Workflow T12](change-workflow.md) sở hữu behavior và cấu hình.
+`frontend/src/features/code-changes/` sở hữu API client/hook, editor/diff và TestRunPanel; RepositoryPanel lắp ghép, useRepository chỉ cấp client theo phiên hiện tại. Tests thuộc `backend/tests/change_workflow/`, `backend/tests/execution/`, `backend/tests/workspace_runtime/` và `frontend/scripts/code-changes*`; recipe tests ở `backend/tests/testing/`, script Docker thủ công vẫn opt-in. [Workflow T12](change-workflow.md) sở hữu behavior và cấu hình.
 
 ## UI template tham chiếu
 
@@ -181,6 +238,6 @@ Hai route `/workspace` và `/quotations` nằm trong route group `app/(workbench
 
 ## Context Cache và comparison
 
-app/context_cache sở hữu contract, preparation/admission/verifier và ports; gemini_embedding là query-only adapter, postgres_contexts dùng chung authority/snapshot transaction. agent_assistance/repository_context.py chuẩn bị source của host; cached_assistance.py nối verified context với generation. Lõi cache không import nghiệp vụ báo giá/Agent.
+app/context_cache sở hữu contract, preparation/admission/verifier và ports; gemini_embedding là query-only adapter, postgres_contexts dùng chung authority/snapshot transaction. agents/api_agent/repository_context.py chuẩn bị source của host; cached_assistance.py nối verified context với generation. Lõi cache không import nghiệp vụ báo giá/Agent.
 
-app/comparisons điều phối hai controller riêng, PostgreSQL checkpoint và assessment theo revision; migration 006–007 thuộc control. Tests tương ứng thuộc tests/control/test_context_cache.py, test_repository_context.py, test_gemini_embedding.py, test_comparisons.py. Frontend features/context-cache tách matching model và Dexie storage; features/comparisons tách model/hook/panel/branch component. scripts/prepare_comparison_demo.py lắp ghép môi trường riêng; live browser opt-in ở frontend/scripts/comparison-browser-check.mjs.
+app/experiments/context_comparison điều phối hai controller riêng, PostgreSQL checkpoint và assessment theo revision; migration 006–007 thuộc control. Tests thuộc tests/context_cache/, tests/agents/api_agent/test_repository_context.py và tests/experiments/context_comparison/. Frontend features/context-cache tách matching model và Dexie storage; features/comparisons tách model/hook/panel/branch component. scripts/prepare_comparison_demo.py lắp ghép môi trường riêng; live browser opt-in ở frontend/scripts/comparison-browser-check.mjs.

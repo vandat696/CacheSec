@@ -9,8 +9,8 @@ from app.artifacts.postgres_blob_metadata import PostgresBlobMetadataRepository
 from app.context_cache.context_contract import ContextError
 from app.context_cache.context_repository import ContextSession
 from app.identity.postgres_control_authority import PostgresControlAuthorityRepository
-from app.repositories.postgres_repository_snapshots import PostgresSnapshotRepository
-from app.repositories.repository_snapshots import SnapshotSession
+from app.projects.postgres_repository_snapshots import PostgresSnapshotRepository
+from app.projects.repository_snapshots import SnapshotSession
 from app.shared.postgres_connection import DatabaseNotConfigured
 
 

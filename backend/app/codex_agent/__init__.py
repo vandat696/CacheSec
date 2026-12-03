@@ -1,1 +1,1 @@
-"""Local Codex host adapter; independent of the Action Cache core."""
+"""Stable host entrypoint; implementation belongs to app.agents.codex."""

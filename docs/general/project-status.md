@@ -2,6 +2,34 @@
 
 Cập nhật 2026-12-03. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-03 — Tổ chức lại backend theo trách nhiệm
+
+Đã chuyển implementation Agent vào `agents/api_agent` và `agents/codex`, source/snapshot/repository HTTP vào `projects`, so sánh Context Cache vào `experiments/context_comparison`, worker/executor/Docker và filesystem adapters vào `execution`. Test chuyển theo module sở hữu; Control giữ composition/config/migration, workspace_runtime giữ gate/journal/recovery. [Bản đồ source thực tế](../system/code-organization.md#bản-đồ-backend-đã-tổ-chức-lại-ngày-2026-12-03) ghi chi tiết. Giữ entrypoint `app.codex_agent.host` và `app.testing.test_worker` bằng wrapper nhỏ; private root Codex vẫn là `backend/.local/codex-agent`. Không đổi frontend hoặc đường dẫn app báo giá.
+
+Đã cập nhật imports/scripts/tài liệu; bỏ duy nhất placeholder rỗng `research/datasets/.gitkeep`, thêm chỉ dẫn `demo-projects/README.md`. Chưa tạo app mẫu, project/task loader hoặc runner tổng quát. 42 hash của source báo giá/shared, migration, recipe/profile, gateway và cấu hình private được đối chiếu không đổi; không sửa binding/artifact đã duyệt.
+
+Kiểm chứng: hồi quy Python trên PostgreSQL/pgvector tạm riêng **624 test và 12 subtest đạt, 1 test lỗi, 2 baseline-only deselected, không skip**; frontend **139 test đạt**. Lỗi còn lại là ngày hết hạn bằng ngày tham chiếu trong source báo giá đã được ghi nhận trước refactor (`test_expiration_review_uses_strict_dates_and_preserves_raw_input[fields4-False]`); giữ nguyên nghiệp vụ. Ruff theo `backend/pyproject.toml` đạt. Không rebuild/restart stack dev, gọi model hoặc chạy thực nghiệm. P0 bypass/resume, schema/authority project-task và runner nghiên cứu vẫn là việc tiếp theo; refactor này không chứng minh Action Cache đã thay inference.
+
+## 2026-12-03 — Thiết kế thống nhất project, task, run và backend
+
+Đã thay đề xuất phân tán trước bằng [thiết kế thống nhất](../system/code-organization.md#đề-xuất-thu-gọn-theo-ứng-dụng-sở-hữu--2026-12-03): project sở hữu descriptor/source/task; dataset là tập tham chiếu task/snapshot theo protocol, không duy trì thêm bản sao ở `research/datasets/`; run làm việc trên snapshot riêng, raw results private và bản xuất nghiên cứu tách baseline. Web hiện có là giao diện chính, CLI/IDE dùng cùng bộ chạy độc lập. Backend tổ chức theo công việc agents/projects/experiments/execution cùng identity/artifacts/shared đã có; không còn chủ trương gom mọi feature dưới Control chỉ để giảm số folder cấp đầu.
+
+Tại mốc thiết kế này chưa move source hoặc đổi runtime; phần phân nhóm backend đã triển khai sau đó được ghi ở mục phía trên. `quotation_demo` và gate/Context Cache giữ nguyên binding giai đoạn đầu. Bước chức năng ưu tiên vẫn là P0 bypass/resume rồi một đường chạy project/task → Agent/cache → test → trace/report. Yêu cầu nghiệm thu một repo/một fixture của giảng viên chưa được thay bằng thí nghiệm nhiều repo; schema/authority/admission/protocol/cỡ mẫu còn cần review.
+
+## 2026-12-03 — Xác nhận phạm vi sản phẩm và hướng paper
+
+Người dùng xác nhận đúng bốn khả năng: quan sát Agent/tool, đối chứng Có cache/Không cache cùng điều kiện xuất phát, danh mục repo cho demo/thực nghiệm, và số liệu/thống kê có ý nghĩa. [Overview](overview.md#phạm-vi-sản-phẩm-đã-xác-nhận-ngày-2026-12-03) lưu yêu cầu; chưa có hạn nộp/ngân sách cụ thể được cung cấp. Đây không phải xác nhận protocol/acceptance của giảng viên hoặc permission chạy benchmark/provider.
+
+Đã cập nhật kiến trúc mục tiêu, lộ trình P0–P6, thiết kế đối chứng/thống kê và [kế hoạch paper](../evaluation/paper-plan.md) với related work kiểm tra ban đầu trên nguồn tác giả. Headless harness/adapter và P0 bypass/resume là bước ưu tiên đề xuất; UI chỉ là host/observer, frontend cũ được giữ. Nhiều repo cho paper vẫn tách khỏi nghiệm thu giảng viên một repo/một fixture. Related work chưa là full review; novelty, host can thiệp, action contract/policy, dataset/oracle/split, ngân sách/cỡ mẫu/quality margin và nơi gửi còn mở.
+
+Lượt này chỉ cập nhật tài liệu; kiểm nội dung, đường dẫn/link nội bộ và diff. Không sửa app, chạy Agent/provider hoặc thực nghiệm; Action Cache thực thi vẫn chưa được kiểm chứng. Các thay đổi launcher đang có trong working tree được giữ riêng.
+
+## 2026-12-03 — Khôi phục deployment đã duyệt khi mở stack local
+
+Đã thêm recovery vào `start-local.ps1`: xác minh deployment đã hoàn tất dưới authority lock, khôi phục đúng app/gateway đang dừng và kết nối `bridge` bị mất; chỉ dừng baseline ghim image/mounts/cổng đã đối chiếu nếu nó đang chạy. Không dùng working tree/draft mới, tạo approval/activation/permit hoặc sửa target. Pending/unknown, thiếu quyền, sai binding/evidence/config, container mất hoặc dịch vụ lạ chiếm cổng vẫn chặn. [Cách mở/chẩn đoán](setup.md#mở-toàn-bộ-stack-local-bằng-một-lệnh), [contract và giới hạn](../system/workspace-runtime.md#persistence-và-lỗi).
+
+Kiểm chứng: **63 test, 12 subtest đạt**, gồm PostgreSQL riêng cho authority/binding/commit failure và Docker doubles cho stop/start/network; Ruff, cú pháp PowerShell và diff check đạt. `--check` trên dev thật đối chiếu được activation `1a28b675-f0df-496d-abe0-432837c9544c`, target v1/artifact cũ; app/gateway đang chạy, gateway thiếu `bridge`, baseline giữ cổng 8001. Chưa chạy recovery có side effect trên dev: còn chờ owner xác nhận dừng baseline để nhường cổng, do bộ xét duyệt tự động yêu cầu quyền riêng cho thao tác dừng dịch vụ. Chưa diễn tập reboot Docker/máy thật; không coi unit doubles là live recovery đã đạt. Không đổi rule báo giá hoặc protocol nghiên cứu.
+
 ## 2026-12-03 — Tích hợp shadow vào Codex thật
 
 Đã nối predictor vào host Codex và UI Workspace: ghi dự đoán trước request kế tiếp, đối chiếu tên tool, hiển thị summary và baseline tần suất. Học tối đa 100 lượt hợp lệ trước đó trong cùng phiên; không dùng dữ liệu phiên khác, không đưa dự đoán vào model hoặc thay lời gọi tool. Loại cả lượt khỏi chấm/học nếu có tool chồng lấp, steering, stop hoặc lỗi. [Contract/vòng đời](../system/tool-prediction-shadow.md).

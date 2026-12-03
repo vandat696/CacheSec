@@ -1,6 +1,10 @@
 # Thiết kế frontend
 
-Workspace vẫn dùng Agent Gemini cho workflow sửa/test. Số liệu → Xem trace Codex có thể khởi chạy nhiệm vụ tìm/đọc cố định trên Codex CLI khi operator bật demo, hoặc mở báo cáo JSON có sẵn. Bảng hiển thị từng lần yêu cầu tool, kết quả, dự đoán và token quan sát được. [Cách chạy](../general/codex-action-observation.md).
+Workspace đã có Agent API/Gemini và [host Codex](../system/codex-workspace.md) cho workflow có scope. Số liệu → Xem trace Codex còn có đường nhiệm vụ tìm/đọc cố định khi operator bật demo, hoặc mở báo cáo JSON có sẵn. Đây là các nguồn dữ liệu khác nhau, không gộp shadow thành Action Cache đã thay inference. [Đường quan sát fixture](../general/codex-action-observation.md).
+
+## Vai trò web trong thiết kế thống nhất ngày 2026-12-03 — đề xuất
+
+Giữ frontend hiện có làm giao diện chính trước mắt, với ba vùng chức năng: Project/Task (source, baseline, bài thử), Lượt chạy (tiến trình Agent/tool/cache, patch/test/outcome), Số liệu (chọn cặp và đối chiếu dữ liệu đo có nguồn). Tái sử dụng các màn Nguồn repo/Workspace/Số liệu; chưa đổi public route hoặc dựng lại IDE web. Chọn project/task qua registry đã xác minh, không nhận path/command tùy ý từ browser. Backend/CLI/IDE dùng cùng identity, descriptor và kết quả; đóng web không dừng worker, mở lịch sử không chạy lại task. Đây là mục tiêu, không mô tả tính năng nhiều repo/runner đã có. [Cấu trúc và luồng thống nhất](../system/code-organization.md#đề-xuất-thu-gọn-theo-ứng-dụng-sở-hữu--2026-12-03).
 
 ## Các màn chính sau rà soát 2026-11-23
 

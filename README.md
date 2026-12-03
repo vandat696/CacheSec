@@ -48,8 +48,9 @@ App báo giá chạy HTTP độc lập với quyền fixture; control lấy tena
 | Thư mục | Vai trò |
 | --- | --- |
 | `frontend/` | Next.js/TypeScript; UI hiện có. Dexie/IndexedDB đã có cho Context Cache trong luồng so sánh |
-| `backend/` | Python/FastAPI; dự kiến authorization, authorized RAG, model/Agent adapter, verification và approval/deployment control |
-| `research/` | Chỗ dành cho fixture, protocol, phân tích/kết quả; hiện chưa có pipeline hay research notes/bài báo |
+| `backend/` | Python/FastAPI; Control, agents, projects, context comparison và execution theo owner; giữ gate/profile báo giá hiện có |
+| `demo-projects/` | Vùng dành cho source/task của project mẫu mới; hiện có hướng dẫn, chưa có loader hoặc project mới |
+| `research/` | Phân tích và bản xuất kết quả/protocol; dataset là tập tham chiếu project/task, chưa có pipeline thực nghiệm |
 | `infra/` | Docker Compose và init SQL PostgreSQL/pgvector |
 | `docs/` | Yêu cầu, kiến trúc, đánh giá, lộ trình và trạng thái có bằng chứng |
 

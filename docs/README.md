@@ -8,6 +8,7 @@
 | [Trạng thái](general/project-status.md) | Hiện trạng có bằng chứng và việc còn thiếu |
 | [Kế hoạch](general/implementation-plan.md) | Lộ trình tích hợp Agent thật, mốc bằng chứng và kế hoạch Context Cache trước đây |
 | [Đánh giá](evaluation/design.md) | Fixture/oracle, chỉ số, nguồn đo và protocol |
+| [Kế hoạch paper](evaluation/paper-plan.md) | Câu hỏi/đóng góp ứng viên, related work ban đầu, workload và các cổng trước thực nghiệm/paper |
 | [Cài đặt](general/setup.md) | Lệnh chạy, môi trường và xử lý lỗi local |
 | [Kiến trúc](system/architecture.md) | Ranh giới module, storage và runtime |
 | [API](system/api.md) | Contract, quyền, retry và trạng thái |

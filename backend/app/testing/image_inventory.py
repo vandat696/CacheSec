@@ -5,7 +5,7 @@ from base64 import b64decode
 
 from app.artifacts.blob_models import content_digest
 from app.artifacts.metadata_encoding import metadata_digest
-from app.testing.docker_commands import DockerFailure, docker
+from app.execution.docker_commands import DockerFailure, docker
 
 INVENTORY_SCRIPT = """
 import base64,hashlib,json,pathlib

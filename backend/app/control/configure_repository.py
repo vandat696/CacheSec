@@ -9,10 +9,6 @@ from uuid import UUID
 import psycopg
 
 from app.control.control_settings import Settings
-from app.control.repository_configuration import (
-    RepositoryConfigurationError,
-    load_repository_binding,
-)
 from app.identity.control_authority import (
     AuthorityConflict,
     ControlCapability,
@@ -22,8 +18,12 @@ from app.identity.control_authority import (
 )
 from app.identity.postgres_authority_administration import PostgresAuthorityAdministration
 from app.identity.postgres_control_authority import PostgresControlAuthorityRepository
-from app.repositories.filesystem_repository_source import RepositorySourceBinding
-from app.repositories.postgres_source_profiles import PostgresSourceProfileAdministration
+from app.projects.filesystem_repository_source import RepositorySourceBinding
+from app.projects.postgres_source_profiles import PostgresSourceProfileAdministration
+from app.projects.repository_configuration import (
+    RepositoryConfigurationError,
+    load_repository_binding,
+)
 from app.shared.postgres_connection import DatabaseNotConfigured, PostgresDatabase
 
 

@@ -39,6 +39,8 @@ from app.change_workflow.test_profiles import (
 )
 from app.control.control_settings import Settings
 from app.control.database.control_migrations import apply_migrations
+from app.execution.docker_commands import docker
+from app.execution.workspace.docker_runtime import runtime_configuration
 from app.identity.control_authority import (
     ControlCapability,
     ControlPrincipal,
@@ -48,17 +50,15 @@ from app.identity.control_authority import (
 from app.identity.postgres_authority_administration import (
     PostgresAuthorityAdministration,
 )
+from app.projects.postgres_source_profiles import (
+    PostgresSourceProfileAdministration,
+)
+from app.projects.source_profiles import SourceProfile
 from app.quotation_demo.database.quotation_migrations import (
     apply_migrations as app_migrations,
 )
-from app.repositories.postgres_source_profiles import (
-    PostgresSourceProfileAdministration,
-)
-from app.repositories.source_profiles import SourceProfile
 from app.shared.postgres_connection import PostgresDatabase
-from app.testing.docker_commands import docker
 from app.testing.image_inventory import verify_images
-from app.workspace_runtime.docker_runtime import runtime_configuration
 from app.workspace_runtime.postgres_operations import PostgresOperations
 from app.workspace_runtime.source_operations import TARGET_ID
 

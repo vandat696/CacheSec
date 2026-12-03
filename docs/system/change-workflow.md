@@ -56,7 +56,7 @@ Kiểm executor độc lập, chỉ dùng các bản riêng có comment/lỗi c�
 
 ```powershell
 cd backend
-.\.venv\Scripts\python.exe tests/testing/manual_docker_smoke.py C:\absolute\private\test-profile.json C:\absolute\private\test-workspaces
+.\.venv\Scripts\python.exe tests/execution/manual_docker_smoke.py C:\absolute\private\test-profile.json C:\absolute\private\test-workspaces
 ```
 
 Lệnh này chạy pass/fail/timeout/output/isolation, không tạo nhãn nghiên cứu hoặc sửa source gốc. API/DB/worker unit và integration thuộc pytest; browser smoke `--code-changes` kiểm luồng thật trên dev, tạo snapshot/proposal/revision/job kỹ thuật có lưu trace. Xem [trạng thái](../general/project-status.md) cho kết quả đã chạy.

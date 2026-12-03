@@ -3,12 +3,12 @@
 from app.artifacts.blob_models import BlobStorageNotConfigured
 from app.artifacts.filesystem_blob_store import FileSystemBlobStore
 from app.control.control_settings import Settings
-from app.repositories.filesystem_repository_source import (
+from app.projects.filesystem_repository_source import (
     FileSystemRepositorySource,
     RepositorySourceBinding,
 )
-from app.repositories.postgres_repository_snapshots import PostgresSnapshotTransactions
-from app.repositories.repository_snapshots import RepositorySnapshotService
+from app.projects.postgres_repository_snapshots import PostgresSnapshotTransactions
+from app.projects.repository_snapshots import RepositorySnapshotService
 from app.shared.postgres_connection import PostgresDatabase
 
 

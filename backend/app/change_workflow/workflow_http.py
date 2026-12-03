@@ -21,7 +21,7 @@ from app.change_workflow.workflow_requests import (
     WorkerRequest,
     WorkerResult,
 )
-from app.control.api.repository_routes import bearer, envelope
+from app.projects.repository_routes import bearer, envelope
 
 
 def configure_workflow_http(

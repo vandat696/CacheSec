@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.context_cache.context_contract import ContextError
-from app.control.api.repository_routes import bearer, envelope
+from app.projects.repository_routes import bearer, envelope
 
 
 class ContextPrepareRequest(BaseModel):

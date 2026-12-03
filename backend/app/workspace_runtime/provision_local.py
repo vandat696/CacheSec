@@ -13,10 +13,10 @@ from app.change_workflow.postgres_test_profile_administration import (
 from app.change_workflow.test_profiles import TechnicalTestProfile
 from app.control.control_settings import settings
 from app.control.database.control_migrations import apply_migrations
-from app.control.repository_configuration import load_repository_binding
 from app.identity.control_authority import ControlCapability as Cap
 from app.identity.postgres_authority_administration import PostgresAuthorityAdministration
 from app.identity.postgres_control_authority import PostgresControlAuthorityRepository
+from app.projects.repository_configuration import load_repository_binding
 from app.shared.postgres_connection import PostgresDatabase
 from app.workspace_runtime.postgres_operations import PostgresOperations
 from app.workspace_runtime.source_operations import TARGET_ID

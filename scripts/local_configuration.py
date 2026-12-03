@@ -71,7 +71,7 @@ def prepare():
 
 
 def worker_state():
-    from app.testing.test_worker import WorkerLock
+    from app.execution.worker_lock import WorkerLock
 
     config = json.loads((ROOT / "backend/.local/test-worker.json").read_text(encoding="utf-8"))
     root = Path(config["workspace_root"])

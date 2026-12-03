@@ -9,7 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.change_workflow.workflow_repository import WorkflowError
-from app.control.api.repository_routes import bearer, envelope
+from app.projects.repository_routes import bearer, envelope
 
 
 class RevisionRequest(BaseModel):

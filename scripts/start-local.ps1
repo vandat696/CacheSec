@@ -106,8 +106,8 @@ try {
         'up', '-d', '--no-build', '--wait', 'control')
     & $python -X utf8 $helper probe-control
     if ($LASTEXITCODE -ne 0) { throw 'Control dev preflight failed. See docs/general/setup.md.' }
-    $runtimeState = & $python -X utf8 $helper runtime-state
-    if ($LASTEXITCODE -ne 0) { throw 'Runtime state needs reconciliation. The baseline has not been restarted.' }
+    $runtimeState = & $python -X utf8 (Join-Path $PSScriptRoot 'local_runtime_startup.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Runtime recovery blocked. See the diagnostic above and docs/general/setup.md. No baseline fallback was attempted.' }
     if ($runtimeState -eq 'baseline') {
         Invoke-Docker -DockerArgs @('compose', '-f', (Join-Path $workspaceRoot 'infra\quotation.compose.yaml'),
             'up', '-d', '--no-build', '--wait', 'quotation')

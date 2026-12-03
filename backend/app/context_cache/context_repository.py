@@ -5,9 +5,9 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from app.identity.control_authority import ControlAuthorityRepository
-from app.repositories.repository_snapshots import SnapshotSession
-from app.repositories.snapshot_bundles import SnapshotBundle
-from app.repositories.snapshot_models import RepositorySnapshot
+from app.projects.repository_snapshots import SnapshotSession
+from app.projects.snapshot_bundles import SnapshotBundle
+from app.projects.snapshot_models import RepositorySnapshot
 
 
 class ContextRecords(Protocol):

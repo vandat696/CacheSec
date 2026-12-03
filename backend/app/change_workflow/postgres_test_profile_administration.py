@@ -13,7 +13,7 @@ from app.identity.control_authority import (
     RepositoryScope,
 )
 from app.identity.postgres_control_authority import PostgresControlAuthorityRepository
-from app.repositories.snapshot_models import SnapshotIntegrityError
+from app.projects.snapshot_models import SnapshotIntegrityError
 
 
 class PostgresTestProfileAdministration:

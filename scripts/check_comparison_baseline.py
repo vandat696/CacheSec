@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
 from app.change_workflow.test_profiles import OVERLAY_PATHS, load_test_profile
-from app.testing.docker_commands import docker
+from app.execution.docker_commands import docker
 
 BASELINE_PROBE = """
 import json

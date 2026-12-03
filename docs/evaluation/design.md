@@ -1,6 +1,6 @@
 # Thiết kế đánh giá
 
-Cập nhật 2026-11-30. Chưa có kết quả thực nghiệm Action Cache. [Overview](../general/overview.md) sở hữu yêu cầu; tài liệu này sở hữu oracle, nguồn đo và protocol.
+Cập nhật 2026-12-03. Chưa có kết quả thực nghiệm Action Cache. [Overview](../general/overview.md) sở hữu yêu cầu; tài liệu này sở hữu oracle, nguồn đo và protocol. [Kế hoạch paper](paper-plan.md) ghi câu hỏi và related work ban đầu, không thay protocol phải khóa trước run.
 
 ## Hai phép so sánh
 
@@ -8,9 +8,24 @@ Cập nhật 2026-11-30. Chưa có kết quả thực nghiệm Action Cache. [Ov
 | --- | --- | --- |
 | Nghiên cứu chính theo giảng viên | Developer-guided / AI-assisted | Cùng repo gốc, một thay đổi rule, fixture/oracle, gate và acceptance |
 | Demo đã được người dùng chọn | AI Không cache / Có Context Cache, một prompt chạy tuần tự | Cùng immutable snapshot/model/config/quyền/test profile; candidate/test riêng; hiện None trước Local |
-| Phép thử phụ đề xuất cho Action Cache | Cùng một harness và adapter, tắt / bật Action Cache | Cố định phiên bản CLI, repo, fixture, model, tool, quyền, prompt, gate và cấu hình Context Cache/prefix cache. Tách cold/warm và chi phí preload; kiểm soát thứ tự. |
+| So sánh Action Cache theo yêu cầu sản phẩm/paper ngày 03/12 | Cùng một harness và adapter, tắt / bật Action Cache | Yêu cầu sản phẩm đã xác nhận; protocol chưa khóa. Cố định phiên bản CLI, repo, fixture, model, tool, quyền, prompt, gate và cấu hình Context Cache/prefix cache. Tách cold/warm và chi phí preload; kiểm soát thứ tự. Trong nghiệm thu giảng viên vẫn tách khỏi Developer-guided/AI-assisted. |
 
 Demo hiện chạy None trước Local trên một worker; thời gian từng nhánh loại thời gian chờ worker. Thứ tự cố định, trạng thái tài nguyên và provider limits vẫn có thể ảnh hưởng số đo; chưa đủ để kết luận cache tăng tốc. Protocol đo cache cần khóa cách kiểm soát thứ tự trước thực nghiệm. Nhánh None không làm ấm Local. Hai diff giống hoặc khác đều được chấm bằng oracle. Context Hit không mặc nhiên giảm model calls/tokens.
+
+## Đối chứng và thống kê cho hướng paper — đề xuất ngày 03/12
+
+- Đơn vị workload là task tại một snapshot xuất phát, không phải số dòng trace hoặc số tool. Mỗi cặp chạy cùng task/prompt, source gồm dirty files, môi trường/dependencies, Agent/model/tool contract, quyền, budget/timeout và các trạng thái khởi tạo được kiểm soát. Chỉ can thiệp cache mode; cấu hình nghiên cứu khác là phép so sánh riêng. Sau can thiệp, hành động/trace/kết quả được phép khác nhau. Không hứa API model deterministic hoặc provider prefix cache được reset nếu không có cơ chế kiểm chứng.
+- Lưu paired manifest có hashes và lý do mọi sai khác. Xáo trộn/cân bằng thứ tự theo block, giữ concurrency/resource allocation và thời gian chạy phù hợp; ghi provider cached-input tokens khi có. Không để nhánh No Cache lookup/admit hoặc làm ấm namespace warm. OS/build/test/provider caches khác Action Cache: phải reset/giữ cố định theo protocol hoặc ghi giới hạn còn nhiễu.
+- Cold cache bắt đầu rỗng; warm dùng cache snapshot đóng băng từ lượt chuẩn bị được phép, cùng ngân sách/corpus chuẩn bị đã công bố. Báo chi phí tạo entry, phí lookup/verification/embedding, số lần dùng lại và điểm hòa vốn. Tách lặp task có chủ đích, paraphrase và task tự nhiên chưa thấy; không lấy demo lặp làm bằng chứng tổng quát.
+- Chia dữ liệu tạo entry/hiệu chỉnh và evaluation trước chạy; phát hiện task/patch/trace gần trùng. Nếu khảo sát repo chưa dùng khi thiết kế, khóa thuật toán/ngưỡng trước khi xem kết quả repo đó; cách chuẩn bị cache warm riêng trong repo cũng phải khóa trước. Namespace riêng vẫn áp dụng: nhiều repo không có nghĩa chia sẻ cache xuyên repo.
+- Baseline tối thiểu cần xem xét: cùng harness không cache, helper quy tắc cố định cho cùng tập hành động để phân biệt lợi ích do shortcut có sẵn, exact cache có cùng verifier và phương án semantic nếu triển khai. Chọn đối chứng gần nhất từ related work theo contract có thể tái hiện; không gọi dự đoán shadow là baseline thực thi hoặc tuyên bố đã tái hiện một paper từ mô tả abstract.
+- Chất lượng nhiệm vụ/flags/gate là điều kiện đánh giá cùng hiệu năng. Test chấm thuộc evaluator có version, không lấy lời tự nhận của Agent hay tool success làm oracle. Với task sửa lỗi cần kiểm lỗi tồn tại ở baseline và bộ test chấm phân biệt bản đúng/sai, có hồi quy; mọi sai lệch thiết lập hoặc oracle lỗi phải ghi theo quy tắc loại mẫu được khóa trước.
+- Báo planned/attempted/completed, success counts/rates, request model thực (gồm retry và lỗi), tokens input/output/cached-input, latency toàn nhiệm vụ, overhead và errors. Báo thời gian/chi phí các lượt thất bại, cả tập nhiệm vụ và từng nhóm; không chỉ chọn successful runs hoặc lượt cache hit. Thời gian tới lời giải hợp lệ và timeout/unsolved cần quy tắc xử lý định trước, không coi fail sớm là tăng tốc.
+- Chênh lệch task success của cache và baseline cần CI, có thể dùng tiêu chí non-inferiority nếu quality margin được chốt trước theo ý nghĩa nghiệp vụ. Margin này khác acceptance của giảng viên và similarity threshold. Không kết luận tương đương chỉ từ p-value không có ý nghĩa thống kê; không chọn margin sau khi thấy kết quả.
+- Đề xuất báo paired effect sizes và CI 95% với phương pháp resampling phù hợp cấu trúc repo/task/lặp; không xem hàng nghìn tool trong cùng phiên hoặc các lượt cùng task là mẫu độc lập. Chỉ vài repo thì kết luận chuyển sang repo mới còn hạn chế. Báo phân bố/theo repo và outlier; P95 chỉ diễn giải khi đủ quan sát.
+- Pilot dùng để kiểm thiết lập, ước lượng biến động/chi phí và chọn cỡ mẫu theo hiệu ứng tối thiểu có ý nghĩa hoặc độ rộng CI mục tiêu. Không có số repo/task cố định tự bảo đảm chất lượng paper. Khóa số task/lặp, phân tích chính/phụ, stopping rule và xử lý missing trước evaluation; thay protocol phải version và công bố.
+
+Các mục này là thiết kế để review, chưa cho phép chạy benchmark hoặc tự quyết ngân sách, quality margin, phạm vi quyền, cỡ mẫu hay ngưỡng semantic. Cache verification và human approval gate vẫn là hai ranh giới riêng; đúng một safety property triển khai của đồ án được giữ nguyên.
 
 ### Đo quyết định được tái sử dụng
 

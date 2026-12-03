@@ -6,37 +6,37 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.agent_assistance.assistance_http import configure_assistance_http
-from app.agent_assistance.assistance_prompt import ASSISTANCE_PROMPT_VERSION
-from app.agent_assistance.assistance_service import AgentAssistanceService
-from app.agent_assistance.cached_assistance import CachedAgentAssistance
-from app.agent_assistance.gemini_generation import ALTERNATIVE_MODELS, GeminiContentGeneration
-from app.agent_assistance.openai_generation import OpenAIResponsesGeneration
-from app.agent_assistance.run_http import configure_run_http
-from app.agent_assistance.run_service import AgentRunService
-from app.agent_assistance.run_store import LocalAgentRunStore
-from app.agent_assistance.workflow_run_tools import WorkflowRunAccess, WorkflowRunTools
+from app.agents.api_agent.assistance_http import configure_assistance_http
+from app.agents.api_agent.assistance_prompt import ASSISTANCE_PROMPT_VERSION
+from app.agents.api_agent.assistance_service import AgentAssistanceService
+from app.agents.api_agent.cached_assistance import CachedAgentAssistance
+from app.agents.api_agent.gemini_generation import ALTERNATIVE_MODELS, GeminiContentGeneration
+from app.agents.api_agent.openai_generation import OpenAIResponsesGeneration
+from app.agents.api_agent.run_http import configure_run_http
+from app.agents.api_agent.run_service import AgentRunService
+from app.agents.api_agent.run_store import LocalAgentRunStore
+from app.agents.api_agent.workflow_run_tools import WorkflowRunAccess, WorkflowRunTools
 from app.artifacts.filesystem_blob_store import FileSystemBlobStore
 from app.change_workflow.postgres_workflow_transactions import PostgresWorkflowTransactions
 from app.change_workflow.proposal_service import ProposalService
 from app.change_workflow.test_job_service import TestJobService
 from app.change_workflow.test_profiles import load_test_profile
 from app.change_workflow.workflow_http import configure_workflow_http
-from app.comparisons.comparison_http import configure_comparison_http
-from app.comparisons.comparison_service import ComparisonService
-from app.comparisons.postgres_comparisons import PostgresComparisonTransactions
 from app.context_cache.context_http import configure_context_http
 from app.context_cache.context_service import ContextService
 from app.context_cache.gemini_embedding import GeminiQueryEmbedding
 from app.context_cache.postgres_contexts import PostgresContextTransactions
-from app.control.api.repository_http_app import configure_repository_http
 from app.control.control_settings import Settings, settings
 from app.control.control_snapshots import create_repository_snapshot_service
 from app.control.health_routes import get_database
 from app.control.health_routes import router as health_router
-from app.control.repository_configuration import load_repository_binding
+from app.experiments.context_comparison.comparison_http import configure_comparison_http
+from app.experiments.context_comparison.comparison_service import ComparisonService
+from app.experiments.context_comparison.postgres_comparisons import PostgresComparisonTransactions
 from app.identity.control_authority import RepositoryAccessService
 from app.identity.postgres_control_authority import PostgresControlAuthorityTransactions
+from app.projects.repository_configuration import load_repository_binding
+from app.projects.repository_http_app import configure_repository_http
 from app.shared.postgres_connection import PostgresDatabase
 from app.workspace_runtime.runtime_service import LocalRuntimeService
 from app.workspace_runtime.source_operations import SourceOperationsService

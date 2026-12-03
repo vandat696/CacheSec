@@ -1,7 +1,7 @@
 """Gemini query-only embedding adapter; never accepts repository source payloads."""
 
-from app.agent_assistance.generation import AgentError
-from app.agent_assistance.generation_transport import post_generation_json, private_key
+from app.agents.api_agent.generation import AgentError
+from app.agents.api_agent.generation_transport import post_generation_json, private_key
 from app.context_cache.context_contract import POLICY, ContextError, normalize_vector
 
 

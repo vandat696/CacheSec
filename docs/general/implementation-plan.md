@@ -1,19 +1,28 @@
 # Kế hoạch triển khai CacheSec
 
-Cập nhật 2026-11-30. [Mục tiêu](overview.md) và [trạng thái](project-status.md) phân biệt đích tích hợp với phần mềm hiện có.
+Cập nhật 2026-12-03. [Mục tiêu](overview.md) và [trạng thái](project-status.md) phân biệt đích tích hợp với phần mềm hiện có.
 
-## Lộ trình Action Cache đề xuất
+## Lộ trình Action Cache và nền nghiên cứu đề xuất
 
-Workspace đã có [Agent Codex thật](../system/codex-workspace.md) để giao việc, quan sát tool/proposal/test và điều khiển phiên; xem bằng chứng trong [trạng thái](project-status.md). Phần này cung cấp nền quan sát cho mốc 1, chưa hoàn tất điểm trước inference hoặc replay ở mốc 3. Bước tiếp theo là ánh xạ trace thành trạng thái–hành động và kiểm chứng điểm can thiệp, giữ tách biệt demo shadow cũ.
+Người dùng đã xác nhận bốn khả năng: quan sát Agent, so sánh cache/không cache, danh mục repo và số liệu có ý nghĩa; [overview](overview.md#phạm-vi-sản-phẩm-đã-xác-nhận-ngày-2026-12-03) sở hữu yêu cầu. Lộ trình dưới là đề xuất triển khai, không phải scope nghiên cứu/acceptance đã khóa. Chưa có hạn nộp/ngân sách cụ thể; không ấn định lịch hoặc số lượt gọi model trước pilot và thống nhất chi phí.
+
+Workspace đã có [Agent Codex thật](../system/codex-workspace.md) và shadow quan sát. Host còn gắn với frontend và tool báo giá; chưa có Action Cache thay inference, runner nhiều repo hoặc benchmark paper. Ưu tiên kiểm chứng điểm tích hợp trên một task kỹ thuật có scope trước khi mở rộng dataset hoặc UI.
 
 | Mốc | Bằng chứng cần đạt |
 | --- | --- |
-| 1. Quan sát harness thật | Chọn và ghi phiên bản Codex CLI, xác định sự kiện quan sát được và điểm trước inference. Một phiên có yêu cầu tool và kết quả thật liên kết được, kèm quyền, repo, nguồn và các trường chưa quan sát được. |
-| 2. Thử quyết định trên cùng phiên | Adapter dựng trạng thái từ dữ liệu trước bước chọn. Cache dự đoán ở chế độ quan sát; model vẫn quyết định. Kiểm tra cả trường hợp hai đích mơ hồ, file đã đọc, nguồn hoặc quyền đổi. |
-| 3. Thay một lượt chọn hành động | Trên bản CLI kiểm soát được, hit hợp lệ đi qua executor thật; kết quả mới vào lịch sử và phiên tiếp tục đúng. Có bằng chứng request model vắng mặt tại bước đó. Miss/rejected trở lại harness; quyền bị từ chối vẫn chặn hành động. |
-| 4. Demo và đo | Từ Web Workspace giao nhiệm vụ, xem trace hai chế độ trên cùng harness và số đo toàn phiên. Khóa điều kiện trong [thiết kế đánh giá](../evaluation/design.md) trước khi chạy nghiên cứu. |
+| P0. Khả thi tích hợp | Chọn một phiên bản Agent/adapter, ghi được request model và chứng minh chặn được trước request, chạy một hành động đã xác minh qua executor rồi tiếp tục phiên. Dùng một ca kỹ thuật được xác định trước; không giả một callback tool là một inference. Không đạt thì xem xét host khác hoặc điều chỉnh câu hỏi nghiên cứu, chưa mở rộng extension/dataset. |
+| P1. Harness độc lập và trace | Chạy từ CLI trên repo có scope, không cần browser; không hardcode báo giá trong contract chung. Liên kết model request/tool call/outcome/decision source; dừng/restart không biến unknown thành pass. Định nghĩa schema/retention và các trường không quan sát được. |
+| P2. Danh mục repo/task | Đăng ký root được cấp quyền; project sở hữu source và task descriptor, snapshot gồm commit/dirty files hoặc manifest hash. Task liên kết prompt/fixture/oracle/env/test profile có version; không tạo dataset/source bản sao. Reset hai vùng làm việc từ cùng nguồn, kiểm digest và không ghi baseline/grader hoặc repo developer. Import repo không tự chạy script hoặc cấp quyền. |
+| P3. Cache có thực thi được kiểm chứng | Bắt đầu bằng tập tìm/đọc có scope, exact baseline và shadow; sau khi đủ contract/admission/binding mới bật reuse trước inference. Tool vẫn chạy thật. Có miss/rejected/error path, stale/tamper/revoke/ambiguous cases; approval và test verdict không được reuse. Chỉ gọi semantic khi có implementation/đánh giá semantic. |
+| P4. Runner đối chứng và pilot | Cùng prompt/harness/adapter/config ban đầu, khác chế độ cache; cache namespace/runtime/reset riêng. Kiểm cả cold/warm, chi phí chuẩn bị và failed runs. Pilot riêng kiểm oracle/instrumentation, ước lượng biến động/chi phí để chọn cỡ mẫu; chưa đưa pilot vào evaluation đã khóa. |
+| P5. Báo cáo và giao diện quan sát | CLI summary + dữ liệu máy đọc được, mở lại trace/source/diff/test và bảng so sánh theo run. Web/IDE panel là adapter đọc cùng kết quả, không tự dựng số. Kiểm số tổng hợp ngược về events/usage và giữ unknown; tái sử dụng UI hiện có trước khi viết extension. |
+| P6. Thực nghiệm và paper | Review related work/novelty, khóa dataset/split/oracle/protocol/quality margin/cỡ mẫu và baseline trước chạy. Chạy thiết kế đối chứng đã chốt, phân tích CI/failure/ablation và giới hạn; phát hành artifact theo quyền/license. [Kế hoạch paper](../evaluation/paper-plan.md) và [thiết kế đánh giá](../evaluation/design.md) sở hữu chi tiết. |
 
-Đã có [đường chạy quan sát](codex-action-observation.md) cho một tác vụ tìm/đọc bằng hai tool MCP và lưu kinh nghiệm local. Phiên bản đã thử là Codex CLI 0.164.0 trên Windows. JSONL cho biết tool đã chọn; principal thực, quyền repo của control và số lượt inference vẫn chưa quan sát được ở đường này. Điểm thay inference và cách đưa kết quả vào phiên cho mốc 3 còn phải kiểm chứng. Các gói D1–D6 và ước lượng bên dưới thuộc kế hoạch PoC Context Cache trước đây.
+Đã có [đường chạy quan sát](codex-action-observation.md) cho một tác vụ tìm/đọc bằng hai tool MCP và lưu kinh nghiệm local. Phiên bản đã thử là Codex CLI 0.164.0 trên Windows. JSONL cho biết tool đã chọn; principal thực, quyền repo của control và số lượt inference vẫn chưa quan sát được ở đường này. Đây là đầu vào cho P0/P1, không phải bằng chứng đã bỏ inference. P1/P2/P5 có thể tiến hành theo contract đã rõ; P3/P6 phụ thuộc cổng khả thi P0 và quyết định/protocol tương ứng. Các gói D1–D6 và ước lượng bên dưới thuộc kế hoạch PoC Context Cache trước đây, không phải lịch ước lượng cho paper này.
+
+Thiết kế thống nhất hiện tại ở [code organization](../system/code-organization.md#đề-xuất-thu-gọn-theo-ứng-dụng-sở-hữu--2026-12-03): project sở hữu source/task; run/results riêng; backend theo agents/projects/experiments/execution cùng các thành phần tin cậy đã có. Web hiện có là giao diện chính, CLI dùng cùng use case. Không tạo mọi thư mục/layer mục tiêu hoặc move toàn backend trước P0; chỉ refactor phần cần cho đường chạy được kiểm chứng. Không triển khai extension hay viết lại frontend theo kế hoạch này.
+
+Phần phân nhóm source agents/projects/experiments/execution đã hoàn thành đợt đầu; [trạng thái và kiểm chứng](project-status.md#2026-12-03--tổ-chức-lại-backend-theo-trách-nhiệm). Đây là chuẩn bị cấu trúc, chưa hoàn thành P0/P1/P2 hoặc thêm loader/runner mới.
 
 ## Điểm xuất phát
 

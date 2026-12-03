@@ -1,1 +1,1 @@
-"""Trusted technical tests and the separately launched local Docker worker."""
+"""Pinned quotation recipe and stable worker CLI; executors belong to app.execution."""

@@ -36,6 +36,6 @@ Reload có thể mở lại trace và tiếp tục host còn sống trong đúng
 
 Cần stack local, Codex CLI 0.164.0 đã đăng nhập bằng tài khoản trên máy, Python venv backend. Frontend dùng build mới; launcher không tự rebuild nếu đã có `.next/BUILD_ID`. Không cần `CACHESEC_CODEX_DEMO` cho Agent Workspace; biến đó chỉ bật nhiệm vụ fixture cũ.
 
-Test tool/authority: `cd backend; .venv/Scripts/python.exe -m pytest tests/codex_agent -q`. Frontend chạy `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
+Test tool/authority: `cd backend; .venv/Scripts/python.exe -m pytest tests/agents/codex -q`. Frontend chạy `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 Smoke thật opt-in: từ frontend, đặt `$env:APP_URL='http://127.0.0.1:3000'`, chạy `node scripts/browser-smoke.mjs --codex-agent`. Lệnh gửi source báo giá giả lập và prompt tới Codex, tạo proposal/test riêng, kiểm gửi tiếp/Dừng và trace/reload/layout; không ghi source host hoặc approve/activate. Kết quả kỹ thuật và giới hạn được ghi ở [trạng thái](../general/project-status.md).

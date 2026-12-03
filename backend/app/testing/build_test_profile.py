@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from app.change_workflow.test_profiles import OVERLAY_PATHS, TechnicalTestProfile
-from app.testing.docker_commands import docker
+from app.execution.docker_commands import docker
 from app.testing.image_inventory import image_inventory, verify_images
 
 

@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 def main():
     from app.artifacts.metadata_encoding import metadata_digest
     from app.change_workflow.test_profiles import load_test_profile
-    from app.workspace_runtime.docker_runtime import runtime_configuration
+    from app.execution.workspace.docker_runtime import runtime_configuration
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", type=Path, required=True)

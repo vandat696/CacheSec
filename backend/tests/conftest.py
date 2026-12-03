@@ -43,3 +43,10 @@ def temporary_database():
                 admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
 
     return create
+
+
+@pytest.fixture
+def control_database(temporary_database):
+    """Control storage is shared by project, Agent and workflow integration tests."""
+    with temporary_database("control") as database:
+        yield database
