@@ -18,9 +18,11 @@ from app.projects.filesystem_snapshot_workspace import PreparedSnapshot
 
 
 class HostWorkspaceOperations:
-    def __init__(self, client, root, worker_id, source_root, runtime_configuration):
+    def __init__(
+        self, client, root, worker_id, source_root, runtime_configuration, source_prefix=""
+    ):
         self.client, self.root = client, root
-        self.writer = FileSystemSourceWriter(Path(source_root))
+        self.writer = FileSystemSourceWriter(Path(source_root), source_prefix)
         self.runtime = DockerLocalRuntime(root, worker_id, runtime_configuration)
         self.recovered = set()
 

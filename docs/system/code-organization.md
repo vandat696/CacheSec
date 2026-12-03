@@ -4,6 +4,16 @@
 
 ## Tooling local
 
+### Cấu trúc mục tiêu đã áp dụng
+
+`cachesec/` có `contracts.py`, `engine.py`, `matching/exact.py`, `verification/read_opportunity.py`, `storage/read_decisions.py`, SQLite adapter và tests. Engine điều phối matching/verification rồi trả `candidate`, `miss` hoặc `rejected`; chỉ xét các quan sát hiện có do host cung cấp, không tự xác thực quyền hoặc thực thi tool. `action_memory.py` giữ import tương thích. Package `0.1.0.dev0` đóng wheel riêng, không kèm backend, research, demo CLI hoặc tests. Chưa triển khai semantic matching, TTL hoặc inference bypass.
+
+Source báo giá sở hữu tại `demo-projects/quotation/source/app/quotation_demo/`, tests tại `source/tests/`, task ở `tasks/expiration/task.json`, descriptor ở `project.json`; Dockerfile của project build từ repo root với allowlist `.dockerignore`. Backend chỉ giữ namespace import tương thích `app.quotation_demo`, không có bản sao implementation. Source/SQL giữ nguyên bytes. Shared PostgreSQL helpers là dependency hạ tầng được Docker lắp ghép tường minh.
+
+`projects/project_catalog.py` và `scripts/list_projects.py` đọc descriptor v1 từ root operator chọn, không chạy code hoặc cấp quyền. [Contract catalog](project-catalog.md) ghi validation và ranh giới. Binding prefix do host sở hữu giữ logical paths/profile digests cũ khi source chuyển vật lý; worker dùng cùng root/prefix. Context Cache, recipe báo giá và các entrypoint cũ giữ chức năng đang dùng trong backend.
+
+`research/protocols/quotation-study.json` là draft tham chiếu project/task với threshold, fixture và định nghĩa ngày còn để mở; không cấp phép chạy thực nghiệm. Phần analysis/results giữ trách nhiệm hiện có. Root `pyproject.toml` thu thập test của backend, core, project source, research và scripts. Các đoạn lịch sử chuyển tiếp bên dưới cần đọc theo mốc; vị trí hiện tại ở mục này thay các ghi chú trước đây về việc chưa di chuyển báo giá.
+
 ### Lõi và adapter sau refactor 2026-12-03
 
 `cachesec/contracts.py` sở hữu DecisionState/ReadOpportunity; `action_memory.py` chỉ dùng port ReadDecisionStore để ghi/tra quyết định exact. SQLite nằm ở `cachesec/storage/sqlite_read_decisions.py`, giữ nguyên table/key `read_unique_v1`. Caller lắp ghép storage tường minh; ActionMemory không import backend, Codex, fixture hoặc database driver. Metadata caller truyền không tự chứng minh quyền; đây vẫn là prediction/shadow prototype, chưa là engine semantic reuse có thể thay inference.
@@ -150,11 +160,11 @@ Vì còn các feature đang phục vụ demo cũ, target trên không có nghĩa
 
 Bản đồ hiện trạng bên dưới vẫn ghi đường dẫn thực. Giữ các entrypoint đang cấu hình trong giai đoạn đầu: `app.control.control_api`, `app.codex_agent.host`, `app.testing.test_worker` và app báo giá. Không tạo alias chỉ để che consumer chưa sửa. Đổi entrypoint sau này phải có nhu cầu thực và cập nhật đầy đủ consumers.
 
-Đặc biệt không di chuyển `quotation_demo` hoặc sửa SQL migration bytes ở bước đầu: `EDITABLE_PATH`, `OVERLAY_PATHS`, snapshot/profile, Docker COPY/mounts và browser helpers đang ghim các đường dẫn đó. Không tự xây image mới, sửa private config, restart runtime hay đổi artifact đã duyệt theo thay đổi tài liệu này.
+Đợt đầu giữ source báo giá tại chỗ để bảo toàn binding. Đợt áp dụng cây mục tiêu sau đó đã chuyển implementation với host binding prefix và namespace tương thích; SQL bytes, logical profile paths và deployment snapshots giữ nguyên. Không rebuild hoặc restart app đã duyệt khi chuyển source.
 
 ### Bản đồ backend đã tổ chức lại ngày 2026-12-03
 
-Các nhóm dưới đây đã có source thực; phần descriptor project/task và runner Action Cache tổng quát ở thiết kế phía trên vẫn chưa được triển khai. Luồng Context Cache và approval/deployment giữ contract, DB schema và scope hiện có.
+Các nhóm dưới đây đã có source thực; catalog descriptor v1 đã triển khai. Runner Agent đa repo và Action Cache thay inference vẫn là mục tiêu. Luồng Context Cache và approval/deployment giữ contract, DB schema và scope hiện có.
 
 ```text
 backend/app/
@@ -185,7 +195,7 @@ backend/app/
   context_cache/                        Context Cache verifier/embedding/metadata
   identity/                             authority/capability và administration
   artifacts/                            blob bytes/index/provenance
-  quotation_demo/                        app báo giá độc lập, giữ source/profile đã ghim
+  quotation_demo/                        namespace tương thích; source ở demo-projects/quotation
   shared/                               PostgreSQL connection và migration mechanics
 ```
 
@@ -199,9 +209,9 @@ backend/app/
 
 `execution/` sở hữu side effects trên host. `execution/workspace/` có `filesystem_source_writer`, `docker_runtime`, `docker_completed_deployment`, `quotation_gateway` và `host_operations`. Use cases/ports/journal/HTTP source-write/approval/activation vẫn ở `workspace_runtime/`, không đổi reservation, permit, single-use approval hoặc target version. CLI `python -m app.testing.test_worker CONFIG` giữ ổn định bằng entrypoint mỏng tới `execution/test_worker.py`; imports WorkerLock dùng trực tiếp `execution/worker_lock.py`.
 
-Recipe báo giá được giữ trong `testing/` vì Dockerfile.quotation-test và profile đã ghim image/suite/source. Hai file `http_smoke_harness.py` và `expiration_checks.py`, source app, shared module, SQL migrations và test-profile contract không đổi bytes. Gateway chuyển cùng Docker adapter nhưng raw script bytes không đổi để giữ ingress digest. Không rebuild image, đổi private config, migrate hoặc restart app đang chạy trong refactor source này.
+Recipe báo giá được giữ trong `testing/` vì demo-projects/quotation/Dockerfile và profile đã ghim image/suite/source. Hai file `http_smoke_harness.py` và `expiration_checks.py`, source app, shared module, SQL migrations và test-profile contract không đổi bytes. Gateway chuyển cùng Docker adapter nhưng raw script bytes không đổi để giữ ingress digest. Không rebuild image, đổi private config, migrate hoặc restart app đang chạy trong refactor source này.
 
-App `quotation_demo/` giữ các nhóm api/business/auth/database; có entrypoint `app.quotation_demo.quotation_api:create_app --factory` và migration CLI riêng. Business không import Control/Agent/cache/HTTP/PostgreSQL. QuotationService nhận authority/transaction dependencies qua port, repository không tự commit/grant quyền, validation giữ nguyên hành vi hiện có kể cả lỗi demo đã ghi nhận. Backend source không import script phân tích của research.
+App `demo-projects/quotation/source/app/quotation_demo/` giữ các nhóm api/business/auth/database; có entrypoint `app.quotation_demo.quotation_api:create_app --factory` và migration CLI riêng. Business không import Control/Agent/cache/HTTP/PostgreSQL. QuotationService nhận authority/transaction dependencies qua port, repository không tự commit/grant quyền, validation giữ nguyên hành vi hiện có kể cả lỗi demo đã ghi nhận. Backend runtime không import script phân tích của research.
 
 Test suite đi theo owner:
 
@@ -214,14 +224,15 @@ Test suite đi theo owner:
 | Proposal/test workflow | `backend/tests/change_workflow/` |
 | Gate/recovery domain | `backend/tests/workspace_runtime/` |
 | Context Cache | `backend/tests/context_cache/` |
-| Authority/blob/app/shared/control | Các thư mục cùng owner trong `backend/tests/` |
+| Authority/blob/shared/control | Các thư mục cùng owner trong `backend/tests/` |
+| App báo giá | `demo-projects/quotation/source/tests/` |
 | Recipe kiểm ngày đã ghim | `backend/tests/testing/` |
 
 `tests/conftest.py` cấp `temporary_database` và `control_database` dùng chung cho các feature; chỉ tạo/dọn DB tên ngẫu nhiên đã tạo thành công, không reset database từ URL nguồn. Test CLI entrypoints dùng doubles, không khởi động worker/Codex thật. Các manual Docker/browser checks đã cập nhật import/path, vẫn opt-in và không được chạy tự động trên app dev.
 
 ## Workflow sửa và test kỹ thuật
 
-`backend/app/change_workflow/` sở hữu proposal revision, job/evidence, transaction ports và adapters PostgreSQL, strict HTTP inputs/routes/middleware. `app/execution/` sở hữu worker/Docker host; `app/testing/` giữ profile image inventory, trusted HTTP harness báo giá và worker CLI entrypoint ổn định. Worker dùng snapshot materializer của projects, không chuyển nghiệp vụ báo giá vào control hoặc cache. Dockerfile.quotation-test tạo runtime app và harness riêng, không chạy candidate trong image control.
+`backend/app/change_workflow/` sở hữu proposal revision, job/evidence, transaction ports và adapters PostgreSQL, strict HTTP inputs/routes/middleware. `app/execution/` sở hữu worker/Docker host; `app/testing/` giữ profile image inventory, trusted HTTP harness báo giá và worker CLI entrypoint ổn định. Worker dùng snapshot materializer của projects, không chuyển nghiệp vụ báo giá vào control hoặc cache. demo-projects/quotation/Dockerfile tạo runtime app và harness riêng, không chạy candidate trong image control.
 
 `frontend/src/features/code-changes/` sở hữu API client/hook, editor/diff và TestRunPanel; RepositoryPanel lắp ghép, useRepository chỉ cấp client theo phiên hiện tại. Tests thuộc `backend/tests/change_workflow/`, `backend/tests/execution/`, `backend/tests/workspace_runtime/` và `frontend/scripts/code-changes*`; recipe tests ở `backend/tests/testing/`, script Docker thủ công vẫn opt-in. [Workflow T12](change-workflow.md) sở hữu behavior và cấu hình.
 

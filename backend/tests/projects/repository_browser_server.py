@@ -45,7 +45,10 @@ def main():
                 root = Path(temporary)
                 source = root / "source"
                 source.mkdir()
-                business = Path(__file__).resolve().parents[2] / "app/quotation_demo/business"
+                business = (
+                    Path(__file__).resolve().parents[3]
+                    / "demo-projects/quotation/source/app/quotation_demo/business"
+                )
                 for name in (
                     "quotation_models.py",
                     "quotation_service.py",

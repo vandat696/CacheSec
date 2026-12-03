@@ -14,9 +14,9 @@ export async function checkProposalReview({ cdp, navigate, evaluate, waitFor, cl
   assert.match(artifact ?? "", /^sha256:[a-f0-9]{64}$/);
   const root = new URL("../../", import.meta.url);
   const local = fileURLToPath(new URL("backend/.local", root));
-  const source = new URL("backend/app/quotation_demo/business/quotation_validation.py", root);
+  const source = new URL("demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py", root);
   const readOnly = ["quotation_models.py", "quotation_service.py"].map(name =>
-    new URL("backend/app/quotation_demo/business/" + name, root));
+    new URL("demo-projects/quotation/source/app/quotation_demo/business/" + name, root));
   const originals = await Promise.all(readOnly.map(path => readFile(path)));
   const sourceBefore = await readFile(source);
   const store = new LocalSessionStore(local);

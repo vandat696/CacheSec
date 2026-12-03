@@ -1,4 +1,4 @@
-"""Opt-in browser integration: pytest tests/quotation_demo/browser_smoke.py -s.
+"""Opt-in browser integration: pytest demo-projects/quotation/source/tests/browser_smoke.py -s.
 
 Requires a running frontend configured for http://127.0.0.1:8001 and a free API port 8001.
 Uses only the disposable database fixture; never seeds or resets the application database.
@@ -26,7 +26,7 @@ from app.quotation_demo.quotation_settings import QuotationSettings
 
 @pytest.mark.baseline_only
 def test_quotation_browser_round_trip(quotation_database, monkeypatch):
-    frontend = Path(__file__).resolve().parents[3] / "frontend"
+    frontend = Path(__file__).resolve().parents[4] / "frontend"
     app_url = os.environ.get("CACHESEC_BROWSER_APP_URL", "http://127.0.0.1:3100")
     address = urlsplit(app_url)
     assert address.hostname in {"127.0.0.1", "localhost"}

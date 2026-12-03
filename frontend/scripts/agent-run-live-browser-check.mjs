@@ -9,7 +9,7 @@ import { LocalSessionStore } from "../src/features/local-workspace/localSessionS
 // Requires the owner's source-sharing approval and existing workflow.run/read grants.
 export async function checkAgentRunLive({ cdp, navigate, evaluate, waitFor, click, fill, screenshot }) {
   const root = new URL("../../", import.meta.url);
-  const sourceRoot = new URL("backend/app/quotation_demo/business/", root);
+  const sourceRoot = new URL("demo-projects/quotation/source/app/quotation_demo/business/", root);
   const names = ["quotation_models.py", "quotation_service.py", "quotation_validation.py"];
   const before = await Promise.all(names.map(name => readFile(new URL(name, sourceRoot))));
   const hashes = before.map(value => createHash("sha256").update(value).digest("hex"));

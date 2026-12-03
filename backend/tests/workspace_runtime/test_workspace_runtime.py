@@ -130,6 +130,31 @@ def test_real_file_write_journal_replay_and_protected_files(local):
     )
 
 
+def test_registered_bundles_write_only_the_relocated_source(local, tmp_path):
+    from app.execution.worker_client import decode_bundle
+
+    e = local
+    revision = save(e)
+    operation = write_request(e, revision)
+    claim = e.workspace_worker.claim(e.worker)
+    wire = e.workspace_worker.bundle(UUID(operation["id"]), e.worker, claim["ticket"])
+    base, candidate = decode_bundle(wire["base"]), decode_bundle(wire["candidate"])
+    relocated = tmp_path / "project-source"
+    for item in base.files:
+        target = relocated / item.path.removeprefix("backend/")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(item.content)
+    writer = FileSystemSourceWriter(relocated, "backend")
+    digest = writer.write(base, candidate)
+    assert writer.write(base, candidate) == digest
+    target = relocated / revision["path"].removeprefix("backend/")
+    assert target.read_bytes() == b"candidate\r\n"
+    assert (e.root / revision["path"]).read_bytes() == b"original\r\n"
+    target.write_bytes(b"external change")
+    with pytest.raises(SourceWriteConflict):
+        writer.write(base, candidate)
+
+
 def test_external_edit_is_not_overwritten(local):
     e = local
     revision = save(e)

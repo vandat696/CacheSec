@@ -1,5 +1,7 @@
 # Bản sửa và test kỹ thuật T12
 
+Các path `backend/app/quotation_demo/...` bên dưới là logical paths của profile đã đăng ký. Source vật lý hiện ở `demo-projects/quotation/source/app/quotation_demo/`; [binding chuyển tiếp](project-catalog.md#binding-chuyển-tiếp-cho-profile-đã-đăng-ký) giữ scope/hash và kiểm freshness khi đọc/ghi.
+
 Mốc tích hợp local được người dùng cho phép ngày 2026-11-11: Workspace đọc snapshot → sửa bản riêng → lưu revision/diff → chạy test Docker → xem kết quả đúng revision. Đây là kiểm thử hạ tầng, chưa phải oracle/fixture/acceptance nghiên cứu hoặc artifact đủ điều kiện triển khai. Quy tắc ngày hết hạn trong working tree vẫn là baseline.
 
 ## Source và revision
@@ -45,8 +47,8 @@ Xem [setup](../general/setup.md#2f-bản-sửa-và-test-docker-t12) cho môi tr�
 
 ```powershell
 cd backend
-docker build -f Dockerfile.quotation-test --target runtime -t cachesec-quotation-test:local .
-docker build -f Dockerfile.quotation-test --target harness -t cachesec-test-harness:local .
+docker build -f ../demo-projects/quotation/Dockerfile --target runtime -t cachesec-quotation-test:local ..
+docker build -f ../demo-projects/quotation/Dockerfile --target harness -t cachesec-test-harness:local ..
 .\.venv\Scripts\python.exe -m app.testing.build_test_profile --runtime cachesec-quotation-test:local --harness cachesec-test-harness:local --database pgvector/pgvector:0.8.7-pg17-trixie --output C:\absolute\private\test-profile.json
 ```
 

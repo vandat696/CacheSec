@@ -1,6 +1,8 @@
 import json
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -60,6 +62,7 @@ def test_quotation_package_imports_without_control_or_http() -> None:
             "('app.control.control_api','app.control.control_settings','fastapi') "
             "or m.startswith('app.workflows')]))",
         ],
+        env=dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[4] / "backend")),
         capture_output=True,
         text=True,
         check=True,

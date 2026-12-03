@@ -6,7 +6,7 @@ import { replaceEditor, editorShortcut } from "./editor-browser-actions.mjs";
 
 export async function checkWorkspaceFiles({ cdp, navigate, evaluate, waitFor, click, fill, screenshot }) {
   const local = fileURLToPath(new URL("../../backend/.local", import.meta.url));
-  const source = fileURLToPath(new URL("../../backend/app/quotation_demo/business/quotation_validation.py", import.meta.url));
+  const source = fileURLToPath(new URL("../../demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py", import.meta.url));
   const store = new LocalSessionStore(local);
   const original = await readFile(source);
   const text = original.toString("utf8");

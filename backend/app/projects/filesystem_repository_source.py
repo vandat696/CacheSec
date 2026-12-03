@@ -12,7 +12,7 @@ from app.projects.snapshot_models import (
     SourceLimitExceeded,
     SourceUnavailable,
 )
-from app.projects.source_profiles import SourceProfile
+from app.projects.source_profiles import SourceProfile, require_source_path
 
 
 def _reparse(info: os.stat_result) -> bool:
@@ -36,8 +36,11 @@ def _fingerprint(info: os.stat_result) -> tuple:
 class RepositorySourceBinding:
     profile: SourceProfile
     root: Path
+    source_prefix: str = ""
 
     def __post_init__(self) -> None:
+        if type(self.source_prefix) is not str:
+            raise ValueError("Source prefix must be a string")
         if (
             not isinstance(self.profile, SourceProfile)
             or not self.root.is_absolute()
@@ -45,6 +48,15 @@ class RepositorySourceBinding:
             or ".." in self.root.parts
         ):
             raise ValueError("Source root must be an explicit absolute non-root directory.")
+        if self.source_prefix:
+            require_source_path(self.source_prefix)
+            if any(not path.startswith(self.source_prefix + "/") for path in self.profile.paths):
+                raise ValueError("Every registered file must be inside the source prefix.")
+
+    def relative_path(self, logical_path: str) -> str:
+        if logical_path not in self.profile.paths:
+            raise ControlResourceUnavailable()
+        return logical_path[len(self.source_prefix) + 1 :] if self.source_prefix else logical_path
 
 
 class FileSystemRepositorySource:
@@ -65,14 +77,14 @@ class FileSystemRepositorySource:
             raise ControlResourceUnavailable()
         return binding.profile
 
-    def _path(self, binding: RepositorySourceBinding, relative: str) -> Path:
+    def resolve_path(self, binding: RepositorySourceBinding, relative: str) -> Path:
         root = binding.root
         for parent in (*reversed(root.parents), root):
             info = parent.lstat()
             if _reparse(info) or not stat.S_ISDIR(info.st_mode):
                 raise SourceUnavailable("Source directory is not a regular directory.")
         current = root
-        segments = relative.split("/")
+        segments = binding.relative_path(relative).split("/")
         for index, segment in enumerate(segments):
             # Reject wrong case, case collisions and Windows short-name aliases.
             with os.scandir(current) as entries:
@@ -86,7 +98,7 @@ class FileSystemRepositorySource:
         return current
 
     def _read(self, binding: RepositorySourceBinding, relative: str) -> tuple[bytes, tuple]:
-        path = self._path(binding, relative)
+        path = self.resolve_path(binding, relative)
         before = path.lstat()
         if _reparse(before) or not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
             raise SourceUnavailable("Source must be a regular file without hard-link aliases.")

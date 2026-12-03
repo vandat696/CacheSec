@@ -22,7 +22,9 @@ def create_repository_snapshot_service(
     )
     for binding in bindings:
         if binding.root.is_relative_to(settings.control_artifact_root) or any(
-            (binding.root / relative).is_relative_to(settings.control_artifact_root)
+            (binding.root / binding.relative_path(relative)).is_relative_to(
+                settings.control_artifact_root
+            )
             for relative in binding.profile.paths
         ):
             raise ValueError("Source profile must exclude the control blob store.")

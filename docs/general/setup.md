@@ -1,5 +1,7 @@
 # Chạy môi trường phát triển
 
+Source app báo giá hiện thuộc `demo-projects/quotation/`. Từ root, dùng `backend/.venv/Scripts/python.exe scripts/list_projects.py --root demo-projects` để xem project/task descriptors. Root `pyproject.toml` thu thập đầy đủ backend/core/project/research/scripts tests: `backend/.venv/Scripts/python.exe -m pytest -m "not baseline_only"`. Package core có thể build riêng bằng `backend/.venv/Scripts/python.exe -m pip wheel ./cachesec --no-deps --wheel-dir test-results/dist`; bản hiện tại là prototype shadow, chưa semantic/inference reuse. [Contract project/binding](../system/project-catalog.md) ghi cách giữ profile cũ khi source chuyển vật lý.
+
 ## Workspace ghi file và chạy bản đã duyệt
 
 Mở stack bằng `npm --prefix frontend run local`, vào `/workspace`. Phiên dev đã được cấu hình tường minh khả năng ghi source và self-review/chạy local; đăng nhập/cookie không tự cấp quyền. [Luồng và giới hạn](../system/workspace-runtime.md) phân biệt lưu source, test và activation.
@@ -13,8 +15,8 @@ Owner cấu hình lần đầu/đổi profile bằng CLI tường minh, không p
 
 ```powershell
 # Từ thư mục backend; Docker đang chạy, app/control/schema nền đã provisioning.
-docker build -f Dockerfile.quotation-test --target runtime -t cachesec-quotation-runtime:workspace .
-docker build -f Dockerfile.quotation-test --target harness -t cachesec-quotation-harness:workspace .
+docker build -f ../demo-projects/quotation/Dockerfile --target runtime -t cachesec-quotation-runtime:workspace ..
+docker build -f ../demo-projects/quotation/Dockerfile --target harness -t cachesec-quotation-harness:workspace ..
 .venv/Scripts/python.exe -m app.testing.build_test_profile --runtime cachesec-quotation-runtime:workspace --harness cachesec-quotation-harness:workspace --database pgvector/pgvector:0.8.7-pg17-trixie --validation-task expiration-review-v1 --output C:/absolute/private/new-profile.json
 # Từ root repo, chỉ khi target chưa active/pending; giữ principal/credential và grants cũ.
 backend/.venv/Scripts/python.exe -X utf8 scripts/configure_workspace_runtime.py --profile C:/absolute/private/new-profile.json
@@ -184,7 +186,7 @@ App dùng QUOTATION_DATABASE_URL trong backend/.env, không tự dùng DATABASE_
 
 DB mới trả status = ok, scope = quotation_demo và applied = [001_create_quotations.sql, 002_creation_requests.sql]; DB đã có 001 chỉ áp dụng 002. Chạy lại applied = [] và giữ dữ liệu. CLI chỉ báo ok sau commit. Lỗi cấu hình/kết nối/history trả exit code 1 và mã lỗi ngắn, không DSN/exception. Migration có transaction/advisory lock/checksum, không chạy tự động khi khởi động API, /health hoặc /ready. Schema, quy ước missing/null và phục hồi batch lỗi ở [kiến trúc dữ liệu](../system/architecture.md#lưu-trữ-báo-giá-đã-triển-khai).
 
-Store nội bộ [PostgresQuotationRepository](../../backend/app/quotation_demo/database/postgres_quotation_repository.py) nhận connection do caller quản lý; HTTP đi qua QuotationService để kiểm quyền và commit trước response. Xuất [model](../../backend/app/quotation_demo/business/quotation_models.py) với exclude_unset=True để giữ thiếu expires_on khác null. Chưa có validation ngày hoặc cờ expiration_review, không ghi dữ liệu nghiên cứu/seed khi migrate.
+Store nội bộ [PostgresQuotationRepository](../../demo-projects/quotation/source/app/quotation_demo/database/postgres_quotation_repository.py) nhận connection do caller quản lý; HTTP đi qua QuotationService để kiểm quyền và commit trước response. Xuất [model](../../demo-projects/quotation/source/app/quotation_demo/business/quotation_models.py) với exclude_unset=True để giữ thiếu expires_on khác null. Chưa có validation ngày hoặc cờ expiration_review, không ghi dữ liệu nghiên cứu/seed khi migrate.
 
 ## 2b. API báo giá độc lập
 
@@ -241,7 +243,7 @@ Kiểm tra `.\.venv\Scripts\python.exe -m pytest tests/artifacts tests/identity 
 
 Sau migration control 001–003, chuẩn bị binding JSON trên host tin cậy. [quotation-source.example.json](../../backend/config/quotation-source.example.json) đề xuất ba file business của app báo giá để đọc: models, service và validation. Profile không phát hiện secrets trong nội dung và chưa đủ dependency/runtime/test để tạo artifact. Không mở toàn backend hoặc cấp quyền sửa. UUID trong ví dụ chỉ minh họa, không phải registry đã cấp quyền.
 
-Từ backend, sao chép ví dụ vào backend/.local/config/repository/host.json được Git bỏ qua; đặt root tuyệt đối của checkout và UUID scope riêng. Review danh sách file trước áp dụng. Cấu hình DATABASE_URL và CONTROL_ARTIFACT_ROOT như mục 2c; thêm CONTROL_REPOSITORY_CONFIG là đường dẫn tuyệt đối đến JSON. Không đưa token hoặc quyền vào JSON này.
+Từ backend, sao chép ví dụ vào backend/.local/config/repository/host.json được Git bỏ qua; đặt root tuyệt đối tới `demo-projects/quotation/source` và UUID scope riêng. Ví dụ giữ `source_prefix=backend` để bảo toàn logical paths cũ. Review danh sách file trước áp dụng. Cấu hình DATABASE_URL và CONTROL_ARTIFACT_ROOT như mục 2c; thêm CONTROL_REPOSITORY_CONFIG là đường dẫn tuyệt đối đến JSON. Không đưa token hoặc quyền vào JSON này.
 
 ```powershell
 New-Item -ItemType Directory -Path .local/config/repository -Force | Out-Null
@@ -380,7 +382,7 @@ Trong backend:
 
 Test PostgreSQL thật là opt-in: đặt CACHESEC_TEST_DATABASE_URL trong môi trường terminal tới DB phát triển/test rồi chạy `.\.venv\Scripts\python.exe -m pytest tests/shared/test_postgres_integration.py`. Biến này không đọc từ .env, không mặc định dùng DATABASE_URL của ứng dụng. Test đọc server/extension metadata và round-trip với bảng TEMP chỉ tồn tại trong session; không xóa dữ liệu/bảng app. Không đặt biến thì hai test này skip, không có nghĩa kết nối DB thật đã đạt. Đây là test hạ tầng, không phải fixture thực nghiệm báo giá.
 
-Với cùng biến môi trường, chạy `.\.venv\Scripts\python.exe -m pytest tests/quotation_demo` để kiểm tra domain/application/identity/HTTP/store/migrations. Các test PostgreSQL báo giá tạo database mới tên `cachesec_test_quotations_<UUID>` trên server đã chỉ định; user test cần CREATEDB. Fixture chỉ dọn database do chính nó tạo thành công, không reset/drop database được cấu hình trong URL. Test kiểm tra commit/rollback (kể cả lỗi lúc commit), quyền/thu hồi/replay, retry HTTP song song, cap body thực, migration checksum/concurrency, phân trang và missing/null/ngày sai; dữ liệu này không phải fixture benchmark. Thiếu biến thì phần PostgreSQL skip, phần không cần DB vẫn chạy. Token cố định trong tests chỉ là giá trị test, không phải credential local đang dùng.
+Với cùng biến môi trường, chạy `.\.venv\Scripts\python.exe -m pytest ../demo-projects/quotation/source/tests` để kiểm tra domain/application/identity/HTTP/store/migrations. Các test PostgreSQL báo giá tạo database mới tên `cachesec_test_quotations_<UUID>` trên server đã chỉ định; user test cần CREATEDB. Fixture chỉ dọn database do chính nó tạo thành công, không reset/drop database được cấu hình trong URL. Test kiểm tra commit/rollback (kể cả lỗi lúc commit), quyền/thu hồi/replay, retry HTTP song song, cap body thực, migration checksum/concurrency, phân trang và missing/null/ngày sai; dữ liệu này không phải fixture benchmark. Thiếu biến thì phần PostgreSQL skip, phần không cần DB vẫn chạy. Token cố định trong tests chỉ là giá trị test, không phải credential local đang dùng.
 
 `pytest` mặc định kiểm cả app gốc. Các ca khẳng định chưa có rule mới được gắn baseline_only: chạy riêng bằng `-m baseline_only`; sau khi thêm rule, hồi quy chung dùng `-m "not baseline_only"` rồi kết hợp rule suite/fixture đã khóa. Không sửa nhãn mong đợi của fixture để làm bản sửa pass. Browser smoke báo giá riêng hiện cũng kiểm baseline, chưa phải runner đánh giá artifact sau thay đổi; xem [thiết kế đánh giá](../evaluation/design.md#bảng-oracle-t07-để-review).
 
@@ -388,7 +390,7 @@ Frontend dùng package-lock.json để cố định dependencies đã resolve. P
 
 Dependency dev frontend có override `@prisma/config → effect@3.22.1` để vá advisory GHSA-7589-6fvf-x4pw trong khi giữ Prisma 7.10.1. Khi Prisma cập nhật dependency này, review để bỏ override; không dùng `npm audit fix --force` để tự đổi major. Bản vá chuỗi TypeScript ESLint được cố định trong lockfile. Sau cập nhật, chạy test (gồm cấu hình Studio), lint/typecheck/build và audit; audit 0 chỉ phản ánh dữ liệu registry ở thời điểm kiểm tra. Ruff dùng `backend/pyproject.toml` và khai báo first-party `app/tests` để kết quả sắp import không phụ thuộc chạy từ root hay backend.
 
-Kiểm tra riêng Báo giá trên trình duyệt: chạy frontend (mặc định runner dùng http://127.0.0.1:3100) với API URL mặc định 8001 và **để trống cổng API 8001**. Trong terminal backend đã đặt CACHESEC_TEST_DATABASE_URL, chạy `.\.venv\Scripts\python.exe -m pytest tests/quotation_demo/browser_smoke.py -q -s`. Đặt CACHESEC_BROWSER_APP_URL nếu frontend ở cổng khác; runner chỉ chấp nhận host local. Runner cấp database ngẫu nhiên riêng, seed 53 record test, sinh hai token test và khởi động API tạm với CORS đúng origin; Edge/Chrome kiểm tra HTTP/PostgreSQL thật, pagination, quyền, kiểu dữ liệu, validate nền, retry sau mất response và responsive; kiểm tra bỏ kết quả validate đến trễ sau đổi/ngắt phiên. Nó dừng API và dọn đúng DB đã tạo khi kết thúc, không dùng/seed/reset DB ứng dụng. Chạy riêng file này theo yêu cầu, không nằm trong lượt pytest mặc định; cần Node, Edge/Chrome và quyền CREATEDB. Lỗi mất response/response đến trễ là fault injection ở transport browser sau fetch thật, không phải số đo hoặc dataset nghiên cứu.
+Kiểm tra riêng Báo giá trên trình duyệt: chạy frontend (mặc định runner dùng http://127.0.0.1:3100) với API URL mặc định 8001 và **để trống cổng API 8001**. Trong terminal backend đã đặt CACHESEC_TEST_DATABASE_URL, chạy `.\.venv\Scripts\python.exe -m pytest ../demo-projects/quotation/source/tests/browser_smoke.py -q -s`. Đặt CACHESEC_BROWSER_APP_URL nếu frontend ở cổng khác; runner chỉ chấp nhận host local. Runner cấp database ngẫu nhiên riêng, seed 53 record test, sinh hai token test và khởi động API tạm với CORS đúng origin; Edge/Chrome kiểm tra HTTP/PostgreSQL thật, pagination, quyền, kiểu dữ liệu, validate nền, retry sau mất response và responsive; kiểm tra bỏ kết quả validate đến trễ sau đổi/ngắt phiên. Nó dừng API và dọn đúng DB đã tạo khi kết thúc, không dùng/seed/reset DB ứng dụng. Chạy riêng file này theo yêu cầu, không nằm trong lượt pytest mặc định; cần Node, Edge/Chrome và quyền CREATEDB. Lỗi mất response/response đến trễ là fault injection ở transport browser sau fetch thật, không phải số đo hoặc dataset nghiên cứu.
 
 Tài liệu tham khảo: [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [FastAPI](https://fastapi.tiangolo.com/), [pgvector](https://github.com/pgvector/pgvector), [Psycopg connection/transaction context](https://www.psycopg.org/psycopg3/docs/basic/usage.html), [PostgreSQL URI và connect timeout](https://www.postgresql.org/docs/17/libpq-connect.html).
 

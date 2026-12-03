@@ -1,5 +1,10 @@
-# Project thử nghiệm
+# Project catalog
 
-Source ứng dụng mẫu mới và các task của nó được sở hữu cùng một project. Cấu trúc và contract mục tiêu ở [tổ chức source](../docs/system/code-organization.md#đề-xuất-thu-gọn-theo-ứng-dụng-sở-hữu--2026-12-03).
+`quotation/` owns the quotation application source, tests and expiration task.
+Each additional project owns `project.json`, `source/` and `tasks/<task>/task.json`.
 
-Hiện chưa có loader `project.json`/`task.json` hoặc project mới trong thư mục này. App báo giá hiện có giữ tại `backend/app/quotation_demo/` cùng profile đã ghim; không tạo bản sao ở đây. Kết quả chạy lưu riêng, không ghi vào baseline/task.
+List the descriptors with `backend/.venv/Scripts/python.exe scripts/list_projects.py --root demo-projects`.
+Discovery is read-only and does not grant access or run code. Run workspaces/results
+remain separate from baseline source and evaluator inputs.
+
+See [descriptor contract](../docs/system/project-catalog.md) and [quotation setup](quotation/README.md).

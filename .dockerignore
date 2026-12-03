@@ -1,0 +1,21 @@
+# Quotation Dockerfile builds from the repository root. Only these inputs enter Docker.
+**
+!backend/
+!backend/requirements-dev.lock.txt
+!backend/app/
+!backend/app/shared/
+!backend/app/shared/**
+!backend/app/testing/
+!backend/app/testing/http_smoke_harness.py
+!backend/app/testing/expiration_checks.py
+!demo-projects/
+!demo-projects/quotation/
+!demo-projects/quotation/Dockerfile
+!demo-projects/quotation/source/
+!demo-projects/quotation/source/app/
+!demo-projects/quotation/source/app/**
+**/__pycache__/**
+**/*.py[cod]
+**/.env
+**/.env.*
+**/.local/**

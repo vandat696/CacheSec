@@ -1,0 +1,7 @@
+[tool.pytest.ini_options]
+testpaths = ["backend/tests", "cachesec/tests", "demo-projects/quotation/source/tests", "research/analysis", "scripts/tests"]
+pythonpath = ["backend", "."]
+markers = [
+    "baseline_only: original app assertions; exclude from post-change regression",
+]
+addopts = "--import-mode=importlib"

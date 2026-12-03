@@ -59,7 +59,11 @@ def main():
     for path in OVERLAY_PATHS:
         target = source / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((repository / path).read_bytes())
+        target.write_bytes(
+            (
+                repository / "demo-projects/quotation/source" / path.removeprefix("backend/")
+            ).read_bytes()
+        )
     baseline = (source / EDITABLE_PATH).read_bytes()
     config = root / "config"
     config.mkdir()

@@ -21,6 +21,7 @@ class _SourceConfiguration(BaseModel):
     repo_id: UUID
     repository_identity: str
     root: Path
+    source_prefix: str = ""
     paths: list[str]
     max_file_bytes: int = 1048576
     max_files: int = 256
@@ -45,7 +46,7 @@ def load_repository_binding(path: Path) -> RepositorySourceBinding:
             config.max_files,
             config.max_total_bytes,
         )
-        return RepositorySourceBinding(profile, config.root)
+        return RepositorySourceBinding(profile, config.root, config.source_prefix)
     except (OSError, ValueError, ValidationError) as error:
         raise RepositoryConfigurationError(
             "Invalid or unavailable repository configuration."

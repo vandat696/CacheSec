@@ -11,6 +11,7 @@
 | [Kế hoạch paper](evaluation/paper-plan.md) | Câu hỏi/đóng góp ứng viên, related work ban đầu, workload và các cổng trước thực nghiệm/paper |
 | [Cài đặt](general/setup.md) | Lệnh chạy, môi trường và xử lý lỗi local |
 | [Kiến trúc](system/architecture.md) | Ranh giới module, storage và runtime |
+| [Project/task catalog](system/project-catalog.md) | Descriptor v1, loader chỉ đọc và binding chuyển tiếp tới source project |
 | [API](system/api.md) | Contract, quyền, retry và trạng thái |
 | [Action Cache](system/cache.md) | Kinh nghiệm thực thi, trạng thái–hành động và điều kiện xác minh |
 | [Prototype dự đoán tool](system/tool-prediction-shadow.md) | Shadow trực tiếp trong phiên Codex, baseline offline và giới hạn diễn giải |

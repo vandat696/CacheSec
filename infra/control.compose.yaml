@@ -34,7 +34,7 @@ services:
         bind:
           create_host_path: false
       - type: bind
-        source: ${CACHESEC_ROOT:?Set CACHESEC_ROOT}/backend/app/quotation_demo/business
+        source: ${CACHESEC_ROOT:?Set CACHESEC_ROOT}/demo-projects/quotation/source/app/quotation_demo/business
         target: /source/backend/app/quotation_demo/business
         read_only: true
         bind:

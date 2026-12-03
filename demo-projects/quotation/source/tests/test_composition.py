@@ -1,6 +1,8 @@
 import json
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -25,6 +27,7 @@ def test_standalone_app_import_does_not_initialize_control():
             "if m == 'app.control.control_api' or m.startswith('app.control')]))",
         ],
         check=True,
+        env=dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[4] / "backend")),
         capture_output=True,
         text=True,
     )

@@ -139,7 +139,13 @@ def main():
     for path in OVERLAY_PATHS:
         target = source / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(baseline if path == EDITABLE_PATH else (ROOT / path).read_bytes())
+        target.write_bytes(
+            baseline
+            if path == EDITABLE_PATH
+            else (
+                ROOT / "demo-projects/quotation/source" / path.removeprefix("backend/")
+            ).read_bytes()
+        )
         frozen = frozen_baseline / path
         frozen.parent.mkdir(parents=True, exist_ok=True)
         frozen.write_bytes(target.read_bytes())

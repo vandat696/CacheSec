@@ -41,6 +41,7 @@ def main():
             worker_id,
             config["source_root"],
             config["runtime"],
+            config.get("source_prefix", ""),
         )
         workspace.recover()
     recover_owned(client, executor)

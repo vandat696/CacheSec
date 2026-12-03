@@ -1,5 +1,7 @@
 # Workspace ghi file và chạy ứng dụng local
 
+Source vật lý báo giá ở `demo-projects/quotation/source/`. Các logical paths trong profile/API vẫn giữ tên cũ qua [binding prefix do host sở hữu](project-catalog.md#binding-chuyển-tiếp-cho-profile-đã-đăng-ký); receipt và deployment snapshot không di chuyển.
+
 Triển khai ngày 2026-11-15 theo yêu cầu Workspace làm việc với project thật. Phạm vi ghi vẫn là `backend/app/quotation_demo/business/quotation_validation.py`; hai file model/service trong source profile chỉ đọc. Không có terminal hay API nhận command/path/image tùy ý. Frontend cũ được giữ nguyên.
 
 ## Lưu source

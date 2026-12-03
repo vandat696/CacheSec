@@ -1,0 +1,13 @@
+{
+  "kind": "cachesec-study-draft",
+  "schema_version": 1,
+  "status": "draft",
+  "project_ref": "quotation",
+  "task_ref": "expiration",
+  "conditions": ["developer-guided", "ai-assisted"],
+  "acceptance_threshold": null,
+  "valid_expiration_definition": null,
+  "fixture_snapshot": null,
+  "execution_authorized": false,
+  "design_document": "../../docs/evaluation/design.md"
+}

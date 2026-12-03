@@ -76,7 +76,7 @@ def validate_quotation(quotation):
 def main():
     profile = load_test_profile(Path(sys.argv[1]).resolve(strict=True))
     root = Path(sys.argv[2]).resolve()
-    source_root = Path(__file__).resolve().parents[3]
+    source_root = Path(__file__).resolve().parents[3] / "demo-projects/quotation/source"
     selected = sys.argv[3:] or list(CASES)
     traces = []
 
@@ -91,7 +91,7 @@ def main():
         source = SourceProfile(scope, "manual-isolated-technical-check", OVERLAY_PATHS)
         refs, files = [], []
         for path in OVERLAY_PATHS:
-            raw = (source_root / path).read_bytes()
+            raw = (source_root / path.removeprefix("backend/")).read_bytes()
             if path == OVERLAY_PATHS[-1]:
                 raw += suffix.encode("utf-8")
             ref = SnapshotFile(uuid4(), path, BlobReference(content_digest(raw), len(raw)))

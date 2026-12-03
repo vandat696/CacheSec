@@ -45,7 +45,7 @@ Cùng nội dung trace ở cả hai tập bị từ chối, kể cả đổi tê
 
 Báo cáo ghi số lượt hợp lệ/bị loại, tổng bước, số dự đoán, agreement có mẫu số và từng bước. Baseline đối chiếu là tool phổ biến nhất trong cùng partition (đồng hạng cũng abstain). Đây chưa thay baseline helper cố định cần có khi đánh giá tích hợp. `inference_bypassed=0`, `token_savings=null`; chưa đo latency hay lợi ích toàn nhiệm vụ. Tập rỗng hoặc không có dự đoán trả tỷ lệ null, không báo pass.
 
-Kiểm tra logic: `backend/.venv/Scripts/python.exe -m pytest cachesec/tests -q`. Test dùng dữ liệu tổng hợp, không phải thực nghiệm. Chưa chạy benchmark trên trace thật; cần khóa cách chia tập, tiêu chí hợp lệ và baseline trước khi diễn giải kết quả nghiên cứu.
+Kiểm tra logic từ root: `backend/.venv/Scripts/python.exe -m pytest -c backend/pyproject.toml cachesec/tests research/analysis backend/tests/agents/codex -q`. Lệnh gồm test lõi, reader trace offline và adapter đã chuyển thư mục. Test dùng dữ liệu tổng hợp, không phải thực nghiệm. Chưa chạy benchmark trên trace thật; cần khóa cách chia tập, tiêu chí hợp lệ và baseline trước khi diễn giải kết quả nghiên cứu.
 
 ## Tiếp theo
 

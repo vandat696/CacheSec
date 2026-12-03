@@ -2,6 +2,8 @@
 
 Cập nhật 2026-12-03. [Mục tiêu](overview.md) và [trạng thái](project-status.md) phân biệt đích tích hợp với phần mềm hiện có.
 
+Cây source mục tiêu đã áp dụng: core engine exact/shadow và wheel độc lập, catalog descriptor v1 chỉ đọc, source/tests/task báo giá tách khỏi host, protocol draft ở research. P1/P2 có nền cấu trúc và loader, chưa hoàn thành runner Agent đa repo; P0/inference bypass và protocol nghiên cứu vẫn cần kiểm chứng/review như các mốc bên dưới.
+
 ## Lộ trình Action Cache và nền nghiên cứu đề xuất
 
 Người dùng đã xác nhận bốn khả năng: quan sát Agent, so sánh cache/không cache, danh mục repo và số liệu có ý nghĩa; [overview](overview.md#phạm-vi-sản-phẩm-đã-xác-nhận-ngày-2026-12-03) sở hữu yêu cầu. Lộ trình dưới là đề xuất triển khai, không phải scope nghiên cứu/acceptance đã khóa. Chưa có hạn nộp/ngân sách cụ thể; không ấn định lịch hoặc số lượt gọi model trước pilot và thống nhất chi phí.

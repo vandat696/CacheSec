@@ -20,12 +20,14 @@ def main():
     from app.artifacts.metadata_encoding import metadata_digest
     from app.change_workflow.test_profiles import load_test_profile
     from app.execution.workspace.docker_runtime import runtime_configuration
+    from app.projects.repository_configuration import load_repository_binding
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", type=Path, required=True)
     args = parser.parse_args()
     profile = load_test_profile(args.profile.resolve(strict=True))
     local = ROOT / "backend/.local"
+    binding = load_repository_binding(local / "config/repository/host.json")
     bootstrap_image = local / "config/quotation/bootstrap-image.txt"
     previous_profile = load_test_profile(local / "config/worker/test-profile.json")
     token = dotenv_values(local / "config/control/access.env")["CONTROL_REPOSITORY_READ_TOKEN"]
@@ -103,7 +105,9 @@ def main():
     runtime["environment_file"] = str(environment)
     worker_file = local / "config/worker/worker.json"
     worker = json.loads(worker_file.read_text(encoding="utf-8"))
-    worker.update(source_root=str(ROOT), runtime=runtime)
+    worker.update(
+        source_root=str(binding.root), source_prefix=binding.source_prefix, runtime=runtime
+    )
     worker_file.write_text(json.dumps(worker, indent=2) + "\n", encoding="utf-8")
     (local / "config/worker/test-profile.json").write_text(
         json.dumps(profile.metadata(), indent=2) + "\n", encoding="ascii"

@@ -10,7 +10,7 @@ export async function checkDeployedRule({ cdp, navigate, evaluate, waitFor, clic
   assert.equal(report.artifact_digest, process.env.CACHESEC_REVIEW_ARTIFACT);
   assert.equal(report.proposal_id, process.env.CACHESEC_REVIEW_PROPOSAL_ID);
   assert.deepEqual(report.cases.map(value => value.case), ["missing", "valid_date", "iso_week_rejected"]);
-  const source = new URL("backend/app/quotation_demo/business/quotation_validation.py", root);
+  const source = new URL("demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py", root);
   const original = await readFile(source);
   const observer = await cdp("Page.addScriptToEvaluateOnNewDocument", { source: String.raw`(() => {
     const original = window.fetch.bind(window);

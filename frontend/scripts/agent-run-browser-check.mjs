@@ -198,7 +198,7 @@ export async function checkAgentRuns({ cdp, navigate, evaluate, waitFor, click, 
     await evaluate(`${scroll}.scrollTop=0`);
     // Test-only revision/runtime transport: inspect/cancel/confirm the review dialog.
     // The real source/worker/runtime path is verified separately by --workspace-files and manual_workspace_runtime.py.
-    const sourceText = await readFile(fileURLToPath(new URL("../../backend/app/quotation_demo/business/quotation_validation.py", import.meta.url)), 'utf8');
+    const sourceText = await readFile(fileURLToPath(new URL("../../demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py", import.meta.url)), 'utf8');
     await evaluate(`(() => {
       const original=window.fetch.bind(window), id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', hash='sha256:'+'a'.repeat(64);
       const meta={request_id:id,contract_version:'v0.2',identity_mode:'fixture'};

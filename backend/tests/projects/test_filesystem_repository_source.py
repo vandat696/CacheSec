@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.identity.control_authority import RepositoryScope
+from app.identity.control_authority import ControlResourceUnavailable, RepositoryScope
 from app.projects.filesystem_repository_source import (
     FileSystemRepositorySource,
     RepositorySourceBinding,
@@ -19,6 +19,24 @@ def profile(paths, **limits):
     return SourceProfile(
         RepositoryScope(uuid4(), uuid4()), "test-repository", tuple(paths), **limits
     )
+
+
+def test_relocated_root_retains_logical_paths_digest_and_byte_checks(tmp_path):
+    config = profile(["legacy/app.py"])
+    (tmp_path / "app.py").write_bytes(b"same\r\nbytes")
+    binding = RepositorySourceBinding(config, tmp_path, "legacy")
+    source = FileSystemRepositorySource((binding,))
+    result = source.capture(config)
+    assert config.digest == binding.profile.digest
+    assert [(f.path, f.content) for f in result] == [("legacy/app.py", b"same\r\nbytes")]
+    with pytest.raises(ControlResourceUnavailable):
+        binding.relative_path("legacy/other.py")
+
+
+@pytest.mark.parametrize("prefix", ["../legacy", "legacy/app", "other", None])
+def test_relocated_binding_cannot_expand_or_escape_the_registered_set(tmp_path, prefix):
+    with pytest.raises(ValueError):
+        RepositorySourceBinding(profile(["legacy/app.py"]), tmp_path, prefix)
 
 
 @pytest.mark.parametrize(

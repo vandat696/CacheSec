@@ -2,14 +2,14 @@
 
 import json
 
-from cachesec.action_memory import ActionMemory
 from cachesec.contracts import DecisionState, ReadOpportunity
+from cachesec.engine import CacheEngine
 
 from .fixture import CONTRACT, FILES, SNAPSHOT, SYMBOL
 
 
 class CodexObservation:
-    def __init__(self, memory: ActionMemory):
+    def __init__(self, memory: CacheEngine):
         self.memory = memory
         self.state = DecisionState(
             "local-fixture", "quotation-smoke-v1", SNAPSHOT, "inspect-expiration", CONTRACT, SYMBOL

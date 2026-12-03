@@ -2,6 +2,22 @@
 
 Cập nhật 2026-12-03. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-03 — Áp dụng cây source mục tiêu
+
+Đã triển khai `cachesec/engine.py`, matching exact, verification điều kiện read, storage port và wheel `0.1.0.dev0` độc lập. Engine trả candidate/miss/rejected và không tự thực thi hoặc cấp quyền; semantic matching, TTL và inference bypass chưa triển khai. Adapter demo quan sát Codex dùng CacheEngine; ActionMemory giữ import tương thích. Wheel đã chạy trong process isolated ngoài checkout mà không import backend/research.
+
+App báo giá và 15 file test đã chuyển sang `demo-projects/quotation/source/`; có project/task descriptor v1 và Dockerfile riêng. Backend giữ một namespace import tương thích, không sao chép implementation. Catalog loader/CLI chỉ đọc đã kiểm với hai project tạm; không tự đăng ký quyền/chạy code. `research/protocols/quotation-study.json` là draft, threshold/fixture/định nghĩa ngày chưa chốt và chưa cho phép chạy nghiên cứu. [Contract catalog/binding](../system/project-catalog.md) và [bản đồ source](../system/code-organization.md#cấu-trúc-mục-tiêu-đã-áp-dụng) sở hữu chi tiết.
+
+Host binding/worker dùng root vật lý mới với prefix `backend`, giữ toàn bộ logical paths, source-profile/runtime digest và bytes của 24 file app/SQL. Control mount source mới tại logical path cũ; snapshot/receipt/deployment không di chuyển. Không sửa DB/grants/approval, rebuild image app hoặc restart stack. Root Docker context có allowlist để loại cấu hình private; root pytest config thu thập đầy đủ test theo owner.
+
+Kiểm chứng: **643 test và 12 subtest Python đạt, 1 lỗi cũ, 2 baseline-only deselected, không skip**, trên PostgreSQL/pgvector tạm riêng đã dọn. Lỗi còn lại là ngày bằng ngày tham chiếu trong validator báo giá, giữ nguyên để demo sửa lỗi. Frontend **139 test**, production build/TypeScript, ESLint và Ruff đạt; focused suite cuối **71 test và 12 subtest đạt**. Chưa chạy provider/browser smoke hoặc Agent đa repo; catalog nhiều project chưa đồng nghĩa runner nhiều repo đã hoàn thành.
+
+## 2026-12-03 — Rà soát refactor toàn project
+
+Đã kiểm import paths, CLI mới/cũ, MCP fixture chạy từ process/thư mục độc lập và từ chối path ngoài scope, tham chiếu config private và Compose bind sources. Chưa phát hiện lỗi thực thi mới do các lần chuyển module/config. Sửa lệnh test trong tài liệu shadow để bao gồm reader/test đã chuyển sang research. Cấu trúc nhiều repo vẫn chưa hoàn thành: Control còn một binding/profile, Agent/recipe còn gắn báo giá; project/task loader, runner chung và migration source báo giá còn mở.
+
+Kiểm chứng toàn bộ Python với PostgreSQL/pgvector tạm riêng: **629 test và 12 subtest đạt, 1 lỗi, 2 baseline-only deselected, không skip**. Lỗi duy nhất là ngày bằng ngày tham chiếu trong quotation_validation.py đã ghi nhận trước refactor; không sửa nghiệp vụ hoặc đánh dấu bỏ qua test. Frontend **139 test**, production build/TypeScript, ESLint và Ruff toàn source/test/scripts/research đạt; 324 link nội bộ hợp lệ. Đã dọn container test tạm. Không chạy browser/provider smoke, khởi động stack dev hoặc thay DB/grants/approval; kết quả này chưa xác nhận vận hành toàn luồng trên app thật.
+
 ## 2026-12-03 — Tách lõi, storage, adapter và phân tích
 
 Đã tách DecisionState/ReadOpportunity vào `cachesec/contracts.py`, ActionMemory nhận port storage; SQLite adapter giữ nguyên table/key hiện có. Demo Codex (fixture/MCP/parser/launcher) chuyển sang `backend/app/agents/codex/observation_demo/`, test theo owner; entrypoint mới `scripts/observe_codex.py`, frontend đã cập nhật. Reader/test trace offline chuyển sang `research/analysis/`. Hai CLI cũ được giữ bằng shim mỏng. [Bản đồ và giới hạn](../system/code-organization.md#lõi-và-adapter-sau-refactor-2026-12-03).

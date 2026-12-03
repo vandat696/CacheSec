@@ -1,0 +1,9 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "expiration",
+  "prompt": "Inspect and repair expiration_review in quotation_validation.py using the registered technical test profile. Preserve the interface and other validation behavior. Do not approve or deploy changes.",
+  "editable_paths": ["app/quotation_demo/business/quotation_validation.py"],
+  "test_profile_ref": "quotation-expiration-review-v1",
+  "purpose": "technical-smoke"
+}

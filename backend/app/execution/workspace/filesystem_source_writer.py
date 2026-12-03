@@ -19,10 +19,11 @@ class SourceWriteConflict(Exception):
 
 
 class FileSystemSourceWriter:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, source_prefix: str = ""):
         if not root.is_absolute() or root == Path(root.anchor) or ".." in root.parts:
             raise ValueError("Explicit source root required")
         self.root = root
+        self.source_prefix = source_prefix
 
     def observe(self, base, candidate):
         base.verify()
@@ -35,7 +36,9 @@ class FileSystemSourceWriter:
             or base.files[:2] != candidate.files[:2]
         ):
             raise SourceWriteConflict("Source scope differs")
-        source = FileSystemRepositorySource((RepositorySourceBinding(profile, self.root),))
+        source = FileSystemRepositorySource(
+            (RepositorySourceBinding(profile, self.root, self.source_prefix),)
+        )
         current = source.capture(profile)
         if current not in (base.files, candidate.files):
             raise SourceWriteConflict("Source changed since the editor opened it")
@@ -44,7 +47,8 @@ class FileSystemSourceWriter:
     def write(self, base, candidate):
         source, profile, current = self.observe(base, candidate)
         raw = next(f.content for f in candidate.files if f.path == EDITABLE_PATH)
-        target = self.root / EDITABLE_PATH
+        binding = RepositorySourceBinding(profile, self.root, self.source_prefix)
+        target = source.resolve_path(binding, EDITABLE_PATH)
         if current == candidate.files:
             return content_digest(raw)
         descriptor, name = tempfile.mkstemp(

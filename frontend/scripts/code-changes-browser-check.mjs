@@ -8,7 +8,7 @@ export async function checkCodeChanges({ cdp, navigate, evaluate, waitFor, click
   assert.ok(token, "Load the private dev credential before this technical smoke.");
   const paths = ["quotation_models.py", "quotation_service.py", "quotation_validation.py"]
     .map(name => `backend/app/quotation_demo/business/${name}`);
-  const original = (await readFile(new URL("../../backend/app/quotation_demo/business/quotation_validation.py", import.meta.url), "utf8"))
+  const original = (await readFile(new URL("../../demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py", import.meta.url), "utf8"))
     .replace(/\r\n?/g, "\n");
   await navigate("/workspace");
   await waitFor("!document.querySelector('#repository-token').disabled");

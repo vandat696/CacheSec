@@ -37,7 +37,10 @@ def ensure_runtime(root: Path, *, check_only: bool = False) -> dict:
         control_artifact_root=local / "control-store",
     )
     binding = load_repository_binding(configuration.control_repository_config)
-    if binding.root != root:
+    if (
+        binding.root != Path(worker["source_root"])
+        or binding.source_prefix != worker.get("source_prefix", "")
+    ):
         raise ValueError("Local repository root mismatch")
     database = PostgresDatabase(
         configuration.database_url,

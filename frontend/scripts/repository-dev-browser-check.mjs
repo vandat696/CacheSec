@@ -7,7 +7,7 @@ export async function checkRepositoryDev({ cdp, navigate, evaluate, waitFor, cli
   assert.ok(token, "Load the private config/control/access.env before running the dev smoke.");
   const expectedPaths = ["quotation_models.py", "quotation_service.py", "quotation_validation.py"]
     .map(name => `backend/app/quotation_demo/business/${name}`);
-  const validation = (await readFile(new URL("../../backend/app/quotation_demo/business/quotation_validation.py", import.meta.url), "utf8"))
+  const validation = (await readFile(new URL("../../demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py", import.meta.url), "utf8"))
     .replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   const connected = "document.querySelector('.repository-panel')?.dataset.connected === 'true'";
   async function connect(value = token) {

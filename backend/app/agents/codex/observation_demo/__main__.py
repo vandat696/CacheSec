@@ -10,7 +10,7 @@ from pathlib import Path
 from threading import Timer
 from uuid import uuid4
 
-from cachesec.action_memory import ActionMemory
+from cachesec.engine import CacheEngine
 from cachesec.storage.sqlite_read_decisions import SqliteReadDecisionStore
 
 from .observation import CodexObservation
@@ -46,7 +46,7 @@ def run(*, json_report=False):
         raise ValueError(f"Expected {SUPPORTED}; found {version}")
     PRIVATE.mkdir(parents=True, exist_ok=True)
     observer = CodexObservation(
-        ActionMemory(SqliteReadDecisionStore(PRIVATE / "experience.sqlite"))
+        CacheEngine(SqliteReadDecisionStore(PRIVATE / "experience.sqlite"))
     )
     # These TOML values are controlled by this launcher; never interpolate user input or a shell.
     server = Path(__file__).with_name("tool_server.py")

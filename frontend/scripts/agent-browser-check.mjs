@@ -25,7 +25,7 @@ export async function checkAgentLive({ navigate, evaluate, waitFor, click, fill,
 // Generation only is a marked transport double; repository/revisions/test run against real dev APIs.
 export async function checkAgent({ cdp, navigate, evaluate, waitFor, click, fill, key, screenshot }) {
   const store = new LocalSessionStore(fileURLToPath(new URL("../../backend/.local", import.meta.url)));
-  const original = (await readFile(new URL("../../backend/app/quotation_demo/business/quotation_validation.py", import.meta.url), "utf8")).replace(/\r\n?/g, "\n");
+  const original = (await readFile(new URL("../../demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py", import.meta.url), "utf8")).replace(/\r\n?/g, "\n");
   const content = original + "\n# Test-only Agent suggestion.\n";
   const injection = await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
     const original = window.fetch.bind(window);

@@ -1,0 +1,8 @@
+{
+  "kind": "cachesec-project",
+  "schema_version": 1,
+  "project_id": "quotation",
+  "name": "Quotation validation",
+  "source": "source",
+  "tasks": ["tasks/expiration/task.json"]
+}
