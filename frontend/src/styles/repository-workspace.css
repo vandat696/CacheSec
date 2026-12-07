@@ -85,3 +85,8 @@
   .repository-editor-area { min-height: 100px; }
   .source-editor-status { gap: 8px; font-size: 9px; }
 }
+.repository-picker { width: min(640px, calc(100vw - 32px)); }
+.repository-picker input { width: 100%; padding: 8px; margin: 8px 0; }
+.repository-picker-list { max-height: 50vh; overflow: auto; margin-bottom: 12px; }
+.repository-picker-list button { display: block; width: 100%; text-align: left; padding: 9px; border: 0; background: transparent; color: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.repository-picker-list button:hover, .repository-picker-list button:focus-visible { background: var(--nui-surface-muted, #f1f5f9); }

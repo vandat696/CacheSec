@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { cookieName, localOrigin, LocalSessionStore, sessionLifetime, sessionPath } from "./localSessionStore.ts";
+import { isRepository } from "../repositories/repositoryApi.ts";
 
 const uuid = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const routes: Record<string, RegExp[]> = {
@@ -117,6 +118,20 @@ export class LocalWorkspaceServer {
     }
     return { owner: createHash("sha256").update(value).digest("hex"), token: session.token,
       expires: session.data.expires };
+  }
+  async projectSession(request: Request) {
+    if (!this.trusted(request) || request.method !== "POST")
+      throw Object.assign(new Error("PROJECT_SESSION_DENIED"), {status: 403});
+    let session;
+    try {session = await this.store.session(sessionId(request), localOrigin);}
+    catch {throw Object.assign(new Error("PROJECT_SESSION_DENIED"), {status: 401});}
+    const repository = await this.upstream("/api/v1/repository", session.token, request.signal);
+    if (!repository.ok) throw Object.assign(new Error("PROJECT_SESSION_DENIED"),
+      {status: [401, 403].includes(repository.status) ? repository.status : 503});
+    const envelope = await repository.json();
+    if (envelope?.meta?.contract_version !== "v0.2" || !isRepository(envelope?.data))
+      throw Object.assign(new Error("PROJECT_SESSION_DENIED"), {status: 503});
+    return {owner: createHash("sha256").update(sessionId(request)).digest("hex"), expires: session.data.expires};
   }
   async proxy(request: Request) {
     if (!this.trusted(request)) return failure(403);

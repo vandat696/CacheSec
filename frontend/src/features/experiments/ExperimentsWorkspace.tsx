@@ -42,7 +42,6 @@ function PlanForm() {
                 name: String(data.get("name") ?? ""),
                 workloadId,
                 repeats: count,
-                phase: data.get("phase") as "cold" | "warm",
                 seed: Number(data.get("seed")),
                 profileIds: [profileA, profileB],
               },
@@ -108,15 +107,6 @@ function PlanForm() {
         >
           <summary>Nâng cao</summary>
           <div className="settings-fields">
-            <Select
-              label="Trạng thái cache"
-              name="phase"
-              defaultValue="cold"
-              options={[
-                { value: "cold", label: "Cold" },
-                { value: "warm", label: "Warm" },
-              ]}
-            />
             <NumberInput
               label="Seed"
               name="seed"
@@ -182,7 +172,7 @@ function PlansAndResults() {
                 <span>
                   <strong>{plan.name}</strong>
                   <small>
-                    {plan.plannedQueries} lượt · {plan.phase}
+                    {plan.plannedQueries} lượt
                   </small>
                 </span>
                 <span className="subtle-tag">Chưa chạy</span>

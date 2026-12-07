@@ -25,7 +25,7 @@ Repo đang mở trong IDE hoặc cwd CLI là đầu vào để nhận diện wor
 
 Mỗi folder có thể là một project/repository logic, trong cùng Git repo vật lý hoặc tại root ngoài được cấp quyền. Cấu trúc `demo-projects/<project>/project.json`, `source/`, `tasks/<task>/task.json` đã áp dụng cho báo giá; descriptor v1 có loader/CLI chỉ đọc. Task nhỏ nằm trong một file; fixture/oracle chỉ tách khi cần. Dataset là danh sách tham chiếu task/snapshot có version trong protocol, không chép source/task sang `research/datasets/`. Catalog ID/tên folder không cấp identity hoặc authority. Agent không tự được đọc/sửa grader cạnh source. Source báo giá đã chuyển ra ngoài backend; logical paths/profile cũ được giữ bằng binding prefix. [Tổ chức source](../system/code-organization.md) và [contract catalog](../system/project-catalog.md) sở hữu chi tiết.
 
-Web hiện có tiếp tục là giao diện chính trước mắt. Luồng mục tiêu là Project/Task → Lượt chạy → Số liệu; CLI/IDE gọi cùng bộ chạy độc lập và đọc cùng kết quả. Hiện Control còn một binding/profile, host Agent gắn báo giá và chưa có runner chung đa repo; catalog chỉ đọc không đồng nghĩa đã chọn/chạy mọi repo trên web. IDE có thể mở source và gọi CLI quan sát, chưa cần extension riêng. Run/results phải tách project baseline; `research/results/` chỉ là bản xuất có provenance cho phân tích/paper.
+Web hiện có tiếp tục là giao diện chính trước mắt. Workspace đã có File mở folder/tệp, editor sửa/tạo/lưu file thật và Codex tạo bản sửa riêng theo nhánh trong root host cho phép; test/deployment Control vẫn có một binding/profile báo giá. Chưa có runner test chung đa repo. Luồng mục tiêu là Project/Task → Lượt chạy → Số liệu; CLI/IDE gọi cùng bộ chạy độc lập và đọc cùng kết quả, chưa cần extension riêng. Run/results phải tách project baseline; `research/results/` chỉ là bản xuất có provenance cho phân tích/paper.
 
 Hai nhánh có cùng **trạng thái xuất phát được kiểm soát**, không bắt buộc có cùng hành động/trace/output sau khi can thiệp. Cùng prompt/seed không bảo đảm model API deterministic; trạng thái cache lạnh/ấm và prefix cache provider phải được mô tả riêng.
 
@@ -42,9 +42,9 @@ Người dùng muốn phát triển tới một bài nghiên cứu/paper. Chưa 
 
 Nguồn: yêu cầu người dùng cung cấp ngày 2026-11-02. Acceptance threshold và protocol cụ thể chưa được giảng viên xác nhận.
 
-## Demo Action Cache dự kiến
+## Demo Action Cache
 
-Từ host đã được kiểm chứng (ưu tiên CLI, có thể dùng trong IDE), gửi nhiệm vụ cho một phiên Agent thật, xem kết quả tìm/đọc/sửa/test và nguồn của từng quyết định. Bộ chạy và lịch sử không phụ thuộc việc mở web; giao diện xem số liệu có thể đọc lại cùng kết quả. Một ca cần cho thấy quyết định hợp lệ thay trọn lượt gọi model; ca đối chiếu đổi điều kiện (ví dụ định nghĩa đã được đọc) để quan sát cache từ chối và bước kế tiếp thật. Đây chưa là đường thực thi cache hiện có.
+Đã có [đường thử nghiệm Codex](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07): Cả hai chạy off/verified từ cùng snapshot/model/prompt/adapter. Cache bắt đầu rỗng ở phiên mới và tích lũy qua các prompt, không tự chạy chuẩn bị. Một quyết định đọc exact đã được host kiểm chứng có thể thay request model, tool vẫn chạy thật và Codex tiếp tục. Đã có hồi quy model giả; smoke model thật trước thay đổi vòng đời dùng source/authority mô phỏng, chưa kiểm toàn stack hoặc có đánh giá nghiên cứu. Runner độc lập web/đa repo, semantic matching và contract hành động rộng hơn vẫn là mục tiêu.
 
 ## Demo Context Cache đã triển khai trước đây
 
@@ -52,13 +52,13 @@ Một prompt chung chạy **Không cache / Có Context Cache** trên Workspace. 
 
 Người dùng xem diff, test, tokens, thời gian, kết quả cache và đánh giá của từng nhánh; chọn một bản để lưu source và duyệt chạy app. Hai nhánh không cùng ghi đè file repo hoặc tự triển khai. Cache Hit vẫn có thể cần gọi model và gửi cùng số tokens.
 
-Cache đầu tiên lưu trong browser, hỗ trợ exact/semantic lookup và backend verification trước reuse. Demo phải cho thấy cả reuse hợp lệ lẫn từ chối context stale, bị sửa hoặc mất quyền. Cold/warm và chi phí chuẩn bị cache phải rõ ràng.
+Cache đầu tiên lưu trong browser, hỗ trợ exact/semantic lookup và backend verification trước reuse. Demo phải cho thấy cả reuse hợp lệ lẫn từ chối context stale, bị sửa hoặc mất quyền. Ghi rõ nội dung cache lúc bắt đầu và chi phí tạo entry.
 
 ### Lịch sử và database
 
 Lưu bền trong PostgreSQL theo **cặp so sánh → nhánh → turn/revision → test/đánh giá**:
 
-- Prompt, source snapshot, model/config, trạng thái cold/warm/preload.
+- Prompt, source snapshot, model/config, nội dung cache lúc bắt đầu.
 - Candidate source/diff và liên kết artifact/test/evidence có digest.
 - Tokens input/output/total, generation/embedding calls, timing từng bước và end-to-end.
 - Cache outcome/score/reason, lỗi/timeout/cancel và các tiêu chí đánh giá.
@@ -84,7 +84,7 @@ Quy tắc ngày trong bảng là cấu hình kỹ thuật cho demo. Định ngh�
 
 | Trước khi làm | Cần chốt |
 | --- | --- |
-| Action Cache | Chọn phiên bản Codex CLI, điểm tích hợp và cách tiếp tục phiên sau hit; chốt contract, tập hành động đủ điều kiện, chính sách nhận entry, dependency, lưu trữ và retention. |
+| Action Cache | Codex 0.164.0 có adapter exact read và smoke provider chỉ đọc với source/authority mô phỏng; cần kiểm toàn luồng và review contract/admission/dependency/lifecycle cho tích hợp rộng hơn, không suy prototype thành SDK tổng quát. |
 | Verification mở rộng | Offline/sharing ngoài principal và distributed execution; PoC online/full-source đã có registry/integrity/scope/epoch/source verification |
 | Lịch sử bền | Schema 006–007 và retention tới khi owner dọn đã xác nhận; endpoint xóa/retention tự động và assessment nghiên cứu còn mở |
 | Đóng băng fixture | Review từng nhãn oracle; cách một manifest liên kết ca báo giá/gate/reuse/trace; calibration/evaluation |

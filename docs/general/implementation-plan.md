@@ -2,13 +2,13 @@
 
 Cập nhật 2026-12-07. [Mục tiêu](overview.md) và [trạng thái](project-status.md) phân biệt đích tích hợp với phần mềm hiện có.
 
-Cây source mục tiêu đã áp dụng: core engine exact/shadow và wheel độc lập, catalog descriptor v1 chỉ đọc, source/tests/task báo giá tách khỏi host, protocol draft ở research. P1/P2 có nền cấu trúc và loader, chưa hoàn thành runner Agent đa repo; P0/inference bypass và protocol nghiên cứu vẫn cần kiểm chứng/review như các mốc bên dưới.
+Cây source đã áp dụng; có core wheel, catalog chỉ đọc và source/tests/task báo giá tách khỏi host. Paired Codex off/verified dùng exact read cache tích lũy qua các prompt, không chạy chuẩn bị riêng. P0 bypass/resume có bằng chứng Codex/model thật trước thay đổi vòng đời với source/authority mô phỏng và hồi quy model giả hiện tại. Kiểm toàn luồng, P1 runner độc lập/đa repo, semantic và protocol nghiên cứu vẫn mở.
 
 ## Lộ trình Action Cache và nền nghiên cứu đề xuất
 
 Người dùng đã xác nhận bốn khả năng: quan sát Agent, so sánh cache/không cache, danh mục repo và số liệu có ý nghĩa; [overview](overview.md#phạm-vi-sản-phẩm-đã-xác-nhận-ngày-2026-12-03) sở hữu yêu cầu. Lộ trình dưới là đề xuất triển khai, không phải scope nghiên cứu/acceptance đã khóa. Chưa có hạn nộp/ngân sách cụ thể; không ấn định lịch hoặc số lượt gọi model trước pilot và thống nhất chi phí.
 
-Workspace đã có [Agent Codex thật](../system/codex-workspace.md) và shadow quan sát. Host còn gắn với frontend và tool báo giá; chưa có Action Cache thay inference, runner nhiều repo hoặc benchmark paper. Ưu tiên kiểm chứng điểm tích hợp trên một task kỹ thuật có scope trước khi mở rộng dataset hoặc UI.
+Workspace đã có [Agent Codex và Action Cache thử nghiệm](../system/codex-workspace.md). P0 có bằng chứng giao thức và smoke provider đọc thật; P3/P4/P5 có lát cắt exact-read, paired runner và bảng web cho báo giá. Chưa hoàn thành các mốc tổng quát: kiểm toàn luồng Control/browser, policy mở rộng, runner headless/đa repo, pilot có oracle và paper.
 
 | Mốc | Bằng chứng cần đạt |
 | --- | --- |
@@ -16,15 +16,15 @@ Workspace đã có [Agent Codex thật](../system/codex-workspace.md) và shadow
 | P1. Harness độc lập và trace | Chạy từ CLI trên repo có scope, không cần browser; không hardcode báo giá trong contract chung. Liên kết model request/tool call/outcome/decision source; dừng/restart không biến unknown thành pass. Định nghĩa schema/retention và các trường không quan sát được. |
 | P2. Danh mục repo/task | Đăng ký root được cấp quyền; project sở hữu source và task descriptor, snapshot gồm commit/dirty files hoặc manifest hash. Task liên kết prompt/fixture/oracle/env/test profile có version; không tạo dataset/source bản sao. Reset hai vùng làm việc từ cùng nguồn, kiểm digest và không ghi baseline/grader hoặc repo developer. Import repo không tự chạy script hoặc cấp quyền. |
 | P3. Cache có thực thi được kiểm chứng | Bắt đầu bằng tập tìm/đọc có scope, exact baseline và shadow; sau khi đủ contract/admission/binding mới bật reuse trước inference. Tool vẫn chạy thật. Có miss/rejected/error path, stale/tamper/revoke/ambiguous cases; approval và test verdict không được reuse. Chỉ gọi semantic khi có implementation/đánh giá semantic. |
-| P4. Runner đối chứng và pilot | Cùng prompt/harness/adapter/config ban đầu, khác chế độ cache; cache namespace/runtime/reset riêng. Kiểm cả cold/warm, chi phí chuẩn bị và failed runs. Pilot riêng kiểm oracle/instrumentation, ước lượng biến động/chi phí để chọn cỡ mẫu; chưa đưa pilot vào evaluation đã khóa. |
+| P4. Runner đối chứng và pilot | Cùng prompt/harness/adapter/config ban đầu, khác chế độ cache; cache namespace/runtime riêng. Ghi nội dung cache ban đầu, lịch sử tạo entry và failed runs; không tự chạy chuẩn bị. Pilot riêng kiểm oracle/instrumentation, ước lượng biến động/chi phí để chọn cỡ mẫu; chưa đưa pilot vào evaluation đã khóa. |
 | P5. Báo cáo và giao diện quan sát | CLI summary + dữ liệu máy đọc được, mở lại trace/source/diff/test và bảng so sánh theo run. Web/IDE panel là adapter đọc cùng kết quả, không tự dựng số. Kiểm số tổng hợp ngược về events/usage và giữ unknown; tái sử dụng UI hiện có trước khi viết extension. |
 | P6. Thực nghiệm và paper | Review related work/novelty, khóa dataset/split/oracle/protocol/quality margin/cỡ mẫu và baseline trước chạy. Chạy thiết kế đối chứng đã chốt, phân tích CI/failure/ablation và giới hạn; phát hành artifact theo quyền/license. [Kế hoạch paper](../evaluation/paper-plan.md) và [thiết kế đánh giá](../evaluation/design.md) sở hữu chi tiết. |
 
-Đã có [đường chạy quan sát](codex-action-observation.md) cho một tác vụ tìm/đọc bằng hai tool MCP và lưu kinh nghiệm local. Phiên bản đã thử là Codex CLI 0.164.0 trên Windows. JSONL cho biết tool đã chọn; principal thực, quyền repo của control và số lượt inference vẫn chưa quan sát được ở đường này. Đây là đầu vào cho P0/P1, không phải bằng chứng đã bỏ inference. P1/P2/P5 có thể tiến hành theo contract đã rõ; P3/P6 phụ thuộc cổng khả thi P0 và quyết định/protocol tương ứng. D1–D6 là mã kế hoạch Context Cache trước đây, không phải lịch hoặc mốc hoàn thành của Action Cache/paper.
+Đường CLI [quan sát cũ](codex-action-observation.md) dùng hai tool MCP vẫn chỉ quan sát. Bằng chứng bypass hiện thuộc adapter Workspace exact read, có phạm vi kiểm chứng riêng ở đầu trang. P1/P2/P5 có thể tiến hành theo contract đã rõ; mở rộng P3 và nghiên cứu P6 còn phụ thuộc policy/protocol tương ứng. D1–D6 là mã kế hoạch Context Cache trước đây, không phải lịch hoặc mốc hoàn thành của Action Cache/paper.
 
 Cấu trúc source đã áp dụng theo [code organization](../system/code-organization.md): project sở hữu source/task; run/results tách baseline; backend theo owner và lõi cache ngoài host. Web hiện có tiếp tục được tái sử dụng. Việc tiếp theo là hoàn thiện chức năng P0–P5, không thêm layer/folder hoặc viết lại frontend chỉ để minh họa kiến trúc. Extension riêng chưa là ưu tiên.
 
-Đã phân nhóm backend, tách source/tests báo giá, đóng wheel core và có catalog descriptor v1 chỉ đọc. Đây là nền cho P1/P2, chưa hoàn thành runner chung, scope thực thi nhiều project, Action Cache thay inference hoặc protocol nghiên cứu. Xem [trạng thái](project-status.md) để không đồng nhất refactor với hoàn thành chức năng.
+Đã phân nhóm backend, tách source/tests báo giá, đóng wheel core và có catalog descriptor v1 chỉ đọc. Đây là nền cho P1/P2, chưa hoàn thành runner chung/đa repo hoặc protocol nghiên cứu; đường Codex exact read thay request model có phạm vi kiểm chứng riêng. Xem [trạng thái](project-status.md) để không đồng nhất refactor với hoàn thành chức năng.
 
 ## Điểm xuất phát
 
@@ -38,7 +38,7 @@ D1–D5 trước đây bao gồm contract/verifier, browser cache, hai nhánh/hi
 
 - Cả assistance và Agent loop đi qua cùng context resolution; backend kiểm quyền mọi dependency, source/intent/config và toàn vẹn trước reuse. Browser chỉ đề xuất candidate.
 - Miss/Rejected fallback bằng retrieval có quyền. Verifier/authority lỗi trả lỗi/deny; không dùng context local để né kiểm tra. Source đổi giữa verify và dùng phải phát hiện.
-- None không lookup/admit vào namespace Local. Cold/warm/preload ghi trước chạy; không để một nhánh làm ấm nhánh kia ngoài thiết lập.
+- None không lookup/admit vào namespace Local. Ghi nội dung cache trước chạy và lịch sử tạo entry; không để nhánh không cache bổ sung entry cho nhánh có cache.
 - Database lưu cặp/nhánh/turn/model call/revision/test/metrics/assessment, liên kết blob/evidence hiện có. Assessment gắn artifact và phiên bản tiêu chí; đánh giá lại thêm record.
 - Lưu cả failed/cancelled/timed_out/incomplete; retry không nhân bản thao tác. Restart không tự resume hoặc biến trạng thái thiếu bằng chứng thành pass.
 - Hai bản sửa giữ riêng. Khi chọn ghi source phải kiểm freshness; app chỉ chạy đúng artifact đã test và được human duyệt. Cache không cấp quyền, bỏ test hoặc thay approval.
@@ -49,12 +49,12 @@ D1–D5 trước đây bao gồm contract/verifier, browser cache, hai nhánh/hi
 | Bước | Thao tác | Bằng chứng cần xem |
 | --- | --- | --- |
 | 1 | Mở baseline riêng chưa có rule, cache rỗng | Source/config digest, HTTP trước thay đổi, Miss và retrieval/admission thật |
-| 2 | Chuẩn bị warm hợp lệ, nhập prompt chung chạy hai nhánh | Cùng snapshot/model/config; diff/test/usage/timing riêng; cache outcome và lý do |
+| 2 | Gửi các prompt trong cùng phiên để tích lũy entry, rồi quan sát hai nhánh | Cùng snapshot/model/config; diff/test/usage/timing riêng; cache outcome và lý do |
 | 3 | Hỏi paraphrase; thử stale source, tamper, expired, revoke và authority lỗi riêng từng ca | Semantic candidate thật; verifier chấp nhận/từ chối đúng ca; context bị chặn không vào model |
 | 4 | Chọn bản sửa đã test; thử chạy khi chưa duyệt, rồi human duyệt đúng artifact | Block trước approval; activation đúng artifact và báo giá đổi hành vi |
 | 5 | Mở lịch sử sau reload/restart; tạo cặp mới từ baseline | Source/diff/test/metrics/assessment cũ còn nguyên; cặp mới không dùng lại approval hoặc state ngoài thiết lập |
 
-Fault/revoke/reset chỉ tác động tài nguyên test/demo có scope, giữ app dev đang chạy. Source đổi có thể làm cache cũ hết hiệu lực; sau reset không hứa warm Hit nếu provenance không còn khớp. Hai bản sửa có thể giống nhau; demo không đòi cache phải nhanh hơn.
+Fault/revoke/reset chỉ tác động tài nguyên test/demo có scope, giữ app dev đang chạy. Source đổi có thể làm cache cũ hết hiệu lực; không hứa Hit nếu provenance không còn khớp. Hai bản sửa có thể giống nhau; demo không đòi cache phải nhanh hơn.
 
 ## Kiểm chứng và kết thúc mỗi gói
 

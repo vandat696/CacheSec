@@ -6,9 +6,13 @@ import threading
 import time
 from pathlib import Path
 
-from app.agents.codex.app_server import VERSION, AppServer
-from app.agents.codex.control_tools import ControlTools, ToolFailure, specifications
 from cachesec.live_tool_shadow import LiveToolShadow
+from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
+
+from app.agents.codex.app_server import VERSION, AppServer, uses_chatgpt_login
+from app.agents.codex.control_tools import ControlTools, ToolFailure, specifications
+from app.agents.codex.model_gateway import ModelGateway, OpenAIResponsesUpstream
+from app.agents.codex.responses_wire import digest
 
 INSTRUCTIONS = """You are the coding agent in CacheSec Workspace. Respond in Vietnamese.
 Use the provided tools to inspect the authorized quotation repository and perform the user's task.
@@ -21,11 +25,26 @@ Ask the user in your response when scope is unclear.
 There are no shell, network, deployment, approval or source-write tools.
 Human reviews the proposal in Workspace.
 Do not delegate. Limit edits to three revisions per turn. Keep progress messages concise.
+For a tool decision, return one tool call without accompanying prose. Read tools still execute live.
+"""
+
+LOCAL_PROJECT_INSTRUCTIONS = """You are the coding agent in CacheSec Workspace.
+Respond in Vietnamese.
+Work only with the opened project through the provided tools. Start by listing/searching files.
+Read existing files before editing. Use write_file to edit or create files in your isolated draft.
+The user opens and saves drafts to real project files. Never claim a draft is saved or deployed.
+Tests, shell, network, approval and deployment are unavailable in this project adapter.
+Explain actual observations; never invent tool results or claim changes/tests were performed.
+For a tool decision, return one tool call without accompanying prose. Read tools still execute live.
+Do not delegate.
 """
 
 
 class CodexHost:
-    def __init__(self, setup):
+    def __init__(self, setup, *, emit=None, experiment_stop=None):
+        self.event_sink = emit
+        self.setup = setup
+        self.experiment_stop = experiment_stop
         self.cancelled = threading.Event()
         self.closed = False
         self.output_lock = threading.Lock()
@@ -36,16 +55,87 @@ class CodexHost:
         self.calls = set()
         self.count = 0
         self.completed_turns = set()
-        self.tools = ControlTools(setup["token"], setup["snapshot_id"], self.emit, self.cancelled)
+        self.tools = self.create_tools()
+        self.gateway = ModelGateway(
+            mode="verified" if setup.get("cache_mode") == "verified" else "off",
+            cache=MemoryActionDecisionStore(),
+            namespace=self.cache_namespace(),
+            check=self.check_model,
+            permitted=frozenset(f["path"] for f in self.tools.snapshot["files"]),
+            upstream=OpenAIResponsesUpstream(chatgpt=uses_chatgpt_login()),
+            emit=self.emit,
+            verify_request=self.verify_model_request,
+        )
         root = Path(__file__).resolve().parents[3] / ".local/codex-agent"
         root.mkdir(parents=True, exist_ok=True)
-        self.server = AppServer(root, self.notification, self.tool, self.failed)
+        try:
+            self.server = AppServer(
+                root, self.notification, self.tool, self.failed, gateway=self.gateway
+            )
+        except Exception:
+            self.gateway.close()
+            raise
         try:
             self.initialize()
         except Exception:
             self.close()
             raise
         threading.Thread(target=self.watchdog, daemon=True).start()
+
+    def cache_namespace(self):
+        import hashlib
+
+        return digest(
+            {
+                "policy": "codex-exact-read-v1",
+                "cli": VERSION,
+                "instructions": self.instructions(),
+                "credential": hashlib.sha256(self.setup["token"].encode()).hexdigest(),
+                "repository": self.tools.repository,
+                "snapshot": self.tools.snapshot,
+                "change_configuration": self.tools.config,
+                "tools": self.tool_specifications(),
+            }
+        )
+
+    def create_tools(self):
+        if self.setup.get("local_project"):
+            from app.agents.codex.local_project_tools import LocalProjectTools
+
+            return LocalProjectTools(
+                self.setup["token"], self.setup["local_project"], self.emit, self.cancelled
+            )
+        return ControlTools(
+            self.setup["token"], self.setup["snapshot_id"], self.emit, self.cancelled
+        )
+
+    def instructions(self):
+        return (
+            LOCAL_PROJECT_INSTRUCTIONS
+            if getattr(self.tools, "local_project", False)
+            else INSTRUCTIONS
+        )
+
+    def tool_specifications(self):
+        tools = specifications()
+        if getattr(self.tools, "local_project", False):
+            from app.agents.codex.local_project_tools import write_specification
+
+            return [
+                tool
+                for tool in tools
+                if tool["name"] in {"list_files", "search_source", "read_file"}
+            ] + [write_specification()]
+        return tools
+
+    def check_model(self):
+        if self.experiment_stop and self.experiment_stop.is_set():
+            raise ToolFailure("INTERRUPTED")
+        self.tools.check()
+
+    def verify_model_request(self, request):
+        if request.get("client_metadata", {}).get("thread_id") != self.thread:
+            raise ToolFailure("CODEX_MODEL_REQUEST_SCOPE_CHANGED")
 
     def initialize(self):
         self.server.call(
@@ -56,18 +146,28 @@ class CodexHost:
             },
         )
         self.server.send({"method": "initialized"})
+        models = self.server.call("model/list", {})["data"]
+        defaults = [model["model"] for model in models if model.get("isDefault")]
+        if len(defaults) != 1:
+            raise ToolFailure("CODEX_MODEL_UNAVAILABLE")
+        self.model = defaults[0]
+        self.start_thread()
+
+    def start_thread(self):
         result = self.server.call(
             "thread/start",
             {
                 "cwd": self.server.cwd,
+                "model": self.model,
+                "modelProvider": "cachesec_boundary",
                 "sandbox": "read-only",
                 "approvalPolicy": "never",
                 "ephemeral": True,
                 "environments": [],
                 "runtimeWorkspaceRoots": [],
-                "baseInstructions": INSTRUCTIONS,
-                "developerInstructions": INSTRUCTIONS,
-                "dynamicTools": specifications(),
+                "baseInstructions": self.instructions(),
+                "developerInstructions": self.instructions(),
+                "dynamicTools": self.tool_specifications(),
                 "experimentalRawEvents": False,
             },
         )
@@ -80,6 +180,7 @@ class CodexHost:
                 "model": result["model"],
                 "snapshot_id": self.tools.snapshot_id,
                 "manifest_digest": self.tools.snapshot["manifest_digest"],
+                "cache_mode": self.gateway.mode,
             },
         )
 
@@ -106,6 +207,9 @@ class CodexHost:
                 return
 
     def emit(self, kind, data):
+        if getattr(self, "event_sink", None):
+            self.event_sink(kind, data)
+            return
         with self.output_lock:
             print(json.dumps({"kind": kind, "data": data, "at": time.time()}), flush=True)
 
@@ -118,6 +222,8 @@ class CodexHost:
 
     def notification(self, message):
         method, params = message["method"], message.get("params", {})
+        if params.get("threadId", self.thread) != self.thread:
+            return
         if method == "turn/started":
             self.turn = params["turn"]["id"]
             self.emit("turn", {"turn_id": self.turn, "status": "inProgress"})
@@ -168,11 +274,21 @@ class CodexHost:
             self.calls.add(call_id)
             self.count += 1
             self.shadow.requested(call_id, name)
-            self.emit("tool_start", {"call_id": call_id, "tool": name, "arguments": args})
+            source = (
+                self.gateway.decision_source(call_id, name, args)
+                if getattr(self, "gateway", None)
+                else "model"
+            )
+            self.emit(
+                "tool_start",
+                {"call_id": call_id, "tool": name, "arguments": args, "decision_source": source},
+            )
             try:
                 if self.count > 30:
                     raise ToolFailure("TOOL_LIMIT")
                 result = self.tools.execute(name, args)
+                if getattr(self, "gateway", None):
+                    self.gateway.tool_completed(name, args, True)
                 success = True
             except ToolFailure as error:
                 self.shadow.invalidate("tool_error")
@@ -185,6 +301,8 @@ class CodexHost:
             )
             outcome = str(result.get("status", "success")) if success else "failed"
             self.shadow.completed(call_id, name, outcome)
+            if not success and getattr(self, "gateway", None):
+                self.gateway.tool_completed(name, args, False)
         self.server.send(
             {
                 "id": message["id"],
@@ -221,6 +339,8 @@ class CodexHost:
         else:
             if self.tools.tool_lock.locked():
                 raise ToolFailure("PREVIOUS_TOOL_STOPPING")
+            if getattr(self, "gateway", None) and self.gateway.lock.locked():
+                raise ToolFailure("PREVIOUS_MODEL_REQUEST_STOPPING")
             self.cancelled.clear()
             self.tools.check()
             self.count = 0
@@ -248,13 +368,20 @@ class CodexHost:
         self.closed = True
         self.cancelled.set()
         self.server.close()
+        if getattr(self, "gateway", None):
+            self.gateway.close()
 
 
 def main():
     host = None
     try:
         setup = json.loads(sys.stdin.readline())
-        host = CodexHost(setup)
+        if setup.get("cache_mode", "off") == "compare":
+            from app.agents.codex.comparison_host import CodexComparisonHost
+
+            host = CodexComparisonHost(setup)
+        else:
+            host = CodexHost(setup)
         for line in sys.stdin:
             try:
                 value = json.loads(line)
@@ -263,9 +390,14 @@ def main():
                 host.command(value)
             except Exception as error:
                 host.shadow.invalidate("command_error")
-                code = str(error) if isinstance(error, ToolFailure) else (
-                    "CODEX_RPC_TIMEOUT" if isinstance(error, TimeoutError)
-                    else "CODEX_COMMAND_FAILED"
+                code = (
+                    str(error)
+                    if isinstance(error, ToolFailure)
+                    else (
+                        "CODEX_RPC_TIMEOUT"
+                        if isinstance(error, TimeoutError)
+                        else "CODEX_COMMAND_FAILED"
+                    )
                 )
                 host.emit("error", {"code": code})
                 if isinstance(error, TimeoutError):

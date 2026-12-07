@@ -19,7 +19,6 @@ const input = {
   name: "Kế hoạch mẫu",
   workloadId: "basic",
   repeats: 3,
-  phase: "cold",
   seed: 42,
   profileIds: ["baseline", "local"],
 };
@@ -61,6 +60,7 @@ test("Kế hoạch tính đúng số lượt dự kiến, không chứa kết qu
   assert.equal(plan.kind, "experiment-plan");
   assert.equal(plan.previewOnly, true);
   assert.equal(plan.results, null);
+  assert.equal(Object.hasOwn(plan, "phase"), false);
   assert.equal(plan.profiles.length, 2);
   assert.deepEqual(plan.caseIds, ["leave", "equipment", "paraphrase"]);
 });
@@ -88,7 +88,6 @@ test("Từ chối kế hoạch không hợp lệ thay vì lưu giả thành côn
     { profileIds: ["baseline", "missing"] },
     { profileIds: ["local", "local"] },
     { name: "  " },
-    { phase: "unknown" },
   ]) {
     assert.throws(() =>
       createExperimentPlan({ ...input, ...invalid }, profiles(), "id", "date"),
@@ -203,7 +202,6 @@ test("Setup từ chối cấu hình sai, không bỏ qua threshold rỗng hoặc
     { capacity: 1.5 },
     { repeats: 0 },
     { seed: -1 },
-    { phase: "unknown" },
     { localTraining: "unknown" },
     { requestLogging: "true" },
     { exportFormat: "exe" },

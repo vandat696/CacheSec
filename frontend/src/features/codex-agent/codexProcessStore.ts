@@ -3,9 +3,11 @@ import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CodexEvent, CodexSession } from "./codexModel.ts";
+import type { CodexCacheMode, CodexEvent, CodexSession } from "./codexModel.ts";
+import { codexEventStatus } from "./codexModel.ts";
+import type { LocalProjectBinding } from "../repositories/localProjectStore.ts";
 
-type Owner = { owner: string; token: string; expires: number };
+type Owner = { owner: string; token: string; expires: number; localProject?: LocalProjectBinding };
 type Active = { process: ChildProcessWithoutNullStreams; owner: string; view: CodexSession; lease: number;
   started: number; bytes: number; timer: ReturnType<typeof setInterval> };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -28,9 +30,7 @@ export class CodexProcessStore {
     active.bytes += Buffer.byteLength(line);
     if (active.bytes > 8_000_000 || active.view.events.length > 4000) { this.close(active); return; }
     active.view.events.push(event);
-    if (event.kind === "ready") active.view.status = "ready";
-    if (event.kind === "turn") active.view.status = event.data.status === "inProgress" ? "running" : "ready";
-    if (event.kind === "error") active.view.status = "error";
+    active.view.status = codexEventStatus(active.view, event);
     appendFileSync(this.path(active.view.id), line, { mode: 0o600 });
   }
   private close(expected: Active | null = this.active) {
@@ -42,20 +42,25 @@ export class CodexProcessStore {
     const kill = setTimeout(() => active.process.kill(), 6000); kill.unref();
     active.process.once("exit", () => clearTimeout(kill));
   }
-  stopOwner(owner: string) { if (this.active?.owner === owner) this.close(); }
-  start(owner: Owner, id: string, snapshotId: string) {
+  stopOwner(owner: string, id?: string) {
+    if (this.active?.owner === owner && (id === undefined || this.active.view.id === id)) this.close();
+  }
+  start(owner: Owner, id: string, snapshotId: string, cacheMode: CodexCacheMode = "off", projectId?: string) {
     this.path(id);
     mkdirSync(this.root, { recursive: true, mode: 0o700 });
     // A repeated start key only reads its original trace, even after a host restart.
     try {
       const previous = this.read(owner, id);
-      if (previous.snapshotId !== snapshotId) throw Object.assign(new Error("IDEMPOTENCY_CONFLICT"), {status: 409});
+      if (previous.snapshotId !== snapshotId || (previous.cacheMode ?? "off") !== cacheMode || previous.projectId !== projectId)
+        throw Object.assign(new Error("IDEMPOTENCY_CONFLICT"), {status: 409});
       return previous;
     }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
     if (this.active?.owner === owner.owner) this.close();
     if (this.active) throw Object.assign(new Error("CODEX_BUSY"), { status: 409 });
-    const view: CodexSession = { id, snapshotId, status: "starting", events: [], createdAt: Date.now() };
+    if (projectId !== undefined && (owner.localProject?.project_id !== projectId || owner.localProject?.snapshot.snapshot_id !== snapshotId))
+      throw Object.assign(new Error("PROJECT_NOT_FOUND"), {status: 404});
+    const view: CodexSession = { id, snapshotId, cacheMode, projectId, status: "starting", events: [], createdAt: Date.now() };
     writeFileSync(this.path(id), JSON.stringify({ owner: owner.owner, view }) + "\n", { flag: "wx", mode: 0o600 });
     const python = join(this.workspaceRoot, "backend", ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
     const child = spawn(python, ["-X", "utf8", "-u", "-m", "app.codex_agent.host"], {
@@ -80,7 +85,8 @@ export class CodexProcessStore {
     child.on("error", () => { this.event(active, {kind: "error", data: {code: "CODEX_START_FAILED"}, at: Date.now() / 1000}); this.close(active); });
     child.on("exit", () => { this.close(active); active.view.status = "closed"; });
     child.stdin.on("error", () => this.close(active));
-    child.stdin.write(JSON.stringify({ token: owner.token, snapshot_id: snapshotId }) + "\n");
+    child.stdin.write(JSON.stringify({ token: owner.token, snapshot_id: snapshotId, cache_mode: cacheMode,
+      ...(projectId ? {local_project: owner.localProject} : {}) }) + "\n");
     return view;
   }
   read(owner: Owner, id: string): CodexSession {

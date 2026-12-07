@@ -11,6 +11,22 @@ class CacheDecision:
 
 
 @dataclass(frozen=True)
+class ActionKey:
+    """Exact decision input, partitioned by a binding authenticated by the host."""
+
+    namespace: str
+    request_digest: str
+
+
+@dataclass(frozen=True)
+class ToolAction:
+    """A tool decision, never its output, approval, or test verdict."""
+
+    name: str
+    arguments_json: str
+
+
+@dataclass(frozen=True)
 class DecisionState:
     scope: str
     repository: str

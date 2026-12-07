@@ -97,11 +97,11 @@ export function useComparison(api: AgentHttpClient | null, onDenied: () => void)
     writeViewReference("comparison", null);
     return true;
   }
-  async function start(snapshot: string, prompt: string, state: "cold" | "warm" | "preload", model?: AgentModelId) {
+  async function start(snapshot: string, prompt: string, model?: AgentModelId) {
     if (!api || busy || pending) return false;
     const controller = new AbortController(); mutation.current = controller;
     setBusy(true); setError(""); setNotice("");
-    const fingerprint = JSON.stringify({ snapshot, prompt, state, model });
+    const fingerprint = JSON.stringify({ snapshot, prompt, model });
     if (attempt.current?.fingerprint !== fingerprint ||
       (attempt.current.sessionId !== sessionId && attempt.current.createdSessionId !== sessionId)) {
       attempt.current = { fingerprint, key: crypto.randomUUID(), sessionId };
@@ -110,9 +110,10 @@ export function useComparison(api: AgentHttpClient | null, onDenied: () => void)
     try {
       const cache = getBrowserContextCache();
       let cacheEpoch: string | undefined;
-      try { if (state === "cold") await cache.clear(); cacheEpoch = await cache.begin(); }
+      try { cacheEpoch = await cache.begin(); }
       catch { setNotice("Không mở được cache local; sẽ ghi nhận lỗi storage."); }
-      const created = await api.createComparison(snapshot, prompt, state, request.key, controller.signal, model, request.sessionId);
+      // Preserve the legacy Context comparison wire contract; use accumulated cache normally.
+      const created = await api.createComparison(snapshot, prompt, "warm", request.key, controller.signal, model, request.sessionId);
       if (controller.signal.aborted) return false;
       request.createdSessionId = comparisonSessionId(created);
       if (sessionId) setConversation({ session_id: sessionId, turns });

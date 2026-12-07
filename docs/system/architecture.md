@@ -8,9 +8,9 @@ CacheSec là lõi cache kinh nghiệm thực thi của Coding Agent. Sản phẩ
 
 | Thành phần | Trách nhiệm | Hiện có và phần còn thiếu |
 | --- | --- | --- |
-| `cachesec/` | Contracts, matching, verification, storage và engine độc lập host/nghiệp vụ | Wheel prototype `0.1.0.dev0`, exact/shadow, candidate/miss/rejected; chưa semantic/TTL/inference bypass |
+| `cachesec/` | Contracts, matching, verification, storage và engine độc lập host/nghiệp vụ | Wheel prototype `0.1.0.dev0`, exact/shadow, candidate/miss/rejected; chưa semantic/TTL đầy đủ; có candidate port cho adapter Codex exact read |
 | `backend/` | Host Agent, registry/snapshot, executor, comparison, quyền và control | API Agent/Codex, Context comparison, source write, test và gate báo giá; còn một binding/profile, chưa runner chung đa repo |
-| `frontend/` | Giao việc, xem source/diff/test/trace và số liệu | Web Workspace hiện có; bộ chọn/chạy mọi project/task và báo cáo Action Cache là mục tiêu |
+| `frontend/` | Giao việc, xem source/diff/test/trace và số liệu | Workspace có paired Codex và bảng Action Cache theo pha; bộ chọn/chạy mọi project/task và báo cáo tổng hợp còn là mục tiêu |
 | `demo-projects/` | Các app độc lập và task của từng app | Báo giá đã sở hữu descriptor/source/tests/task; loader catalog v1 chỉ đọc |
 | `research/` | Protocol/dataset refs, phân tích và bản xuất kết quả | Protocol báo giá draft, reader trace offline; chưa pipeline hoặc kết quả thực nghiệm Action Cache |
 
@@ -25,13 +25,13 @@ CacheSec là lõi cache kinh nghiệm thực thi của Coding Agent. Sản phẩ
 
 Adapter cần điểm can thiệp trước request chọn bước kế tiếp, ánh xạ tool có schema/semantics/version, executor kiểm quyền và đường đưa kết quả thật trở lại phiên. Hit chỉ được tính là bỏ inference khi thay được cả lượt model tương ứng. Callback trước tool hoặc tool agreement trong shadow không chứng minh điều này.
 
-Codex Workspace hiện dùng app-server/host và scoped tools, model vẫn chọn mọi bước. Demo CLI quan sát Codex 0.164.0 dùng CacheEngine cho fixture tìm/đọc; quyền principal thật và bypass/resume chưa kiểm chứng ở đường này. Live shadow của Workspace dùng predictor riêng và không đổi request/tool. [Codex Workspace](codex-workspace.md) · [Quan sát CLI](../general/codex-action-observation.md) · [Shadow](tool-prediction-shadow.md).
+Codex Workspace dùng app-server/host/scoped tools; off hỏi model, verified có thể dùng exact read candidate đã được host kiểm chứng trước request. Demo CLI quan sát Codex 0.164.0 dùng CacheEngine cho fixture tìm/đọc; quyền principal thật và bypass/resume chưa kiểm chứng ở đường CLI quan sát này. Codex Workspace có đường exact-read reuse riêng được kiểm bằng model giả lập; xem [contract](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07). Live shadow của Workspace dùng predictor riêng và không đổi request/tool. [Codex Workspace](codex-workspace.md) · [Quan sát CLI](../general/codex-action-observation.md) · [Shadow](tool-prediction-shadow.md).
 
 ## Project, task, snapshot và run
 
 Project là repository logic: folder trong cùng Git repo vật lý hoặc root ngoài được cấp quyền. Một project sở hữu `project.json`, `source/`, `tasks/<task>/task.json`; không buộc nested Git/submodule/remote. Catalog ID/basename/URL không thay authority identity hoặc mở rộng scope lên repo cha. Descriptor v1 và các giới hạn loader ở [project catalog](project-catalog.md).
 
-Discovery không đọc nội dung source, cấp grants hoặc thực thi script. Runtime phải đối chiếu catalog với root/profile/identity và test profile do host tin cậy đăng ký. Hiện Control còn một binding/profile; catalog đọc nhiều descriptor chưa là runner Agent nhiều repo. Fixture/oracle thuộc evaluator, không cho Agent đọc/sửa chỉ vì nằm cạnh source.
+Discovery không đọc nội dung source, cấp grants hoặc thực thi script. Runtime test/deploy phải đối chiếu catalog với root/profile/identity và test profile do host tin cậy đăng ký. Control còn một binding/profile. Web đã có [editor folder local](project-catalog.md#mở-folder-trong-workspace), source save có kiểm freshness và Codex buffer riêng từng nhánh; user lưu buffer mới ghi baseline, không cấp quyền test/deploy Control. Chưa có runner test nhiều repo. Fixture/oracle thuộc evaluator, không cho Agent đọc/sửa chỉ vì nằm cạnh source.
 
 Dataset nghiên cứu là tập tham chiếu task/snapshot/digest theo protocol có version, không duy trì source/task bản sao tại `research/datasets/`. Task `expiration` hiện là technical smoke; protocol `research/protocols/quotation-study.json` còn draft, chưa phải fixture/acceptance được giảng viên duyệt. Snapshot hiện capture đúng allowlist profile; chưa có Git/dirty-file adapter tổng quát.
 
@@ -43,7 +43,7 @@ Web và CLI/IDE cần dùng cùng runner/use case và nguồn kết quả. Đón
 
 Harness hỏi cache trước lượt chọn hành động. Engine tìm candidate; verifier/host tin cậy kiểm trạng thái, intent, nguồn/dependencies, quyền, tool/config version và tính toàn vẹn. Hành động đủ điều kiện chạy qua executor thông thường; miss/rejected tiếp tục model trong scope hiện tại. Verifier lỗi chặn reuse và ghi error, không giả miss thành công.
 
-Chế độ mục tiêu: **off** không lookup/admit; **shadow** chỉ quan sát và model vẫn quyết định; **verified reuse** chỉ bật sau khi kiểm chứng bypass/resume và review contract/admission/policy. Cold/warm mô tả trạng thái cache xuất phát, tách khỏi các chế độ này. Chưa có đường verified reuse thay inference.
+Chế độ mục tiêu: **off** không lookup/admit; **shadow** chỉ quan sát và model vẫn quyết định; **verified reuse** chỉ bật sau khi kiểm chứng bypass/resume và review contract/admission/policy. Cache tích lũy khi Agent thực hiện các prompt, không thêm bộ chọn trạng thái hoặc tự chạy chuẩn bị. Đã có [đường Codex exact read thử nghiệm](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) thay request model, kiểm bằng fixture; không là semantic hoặc runner đa repo tổng quát.
 
 Không chia sẻ entry xuyên repo/principal chỉ vì gần nghĩa. Không reuse approval, test verdict hoặc deployment outcome. Nội dung đọc trước không chứng minh source hiện tại đúng; adapter phải kiểm mọi dependency và quyền tại lúc dùng. [Thiết kế cache](cache.md), [lộ trình P0–P6](../general/implementation-plan.md), [đối chứng và thống kê](../evaluation/design.md) sở hữu chi tiết.
 

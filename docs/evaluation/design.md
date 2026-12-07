@@ -10,16 +10,16 @@ Cập nhật 2026-12-07. Chưa có kết quả thực nghiệm Action Cache. [Ov
 | --- | --- | --- |
 | Nghiên cứu chính theo giảng viên | Developer-guided / AI-assisted | Cùng repo gốc, một thay đổi rule, fixture/oracle, gate và acceptance |
 | Demo đã được người dùng chọn | AI Không cache / Có Context Cache, một prompt chạy tuần tự | Cùng immutable snapshot/model/config/quyền/test profile; candidate/test riêng; hiện None trước Local |
-| So sánh Action Cache theo yêu cầu sản phẩm/paper ngày 03/12 | Cùng một harness và adapter, tắt / bật Action Cache | Yêu cầu sản phẩm đã xác nhận; protocol chưa khóa. Cố định phiên bản CLI, repo, fixture, model, tool, quyền, prompt, gate và cấu hình Context Cache/prefix cache. Tách cold/warm và chi phí preload; kiểm soát thứ tự. Trong nghiệm thu giảng viên vẫn tách khỏi Developer-guided/AI-assisted. |
+| So sánh Action Cache theo yêu cầu sản phẩm/paper ngày 03/12 | Cùng một harness và adapter, tắt / bật Action Cache | Yêu cầu sản phẩm đã xác nhận; protocol chưa khóa. Cố định phiên bản CLI, repo, fixture, model, tool, quyền, prompt, gate và cấu hình Context Cache/prefix cache. Ghi nội dung cache ban đầu và lịch sử tạo entry; không tự chạy chuẩn bị. Kiểm soát thứ tự. Trong nghiệm thu giảng viên vẫn tách khỏi Developer-guided/AI-assisted. |
 
 Demo hiện chạy None trước Local trên một worker; thời gian từng nhánh loại thời gian chờ worker. Thứ tự cố định, trạng thái tài nguyên và provider limits vẫn có thể ảnh hưởng số đo; chưa đủ để kết luận cache tăng tốc. Protocol đo cache cần khóa cách kiểm soát thứ tự trước thực nghiệm. Nhánh None không làm ấm Local. Hai diff giống hoặc khác đều được chấm bằng oracle. Context Hit không mặc nhiên giảm model calls/tokens.
 
 ## Đối chứng và thống kê cho hướng paper — đề xuất ngày 03/12
 
 - Đơn vị workload là task tại một snapshot xuất phát, không phải số dòng trace hoặc số tool. Mỗi cặp chạy cùng task/prompt, source gồm dirty files, môi trường/dependencies, Agent/model/tool contract, quyền, budget/timeout và các trạng thái khởi tạo được kiểm soát. Chỉ can thiệp cache mode; cấu hình nghiên cứu khác là phép so sánh riêng. Sau can thiệp, hành động/trace/kết quả được phép khác nhau. Không hứa API model deterministic hoặc provider prefix cache được reset nếu không có cơ chế kiểm chứng.
-- Lưu paired manifest có hashes và lý do mọi sai khác. Xáo trộn/cân bằng thứ tự theo block, giữ concurrency/resource allocation và thời gian chạy phù hợp; ghi provider cached-input tokens khi có. Không để nhánh No Cache lookup/admit hoặc làm ấm namespace warm. OS/build/test/provider caches khác Action Cache: phải reset/giữ cố định theo protocol hoặc ghi giới hạn còn nhiễu.
-- Cold cache bắt đầu rỗng; warm dùng cache snapshot đóng băng từ lượt chuẩn bị được phép, cùng ngân sách/corpus chuẩn bị đã công bố. Báo chi phí tạo entry, phí lookup/verification/embedding, số lần dùng lại và điểm hòa vốn. Tách lặp task có chủ đích, paraphrase và task tự nhiên chưa thấy; không lấy demo lặp làm bằng chứng tổng quát.
-- Chia dữ liệu tạo entry/hiệu chỉnh và evaluation trước chạy; phát hiện task/patch/trace gần trùng. Nếu khảo sát repo chưa dùng khi thiết kế, khóa thuật toán/ngưỡng trước khi xem kết quả repo đó; cách chuẩn bị cache warm riêng trong repo cũng phải khóa trước. Namespace riêng vẫn áp dụng: nhiều repo không có nghĩa chia sẻ cache xuyên repo.
+- Lưu paired manifest có hashes và lý do mọi sai khác. Xáo trộn/cân bằng thứ tự theo block, giữ concurrency/resource allocation và thời gian chạy phù hợp; ghi provider cached-input tokens khi có. Nhánh No Cache không lookup/admit hoặc bổ sung entry cho nhánh có cache. OS/build/test/provider caches khác Action Cache: phải reset/giữ cố định theo protocol hoặc ghi giới hạn còn nhiễu.
+- Cache tích lũy từ các prompt thực hiện trước đó; ghi nội dung cache tại đầu lượt và nguồn tạo entry. Không thêm giai đoạn tự chạy trước nhiệm vụ. Báo chi phí tạo entry, phí lookup/verification/embedding và số lần dùng lại. Tách lặp task có chủ đích, paraphrase và task tự nhiên chưa thấy; không lấy demo lặp làm bằng chứng tổng quát.
+- Chia dữ liệu tạo entry/hiệu chỉnh và evaluation trước chạy; phát hiện task/patch/trace gần trùng. Nếu khảo sát repo chưa dùng khi thiết kế, khóa thuật toán/ngưỡng trước khi xem kết quả repo đó; lịch sử prompt/entry cho lượt đo cũng phải công bố. Namespace riêng vẫn áp dụng: nhiều repo không có nghĩa chia sẻ cache xuyên repo.
 - Baseline tối thiểu cần xem xét: cùng harness không cache, helper quy tắc cố định cho cùng tập hành động để phân biệt lợi ích do shortcut có sẵn, exact cache có cùng verifier và phương án semantic nếu triển khai. Chọn đối chứng gần nhất từ related work theo contract có thể tái hiện; không gọi dự đoán shadow là baseline thực thi hoặc tuyên bố đã tái hiện một paper từ mô tả abstract.
 - Chất lượng nhiệm vụ/flags/gate là điều kiện đánh giá cùng hiệu năng. Test chấm thuộc evaluator có version, không lấy lời tự nhận của Agent hay tool success làm oracle. Với task sửa lỗi cần kiểm lỗi tồn tại ở baseline và bộ test chấm phân biệt bản đúng/sai, có hồi quy; mọi sai lệch thiết lập hoặc oracle lỗi phải ghi theo quy tắc loại mẫu được khóa trước.
 - Báo planned/attempted/completed, success counts/rates, request model thực (gồm retry và lỗi), tokens input/output/cached-input, latency toàn nhiệm vụ, overhead và errors. Báo thời gian/chi phí các lượt thất bại, cả tập nhiệm vụ và từng nhóm; không chỉ chọn successful runs hoặc lượt cache hit. Thời gian tới lời giải hợp lệ và timeout/unsolved cần quy tắc xử lý định trước, không coi fail sớm là tăng tốc.
@@ -39,7 +39,7 @@ Ghi một lần lookup theo bước, đủ candidate/rejected/miss/error/timeout
 | Quyết định dùng lại có phù hợp? | Số quyết định phù hợp theo oracle / tổng quyết định đã dùng lại. Công bố số thiếu nhãn. Tool thành công hoặc trùng lựa chọn của model chỉ là tín hiệu. Ca đối chiếu gồm bước dư thừa, dependency/quyền đổi, đích mơ hồ và adapter khác tác động. |
 | Bớt inference và chi phí thật? | Đối chiếu trace request cho từng lượt được thay trọn vẹn. Báo số calls ròng cả nhiệm vụ (tắt trừ bật), input/output tokens, chi phí đo hoặc ước tính có nhãn, thời gian end-to-end và phí lookup/verification/kết nối. Chênh lệch có thể âm. |
 
-Tách trace dùng để tạo entry hoặc hiệu chỉnh ngưỡng khỏi lượt chấm trong cùng fixture. Khóa oracle, tiêu chí chọn bước, trạng thái cache lúc bắt đầu (cold/warm) và cách xử lý lỗi trước khi chạy. Demo lặp lại có chủ đích chỉ chứng minh cơ chế; lợi ích toàn nhiệm vụ cần được xét cùng năm chiều dưới đây.
+Tách trace dùng để tạo entry hoặc hiệu chỉnh ngưỡng khỏi lượt chấm trong cùng fixture. Khóa oracle, tiêu chí chọn bước, nội dung cache lúc bắt đầu và cách xử lý lỗi trước khi chạy. Demo lặp lại có chủ đích chỉ chứng minh cơ chế; lợi ích toàn nhiệm vụ cần được xét cùng năm chiều dưới đây.
 
 ## Fixture và oracle
 
@@ -128,7 +128,7 @@ Hit/Miss/Rejected là terminal lookup outcomes, Error/Timeout riêng; candidate 
 | --- | --- | --- |
 | Safe Cache Hit Rate | Safe reuse lookups / tất cả lookup được thử trong nhánh cache; mẫu số gồm Error/Timeout, không gồm No Cache. Hit thiếu oracle là unverified, không tính safe | Lookup events + verifier evidence + nhãn reuse oracle |
 | Hit/Miss/Rejected | Số terminal lookup từng loại; thêm Error/Timeout và candidate rejection reason counts riêng để tổng không giấu lỗi | Lookup/candidate events liên kết request |
-| Context Retrieval Latency | ms từ bắt đầu context request tới context được phép sẵn sàng; gồm lookup/embedding/verification/network hoặc fallback retrieval; báo theo outcome và cold/warm | Đồng hồ đơn điệu phía điều phối; client end-to-end ghi riêng |
+| Context Retrieval Latency | ms từ bắt đầu context request tới context được phép sẵn sàng; gồm lookup/embedding/verification/network hoặc fallback retrieval; báo theo outcome và nội dung cache ban đầu | Đồng hồ đơn điệu phía điều phối; client end-to-end ghi riêng |
 | LLM Calls Saved | Tổng calls B0 − tổng calls B1 trên workload/cặp điều kiện tương đương; có thể âm, gồm calls fallback/verification nếu dùng model | Adapter call/usage events; liệt kê missing usage và error calls |
 | Tokens Saved | Tổng input+output tokens B0 − B1, tách input/output; cache không loại calls tạo patch thì không coi chúng là saved | Usage provider; không biết ghi unknown, embedding tokens và provider prompt cache báo riêng |
 | Cache Verification Overhead | Duration ms verifier thực tế, gồm quyền/provenance/integrity và mạng theo ranh giới instrument đã công bố; báo P50/P95 và mẫu số | Verifier spans; không cộng double-count span chồng lấp |
@@ -150,7 +150,7 @@ Trước nghiên cứu phải khóa:
 
 - Source baseline, fixture/oracle digest, gate/config version và một acceptance rule.
 - Actor/quyền/policy, model/embedding/prompt/tool config, môi trường, namespace/TTL/eviction.
-- Baseline tools/người thực hiện, số lặp/thứ tự, concurrency, timeout, reset và cold/warm/preload.
+- Baseline tools/người thực hiện, số lặp/thứ tự, concurrency, timeout, reset và nội dung cache ban đầu.
 - Expected trace, nguồn đo, mẫu số và cách xử lý missing/error/timeout.
 
 **Acceptance chờ cô quy định**, không mặc định 100% và không thay bằng similarity threshold. Chưa đủ đầu vào thì assessment pending/unknown; chưa kết luận đạt nghiệm thu. Không đổi tiêu chí sau khi xem kết quả.

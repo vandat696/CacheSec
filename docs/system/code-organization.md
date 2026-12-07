@@ -44,9 +44,13 @@ Chỉ tạo module khi có trách nhiệm thực. Không cần một backend chu
 
 ## Lõi và tooling local
 
+Mở/sửa folder của IDE: backend `projects/local_project_source.py` capture/read source, `local_project_writer.py` sở hữu ghi file có kiểm freshness và atomic publication, `local_project_cli.py` là stdin adapter. Frontend `repositories/localProjectStore.ts` giữ snapshot/claim lưu theo owner; `localProjectRequest.ts` sở hữu request contract, `localProjectApi.ts` là client. `LocalProjectWorkspace.tsx` giữ editor buffers; các dialog Folder/File/NewFile phục vụ menu File. `agents/codex/local_project_tools.py` đọc/tìm và sửa buffer riêng của Agent, không ghi baseline. Các module này không cấp quyền test/deploy hoặc thay gate Control.
+
 ### Cấu trúc mục tiêu đã áp dụng
 
-`cachesec/` có `contracts.py`, `engine.py`, `matching/exact.py`, `verification/read_opportunity.py`, `storage/read_decisions.py`, SQLite adapter và tests. Engine điều phối matching/verification rồi trả `candidate`, `miss` hoặc `rejected`; chỉ xét các quan sát hiện có do host cung cấp, không tự xác thực quyền hoặc thực thi tool. `action_memory.py` giữ import tương thích. Package `0.1.0.dev0` đóng wheel riêng, không kèm backend, research, demo CLI hoặc tests. Chưa triển khai semantic matching, TTL hoặc inference bypass.
+`cachesec/` có `contracts.py`, `engine.py`, `matching/exact.py`, `verification/read_opportunity.py`, `storage/read_decisions.py`, SQLite adapter và tests. Engine điều phối matching/verification rồi trả `candidate`, `miss` hoặc `rejected`; chỉ xét các quan sát hiện có do host cung cấp, không tự xác thực quyền hoặc thực thi tool. `action_memory.py` giữ import tương thích. Package `0.1.0.dev0` đóng wheel riêng, không kèm backend, research, demo CLI hoặc tests. Semantic matching/TTL đầy đủ chưa có; Codex có adapter exact read thử nghiệm thay request model với verification ở host.
+
+Exact Action Cache dùng `ActionKey`/`ToolAction`, `ExactActionCache`, port `storage/action_decisions.py` và implementation bounded memory `storage/memory_action_decisions.py`. Adapter thuộc `backend/app/agents/codex/`: `comparison_host.py` điều phối các pha, `model_gateway.py` kiểm soát request/reuse, `responses_wire.py` sở hữu fingerprint và codec hành động đọc. Test theo cùng owner; frontend giữ bảng kết quả tại `features/codex-agent/CodexCacheSummary.tsx`.
 
 Source báo giá sở hữu tại `demo-projects/quotation/source/app/quotation_demo/`, tests tại `source/tests/`, task ở `tasks/expiration/task.json`, descriptor ở `project.json`; Dockerfile của project build từ repo root với allowlist `.dockerignore`. Backend chỉ giữ namespace import tương thích `app.quotation_demo`, không có bản sao implementation. Source/SQL giữ nguyên bytes. Shared PostgreSQL helpers là dependency hạ tầng được Docker lắp ghép tường minh.
 
@@ -56,7 +60,7 @@ Source báo giá sở hữu tại `demo-projects/quotation/source/app/quotation_
 
 ### Lõi và adapter sau refactor 2026-12-03
 
-`cachesec/contracts.py` sở hữu DecisionState/ReadOpportunity/CacheDecision; CacheEngine nhận port ReadDecisionStore, lắp matching/verification và storage. SQLite adapter giữ table/key `read_unique_v1`; `action_memory.py` chỉ giữ alias tương thích. Metadata caller truyền không tự chứng minh quyền; host phải xác minh nguồn/scope hiện tại. Đây là prototype exact/shadow, chưa thay inference.
+`cachesec/contracts.py` sở hữu DecisionState/ReadOpportunity/CacheDecision; CacheEngine nhận port ReadDecisionStore, lắp matching/verification và storage. SQLite adapter giữ table/key `read_unique_v1`; `action_memory.py` chỉ giữ alias tương thích. Metadata caller truyền không tự chứng minh quyền; host phải xác minh nguồn/scope hiện tại. Read-opportunity cũ vẫn shadow. ExactActionCache dùng ActionKey/ToolAction qua ActionDecisionStore và MemoryActionDecisionStore; nó chỉ trả candidate, host Codex sở hữu verification và dispatch.
 
 Demo quan sát Codex thuộc `backend/app/agents/codex/observation_demo/`; test ở `backend/tests/agents/codex/test_observation_demo.py`. CLI `scripts/observe_codex.py` lắp ghép root/backend import paths và chỉ chạy provider khi có `--live`. Frontend gọi CLI này. `cachesec/codex_demo/` chỉ giữ hai entrypoint cũ để tương thích lệnh, không còn fixture, MCP server hoặc parser implementation. Các shim cần checkout đầy đủ; chúng không là API của thư viện lõi.
 
@@ -133,7 +137,7 @@ Web là giao diện hiện có, CLI/IDE là các host tích hợp. Bộ chạy c
 
 ### Bản đồ backend đã tổ chức lại ngày 2026-12-03
 
-Các nhóm dưới đây đã có source thực; catalog descriptor v1 đã triển khai. Runner Agent đa repo và Action Cache thay inference vẫn là mục tiêu. Luồng Context Cache và approval/deployment giữ contract, DB schema và scope hiện có.
+Các nhóm dưới đây đã có source thực; catalog descriptor v1 đã triển khai. Runner Agent đa repo vẫn là mục tiêu; model_gateway/comparison_host/responses_wire đã lắp ghép exact-read cache và paired Codex, kiểm bằng fixture. Luồng Context Cache và approval/deployment giữ contract, DB schema và scope hiện có.
 
 ```text
 backend/app/

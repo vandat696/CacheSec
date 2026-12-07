@@ -20,7 +20,6 @@ export type PlanInput = {
   name: string;
   workloadId: string;
   repeats: number;
-  phase: "cold" | "warm";
   seed: number;
   profileIds: [string, string];
 };
@@ -33,7 +32,6 @@ export type ExperimentPlan = {
   workloadId: string;
   caseIds: string[];
   repeats: number;
-  phase: "cold" | "warm";
   seed: number;
   profiles: [ProfileDraft, ProfileDraft];
   plannedQueries: number;
@@ -70,8 +68,6 @@ export function createExperimentPlan(
     input.seed > 4294967295
   )
     throw new Error("Seed cần là số nguyên từ 0 đến 4.294.967.295.");
-  if (input.phase !== "cold" && input.phase !== "warm")
-    throw new Error("Chọn cold hoặc warm.");
   return {
     id,
     createdAt,
@@ -81,7 +77,6 @@ export function createExperimentPlan(
     workloadId: workload.id,
     caseIds: [...workload.caseIds],
     repeats: input.repeats,
-    phase: input.phase,
     seed: input.seed,
     profiles: selected.map((profile) => ({ ...profile! })) as [
       ProfileDraft,

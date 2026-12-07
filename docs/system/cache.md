@@ -6,7 +6,7 @@ Cập nhật 2026-12-07. Action Cache là hướng hiện tại; Context Cache l
 
 `cachesec/` đã có contracts, CacheEngine, exact matching, verification điều kiện đọc và storage port/SQLite; wheel `0.1.0.dev0` tách backend/research/demo. Engine trả **candidate/miss/rejected**, kiểm quan sát do host truyền (unique match, scope khai báo, chưa đọc), không tự xác thực caller hoặc thực thi tool. Host tin cậy vẫn phải xác minh identity, quyền và nguồn hiện tại. Candidate chưa là Safe Hit/reuse đã được cấp phép.
 
-Demo CLI quan sát Codex dùng engine; Workspace Codex dùng LiveToolShadow/ToolPredictor và model vẫn chọn mọi bước. Chưa semantic Action Cache, TTL/lifecycle đầy đủ, admission policy được kiểm chứng hoặc bypass/resume inference. [Bản đồ core/adapter](code-organization.md) và [lộ trình](../general/implementation-plan.md) ghi ranh giới/việc tiếp theo. Các contract hành động/phụ thuộc mở rộng bên dưới là mục tiêu, không phải schema wheel đã hỗ trợ toàn bộ.
+Demo CLI cũ dùng CacheEngine/read opportunity ở chế độ quan sát. Codex Workspace đã có ExactActionCache và [adapter model boundary](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) cho off/verified, chỉ exact read và bộ nhớ theo phiên, tích lũy qua các prompt. ActionKey/ToolAction và port store độc lập host; host sở hữu admission, fingerprint normalization, kiểm quyền/source và tool dispatch. Đã kiểm bypass/resume bằng Codex thật với model giả và smoke model thật/source authority mô phỏng trước thay đổi vòng đời; không suy thành semantic/SDK đa host hoặc kết quả nghiên cứu. LiveToolShadow/ToolPredictor vẫn chỉ quan sát, tách khỏi cache thực thi.
 
 ## Action Cache — đối tượng nghiên cứu từ 30/11/2026
 

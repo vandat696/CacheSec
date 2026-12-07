@@ -1,8 +1,8 @@
 # Thiết kế frontend
 
-Cập nhật 2026-12-07. Các mục hiện trạng bên dưới áp dụng web đang có; bố cục Project/Task–Lượt chạy–Số liệu là mục tiêu. Catalog CLI đã có, bộ chọn/chạy Agent đa repo trên web chưa hoàn thành.
+Cập nhật 2026-12-07. Workspace có menu File mở folder/repo, tìm/mở/tạo tệp, Explorer/tabs và editor sửa UTF-8, Ctrl+S/Lưu tất cả vào source thật. Codex tạo bản sửa trong buffer riêng của nhánh; Mở bản sửa đưa vào editor để lưu. Xung đột giữ buffer, nguồn mới đóng phiên Agent cũ. Runner test nhiều project và bố cục Project/Task–Lượt chạy–Số liệu tổng quát vẫn là mục tiêu. [Contract source/save](../system/project-catalog.md#mở-folder-trong-workspace).
 
-Workspace đã có Agent API/Gemini và [host Codex](../system/codex-workspace.md) cho workflow có scope. Số liệu → Xem trace Codex còn có đường nhiệm vụ tìm/đọc cố định khi operator bật demo, hoặc mở báo cáo JSON có sẵn. Đây là các nguồn dữ liệu khác nhau, không gộp shadow thành Action Cache đã thay inference. [Đường quan sát fixture](../general/codex-action-observation.md).
+Workspace đã có Agent API/Gemini và [host Codex](../system/codex-workspace.md) cho workflow có scope. Số liệu → Xem trace Codex còn có đường nhiệm vụ tìm/đọc cố định khi operator bật demo, hoặc mở báo cáo JSON có sẵn. Các nguồn này tách biệt với [paired Action Cache Codex](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07): chọn Có cache/Không cache/Cả hai, xem branch/tool source và bảng số liệu theo lượt. Cache tích lũy qua các prompt, không có bộ chọn trạng thái hoặc chạy chuẩn bị; shadow agreement không thành cache hit. [Đường quan sát fixture](../general/codex-action-observation.md).
 
 ## Vai trò web trong thiết kế thống nhất ngày 2026-12-03 — đề xuất
 
@@ -94,7 +94,7 @@ Hoàn thiện bộ chọn Project/Task từ catalog/registry được cấp quy�
 
 | Route | Giao diện | Giới hạn |
 | --- | --- | --- |
-| `/workspace` | Source/editor/revision/diff, Agent API hoặc Codex, Docker test và human gate | Một binding/profile báo giá; Action Cache chưa thay inference |
+| `/workspace` | Source/editor/revision/diff, Agent API hoặc Codex, Docker test và human gate | Một binding/profile báo giá; Action Cache exact read thử nghiệm; chưa runner đa repo |
 | `/quotations` | App mẫu: tạo/đọc/validate và trạng thái runtime từ Control | Realm riêng; không là bộ quản lý tất cả project |
 | `/setup` | Đọc cấu hình/quyền/model/target hiện tại qua API local | Chỉ đọc; không sửa cấu hình hoặc chạy benchmark |
 | `/documents` | Nguồn repo: metadata, tạo snapshot và xem file đã kiểm hash | Đúng profile được cấp; chưa chọn mọi folder trên máy |
@@ -126,11 +126,11 @@ Bản preview `/setup?view=preview` dùng hai cột **Thông số / Chức năng
 | Request Logging | Bật/tắt yêu cầu ghi duration_ms, llm_tokens, cache_status, authorization_decision; mặc định bật. Chưa ghi log thật; không ghi nội dung nhạy cảm hoặc tự sinh quyết định quyền. |
 | Export Results | Chọn JSON/CSV cho kết quả tương lai; nút Xuất kết quả khóa khi chưa có run. Xuất cấu hình JSON là hành động riêng sau khi lưu bản nháp. |
 
-Điều kiện chạy giữ số lần lặp, cold/warm và seed. Cold/warm và seed chỉ ghi ý định, chưa reset/preload hoặc xáo trộn. TTL 3.600 giây và dung lượng 100 mục là nháp. UI này cấu hình semantic benchmark, không còn điều khiển exact/semantic của trang cũ; model profile nghiên cứu cũ vẫn giữ riêng.
+Điều kiện chạy giữ số lần lặp và seed. Seed chỉ ghi ý định, chưa xáo trộn. TTL 3.600 giây và dung lượng 100 mục là nháp. UI này cấu hình semantic benchmark, không còn điều khiển exact/semantic của trang cũ; model profile nghiên cứu cũ vẫn giữ riêng.
 
 Lưu thiết lập kiểm tra giới hạn và tạo `setup-plan` có schemaVersion, revision tăng, ID/thời điểm, snapshot các lựa chọn, manifest tài liệu và danh sách ca; results luôn null. Số cấu hình dự kiến = số embedding × số mô hình quyền × tổng biến thể theo mode: No Cache có một biến thể, mỗi mode cache có số threshold × số eviction. Số lượt dự kiến = số cấu hình × số ca × số lặp; đây là ma trận ý định, không phải lượt đã chạy hoặc bằng chứng phép đo tương đương. Cần cô lập biến nghiên cứu khi phân tích theo [thiết kế đánh giá](../evaluation/design.md).
 
-Model/provider workspace giữ snapshot thiết lập riêng với kế hoạch hai profile cũ. Điều hướng client giữ bản đã lưu; rời trang bỏ sửa đổi chưa lưu, quay lại điền bản lưu mới nhất; tải lại xóa phiên. Sửa bất kỳ lựa chọn nào khóa xuất cấu hình đến khi lưu lại. JSON xuất có previewOnly và results null, không chứa fixture dashboard hoặc kết quả giả. Không ghi vào Chat, storage hoặc backend. Trước khi chạy thật cần chốt dataset/nhãn quyền, model/embedding, metric/ngưỡng, phiên bản corpus/policy, logging và quy trình warm. Đổi embedding phải re-embed hoặc tách namespace; lựa chọn RBAC/ABAC/FL trên UI chưa chốt chính sách quyền hoặc phương pháp nghiên cứu thực thi.
+Model/provider workspace giữ snapshot thiết lập riêng với kế hoạch hai profile cũ. Điều hướng client giữ bản đã lưu; rời trang bỏ sửa đổi chưa lưu, quay lại điền bản lưu mới nhất; tải lại xóa phiên. Sửa bất kỳ lựa chọn nào khóa xuất cấu hình đến khi lưu lại. JSON xuất có previewOnly và results null, không chứa fixture dashboard hoặc kết quả giả. Không ghi vào Chat, storage hoặc backend. Trước khi chạy thật cần chốt dataset/nhãn quyền, model/embedding, metric/ngưỡng, phiên bản corpus/policy, logging và lịch sử tạo entry. Đổi embedding phải re-embed hoặc tách namespace; lựa chọn RBAC/ABAC/FL trên UI chưa chốt chính sách quyền hoặc phương pháp nghiên cứu thực thi.
 
 ## Luồng chat
 

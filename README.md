@@ -23,21 +23,23 @@ Thí nghiệm chính so sánh **Developer-guided baseline / AI-assisted workflow
 
 Harness hỏi CacheSec trước bước chọn hành động. Khi có quyết định phù hợp đã xác minh, harness thực thi tool thật. Khi cần quyết định mới, harness hỏi model. Codex CLI là host đầu tiên dự kiến kiểm chứng. Web Workspace phục vụ giao việc, quan sát trace và đo đạc. [Thiết kế Action Cache](docs/system/cache.md) · [Lộ trình tích hợp](docs/general/implementation-plan.md).
 
-**Hiện có:** Agent Gemini và Repository Context Cache của Workspace; adapter quan sát Codex CLI 0.164.0 cùng lõi dự đoán ở chế độ shadow cho một tác vụ báo giá giả lập. Codex vẫn tự chọn tool ở mọi lượt. [Chạy phiên Codex và xem trace](docs/general/codex-action-observation.md).
+**Hiện có:** Agent Gemini/Context Cache của PoC trước và Codex Workspace với đường thử nghiệm Có Action Cache/Không cache dùng cùng model/adapter. Exact cache chỉ reuse quyết định đọc đã kiểm chứng; semantic và runner đa repo chưa có. [Cách chạy và giới hạn](docs/system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
-Workspace có [Agent Codex](docs/system/codex-workspace.md) qua app-server: chat, timeline tool thật, proposal/test và lịch sử trace. Chọn Codex → Phiên mới; Agent API/Gemini vẫn có trong bộ chọn. Action Cache chưa thay lượt inference trong luồng này.
+Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn Codex → Có Action Cache / Không cache / Cả hai → Phiên mới. Cache tích lũy qua các prompt trong phiên, không tự chạy chuẩn bị. Hai nhánh so sánh có thread/proposal/test riêng từ cùng snapshot. Đã kiểm cơ chế bỏ request model bằng hồi quy giao thức và smoke Codex/model thật chỉ đọc với source/authority mô phỏng trước thay đổi vòng đời; chưa kiểm toàn stack hoặc có kết quả nghiên cứu.
 
 ## Trạng thái thực tế
+
+Workspace có **File → Mở folder/repo… / Mở tệp… / Tệp mới…**, Explorer và tabs. Editor sửa/tạo file, Ctrl+S/Lưu tất cả ghi vào source thật. Codex tạo bản sửa riêng theo nhánh để mở trong editor và lưu; test/deploy vẫn theo cấu hình, không tự chạy khi lưu. [Cách dùng](docs/general/workspace-quickstart.md#mở-folder-và-tệp).
 
 Demo so sánh mới chạy riêng tại **http://127.0.0.1:3100/workspace**, app đã human duyệt tại cổng 18001; xem [contract/hướng dẫn](docs/system/context-comparison.md) và [trạng thái](docs/general/project-status.md). Stack dev 3000/8000/8001 dùng config cũ, không bị reset để làm demo.
 
 Máy dev đã cấu hình: bật Docker Desktop rồi chạy `npm --prefix frontend run local` để mở stack; Workspace và Báo giá tự kết nối, không dán token. Đổi giữa hai trang giữ bản sửa và báo giá đang chọn, không nhập lại ID. Nếu dịch vụ đang chạy, `npm --prefix frontend run workspace` chỉ mở project. Phiên local tối đa 8 giờ; [hướng dẫn](docs/general/setup.md#mở-toàn-bộ-stack-local-bằng-một-lệnh) có tùy chọn Studio và giới hạn.
 
-Workspace `/workspace` làm việc với source/revision/test và runtime local thật trong phạm vi file validation. Các màn chatbot nội bộ cũ tiếp tục được giữ để tái sử dụng; không phải kết quả cache/benchmark.
+Workspace `/workspace` mở, sửa và tạo file trong folder local. Project Control báo giá giữ luồng revision/test/runtime cho file validation. Các màn chatbot nội bộ cũ tiếp tục được giữ để tái sử dụng; không phải kết quả cache/benchmark.
 
 | Thành phần | Hiện có | Giới hạn |
 | --- | --- | --- |
-| Workspace `/workspace` | Editor ghi file thật, revision/diff, Docker test, Gemini, human duyệt/chạy app local | Chỉ file validation; Agent tối đa 3 lượt/10 phút, không auto-approve/deploy; thêm luồng so sánh Context Cache |
+| Workspace `/workspace` | Editor đọc/sửa/tạo file local, Codex draft theo nhánh; Control có revision/diff, Docker test và gate | Folder mới chưa có test/deploy; workflow Control báo giá chỉ ghi file validation, không auto-approve/deploy |
 | Thiết lập `/setup` | Đọc cấu hình/quyền/model/target hiện tại qua API local | Chỉ đọc; mẫu cấu hình thí nghiệm giữ tại `?view=preview`, chưa chạy benchmark/training |
 | Chat `/` | Lịch sử, bản nháp, Không cache/Cache/Cả hai với prompt chung; modal thông số từng lượt | Phản hồi mô phỏng, chưa AI/RAG hoặc cache thật |
 | Số liệu `/metrics` | Đọc lịch sử Workspace thật qua phiên local; chọn phiên, xem số đo hai nhánh và mở bản sửa/test | Lượt gần nhất của mỗi phiên; mẫu tại `?source=sample`, Chat mô phỏng tại `?source=session`; chưa benchmark |
@@ -58,13 +60,13 @@ App báo giá chạy HTTP độc lập với quyền fixture; control lấy tena
 | --- | --- |
 | `frontend/` | Next.js/TypeScript; UI hiện có. Dexie/IndexedDB đã có cho Context Cache trong luồng so sánh |
 | `backend/` | Python/FastAPI; Control, agents, projects, context comparison và execution theo owner; giữ gate/profile báo giá hiện có |
-| `cachesec/` | Thư viện prototype exact/shadow đóng wheel độc lập; engine, contracts, matching, verification và storage tách biệt |
-| `demo-projects/` | Project báo giá sở hữu source/tests/task descriptor; catalog CLI đọc descriptor có phiên bản, không tự cấp quyền hoặc chạy project |
+| `cachesec/` | Thư viện độc lập: prototype exact/shadow, exact action candidates và bounded memory store; trusted verification thuộc host |
+| `demo-projects/` | Repo/folder mẫu; web đọc/sửa/tạo file, Codex tạo draft theo folder; catalog CLI đọc descriptor, không tự cấp quyền hoặc chạy project |
 | `research/` | Protocol draft, phân tích trace và bản xuất kết quả; dataset tham chiếu project/task, chưa có pipeline thực nghiệm |
 | `infra/` | Docker Compose và init SQL PostgreSQL/pgvector |
 | `docs/` | Yêu cầu, kiến trúc, đánh giá, lộ trình và trạng thái có bằng chứng |
 
-Giữ ranh giới LLM/embedding adapter, storage/matching/validation, admission/TTL/eviction/invalidation và provenance/version. None/local/server và exact/semantic vẫn là khả năng thiết kế; server storage chưa chốt, hai tầng/fine-tune/FL để sau. Giữ frontend hiện có để tái sử dụng. Chưa có runner Agent đa repo hoặc Action Cache thay inference; wheel prototype và catalog chỉ đọc chưa chứng minh hai khả năng này.
+Giữ ranh giới LLM/embedding adapter, storage/matching/validation, admission/TTL/eviction/invalidation và provenance/version. None/local/server và exact/semantic vẫn là khả năng thiết kế; server storage chưa chốt, hai tầng/fine-tune/FL để sau. Giữ frontend hiện có để tái sử dụng. Đã có đường exact-read cache thử nghiệm thay request model trong Codex; runner Agent đa repo, semantic reuse và thực nghiệm nghiên cứu vẫn còn thiếu.
 
 ## Chạy và kiểm tra
 

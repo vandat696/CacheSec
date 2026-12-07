@@ -38,6 +38,8 @@ Backend chọn adapter theo ID được phép. Model nằm trong fingerprint c�
 
 Standalone context POST chưa có key registry riêng, không tự retry generation. So sánh có resource/key bền riêng.
 
+Giao diện hiện không có bộ chọn trạng thái cache hoặc thao tác chạy chuẩn bị. Cache trình duyệt được dùng và bổ sung trong các lượt bình thường. Enum `cache_state` trên API/lịch sử cũ vẫn giữ để tương thích dữ liệu; web gửi giá trị dùng cache hiện có, không diễn giải trường khai báo này thành bằng chứng Hit.
+
 Browser resolve candidate trước khi chạy hai nhánh. None không mở IndexedDB/lookup/embedding/admission Local. Miss/Rejected fallback bằng retrieval có quyền; authority/verifier/storage backend lỗi trả lỗi. IndexedDB lỗi ghi riêng `client_storage_error`; lỗi embedding ghi cho Local, None vẫn có thể chạy. Không đổi lỗi thành Hit/Miss thành công.
 
 Workspace đưa **Không cache** vào hàng đợi trước **Có Context Cache**. Control dùng một worker so sánh. Nhánh thứ hai chờ controller của nhánh trước kết thúc, kể cả lần thử lại model và test trong vòng thực thi. Mỗi nhánh bắt đầu tính giới hạn mười phút khi worker nhận chạy.

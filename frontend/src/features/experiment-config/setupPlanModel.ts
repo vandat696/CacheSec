@@ -33,7 +33,6 @@ export type SetupDraft = {
   ttlSeconds: number;
   capacity: number;
   repeats: number;
-  phase: "cold" | "warm";
   seed: number;
 };
 
@@ -52,7 +51,6 @@ export const initialSetup: SetupDraft = {
   ttlSeconds: 3600,
   capacity: 100,
   repeats: 3,
-  phase: "cold",
   seed: 42,
 };
 
@@ -168,7 +166,6 @@ export function createSetupPlan(
   )
     throw new Error("Seed cần là số nguyên từ 0 đến 4.294.967.295.");
   if (
-    !["cold", "warm"].includes(draft.phase) ||
     !["off", "fine-tuning", "fl-simulation"].includes(draft.localTraining) ||
     !["json", "csv"].includes(draft.exportFormat) ||
     typeof draft.requestLogging !== "boolean"

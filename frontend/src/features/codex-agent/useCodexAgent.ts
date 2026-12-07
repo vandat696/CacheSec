@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { codexErrors, type CodexSession } from "./codexModel";
+import { codexErrors, type CodexCacheMode, type CodexSession } from "./codexModel";
 
 type History = {id: string; createdAt: number; snapshotId: string};
 async function request(body: object, signal?: AbortSignal) {
@@ -14,7 +14,7 @@ async function request(body: object, signal?: AbortSignal) {
   return value;
 }
 
-export function useCodexAgent(snapshotId: string | undefined, connected: boolean) {
+export function useCodexAgent(snapshotId: string | undefined, connected: boolean, projectId?: string) {
   const [session, setSession] = useState<CodexSession | null>(null);
   const [history, setHistory] = useState<History[]>([]);
   const [error, setError] = useState("");
@@ -27,13 +27,17 @@ export function useCodexAgent(snapshotId: string | undefined, connected: boolean
     if (!connected) return;
     const controller = new AbortController();
     request({action: "list"}, controller.signal).then((items: History[]) => {
-      setHistory(items);
+      setHistory(items.filter(item => item.snapshotId === snapshotId));
       const latest = items.find(item => item.snapshotId === snapshotId);
       if (latest) return request({action: "read", id: latest.id}, controller.signal).then(setSession);
     }).catch(value => { if (!controller.signal.aborted) setError(String(value.message)); });
     return () => controller.abort();
   }, [connected, snapshotId]);
   const id = session?.id;
+  useEffect(() => {
+    if (!id) return;
+    return () => {void request({action: "close", id}).catch(() => {});};
+  }, [id]);
   const active = !!session && ["starting", "ready", "running"].includes(session.status);
   useEffect(() => {
     if (!id || !active || !connected) return;
@@ -58,11 +62,12 @@ export function useCodexAgent(snapshotId: string | undefined, connected: boolean
     catch (value) { if (alive.current) setError((value as Error).message); return false; }
     finally { sending.current = false; if (alive.current) setBusy(false); }
   }
-  const create = () => perform(async () => {
+  const create = (cacheMode: CodexCacheMode = "off") => perform(async () => {
     if (!snapshotId) return;
     if (session && active) await request({action: "close", id: session.id});
-    const value = await request({action: "start", id: crypto.randomUUID(), snapshotId});
-    if (alive.current) { setSession(value); setHistory(await request({action: "list"})); }
+    const value = await request({action: "start", id: crypto.randomUUID(), snapshotId, cacheMode, projectId});
+    if (alive.current) { setSession(value); const items: History[] = await request({action: "list"});
+      setHistory(items.filter(item => item.snapshotId === snapshotId)); }
   });
   const send = (prompt: string) => perform(async () => {
     if (!session || !prompt.trim()) return;

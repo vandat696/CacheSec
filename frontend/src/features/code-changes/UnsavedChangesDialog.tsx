@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 
-export function UnsavedChangesDialog({ open, onSave, onDiscard, onCancel }: {
-  open: boolean; onSave: () => Promise<boolean>; onDiscard: () => void; onCancel: () => void;
+export function UnsavedChangesDialog({ open, onSave, onDiscard, onCancel, description = "quotation_validation.py có thay đổi chưa lưu." }: {
+  open: boolean; onSave: () => Promise<boolean>; onDiscard: () => void; onCancel: () => void; description?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
@@ -24,7 +24,7 @@ export function UnsavedChangesDialog({ open, onSave, onDiscard, onCancel }: {
       event.preventDefault(); event.stopPropagation(); if (!busy) void save(); } }}
     onCancel={event => { event.preventDefault(); if (!busy) { setError(false); onCancel(); } }}>
     <h2 id="unsaved-title">Lưu thay đổi trước khi tiếp tục?</h2>
-    <p className="nui-help">quotation_validation.py có thay đổi chưa lưu.</p>
+    <p className="nui-help">{description}</p>
     {error && <p role="alert">Chưa lưu được. Bản đang sửa vẫn được giữ.</p>}
     <div className="nui-row">
       <Button variant="tertiary" disabled={busy} onClick={() => { setError(false); onCancel(); }}>Hủy</Button>

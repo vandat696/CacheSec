@@ -8,7 +8,7 @@ Hướng nghiên cứu đề xuất: **tái sử dụng quyết định của Co
 
 | Câu hỏi đề xuất | Bằng chứng cần có |
 | --- | --- |
-| RQ1. Có lợi ích ròng về model requests, tokens, chi phí và thời gian với chất lượng được giữ trong margin định trước không? | Cặp cùng điều kiện ban đầu, actual model request events, task oracle/test, effect sizes/CI, cold/warm và cả failed runs. Chất lượng và chi phí là hai trục, không gộp thành một score tùy ý. |
+| RQ1. Có lợi ích ròng về model requests, tokens, chi phí và thời gian với chất lượng được giữ trong margin định trước không? | Cặp cùng điều kiện ban đầu, actual model request events, task oracle/test, effect sizes/CI, lịch sử tạo entry và cả failed runs. Chất lượng và chi phí là hai trục, không gộp thành một score tùy ý. |
 | RQ2. Kiểm chứng dependency/intent/quyền/parameter binding giúp tránh reuse sai đến mức nào, và tốn bao nhiêu overhead/false rejection? | Ca source/quyền/config đổi, hai đích mơ hồ, đã thực hiện hành động, tamper và intent khác; oracle độc lập, consumption events và lý do reject. Không suy từ zero lỗi thành bảo đảm tuyệt đối. |
 | RQ3. Lợi ích và điểm hòa vốn thay đổi theo repo, task, mức lặp, source churn và model như thế nào? | Các partition và mức thay đổi được xác định trước; biểu đồ theo repo/task và số lần reuse, tính phí chuẩn bị cache. Nhiều repo dùng namespace riêng không phải reuse xuyên repo. |
 

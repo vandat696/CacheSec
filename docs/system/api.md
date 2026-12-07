@@ -34,6 +34,8 @@ Workspace local có adapter phiên ở Next server: `GET/POST/DELETE /api/local-
 
 ## Agent assistance
 
+Next có `POST /api/local-control/projects` cho list/open folder, snapshot/read và write file theo browser owner trong root host cấu hình. Write nhận snapshotId, path tương đối, content UTF-8 và key UUID; kiểm source/descriptor, không dispatch lại cùng key. Không mở API admin/grants/commands hoặc thay contract Control. Codex start có `projectId` gắn với snapshot server tạo; write_file của Agent chỉ sửa buffer riêng để user mở/lưu qua editor, không tự ghi baseline so sánh. [Contract và giới hạn](project-catalog.md#mở-folder-trong-workspace).
+
 ### Run tự sửa và test local
 
 Đã có `POST /api/v1/agent/runs` (202), `GET /api/v1/agent/runs/{UUID}` và `POST /api/v1/agent/runs/{UUID}/cancel`. Create nhận duy nhất snapshot_id, prompt (1–4000 ký tự, không trắng), provider_consent=true kiểu boolean và header Idempotency-Key; không nhận model/tool/command/path/role/budget hoặc proposal ID. Cancel nhận body rỗng hoặc JSON null; GET không nhận body; cả ba không nhận query. Envelope/no-store/body cap giữ v0.2. Quyền, binding, budget/cancel và giới hạn process được mô tả tại [Agent workflow](agent-workflow.md).

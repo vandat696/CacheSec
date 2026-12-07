@@ -152,11 +152,9 @@ export function SetupWorkspace() {
           <h2 id="setup-run-title">Điều kiện chạy</h2>
           <div className="setup-fields">
             <NumberInput id="setup-repeats" label="Số lần lặp" required min={1} max={100} step={1} value={Number.isNaN(draft.repeats) ? "" : draft.repeats} onChange={(event) => update("repeats", event.target.valueAsNumber)} />
-            <Select id="setup-phase" label="Trạng thái cache ban đầu" disabled={!hasCache} value={draft.phase} onChange={(event) => update("phase", event.target.value as SetupDraft["phase"])}
-              options={[{ value: "cold", label: "Cold · cache rỗng" }, { value: "warm", label: "Warm · cache được nạp trước" }]} />
             <NumberInput id="setup-seed" label="Seed tái lập" required min={0} max={4294967295} step={1} value={Number.isNaN(draft.seed) ? "" : draft.seed} onChange={(event) => update("seed", event.target.valueAsNumber)} />
           </div>
-          <p className="setup-note">Các lựa chọn tạo ma trận tổ hợp cấu hình; No Cache không nhân theo threshold/eviction. Cold/warm và seed hiện chỉ ghi ý định.</p>
+          <p className="setup-note">Các lựa chọn tạo ma trận tổ hợp cấu hình; No Cache không nhân theo threshold/eviction. Seed hiện chỉ ghi ý định.</p>
         </section>
         <div className="setup-footer">
           <p>Bản nháp trong phiên, tải lại sẽ mất. Chưa chạy benchmark hoặc áp dụng vào Chat.</p>

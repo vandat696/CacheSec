@@ -6,23 +6,45 @@ import { TextInput } from "@/components/ui/forms/TextInput";
 import { RepositoryConnection } from "./RepositoryConnection";
 import { RepositoryWorkspace, type RepositoryWorkspaceHandle } from "./RepositoryWorkspace";
 import { useRepository } from "./useRepository";
+import { OpenFolderDialog } from "./OpenFolderDialog";
+import { OpenFileDialog } from "./OpenFileDialog";
+import { LocalProjectWorkspace } from "./LocalProjectWorkspace";
 
 export function RepositoryPanel({ ref, repo }: { ref?: Ref<RepositoryWorkspaceHandle>; repo: ReturnType<typeof useRepository> }) {
   const [snapshotId, setSnapshotId] = useState("");
+  const [picker, setPicker] = useState<"folder" | "file" | null>(null);
   const workspace = useRef<RepositoryWorkspaceHandle>(null);
   function requestLeave(action: () => void) { if (workspace.current) workspace.current.requestLeave(action); else action(); }
-  useImperativeHandle(ref, () => ({ requestLeave, openProposal: id => workspace.current?.openProposal(id) }));
+  useImperativeHandle(ref, () => ({ requestLeave, openProposal: id => workspace.current?.openProposal(id),
+    openLocalChanges: changes => workspace.current?.openLocalChanges?.(changes) }));
   return <div className="repository-panel" data-connected={!!repo.repository} aria-busy={repo.busy}>
+    <div className="repository-project-menu">
+      <details className="repository-file-menu"><summary>File</summary><div className="repository-project-options">
+        <Button variant="tertiary" disabled={repo.busy} onClick={event => {
+          event.currentTarget.closest("details")?.removeAttribute("open"); setPicker("folder");}}>Mở folder/repo…</Button>
+        <Button variant="tertiary" disabled={repo.busy || !repo.snapshot} onClick={event => {
+          event.currentTarget.closest("details")?.removeAttribute("open"); setPicker("file");}}>Mở tệp…</Button>
+        {repo.projectId && <Button variant="tertiary" disabled={repo.busy} onClick={event => {
+          event.currentTarget.closest("details")?.removeAttribute("open"); workspace.current?.newFile?.();}}>Tệp mới…</Button>}
+        {repo.projectId && <Button variant="tertiary" disabled={repo.busy} onClick={event => {
+          event.currentTarget.closest("details")?.removeAttribute("open"); requestLeave(() => {void repo.connect(null);});}}>Mở project Control</Button>}
+      </div></details>
+      {repo.projectId && <strong>{repo.projectId}</strong>}
+    </div>
+    <OpenFolderDialog open={picker === "folder"} onClose={() => setPicker(null)}
+      onOpen={id => requestLeave(() => {void repo.openFolder(id);})} />
+    <OpenFileDialog open={picker === "file"} files={repo.snapshot?.files ?? []} onClose={() => setPicker(null)}
+      onOpen={file => workspace.current?.openFile?.(file)} />
     {!repo.repository ? <RepositoryConnection busy={repo.busy} onConnect={repo.connect} /> : <>
       <div className="repository-project-menu">
         <details className="repository-open"><summary>Project</summary>
           <div className="repository-project-options">
             <Button variant="tertiary" id="repository-capture" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); requestLeave(() => { void repo.load(); }); }} disabled={repo.busy}>Mở lại mã nguồn</Button>
-            <form onSubmit={event => { event.preventDefault(); event.currentTarget.closest("details")?.removeAttribute("open"); requestLeave(() => { void repo.load(snapshotId); }); }}>
+            {!repo.projectId && <form onSubmit={event => { event.preventDefault(); event.currentTarget.closest("details")?.removeAttribute("open"); requestLeave(() => { void repo.load(snapshotId); }); }}>
               <TextInput id="repository-snapshot-id" label="Mở snapshot đã lưu" value={snapshotId}
                 required onChange={event => setSnapshotId(event.target.value)} />
               <Button type="submit" variant="secondary" disabled={repo.busy || !snapshotId}>Mở</Button>
-            </form>
+            </form>}
           </div>
         </details>
         <details className="repository-reference"><summary>Thông tin project</summary>
@@ -37,7 +59,8 @@ export function RepositoryPanel({ ref, repo }: { ref?: Ref<RepositoryWorkspaceHa
     {repo.error && <div className="repository-error" role="alert">{repo.error}
       {repo.requestId && <small>Mã yêu cầu: {repo.requestId}</small>}</div>}
     {repo.snapshot && repo.repository
-      ? <RepositoryWorkspace key={repo.snapshot.snapshot_id} repo={repo} ref={workspace} />
+      ? repo.projectId ? <LocalProjectWorkspace key={repo.projectId} repo={repo} ref={workspace} />
+        : <RepositoryWorkspace key={repo.snapshot.snapshot_id} repo={repo} ref={workspace} />
       : repo.busy && <p className="repository-notice" role="status">Đang mở project…</p>}
   </div>;
 }

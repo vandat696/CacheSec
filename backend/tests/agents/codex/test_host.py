@@ -95,6 +95,27 @@ def test_unknown_server_approval_request_never_grants_permission():
     assert not executed
 
 
+def test_old_thread_model_request_is_rejected_before_reuse_or_forwarding():
+    host, _, _, _ = host_fixture()
+    host.verify_model_request({"client_metadata": {"thread_id": "thread-a"}})
+    with pytest.raises(ToolFailure, match="CODEX_MODEL_REQUEST_SCOPE_CHANGED"):
+        host.verify_model_request({"client_metadata": {"thread_id": "old-thread"}})
+    with pytest.raises(ToolFailure, match="CODEX_MODEL_REQUEST_SCOPE_CHANGED"):
+        host.verify_model_request({})
+
+
+def test_namespace_binds_change_configuration_and_never_contains_control_credential():
+    host, _, _, _ = host_fixture()
+    host.setup = {"token": "fixture-private-control-credential"}
+    host.tools.repository = {"repository_identity": "fixture-repo"}
+    host.tools.snapshot = {"manifest_digest": "same-source"}
+    host.tools.config = {"test_profile": "profile-a"}
+    original = host.cache_namespace()
+    assert host.setup["token"] not in original
+    host.tools.config = {"test_profile": "profile-b"}
+    assert host.cache_namespace() != original
+
+
 def test_shadow_predictions_are_not_sent_to_model_or_used_to_dispatch():
     host, records, executed, events = host_fixture()
     host.shadow.begin()

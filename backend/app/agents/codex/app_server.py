@@ -12,6 +12,28 @@ from pathlib import Path
 VERSION = "codex-cli 0.164.0"
 
 
+def login_path():
+    return Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))) / "auth.json"
+
+
+def uses_chatgpt_login():
+    login = json.loads(login_path().read_text(encoding="utf-8"))
+    mode = login.get("auth_mode")
+    if mode == "apikey" and login.get("OPENAI_API_KEY"):
+        return False
+    if mode in {"chatgpt", "chatgptAuthTokens"} and login.get("tokens"):
+        return True
+    if mode is not None:
+        raise RuntimeError("CODEX_LOGIN_UNSUPPORTED")
+    if login.get("tokens") and login.get("OPENAI_API_KEY"):
+        raise RuntimeError("CODEX_LOGIN_AMBIGUOUS")
+    if login.get("tokens"):
+        return True
+    if login.get("OPENAI_API_KEY"):
+        return False
+    raise RuntimeError("CODEX_LOGIN_REQUIRED")
+
+
 def executable():
     launcher = shutil.which("codex")
     if not launcher:
@@ -32,8 +54,9 @@ def executable():
 
 
 class AppServer:
-    def __init__(self, private_root, notification, server_request, failed):
+    def __init__(self, private_root, notification, server_request, failed, *, gateway=None):
         self.notification, self.server_request, self.failed = notification, server_request, failed
+        self.gateway = gateway
         self.pending, self.sequence = {}, 0
         self.lock = threading.RLock()
         self.directory = tempfile.TemporaryDirectory(prefix="host-", dir=private_root)
@@ -47,13 +70,21 @@ class AppServer:
         home = Path(self.directory.name)
         # Keep the user's config, MCP servers, hooks, plugins and sessions out of this host.
         # Only the existing local login is copied; it is never passed to tools/model/browser.
-        login = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))) / "auth.json"
+        login = login_path()
         if not login.is_file():
             self.directory.cleanup()
             raise RuntimeError("CODEX_LOGIN_REQUIRED")
         shutil.copyfile(login, home / "auth.json")
         os.chmod(home / "auth.json", 0o600)
-        (home / "config.toml").write_text('web_search = "disabled"\n', encoding="utf-8")
+        configuration = 'web_search = "disabled"\n'
+        if self.gateway:
+            configuration += (
+                '[model_providers.cachesec_boundary]\nname = "CacheSec private boundary"\n'
+                'wire_api = "responses"\nrequires_openai_auth = true\nsupports_websockets = false\n'
+                "request_max_retries = 0\nstream_max_retries = 0\n"
+                "base_url = " + json.dumps(self.gateway.base_url) + "\n"
+            )
+        (home / "config.toml").write_text(configuration, encoding="utf-8")
         work = home / "workspace"
         work.mkdir()
         self.cwd = str(work)
@@ -72,14 +103,31 @@ class AppServer:
                 "view_image",
                 "code_mode",
                 "skill_search",
+                "enable_request_compression",
             )
             for arg in ("--disable", feature)
         ]
         allowed = {
-            "PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC",
-            "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA",
-            "PROGRAMFILES", "PROGRAMFILES(X86)", "PROGRAMDATA", "USERNAME",
-            "LANG", "LC_ALL", "NUMBER_OF_PROCESSORS",
+            "PATH",
+            "PATHEXT",
+            "SYSTEMROOT",
+            "SYSTEMDRIVE",
+            "WINDIR",
+            "COMSPEC",
+            "TEMP",
+            "TMP",
+            "TMPDIR",
+            "HOME",
+            "USERPROFILE",
+            "APPDATA",
+            "LOCALAPPDATA",
+            "PROGRAMFILES",
+            "PROGRAMFILES(X86)",
+            "PROGRAMDATA",
+            "USERNAME",
+            "LANG",
+            "LC_ALL",
+            "NUMBER_OF_PROCESSORS",
         }
         env = {k: v for k, v in os.environ.items() if k.upper() in allowed}
         env["CODEX_HOME"] = str(home)

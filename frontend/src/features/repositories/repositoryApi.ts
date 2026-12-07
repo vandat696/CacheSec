@@ -19,7 +19,17 @@ export class RepositoryApiError extends Error {
   readonly requestId?: string;
   readonly code?: string;
   constructor(status: number, requestId?: string, code?: string) {
-    super(code === "SOURCE_NOT_CONFIGURED" ? "Backend chưa cấu hình nguồn repository." : ({
+    const projectErrors: Record<string, string> = {
+      PROJECT_UNAVAILABLE: "Không mở được folder. Kiểm tra đường dẫn, descriptor và quyền đọc trên máy.",
+      PROJECT_SOURCE_CHANGED: "Source đã đổi. Chọn Mở lại mã nguồn để cập nhật.",
+      PROJECT_SOURCE_LIMIT: "Folder vượt giới hạn 256 file, 1 MB mỗi file hoặc 20 MB tổng source.",
+      PROJECT_NOT_FOUND: "Folder hoặc snapshot không còn thuộc phiên này. Mở lại folder.",
+      PROJECT_SESSION_DENIED: "Phiên local không còn quyền mở project. Kết nối lại Workspace.",
+      PROJECT_WRITE_UNKNOWN: "Chưa xác nhận được kết quả lưu. Giữ bản nháp, mở lại folder để kiểm tra file trước khi thử tiếp.",
+      PROJECT_WRITE_REJECTED: "Không lưu được đường dẫn hoặc nội dung này. Kiểm tra file UTF-8, phạm vi source và quyền ghi trên máy.",
+      PROJECT_IDEMPOTENCY_CONFLICT: "Lượt lưu đã gắn với nội dung khác. Mở lại source trước khi lưu tiếp.",
+    };
+    super(code && Object.hasOwn(projectErrors, code) ? projectErrors[code] : code === "SOURCE_NOT_CONFIGURED" ? "Backend chưa cấu hình nguồn repository." : ({
       400: "Yêu cầu không đúng định dạng.", 401: "Phiên không hợp lệ hoặc đã hết hạn.",
       403: "Danh tính này không có quyền đọc repository.",
       404: "Snapshot hoặc nguồn không còn khả dụng trong phạm vi hiện tại.",
@@ -31,15 +41,15 @@ export class RepositoryApiError extends Error {
   }
 }
 
-function repository(value: unknown): value is Repository {
+export function isRepository(value: unknown): value is Repository {
   return object(value) && id(value.tenant_id) && id(value.repo_id)
     && typeof value.repository_identity === "string" && value.repository_identity.length > 0
     && Number.isSafeInteger(value.authority_epoch) && (value.authority_epoch as number) > 0;
 }
-function snapshot(value: unknown): value is RepositorySnapshot {
+export function isRepositorySnapshot(value: unknown, allowEmpty = false): value is RepositorySnapshot {
   if (!object(value) || !id(value.snapshot_id) || typeof value.repository_identity !== "string"
     || !hash(value.source_profile_digest) || !hash(value.manifest_digest)
-    || !Array.isArray(value.files) || !value.files.length || value.files.length > 256) return false;
+    || !Array.isArray(value.files) || !allowEmpty && !value.files.length || value.files.length > 256) return false;
   const paths = new Set<string>(), ids = new Set<string>();
   let total = 0;
   for (const file of value.files) {
@@ -84,11 +94,11 @@ export class RepositoryHttpClient {
     return body.data;
   }
 
-  describe(signal: AbortSignal) { return this.request("", signal, repository); }
-  capture(signal: AbortSignal) { return this.request("/snapshots", signal, snapshot, true); }
+  describe(signal: AbortSignal) { return this.request("", signal, isRepository); }
+  capture(signal: AbortSignal) { return this.request("/snapshots", signal, isRepositorySnapshot, true); }
   async get(snapshotId: string, signal: AbortSignal) {
     if (!id(snapshotId)) throw new RepositoryApiError(400);
-    const result = await this.request(`/snapshots/${snapshotId}`, signal, snapshot);
+    const result = await this.request(`/snapshots/${snapshotId}`, signal, isRepositorySnapshot);
     if (result.snapshot_id.toLowerCase() !== snapshotId.toLowerCase()) throw new RepositoryApiError(502);
     return result;
   }
@@ -100,12 +110,16 @@ export class RepositoryHttpClient {
         && data.encoding === "base64" && typeof data.content === "string"
         && data.content.length <= 4 * Math.ceil(file.byte_size / 3)
         && /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data.content));
-    const bytes = Uint8Array.from(atob(value.content), (char) => char.charCodeAt(0));
+    return verifySourceContent(value.content, file);
+  }
+}
+
+export async function verifySourceContent(content: string, file: SnapshotFile): Promise<Uint8Array> {
+    const bytes = Uint8Array.from(atob(content), (char) => char.charCodeAt(0));
     const actual = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
     const actualDigest = "sha256:" + Array.from(actual, (byte) => byte.toString(16).padStart(2, "0")).join("");
     if (bytes.byteLength !== file.byte_size || actualDigest !== file.digest) throw new RepositoryApiError(502);
     return bytes;
-  }
 }
 
 export function sourceText(bytes: Uint8Array): string | null {

@@ -2,13 +2,45 @@
 
 Cập nhật 2026-12-07. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-07 — Sửa/tạo file thật trong folder và bản sửa Agent
+
+Theo yêu cầu người dùng, folder local đã có editor sửa UTF-8, Tệp mới (cả đường dẫn thư mục con), Ctrl+S và Lưu tất cả ghi file thật. Giữ nhiều buffer/tabs và bản nháp khi conflict; cảnh báo trước khi đóng tệp/đổi folder/rời workspace. Backend ràng buộc owner/source/descriptor/path, khóa project, atomic replace/exclusive create, giữ BOM/CRLF, có claim chống dispatch lặp và báo unknown nếu không xác minh được sau ghi. Không thay dữ liệu/source demo thực tế trong lượt triển khai này.
+
+Codex có `write_file` sửa/tạo buffer riêng mà tool read/list/search nhìn thấy; không ghi chung baseline của hai nhánh. Người dùng Mở bản sửa → Lưu/Lưu tất cả để áp dụng vào repo thật. Lưu tạo snapshot mới và đóng host cũ; cache vẫn chỉ nhận quyết định đọc, không write/test/approval. Test/triển khai vẫn theo profile/gate cũ, không tự chạy khi lưu.
+
+Kiểm chứng: **114 test core/Codex/source/write** và **150 test frontend**. Native Codex + model giả thực thi đọc→write draft→đọc lại cho function/code-mode, hai nhánh giữ baseline; transport Node→Python sửa/tạo file thật trong repo test. Edge đã thực hiện Ctrl+S, tạo file lồng nhau, Save All nhiều buffer, lưu bản sửa Agent, conflict ngoại vi (cả khi đổi tab) và guard unsaved với filesystem thật; auth/Codex ở browser là fixture. Build/typecheck, ESLint, Ruff, 343 link nội bộ và diff check đạt. Không model thật, DB/Docker, shell/test project hoặc deployment. [Contract save](../system/project-catalog.md#mở-folder-trong-workspace).
+
+## 2026-12-07 — File / Mở folder và source theo repo đang chọn (trước hỗ trợ sửa)
+
+Workspace có **File → Mở folder/repo… / Mở tệp…**, tìm folder/file, Explorer và tabs. Mặc định lấy các folder con của `demo-projects/`; root khác do host đặt `CACHESEC_PROJECTS_ROOT`, không nhận path/root/command từ browser. Project có descriptor dùng đúng source; folder thường và folder rỗng không cần descriptor. Đã capture source báo giá thật gồm 40 file mà không thay source/config/DB.
+
+Snapshot local theo browser owner, kiểm hash/tập file trước đọc và tại tool. Chuyển folder đóng host Codex cũ; Codex chỉ có list/search/read của đúng folder, không ghim instruction/path báo giá. Folder mới **chỉ đọc**, không tự đăng ký grants hoặc bật sửa/test/deploy; File → Mở project Control giữ workflow báo giá đã cấu hình. Chưa là runner sửa/test nhiều repo hoặc hộp chọn folder tùy ý trên hệ điều hành.
+
+Kiểm chứng: **98 test core/Codex/source**, gồm native Codex với model/API key giả đọc source folder thật của fixture, bypass/resume và quyền; **146 test frontend** (có Node→Python transport trên hai folder tạm). Edge kiểm menu mở folder/tệp, source/repo switch, binding Codex và bố cục 1440/390 bằng API giả lập; build/TypeScript, ESLint, Ruff và 342 link nội bộ/diff đạt. Không gọi model thật, bật DB/Docker, tạo approval/deployment hoặc chạy mã project được chọn. [Hướng dẫn/giới hạn](../system/project-catalog.md#mở-folder-trong-workspace).
+
+## 2026-12-07 — Cache tích lũy qua prompt, bỏ bộ chọn trạng thái và lượt chuẩn bị
+
+Theo yêu cầu người dùng, bỏ Cold/Warm khỏi giao diện Codex, cấu hình preview và bộ chọn Context comparison cũ. Codex chỉ giữ Có Action Cache / Không cache / Cả hai; không nhận cacheState và không tự chạy trước nhiệm vụ. Cache được giữ trong host theo repo/quyền/source/configuration qua nhiều prompt, chỉ học từ nhánh có cache sau tool đọc thành công. Đóng/mở phiên mới vẫn bắt đầu rỗng; chưa thêm storage bền hoặc cache xuyên phiên/repo. Chế độ đơn lẻ giữ hội thoại Codex, chế độ Cả hai tạo hai thread riêng cùng prompt/snapshot/model cho từng cặp.
+
+Kiểm chứng: **83 test core/Codex** đạt, gồm hai ca native Codex với model/API key giả cho direct function và code-mode. Cặp đầu có 2 request mỗi nhánh và nhận entry từ nhánh có cache; cặp tiếp theo có 2 request không cache / 1 request có cache, tool vẫn đọc thật. Không có pha tự chạy chuẩn bị. **142 test frontend**, production build/TypeScript, ESLint, Ruff và 333 link nội bộ đạt. Không gọi thêm model thật, DB/Docker hoặc triển khai. Exact matching vẫn có thể miss khi prompt/lịch sử thay đổi; semantic và runner đa repo chưa được thêm.
+
+README, hướng dẫn Codex, thiết kế/đánh giá và luật làm việc đã đồng bộ phạm vi này. Các số smoke model thật và bộ chọn trong mục lịch sử ngay sau đây thuộc phiên bản trước thay đổi vòng đời, không chứng minh đã kiểm model thật cho phiên bản hiện tại.
+
+## 2026-12-07 — Codex có và không Action Cache: adapter exact read thử nghiệm (trước điều chỉnh vòng đời)
+
+Đã thêm loopback model boundary cùng transport cho hai nhánh Codex, exact ActionKey/ToolAction và bounded memory store độc lập core. Admission chỉ nhận một quyết định đọc/tìm hợp lệ sau tool thật thành công; không lưu reasoning/output/verdict/write/approval. Host kiểm quyền/source trước lookup và tại tool. Warm có pha chuẩn bị riêng, off không lookup/admit; thread/proposal/test mỗi pha riêng từ cùng snapshot/model/prompt. Đổi binding hoặc normalized input đầu tiên chặn cặp. UI có Cold/Warm, nhãn Model/Cache và bảng request/thời gian/token/test theo pha; trace giữ qua reload, cache không giữ qua restart.
+
+Đã kiểm bằng Codex CLI 0.164.0 thật với model loopback/API key giả, cả direct function và code-mode: Cold không có hit ép buộc; Warm có ca off 2 request / verified 1 request, tool đọc vẫn chạy thật rồi Codex tiếp tục. Hồi quy core/Codex cuối **85 test đạt**; frontend **142 test**, production build/TypeScript/ESLint đạt. Wheel core đã chạy độc lập ngoài checkout; Ruff và kiểm link/diff đạt.
+
+Sau phê duyệt riêng của người dùng, smoke model thật `gpt-6.1-terra` đã đạt: chuẩn bị 2 request/1 entry; off 2 request; verified 1 request/1 bypass, cùng digest đầu vào ban đầu. Tổng thăm dò và smoke dùng **11/12 request** được phép. Lần đầu guard chặn input mismatch; đã xử lý IDs của additional_tools và mẫu exec đọc tĩnh, thêm hồi quy trước khi chạy lại. Smoke chỉ đọc validator giả lập, dùng adapter source/authority mô phỏng; chưa kiểm toàn luồng web–Control–Docker, không sửa source demo, DB, approval hoặc deployment. Đây là smoke kỹ thuật, không là kết quả nghiên cứu hoặc kết luận tăng tốc. Runner đa repo/headless, semantic Action Cache, fixture/oracle/acceptance/protocol vẫn mở. [Contract và cách demo](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) sở hữu giới hạn và chính sách kỹ thuật.
+
 ## 2026-12-07 — Đồng bộ tài liệu với hướng sản phẩm và source sau refactor
 
 Đã thống nhất mô tả bốn yêu cầu sản phẩm, lõi Action Cache độc lập host, báo giá là một project mẫu và mỗi project sở hữu descriptor/source/task. Dataset nghiên cứu tham chiếu task/snapshot; web là giao diện/host hiện có, CLI/IDE nhắm đến cùng runner. Cập nhật README, luật/ngữ cảnh agent, kiến trúc/bản đồ source, UI/API/quyền/cache và kế hoạch; bỏ các cây/thiết kế chuyển tiếp đã bị thay thế khỏi mô tả hiện tại. Giữ riêng nghiên cứu giảng viên một repo/fixture/gate/threshold và các câu hỏi chưa được duyệt.
 
 Wheel exact/shadow và catalog chỉ đọc đã có theo mốc 03/12; runner Agent đa repo, inference bypass/resume, protocol và kết quả paper vẫn chưa hoàn thành. Source báo giá có rule và lỗi ngày bằng reference date đã biết; baseline chưa rule phải chuẩn bị riêng. Kiểm nội dung và 324 link nội bộ (gồm anchors) đạt; diff check đạt. Lượt này chỉ sửa tài liệu, không đổi source/runtime/config, cấp quyền, khởi động stack hoặc chạy model/thực nghiệm. Không chạy lại test ứng dụng; các số test ở mục dưới là bằng chứng lịch sử, không phải test chạy lại ngày 07/12.
 
-Các mục có ngày bên dưới là lịch sử từng mốc, mới nhất trước. Những câu như “chưa có loader” tại mốc trung gian chỉ mô tả thời điểm đó; hiện trạng ưu tiên mục áp dụng cây source ngay sau đây. Bước tiếp theo là P0 bypass/resume, sau đó runner và đối chứng theo [kế hoạch](implementation-plan.md).
+Các mục có ngày bên dưới là lịch sử từng mốc, mới nhất trước. Những câu như “chưa có loader” hoặc “chưa bypass” chỉ mô tả thời điểm đó; hiện trạng ưu tiên mục Codex exact read ở đầu trang và bảng tổng hợp. Tiếp theo là kiểm toàn luồng, runner và đối chứng theo [kế hoạch](implementation-plan.md).
 
 ## 2026-12-03 — Áp dụng cây source mục tiêu
 
@@ -119,15 +151,15 @@ Kiểm chứng phần mới: 8 test Python cho quan sát/so khớp, 4 test front
 | Thành phần | Đã có | Giới hạn |
 | --- | --- | --- |
 | App báo giá | API/PostgreSQL, UI, rule ngày được human duyệt và chạy thật | Chưa đóng băng fixture/oracle nghiên cứu |
-| Workspace | Đọc ba file, editor/diff/revision, Ctrl+S ghi source thật, Docker test | Chỉ sửa quotation_validation.py; draft chưa lưu có thể mất khi reload |
-| Agent | Codex app-server với tool/trace, proposal/test và điều khiển phiên; Agent API/Gemini giữ controller và hai nhánh cũ | Codex chưa replay Action Cache; trace local, không tự resume sau restart. Solo API registry còn in-memory; comparison có checkpoint bền |
+| Workspace | Folder local có đọc/sửa/tạo file, Ctrl+S/Lưu tất cả; Control giữ editor/diff/revision và Docker test | Folder mới chưa có test/deploy; Control chỉ ghi quotation_validation.py; draft chưa lưu có thể mất khi reload |
+| Agent | Codex app-server với tool/trace, draft riêng theo nhánh và exact read Action Cache; Agent API/Gemini giữ luồng cũ | Cache tích lũy trong phiên, chưa semantic/runner nghiên cứu đa repo; trace local, không tự resume sau restart. Solo API registry còn in-memory |
 | Gate runtime | Backend/worker duyệt và activate đúng artifact/evidence | Chưa hoàn thiện operator reconciliation tổng quát, distributed fencing hoặc audit nghiên cứu |
 | Persistence | PostgreSQL/blob giữ pair/branch/events/usage/revision/test/assessment và journal source-write/approval/activation | Assessment nghiên cứu chưa khóa; in-flight có thể incomplete/null usage |
 | Context Cache | Dexie, Gemini query embedding 768 chiều, exact/semantic, backend verifier/registry, TTL/LRU/invalidation/logout | Full-source profile, online và riêng principal; chưa summary/Answer Cache/offline |
-| So sánh hai nhánh | Workspace chạy None trước Local trên một worker Control, lịch sử PostgreSQL mở lại sau reload/control restart | Cấu hình demo cố định; chưa benchmark hoặc thí nghiệm chính |
-| Số liệu | `/metrics` đọc lượt gần nhất mỗi phiên Workspace qua API, so hai nhánh và mở bản sửa/test | Chưa tổng hợp benchmark; nguồn mẫu/Chat mô phỏng giữ ở query riêng |
+| So sánh hai nhánh | Codex off/verified có cache tích lũy trong phiên và trace local; Context comparison None/Local cũ có lịch sử PostgreSQL | Thứ tự cố định; chưa benchmark hoặc thí nghiệm chính; hai loại comparison tách biệt |
+| Số liệu | Bảng Codex theo pha ngay trong timeline; `/metrics` giữ API Context comparison cũ | Chưa tổng hợp benchmark hoặc đưa summary Codex vào `/metrics`; nguồn mẫu/Chat mô phỏng giữ ở query riêng |
 | Thiết lập | `/setup` đọc model/workflow/quyền/target qua API local | Chỉ đọc; không tự ghi cấu hình hoặc chứng minh provider hoạt động |
-| Nguồn repo | `/documents` tải snapshot trong scope và xem file sau kiểm size/hash | Không upload/ingest; chỉ profile được cấp quyền |
+| Nguồn repo | Workspace mở folder con trong root host, Explorer/tabs/editor ghi source và Codex draft; `/documents` giữ snapshot Control | Folder mới chưa có test/deploy; không mở tùy ý toàn ổ đĩa hoặc cấp grants |
 | UI tham khảo | Chat mô phỏng; draft thí nghiệm và tệp trong phiên tại `?view=preview` | Chưa chạy benchmark/training hoặc ingest; không tự đưa tệp vào Agent |
 
 Lưu source không tự reload/deploy app. Chạy app cần human duyệt đúng artifact; cache không thay quyền, test hoặc gate. Trạng thái trên dựa trên bằng chứng gần nhất, không phải probe dịch vụ đang chạy ở thời điểm đọc.

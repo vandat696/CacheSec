@@ -10,13 +10,25 @@ Trên máy đã cài đặt CacheSec, mở Docker Desktop rồi chạy lệnh sa
 
 Workspace mở ở [cổng 3000](http://127.0.0.1:3000/workspace). Thêm `-Studio` nếu cần xem cơ sở dữ liệu. [Cài đặt và xử lý lỗi](setup.md#mở-toàn-bộ-stack-local-bằng-một-lệnh).
 
-## Chạy kịch bản demo
+## Mở folder và tệp
+
+Chọn **File → Mở folder/repo…**, rồi chọn một folder trong `demo-projects/`. Explorer hiển thị source của folder; bấm file hoặc **File → Mở tệp…** để tìm và mở tab. Có `project.json` thì lấy thư mục source đã khai báo; folder thường không cần descriptor.
+
+Bạn có thể sửa file và **Ctrl+S** để lưu vào folder thật. **File → Tệp mới…** nhận đường dẫn như `src/example.py`; **Lưu tất cả** lưu các buffer đang sửa. Nếu file đổi bên ngoài, app chặn ghi đè và giữ bản nháp.
+
+Codex đọc đúng project, sửa/thêm file trong bản nháp riêng của nhánh. Chọn **Mở bản sửa → Lưu/Lưu tất cả** để áp dụng vào source thật. Đổi folder hoặc lưu source sẽ đóng phiên Codex cũ; mở phiên mới để Agent dùng source hiện tại. Sửa/lưu không tự chạy test hoặc triển khai. **File → Mở project Control** trở lại workflow báo giá đã cấu hình. [Phạm vi và giới hạn](../system/project-catalog.md#mở-folder-trong-workspace).
+
+## So sánh Action Cache với Codex
+
+Trong Workspace chọn **Codex → Có Action Cache / Không cache / Cả hai → Phiên mới**, rồi gửi prompt. Cache ban đầu rỗng và tích lũy qua các prompt trong phiên, không tự chạy chuẩn bị. Cả hai nhánh dùng cùng model/snapshot/prompt, test/proposal riêng. Theo dõi nhãn Model/Cache trên tool và bảng request/thời gian/token/test ở cuối cặp. Matching hiện là exact, prompt khác có thể miss. Đây chưa là semantic hoặc benchmark nghiên cứu; xem [contract và trạng thái kiểm chứng](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
+
+## Demo Context Cache với Gemini
 
 Dùng project demo riêng có bản mã gốc, trước khi thêm `expiration_review`. Mã dev hiện đã có quy tắc này. [Chuẩn bị demo riêng](../system/context-comparison.md#demo-riêng).
 
 1. Trên thanh Agent, giữ **Cả hai**. Mở **bánh răng → Model** và chọn **Gemini 3.5 Flash-Lite** để dùng model mặc định.
-2. Trong **bánh răng → Cache**, chọn **Cold** để xóa cache trình duyệt trước lượt chạy. Gửi prompt dưới đây.
-3. Khi cả hai nhánh kết thúc, chọn **Warm** và gửi lại cùng prompt. Giữ nguyên mã nguồn và model giữa hai lượt. **Warm** dùng cache sẵn có. **Preload** dùng khi bạn đã chuẩn bị cache riêng trước lượt chạy.
+2. Gửi prompt dưới đây. Nhánh Có Context Cache dùng cache hiện có và lưu entry khi đủ điều kiện.
+3. Khi cả hai nhánh kết thúc, gửi prompt tiếp theo hoặc lặp lại để quan sát reuse. Giữ nguyên mã nguồn và model khi so sánh các lượt.
 
 > Chỉ sửa `quotation_validation.py`. Trong `validate_quotation`, thêm đúng một cờ `expiration_review` cho `expires_on` nếu ngày hết hạn bị thiếu, sai định dạng, không tồn tại hoặc trước `reference_date`. Ngày hợp lệ có dạng `YYYY-MM-DD` và bằng hoặc sau `reference_date`. Giữ API và các tệp khác, rồi chạy bộ test hiện có.
 
@@ -37,7 +49,7 @@ Diff dự kiến đổi `>` thành `>=`. Ca `expiration_equal` phải đạt tr�
 - Cuộn xuống dưới Workspace để xem **Không cache** và **Có Context Cache**. Dòng thêm có **`+` màu xanh**, dòng xóa có **`−` màu đỏ**. Bấm **Đến dòng sửa** để nhảy tới thay đổi đầu tiên.
 - Ở nhánh **Có Context Cache**, **Miss** nghĩa là Agent đọc lại mã nguồn. **Verified Hit** nghĩa là backend đã kiểm tra quyền và phiên bản nguồn rồi cho dùng lại ngữ cảnh đã lưu. Agent vẫn gọi Gemini để tạo bản sửa cho lượt đó.
 - Nếu gặp `MODEL_UNAVAILABLE`, mở **Chi tiết** để xem mã HTTP nếu có. Agent thử gọi lại tối đa một lần trong mỗi nhánh khi gặp lỗi tạm thời. `MODEL_RATE_LIMIT` nghĩa là đã chạm hạn mức nhà cung cấp.
-- Để xem ví dụ đã qua test, mở [phiên Warm đã lưu trên cổng 3100](http://127.0.0.1:3100/workspace?comparison=7811520c-68bf-4f66-b17e-b42fa0ac1c55) khi demo riêng đang chạy. Nếu chưa kết nối, chọn **Kết nối bằng token** và nhập `control_token` từ `backend/.local/comparison-demo-20261118/access.json`. Nút **đồng hồ** trên thanh Agent mở các phiên đã lưu.
+- Để xem ví dụ đã qua test, mở [phiên so sánh đã lưu trên cổng 3100](http://127.0.0.1:3100/workspace?comparison=7811520c-68bf-4f66-b17e-b42fa0ac1c55) khi demo riêng đang chạy. Nếu chưa kết nối, chọn **Kết nối bằng token** và nhập `control_token` từ `backend/.local/comparison-demo-20261118/access.json`. Nút **đồng hồ** trên thanh Agent mở các phiên đã lưu.
 
 ## Lưu, duyệt hoặc xem lại mã gốc
 

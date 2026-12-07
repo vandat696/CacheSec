@@ -2,8 +2,8 @@ import { useRef } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { SnapshotFile } from "../repositoryApi";
 
-export function EditorTabs({ files, activeId, dirtyPath, onSelect, onClose }: {
-  files: SnapshotFile[]; activeId: string | null; dirtyPath?: string;
+export function EditorTabs({ files, activeId, dirtyPath, dirtyPaths, onSelect, onClose }: {
+  files: SnapshotFile[]; activeId: string | null; dirtyPath?: string; dirtyPaths?: string[];
   onSelect: (file: SnapshotFile) => void; onClose: (file: SnapshotFile) => void;
 }) {
   const tabs = useRef<HTMLDivElement>(null);
@@ -17,7 +17,7 @@ export function EditorTabs({ files, activeId, dirtyPath, onSelect, onClose }: {
           if (!offset) return; event.preventDefault(); const next = (index + offset + files.length) % files.length;
           onSelect(files[next]); tabs.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus(); }}>
         <Icon name="code" />{file.path.split("/").at(-1)}
-        {file.path === dirtyPath && <span className="editor-dirty" aria-label="Chưa lưu">●</span>}
+        {(file.path === dirtyPath || dirtyPaths?.includes(file.path)) && <span className="editor-dirty" aria-label="Chưa lưu">●</span>}
       </button>
       <button type="button" className="repository-tab-close" aria-label={`Đóng ${file.path.split("/").at(-1)}`}
         onClick={() => onClose(file)}><Icon name="close" /></button>

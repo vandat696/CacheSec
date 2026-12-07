@@ -16,8 +16,10 @@ import { EditorTabs } from "./navigation/EditorTabs";
 import { RepositoryExplorer } from "./navigation/RepositoryExplorer";
 import type { SnapshotFile } from "./repositoryApi";
 import type { useRepository } from "./useRepository";
+import type { LocalFileChange } from "./localProjectChange";
 
-export type RepositoryWorkspaceHandle = { requestLeave: (action: () => void) => void; openProposal: (id: string) => void };
+export type RepositoryWorkspaceHandle = { requestLeave: (action: () => void) => void; openProposal: (id: string) => void; openFile?: (file: SnapshotFile) => void;
+  newFile?: () => void; openLocalChanges?: (changes: LocalFileChange[]) => void };
 
 export function RepositoryWorkspace({ repo, ref }: { repo: ReturnType<typeof useRepository>; ref?: Ref<RepositoryWorkspaceHandle> }) {
   const snapshot = repo.snapshot!;
@@ -48,7 +50,7 @@ export function RepositoryWorkspace({ repo, ref }: { repo: ReturnType<typeof use
     if (change.dirty) setPendingAction(() => action);
     else action();
   }
-  useImperativeHandle(ref, () => ({ requestLeave, openProposal: id => requestLeave(() => {
+  useImperativeHandle(ref, () => ({ requestLeave, openFile, openProposal: id => requestLeave(() => {
     if (editable) { openFile(editable); setConsoleTab("diff"); void change.open(id); }
   }) }));
 
@@ -107,7 +109,8 @@ export function RepositoryWorkspace({ repo, ref }: { repo: ReturnType<typeof use
     <div className="repository-workspace-toolbar">
       <Button variant="tertiary" className="repository-explorer-toggle" aria-label="Explorer"
         aria-expanded={explorerOpen} onClick={() => setExplorerOpen(value => !value)}><Icon name="menu" /></Button>
-      <strong>CacheSec</strong>
+      <strong>{repo.projectId ?? "CacheSec"}</strong>
+      {repo.projectId && <small>Chỉ đọc · chưa cấu hình sửa/test</small>}
       <span className="repository-save-status" role="status">{change.dirty ? "Chưa lưu" : savedNotice || (change.saved ? "Đã lưu" : "")}</span>
       <Button id="change-save" variant="secondary" title="Lưu (Ctrl+S)" onClick={() => { void save(); }} disabled={!canSave}>
         {change.workspaceConfig?.can_write ? "Lưu" : "Lưu revision"} <kbd>Ctrl S</kbd></Button>
@@ -130,7 +133,7 @@ export function RepositoryWorkspace({ repo, ref }: { repo: ReturnType<typeof use
             const content = repo.openedFiles[file.file_id];
             if (!content || content.binary) return null;
             const own = file.path === editablePath && original !== null && original !== undefined;
-            return <SourceEditor key={`${file.file_id}:${own ? change.documentVersion : 0}`}
+            return <SourceEditor key={`${file.file_id}:${own ? change.documentVersion : 0}`} path={file.path}
               value={own ? change.draft : content.text ?? ""} readOnly={!own || !change.config?.can_propose || change.opening}
               active={activeId === file.file_id && !repo.busy} label={own ? "Mã bản sửa" : `Nội dung ${file.path.split("/").at(-1)}`}
               onChange={own ? value => { change.setDraft(value); setSavedNotice(""); } : undefined}

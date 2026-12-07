@@ -1,6 +1,12 @@
 # Chạy môi trường phát triển
 
-Source app báo giá hiện thuộc `demo-projects/quotation/`. Từ root, dùng `backend/.venv/Scripts/python.exe scripts/list_projects.py --root demo-projects` để xem project/task descriptors. Root `pyproject.toml` thu thập đầy đủ backend/core/project/research/scripts tests: `backend/.venv/Scripts/python.exe -m pytest -m "not baseline_only"`. Package core có thể build riêng bằng `backend/.venv/Scripts/python.exe -m pip wheel ./cachesec --no-deps --wheel-dir test-results/dist`; bản hiện tại là prototype shadow, chưa semantic/inference reuse. [Contract project/binding](../system/project-catalog.md) ghi cách giữ profile cũ khi source chuyển vật lý.
+Source app báo giá hiện thuộc `demo-projects/quotation/`. Từ root, dùng `backend/.venv/Scripts/python.exe scripts/list_projects.py --root demo-projects` để xem project/task descriptors. Root `pyproject.toml` thu thập đầy đủ backend/core/project/research/scripts tests: `backend/.venv/Scripts/python.exe -m pytest -m "not baseline_only"`. Package core có thể build riêng bằng `backend/.venv/Scripts/python.exe -m pip wheel ./cachesec --no-deps --wheel-dir test-results/dist`; có exact/shadow contracts và ActionDecisionStore cho adapter Codex, chưa semantic reuse. [Contract project/binding](../system/project-catalog.md) ghi cách giữ profile cũ khi source chuyển vật lý.
+
+## Mở folder như IDE
+
+Trong Workspace chọn **File → Mở folder/repo…** rồi chọn folder con của `demo-projects/`; **Mở tệp…** tìm file trong snapshot đang mở. Folder thường không cần descriptor; project có `project.json` thì dùng đúng thư mục source đã khai báo. Editor sửa/tạo file và Ctrl+S/Lưu tất cả ghi source thật. Codex tạo buffer sửa/thêm riêng; Mở bản sửa rồi lưu để áp dụng. Không tự áp dụng test/gate báo giá cho folder khác hoặc tự deploy khi lưu.
+
+Để đổi root, đặt `CACHESEC_PROJECTS_ROOT` thành đường dẫn tuyệt đối trong môi trường tiến trình frontend rồi mở lại frontend. Root là cấu hình của host, không nhận từ browser. Không cần thêm JSON/env file theo từng project. Vẫn cần phiên Workspace local và Control đang xác minh quyền. Chọn **File → Mở project Control** để quay lại workflow đã cấu hình. [Contract và giới hạn](../system/project-catalog.md#mở-folder-trong-workspace).
 
 ## Workspace ghi file và chạy bản đã duyệt
 
@@ -402,8 +408,12 @@ Tài liệu tham khảo: [Next.js installation](https://nextjs.org/docs/app/gett
 - Backend: FastAPI, CORS local/Pydantic Settings, health và PostgreSQL readiness; adapter Psycopg với transaction context, cấu hình secret và timeout; requirements runtime/dev và bản freeze dependencies cho môi trường đã cài.
 - Database: Docker Compose với PostgreSQL 17 + pgvector 0.8.7, cổng chỉ bind localhost, persistent volume, init extension vector.
 - Báo giá: schema quotation_demo, migration 001/002, domain/application, API và PostgreSQL store/session; Bearer fixture reader/operator. Source có rule ngày; app dev target v1 đã chạy đúng artifact qua human approval/activation.
-- Control/Agent: authority fixture, snapshot/revision/evidence, Gemini và source write/gate runtime local đã có; xem [trạng thái](project-status.md). Đã có Context Cache/embedding và comparison; chưa authentication production, Action Cache thay inference hoặc audit/runner nghiên cứu.
+- Control/Agent: authority fixture, snapshot/revision/evidence, Codex/Gemini và source write/gate runtime local đã có; xem [trạng thái](project-status.md). Có Context Cache/embedding/comparison và Codex exact read Action Cache thử nghiệm; chưa authentication production, semantic Action Cache hoặc audit/runner nghiên cứu.
 - Browser Context Cache dùng Dexie; Action Cache có SQLite/wheel prototype. Server cache storage, runner đa repo và protocol nghiên cứu còn mở.
+
+## So sánh Codex có và không Action Cache
+
+Chọn Codex trong Workspace, Có Action Cache / Không cache / Cả hai rồi Phiên mới. Cache tích lũy qua các prompt trong cùng phiên; không có lượt tự chạy chuẩn bị. Cần CLI 0.164.0/login và build frontend mới. Không cần bật fixture demo cũ. Gateway loopback private là một phần host, không là dịch vụ cần cài thêm; không đặt provider URL/key trong browser. [Contract/hướng dẫn](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) ghi scope exact read, kiểm chứng và giới hạn. Không rebuild/restart app báo giá hoặc thay DB chỉ để đổi chế độ cache.
 
 ## Demo so sánh riêng
 

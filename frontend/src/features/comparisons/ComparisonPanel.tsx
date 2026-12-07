@@ -5,15 +5,13 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import type { AgentModelId } from "../agent/agentApi";
 import { ComparisonChat } from "./ComparisonChat";
-import type { ComparisonSummary } from "./comparisonModel";
 import type { useComparison } from "./useComparison";
 
-export function ComparisonPanel({ comparison, snapshotId, enabled, unavailable, cacheState, hidden, composerRef, model }: {
+export function ComparisonPanel({ comparison, snapshotId, enabled, unavailable, hidden, composerRef, model }: {
   comparison: ReturnType<typeof useComparison>;
   snapshotId: string | null;
   enabled: boolean;
   unavailable?: string;
-  cacheState: ComparisonSummary["cache_state"];
   hidden: boolean;
   composerRef: Ref<HTMLTextAreaElement>;
   model?: AgentModelId;
@@ -22,7 +20,7 @@ export function ComparisonPanel({ comparison, snapshotId, enabled, unavailable, 
   const blocked = comparison.busy || comparison.pending;
   async function send(event: FormEvent) {
     event.preventDefault();
-    if (enabled && snapshotId && prompt.trim() && !blocked && await comparison.start(snapshotId, prompt.trim(), cacheState, model)) {
+    if (enabled && snapshotId && prompt.trim() && !blocked && await comparison.start(snapshotId, prompt.trim(), model)) {
       setPrompt("");
     }
   }

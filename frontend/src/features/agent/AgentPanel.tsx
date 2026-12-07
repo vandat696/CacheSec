@@ -15,15 +15,12 @@ import { useAgentRun } from "./useAgentRun";
 import { ComparisonPanel } from "../comparisons/ComparisonPanel";
 import { ComparisonSessions } from "../comparisons/ComparisonSessions";
 import { ComparisonOptions } from "../comparisons/ComparisonOptions";
-import type { ComparisonSummary } from "../comparisons/comparisonModel";
 import type { useComparison } from "../comparisons/useComparison";
 
 type Message = AgentMessage & { reply?: AgentReply };
-export function AgentPanel({ repo, hidden, comparison, comparisonRun, cacheState, onCacheState, onToggleComparison, guardAction, onOpenProposal }: {
+export function AgentPanel({ repo, hidden, comparison, comparisonRun, onToggleComparison, guardAction, onOpenProposal }: {
   repo: ReturnType<typeof useRepository>; hidden: boolean; comparison: boolean;
   comparisonRun: ReturnType<typeof useComparison>;
-  cacheState: ComparisonSummary["cache_state"];
-  onCacheState: (state: ComparisonSummary["cache_state"]) => void;
   onToggleComparison: () => void; guardAction: (action: () => void) => void;
   onOpenProposal: (id: string) => void;
 }) {
@@ -150,7 +147,7 @@ export function AgentPanel({ repo, hidden, comparison, comparisonRun, cacheState
           </Button>}
           <AgentOptions optionsRef={optionsRef} config={config} model={model} onModel={setChosenModel}
             disabled={!api || !config?.configured || blocked || comparisonRun.busy || comparisonRun.pending}>
-            {comparison && <ComparisonOptions comparison={comparisonRun} cacheState={cacheState} onCacheState={onCacheState} />}
+            {comparison && <ComparisonOptions comparison={comparisonRun} />}
           </AgentOptions>
           <AgentInformation config={config} modelId={model} connected={!!api} fileCount={repo.snapshot?.files.length ?? 0}
             busy={blocked} onRefresh={() => { void refreshConfig(); }} />
@@ -162,7 +159,7 @@ export function AgentPanel({ repo, hidden, comparison, comparisonRun, cacheState
         onNew={() => { if (comparisonRun.newSession()) finishSessionChange(true); }} onClose={closeSessions} />}
       <ComparisonPanel key={`${repo.repository?.repository_identity ?? "disconnected"}:${composerVersion}`}
         comparison={comparisonRun} snapshotId={(repo.contextSnapshot ?? repo.snapshot)?.snapshot_id ?? null}
-        cacheState={cacheState} hidden={sessionsOpen} composerRef={comparisonComposer} model={requestModel}
+        hidden={sessionsOpen} composerRef={comparisonComposer} model={requestModel}
         enabled={!!config?.configured && !!config.automation?.can_start}
         unavailable={error || (config ? !config.configured ? "Chưa cấu hình model." : !config.automation?.can_start ? "Phiên này chưa có quyền chạy hai nhánh." : undefined : undefined)} />
     </> : <>

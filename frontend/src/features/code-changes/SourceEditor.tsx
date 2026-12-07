@@ -9,7 +9,7 @@ import { python } from "@codemirror/lang-python";
 import { indentUnit } from "@codemirror/language";
 
 type Props = { value: string; readOnly: boolean; active: boolean; label: string;
-  onChange?: (text: string) => void; onSave?: () => void };
+  path?: string; onChange?: (text: string) => void; onSave?: () => void };
 
 export function SourceEditor(props: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -32,7 +32,7 @@ export function SourceEditor(props: Props) {
     if (!host.current) return;
     const editor = new EditorView({ parent: host.current, state: EditorState.create({
       doc: initial.current.value,
-      extensions: [basicSetup, python(), EditorState.tabSize.of(4), indentUnit.of("    "),
+      extensions: [basicSetup, ...(!initial.current.path || initial.current.path.endsWith(".py") ? [python()] : []), EditorState.tabSize.of(4), indentUnit.of("    "),
         permission.current.of([EditorState.readOnly.of(initial.current.readOnly),
           EditorView.editable.of(!initial.current.readOnly)]),
         keymap.of([{ key: "Mod-s", preventDefault: true, run: () => { callbacks.current.onSave?.(); return true; } },
@@ -75,6 +75,6 @@ export function SourceEditor(props: Props) {
     <div className="source-editor-host" ref={host} data-scrollbars-visible={props.active && scrollbarsVisible}
       onPointerMoveCapture={revealScrollbars} onPointerLeave={() => setScrollbarsVisible(false)} />
     <div className="source-editor-status">{props.readOnly && <span className="source-editor-access">Chỉ đọc</span>}
-      <span>Ln {cursor.line}, Col {cursor.column}</span><span>UTF-8</span><span>Python</span></div>
+      <span>Ln {cursor.line}, Col {cursor.column}</span><span>UTF-8</span><span>{!props.path || props.path.endsWith(".py") ? "Python" : "Text"}</span></div>
   </div>;
 }
