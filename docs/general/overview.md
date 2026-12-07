@@ -1,14 +1,14 @@
 # Mục tiêu và phạm vi CacheSec
 
-Cập nhật 2026-12-03. [Trạng thái](project-status.md) ghi phần đã kiểm chứng; [kế hoạch](implementation-plan.md) ghi việc tiếp theo.
+Cập nhật 2026-12-07. [Trạng thái](project-status.md) ghi phần đã kiểm chứng; [kế hoạch](implementation-plan.md) ghi việc tiếp theo.
 
 ## Mục tiêu
 
 CacheSec nghiên cứu **cache kinh nghiệm thực thi của Coding Agent (Action Cache)**. Câu hỏi là khi nào có thể dùng lại quyết định kế tiếp trong trạng thái hiện tại, tránh trọn một lượt suy luận mà vẫn hoàn thành đúng nhiệm vụ. Cần đo lợi ích ròng về calls, token, thời gian và chi phí, kể cả lượt sửa sai.
 
-Mục tiêu là cung cấp một thư viện độc lập (SDK) để developer gắn vào vòng thực thi của Agent qua một adapter và giao diện tích hợp có phiên bản. Lõi dùng được với các model, giao diện và repository khác nhau. Codex CLI là nơi đầu tiên dự kiến kiểm chứng. Khả năng dùng với nhiều Agent là mục tiêu dài hạn; mỗi tích hợp cần bằng chứng riêng.
+Mục tiêu là cung cấp thư viện độc lập để developer gắn vào vòng thực thi Agent qua contract có phiên bản và adapter theo host. Đã có wheel prototype `0.1.0.dev0`, chưa là SDK tích hợp hoàn chỉnh. Lõi không phụ thuộc model, giao diện hoặc nghiệp vụ project; mỗi adapter IDE/CLI/Agent cần bằng chứng tương thích riêng. Codex là host đang được kiểm chứng.
 
-Demo dùng source, model, cache, test và runtime thật với dữ liệu báo giá mẫu. Đúng một thay đổi nghiệp vụ: thêm cờ `expiration_review` cho báo giá thiếu ngày hết hạn hợp lệ để con người xem xét. Reviewer duyệt code/artifact, không duyệt báo giá.
+Báo giá là một ứng dụng mẫu trong danh mục nhiều project. Ca được chọn cho nghiên cứu giảng viên dùng source, model, test và runtime thật với dữ liệu giả lập; đúng một thay đổi nghiệp vụ là thêm cờ `expiration_review` cho báo giá thiếu ngày hết hạn hợp lệ. Reviewer duyệt code/artifact, không duyệt báo giá.
 
 ## Phạm vi sản phẩm đã xác nhận ngày 2026-12-03
 
@@ -23,9 +23,9 @@ Người dùng xác nhận bốn khả năng cần có; đây là yêu cầu, kh
 
 Repo đang mở trong IDE hoặc cwd CLI là đầu vào để nhận diện workspace, không tự cấp quyền hoặc chứng minh mọi file được đọc. Không bắt buộc đăng ký lại source thủ công trên web cho từng demo. CLI/IDE/web là các host; chưa chốt extension cụ thể hoặc công bố tương thích mọi Agent. Kiến trúc đề xuất ưu tiên bộ chạy độc lập và adapter; giữ frontend hiện có để tái sử dụng, không viết lại web hoặc scaffold extension theo yêu cầu này.
 
-Người dùng muốn nhiều ứng dụng mẫu và có thể xem mỗi folder là một project/repository logic riêng. Thiết kế thống nhất đề xuất đặt source và các task cùng project: `demo-projects/<project>/project.json`, `source/`, `tasks/<task>/task.json`. Task nhỏ có thể nằm trong một file, fixture/oracle chỉ tách khi cần; không chép task sang một cây `research/datasets/` thứ hai. Dataset nghiên cứu là danh sách task/snapshot được chọn trong protocol có version. Source app mẫu mới nằm ngoài backend; mỗi project có identity/root/snapshot/scope riêng, không bắt buộc `.git` hoặc remote riêng. Tên folder không cấp identity/authority; Agent không tự có quyền đọc/sửa grader cạnh source. App báo giá cũ giữ đường dẫn/profile đã ghim trong giai đoạn chuyển tiếp. [Tổ chức source đề xuất](../system/code-organization.md#đề-xuất-thu-gọn-theo-ứng-dụng-sở-hữu--2026-12-03) sở hữu cây thư mục và lộ trình, chưa là schema/loader đã triển khai.
+Mỗi folder có thể là một project/repository logic, trong cùng Git repo vật lý hoặc tại root ngoài được cấp quyền. Cấu trúc `demo-projects/<project>/project.json`, `source/`, `tasks/<task>/task.json` đã áp dụng cho báo giá; descriptor v1 có loader/CLI chỉ đọc. Task nhỏ nằm trong một file; fixture/oracle chỉ tách khi cần. Dataset là danh sách tham chiếu task/snapshot có version trong protocol, không chép source/task sang `research/datasets/`. Catalog ID/tên folder không cấp identity hoặc authority. Agent không tự được đọc/sửa grader cạnh source. Source báo giá đã chuyển ra ngoài backend; logical paths/profile cũ được giữ bằng binding prefix. [Tổ chức source](../system/code-organization.md) và [contract catalog](../system/project-catalog.md) sở hữu chi tiết.
 
-Web hiện có tiếp tục là giao diện chính để chọn Project/Task, theo dõi Lượt chạy và xem Số liệu; CLI là một entrypoint khác của cùng bộ chạy độc lập. IDE có thể mở source và gọi CLI, extension riêng chưa phải việc ưu tiên. Metadata/raw results có một nguồn tin cậy theo run và không ghi đè project baseline; `research/results/` là bản xuất cho phân tích/paper. Không cần thiết kế lại một IDE web hoặc tạo thêm dịch vụ dashboard cho bốn khả năng này.
+Web hiện có tiếp tục là giao diện chính trước mắt. Luồng mục tiêu là Project/Task → Lượt chạy → Số liệu; CLI/IDE gọi cùng bộ chạy độc lập và đọc cùng kết quả. Hiện Control còn một binding/profile, host Agent gắn báo giá và chưa có runner chung đa repo; catalog chỉ đọc không đồng nghĩa đã chọn/chạy mọi repo trên web. IDE có thể mở source và gọi CLI quan sát, chưa cần extension riêng. Run/results phải tách project baseline; `research/results/` chỉ là bản xuất có provenance cho phân tích/paper.
 
 Hai nhánh có cùng **trạng thái xuất phát được kiểm soát**, không bắt buộc có cùng hành động/trace/output sau khi can thiệp. Cùng prompt/seed không bảo đảm model API deterministic; trạng thái cache lạnh/ấm và prefix cache provider phải được mô tả riêng.
 

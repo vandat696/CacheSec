@@ -1,10 +1,10 @@
 # Contract backend và cache — T02
 
-Cập nhật 2026-11-18: API Context Cache/comparison đang có được ghi riêng tại [contract thực thi](context-comparison.md#contract-đã-triển-khai). Resource T02 chưa được ánh xạ ở đó vẫn là thiết kế mục tiêu.
+Cập nhật 2026-12-07: API host web hiện có gồm repository, Agent, revision/test, source write, approval/runtime và [Context Cache/comparison](context-comparison.md#contract-đã-triển-khai). Các resource tổng quát T02 chưa được ánh xạ vào route thực thi vẫn là mục tiêu. Lõi Action Cache là Python contract/wheel prototype, không bắt buộc dùng toàn bộ HTTP workflow hoặc app báo giá; chưa có API/SDK Agent đa repo hoàn chỉnh.
 
 ## Trạng thái và phạm vi
 
-Đặc tả T02 v0.2; cập nhật 2026-11-15: đã có API báo giá, snapshot, revision/test, Agent và [source write/local runtime](workspace-runtime.md). Cache và artifact-ready/audit nghiên cứu còn là thiết kế. Source nền chưa có rule ngày; runtime binding do launcher/control xác nhận, không tin trường active_artifact do candidate trả. Ví dụ JSON là dữ liệu giả minh họa, không phải kết quả đo hoặc SDK đã phát hành.
+HTTP hiện có dùng contract v0.2 và identity fixture. Source hiện tại có rule ngày, baseline chưa rule phải dùng snapshot riêng; runtime binding do Control/launcher xác nhận, không tin active_artifact candidate tự khai. Gate local/Context comparison đã có; artifact-ready/audit nghiên cứu và runner Action Cache tổng quát còn mở. Ví dụ JSON mục tiêu có nhãn riêng, không là kết quả đo hoặc API đã phát hành.
 
 ## Workspace source và local runtime
 
@@ -52,7 +52,7 @@ Trong `/messages`, áp dụng suggestion vẫn là thao tác người dùng gọ
 
 ## Endpoint nền đã triển khai
 
-Luồng revision/test kỹ thuật mới dùng `/api/v1/changes` và private worker channel; route, payload, permission, idempotency và trạng thái thực tế được quản lý tại [workflow T12](change-workflow.md#http-đã-triển-khai). Các API Agent/cache/binding-ready/approval/deployment mục tiêu bên dưới chưa được triển khai bởi mốc này.
+Luồng revision/test kỹ thuật mới dùng `/api/v1/changes` và private worker channel; route, payload, permission, idempotency và trạng thái thực tế được quản lý tại [workflow T12](change-workflow.md#http-đã-triển-khai). Agent, Context Cache và workspace approval/runtime đã có route riêng như các mục hiện có; các resource T02 tổng quát bên dưới chưa phải danh mục endpoint thực thi. Xem workspace-runtime/context-comparison thay vì suy trạng thái từ tên resource mục tiêu.
 
 Hai endpoint vận hành dùng path trực tiếp, không thuộc /api/v1 và chưa dùng envelope của workflow:
 
@@ -75,7 +75,7 @@ Hai endpoint vận hành dùng path trực tiếp, không thuộc /api/v1 và ch
 | Timestamp | Thời điểm có offset, đề xuất biểu diễn UTC; tách khỏi ngày nghiệp vụ YYYY-MM-DD. Duration đo bằng đồng hồ đơn điệu, không suy từ hiệu hai máy |
 | ConfigRef | ID/version của cấu hình đã đăng ký ở backend, không chứa API key, lệnh shell, raw policy hoặc endpoint provider do client tùy ý nhập |
 
-Request không mang tenant/role/capability/approval state làm authority. API báo giá dùng Bearer fixture và grants tại [authorization](authorization.md#quyền-api-báo-giá-đã-triển-khai); principal/scope do backend gán. Mapping/freshness control/cache và masking theo resource vẫn chờ T04. GET /session bên dưới còn là thiết kế mô tả identity, không phải endpoint đã triển khai hoặc cách cấp quyền.
+Request không mang tenant/role/capability/approval state làm authority. API báo giá dùng Bearer fixture và grants tại [authorization](authorization.md#quyền-api-báo-giá-đã-triển-khai); principal/scope do backend gán. Mapping/freshness control và Context Cache đã có theo registry/contracts hiện hành; sharing/delegation mở rộng còn mở. GET /session bên dưới còn là thiết kế mô tả identity, không phải endpoint đã triển khai hoặc cách cấp quyền.
 
 Response thành công dùng data và meta; meta có contract_version, request_id và các resource references liên quan. Error dùng error.code, error.message, error.details được phép lộ, cùng meta.request_id. Không trả nguyên exception, credential, absolute path hoặc source ngoài quyền trong details. Unknown measurements dùng null/not_applicable và coverage, không gán 0 giả.
 
@@ -152,7 +152,7 @@ POST /api/v1/quotations/{UUID}/validate không nhận body hoặc nhận JSON nu
 
 Service đọc record đã lưu qua transaction, rồi gọi [validate_quotation](../../demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py), không sửa record hoặc lưu metadata retry/approval/test. Đây là phép tính đồng bộ chỉ đọc, không cần Idempotency-Key; gọi lại tính lại từ record/code đang chạy, không replay quyết định cũ. Lỗi quyền/storage và not-found giữ envelope/mã như các thao tác khác. Không có lịch sử validation bền vững hoặc trace nghiên cứu từ endpoint này.
 
-App gốc sau kiểm tra input contract chưa có quy tắc nghiệp vụ, nên flags = [] và evaluated_rules = []. Đây là kết quả của **tập quy tắc rỗng được công bố**, không phải fallback khi validator lỗi, không chứng minh ngày hợp lệ hoặc báo giá đã được duyệt. validation_config_ref = quotation-baseline-v1 chỉ định danh hành vi nền, không phải digest của code. reference_date = null vì baseline không so sánh ngày; active_artifact = null vì chưa có launcher/gate cung cấp evidence tin cậy. Không tự lấy ngày máy, mốc fixture hoặc hash tên file để điền hai trường này.
+**Source hiện tại** có `expiration_review`, yêu cầu reference_date tường minh và trả `evaluated_rules = ["expiration_review"]`, `validation_config_ref = quotation-expiration-v1`. Lỗi đã biết: validator dùng `d > R`, fixture kỹ thuật yêu cầu `d >= R`; ca ngày bằng R chưa đạt. `active_artifact` vẫn null theo contract response; Control/launcher là nguồn xác minh artifact runtime. Không tự lấy ngày máy hoặc hash file điền metadata. **Baseline gốc chưa rule** mới trả flags/evaluated_rules rỗng, config `quotation-baseline-v1`, reference_date null; cần khôi phục baseline riêng có binding trước so sánh, không giả source hiện tại còn chưa rule.
 
 Ví dụ response data nền:
 
@@ -167,13 +167,13 @@ Ví dụ response data nền:
 }
 ```
 
-UI có nút Kiểm tra báo giá trong chi tiết; kết quả nền ghi Chưa áp dụng quy tắc nghiệp vụ, không hiển thị Đạt/Ngày hợp lệ/Đã duyệt. Kết quả phải thuộc đúng quotation_id đang chọn; đổi record, refresh, tạo mới, 401 hoặc đổi/ngắt phiên xóa kết quả tương ứng, response đến trễ bị bỏ qua.
+UI có nút Kiểm tra báo giá trong chi tiết; nếu runtime baseline trả tập quy tắc rỗng thì ghi Chưa áp dụng quy tắc nghiệp vụ, không hiển thị Đạt/Ngày hợp lệ/Đã duyệt. Kết quả phải thuộc đúng quotation_id đang chọn; đổi record, refresh, tạo mới, 401 hoặc đổi/ngắt phiên xóa kết quả tương ứng, response đến trễ bị bỏ qua.
 
 #### Validation gắn artifact — thiết kế mục tiêu
 
 Response mục tiêu giữ quotation_id, flags (mảng code/field/message), evaluated_rules, reference_date, validation_config_ref và active_artifact (id/digest). Chỉ launcher/control tin cậy mới cung cấp reference_date/config và artifact binding; phải hoàn thiện contract/runtime này trước đóng băng baseline nghiên cứu. Cờ expiration_review chỉ xuất hiện khi code artifact đang chạy có rule và đầu vào không đạt điều kiện ngày; không phải request field hoặc approval state. Không có cờ này không có nghĩa mọi validation khác đều đạt. Response không chứa boolean acceptance_passed khi ngưỡng nghiên cứu chưa được chọn.
 
-Ví dụ riêng phần data sau khi artifact có rule được phê duyệt và kích hoạt; không phải output của backend hiện tại:
+Ví dụ **mục tiêu tương lai** có metadata artifact trong response; không khớp decoder hiện tại vì `active_artifact` vẫn phải null. Rule/flags đã có, còn liên kết artifact dùng runtime status của Control:
 
 ```json
 {
@@ -188,7 +188,7 @@ Ví dụ riêng phần data sau khi artifact có rule được phê duyệt và 
 
 ## Resource của control
 
-Registry identity/repository và snapshot đã nối HTTP/Workspace ngày 2026-11-11; migration 002/003 và service giữ nguyên. HTTP repository lấy scope từ principal hiện tại trong DB, không có Session endpoint hoặc API cấp quyền. Đã cấp principal/profile dev chỉ repository.read; môi trường Docker và cách dùng token ở [setup](../general/setup.md#2e-control-dev-trong-docker-khi-python-windows-bị-chặn). Các resource workflow/approval bên dưới vẫn là mục tiêu.
+Registry identity/repository và snapshot đã nối HTTP/Workspace; scope lấy từ principal DB hiện tại. Proposal/test/Agent/workspace gate có routes thực thi riêng; registry không có Session endpoint hoặc API tự cấp quyền. Dev ban đầu chỉ đọc đã được provision thêm grants tương ứng ở các mốc sau; không suy toàn bộ quyền từ repository.read. Các resource tổng quát bên dưới chưa được triển khai đủ theo schema đề xuất.
 
 ### HTTP snapshot đã triển khai
 

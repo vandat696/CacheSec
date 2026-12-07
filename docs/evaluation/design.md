@@ -1,8 +1,10 @@
 # Thiết kế đánh giá
 
-Cập nhật 2026-12-03. Chưa có kết quả thực nghiệm Action Cache. [Overview](../general/overview.md) sở hữu yêu cầu; tài liệu này sở hữu oracle, nguồn đo và protocol. [Kế hoạch paper](paper-plan.md) ghi câu hỏi và related work ban đầu, không thay protocol phải khóa trước run.
+Cập nhật 2026-12-07. Chưa có kết quả thực nghiệm Action Cache. [Overview](../general/overview.md) sở hữu yêu cầu; tài liệu này sở hữu oracle, nguồn đo và protocol. [Kế hoạch paper](paper-plan.md) ghi câu hỏi và related work ban đầu, không thay protocol phải khóa trước run.
 
-## Hai phép so sánh
+`research/protocols/quotation-study.json` hiện là draft tham chiếu project/task, với fixture/threshold/định nghĩa ngày chưa chốt và `execution_authorized = false`. `demo-projects/quotation/tasks/expiration/task.json` là technical smoke, không là protocol nghiên cứu. Nhiều repo của danh mục sản phẩm không tự mở rộng phạm vi nghiệm thu một repo/một fixture của giảng viên.
+
+## Các phép so sánh
 
 | Mục đích | Nhánh | Điều kiện |
 | --- | --- | --- |

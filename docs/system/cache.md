@@ -1,5 +1,13 @@
 # Thiết kế Secure Local Semantic Cache
 
+Cập nhật 2026-12-07. Action Cache là hướng hiện tại; Context Cache là PoC trước đây còn được tái sử dụng. Hai loại có contract và bằng chứng riêng.
+
+## Phần đã triển khai
+
+`cachesec/` đã có contracts, CacheEngine, exact matching, verification điều kiện đọc và storage port/SQLite; wheel `0.1.0.dev0` tách backend/research/demo. Engine trả **candidate/miss/rejected**, kiểm quan sát do host truyền (unique match, scope khai báo, chưa đọc), không tự xác thực caller hoặc thực thi tool. Host tin cậy vẫn phải xác minh identity, quyền và nguồn hiện tại. Candidate chưa là Safe Hit/reuse đã được cấp phép.
+
+Demo CLI quan sát Codex dùng engine; Workspace Codex dùng LiveToolShadow/ToolPredictor và model vẫn chọn mọi bước. Chưa semantic Action Cache, TTL/lifecycle đầy đủ, admission policy được kiểm chứng hoặc bypass/resume inference. [Bản đồ core/adapter](code-organization.md) và [lộ trình](../general/implementation-plan.md) ghi ranh giới/việc tiếp theo. Các contract hành động/phụ thuộc mở rộng bên dưới là mục tiêu, không phải schema wheel đã hỗ trợ toàn bộ.
+
 ## Action Cache — đối tượng nghiên cứu từ 30/11/2026
 
 CacheSec lưu **kinh nghiệm thực thi** ở cấp một quyết định. Mục tiêu là xác minh quyết định ở trạng thái mới và thay trọn lượt chọn hành động, sau đó để harness thực thi tool thật. Bản [quan sát Codex](../general/codex-action-observation.md) hiện mới tìm và đối chiếu dự đoán với lựa chọn thật của Agent, trong scope fixture chỉ đọc.
@@ -32,7 +40,7 @@ Lát cắt đề xuất cho reuse tự động là tìm/đọc có phạm vi. Ag
 
 ## Thiết kế và PoC trước 30/11 — Answer Cache và Context Cache
 
-Ngày 2026-11-18 đã triển khai Context Cache cho luồng so sánh Workspace. Cấu hình đã xác nhận, contract, lifecycle và giới hạn ở [Context Cache/so sánh](context-comparison.md); bằng chứng ở [project-status](../general/project-status.md). Chat cũ/dashboard/Thiết lập vẫn là mô phỏng hoặc bản nháp. Các mục dưới giữ thiết kế tổng quát; lựa chọn mở rộng không thay cấu hình PoC đã xác nhận.
+Ngày 2026-11-18 đã triển khai Context Cache cho luồng so sánh Workspace. Cấu hình đã xác nhận, contract, lifecycle và giới hạn ở [Context Cache/so sánh](context-comparison.md); bằng chứng ở [project-status](../general/project-status.md). Chat cũ và các chế độ preview vẫn là mô phỏng/bản nháp; Thiết lập mặc định đọc config thật và Số liệu mặc định đọc lịch sử Workspace. Các mục dưới giữ thiết kế tổng quát; lựa chọn mở rộng không thay cấu hình PoC đã xác nhận.
 
 Giữ kiến trúc storage/matching/validation; embedding và semantic similarity/threshold; authorization; authorized RAG; admission, TTL, capacity, eviction và invalidation; metadata, source provenance, version tracking; logging và evaluation. None/local/server và exact/semantic là các lựa chọn thiết kế, không phải mọi biến thể đều cần có trong PoC. Backend giữ quyết định quyền đáng tin cậy.
 
@@ -47,7 +55,7 @@ Lõi cache phải tuân thủ [quy tắc độc lập ứng dụng/Agent/IDE/cac
 
 Lựa chọn Context Cache thay đề xuất Answer Cache đầu tiên; đây là quyết định thiết kế của người dùng, **chưa phải giảng viên xác nhận phương pháp**. Hai yêu cầu tìm vị trí validation tương đương có thể dùng chung context nếu intent/scope/dependencies/quyền phù hợp. Yêu cầu tìm riêng quy tắc hết hạn có thể cần context khác dù câu chữ gần nghĩa; score không đủ quyết định reuse.
 
-Payload đầu tiên là ngữ cảnh repo có provenance, không phải câu trả lời cuối, patch, approval hoặc model KV/prompt cache. Trình duyệt lưu/tìm candidate; backend xác minh payload và mọi nguồn/quyền hiện tại trước khi cung cấp ngữ cảnh cho Agent/LLM. Không tin hash/metadata/quyết định Hit do browser tự khai; registry/chứng thực và transport cụ thể chốt ở T02–T04. Không tự dùng payload local rồi xác minh sau. Miss/Rejected truy xuất lại nguồn được phép; verifier/auth lỗi vẫn theo quy tắc fail closed bên dưới.
+Payload đầu tiên là ngữ cảnh repo có provenance, không phải câu trả lời cuối, patch, approval hoặc model KV/prompt cache. Trình duyệt lưu/tìm candidate; backend xác minh payload và mọi nguồn/quyền hiện tại trước khi cung cấp ngữ cảnh cho Agent/LLM. Không tin hash/metadata/quyết định Hit do browser tự khai; registry và transport của PoC đã triển khai theo [context-comparison](context-comparison.md); cơ chế chia sẻ/chứng thực mở rộng còn mở. Không tự dùng payload local rồi xác minh sau. Miss/Rejected truy xuất lại nguồn được phép; verifier/auth lỗi vẫn theo quy tắc fail closed bên dưới.
 
 Một Context Cache Hit không bảo đảm giảm số LLM calls hoặc tokens: nếu vẫn gửi cùng ngữ cảnh, input tokens có thể tương đương. Đo thời gian context sẵn sàng, phần retrieval tránh được và chi phí lookup/embedding/verification/mạng; có thể không có lợi ích ròng. Adapter IDE làm sau, dùng cùng contract với storage phù hợp được chọn riêng.
 
@@ -89,6 +97,6 @@ Admission chỉ cho thông tin được phép lưu và đủ nguồn kiểm ch�
 
 Source/dependency, quyền/role/ABAC hoặc policy/config đổi phải chặn reuse entry không còn hợp lệ, bằng invalidation/version namespace và kiểm tra lúc dùng. Invalidation chủ động là tối ưu, verifier vẫn phải xử lý sự kiện invalidation bị bỏ lỡ. Phương án bảo thủ đầu tiên có thể invalidate theo toàn repo snapshot; giảm hit rate nhưng dễ kiểm chứng hơn dependency tracking thiếu nguồn. Freshness khi thu hồi quyền cần công bố trước run.
 
-Local là vị trí lưu, user/tenant sharing là phạm vi chia sẻ; tách hai trục khi so sánh server. Lát cắt đầu đã chọn browser local; IndexedDB/Dexie là hướng storage dự kiến, chưa chốt engine/schema hoặc thêm dependency. Chọn agent-side storage cho adapter khác vẫn cần quyết định riêng; lifecycle khi logout/account switch và offline policy chưa chốt. Đề xuất không reuse khi không thể xác minh trực tuyến.
+Local là vị trí lưu, principal/tenant sharing là phạm vi chia sẻ; tách hai trục khi so sánh server. Browser Context Cache đã dùng IndexedDB/Dexie, exact/semantic matching và online backend verification theo [contract thực thi](context-comparison.md). Action Cache prototype dùng SQLite; policy admission/TTL/eviction/retention đầy đủ và storage cho các host khác còn mở. Không suy việc có SQLite hoặc Dexie thành hỗ trợ offline/sharing; offline cần policy được review riêng.
 
 Backend verification có chi phí mạng/auth; local không miễn phí. Chặn reuse không xóa được plaintext đã đọc/sao chép hoặc bảo vệ trước XSS/người kiểm soát thiết bị. [Bảo mật](authorization.md) sở hữu threat model; [đánh giá](../evaluation/design.md) sở hữu mẫu số, oracle reuse, latency và failure accounting.

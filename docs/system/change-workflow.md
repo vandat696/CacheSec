@@ -2,7 +2,7 @@
 
 Các path `backend/app/quotation_demo/...` bên dưới là logical paths của profile đã đăng ký. Source vật lý hiện ở `demo-projects/quotation/source/app/quotation_demo/`; [binding chuyển tiếp](project-catalog.md#binding-chuyển-tiếp-cho-profile-đã-đăng-ký) giữ scope/hash và kiểm freshness khi đọc/ghi.
 
-Mốc tích hợp local được người dùng cho phép ngày 2026-11-11: Workspace đọc snapshot → sửa bản riêng → lưu revision/diff → chạy test Docker → xem kết quả đúng revision. Đây là kiểm thử hạ tầng, chưa phải oracle/fixture/acceptance nghiên cứu hoặc artifact đủ điều kiện triển khai. Quy tắc ngày hết hạn trong working tree vẫn là baseline.
+Mốc tích hợp local được người dùng cho phép ngày 2026-11-11: Workspace đọc snapshot → sửa bản riêng → lưu revision/diff → chạy test Docker → xem kết quả đúng revision. Đây là kiểm thử hạ tầng, chưa phải oracle/fixture/acceptance nghiên cứu hoặc artifact đủ điều kiện triển khai. Source hiện có rule ngày và lỗi ca ngày bằng reference date; baseline chưa rule phải chuẩn bị từ snapshot riêng. App mẫu ở demo-projects, không phải nghiệp vụ của workflow chung.
 
 ## Source và revision
 
@@ -65,4 +65,4 @@ Lệnh này chạy pass/fail/timeout/output/isolation, không tạo nhãn nghiê
 
 ## Giới hạn còn lại
 
-Agent đã tạo revision/test thật; ngày 2026-11-15 bổ sung [ghi source và approval/activation local](workspace-runtime.md) cho recipe kỹ thuật. Không suy quyền từ test pass hoặc cache. Cache retrieval, oracle/fixture/trusted R/acceptance nghiên cứu và binding-ready nghiên cứu chưa hoàn tất; không coi test kỹ thuật/local runtime là đã hoàn thành toàn T12–T13.
+Agent đã tạo revision/test thật; ngày 2026-11-15 bổ sung [ghi source và approval/activation local](workspace-runtime.md) cho recipe kỹ thuật. Không suy quyền từ test pass hoặc cache. Context Cache retrieval/comparison đã tích hợp theo [contract riêng](context-comparison.md); oracle/fixture/trusted R/acceptance và binding-ready nghiên cứu chưa hoàn tất; không coi test kỹ thuật/local runtime là đã hoàn thành toàn T12–T13.

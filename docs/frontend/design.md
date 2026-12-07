@@ -1,10 +1,12 @@
 # Thiết kế frontend
 
+Cập nhật 2026-12-07. Các mục hiện trạng bên dưới áp dụng web đang có; bố cục Project/Task–Lượt chạy–Số liệu là mục tiêu. Catalog CLI đã có, bộ chọn/chạy Agent đa repo trên web chưa hoàn thành.
+
 Workspace đã có Agent API/Gemini và [host Codex](../system/codex-workspace.md) cho workflow có scope. Số liệu → Xem trace Codex còn có đường nhiệm vụ tìm/đọc cố định khi operator bật demo, hoặc mở báo cáo JSON có sẵn. Đây là các nguồn dữ liệu khác nhau, không gộp shadow thành Action Cache đã thay inference. [Đường quan sát fixture](../general/codex-action-observation.md).
 
 ## Vai trò web trong thiết kế thống nhất ngày 2026-12-03 — đề xuất
 
-Giữ frontend hiện có làm giao diện chính trước mắt, với ba vùng chức năng: Project/Task (source, baseline, bài thử), Lượt chạy (tiến trình Agent/tool/cache, patch/test/outcome), Số liệu (chọn cặp và đối chiếu dữ liệu đo có nguồn). Tái sử dụng các màn Nguồn repo/Workspace/Số liệu; chưa đổi public route hoặc dựng lại IDE web. Chọn project/task qua registry đã xác minh, không nhận path/command tùy ý từ browser. Backend/CLI/IDE dùng cùng identity, descriptor và kết quả; đóng web không dừng worker, mở lịch sử không chạy lại task. Đây là mục tiêu, không mô tả tính năng nhiều repo/runner đã có. [Cấu trúc và luồng thống nhất](../system/code-organization.md#đề-xuất-thu-gọn-theo-ứng-dụng-sở-hữu--2026-12-03).
+Giữ frontend hiện có làm giao diện chính trước mắt, với ba vùng chức năng: Project/Task (source, baseline, bài thử), Lượt chạy (tiến trình Agent/tool/cache, patch/test/outcome), Số liệu (chọn cặp và đối chiếu dữ liệu đo có nguồn). Tái sử dụng các màn Nguồn repo/Workspace/Số liệu; chưa đổi public route hoặc dựng lại IDE web. Chọn project/task qua registry đã xác minh, không nhận path/command tùy ý từ browser. Backend/CLI/IDE dùng cùng identity, descriptor và kết quả; đóng web không dừng worker, mở lịch sử không chạy lại task. Đây là mục tiêu, không mô tả tính năng nhiều repo/runner đã có. [Cấu trúc và luồng thống nhất](../system/code-organization.md#project-task-và-run).
 
 ## Các màn chính sau rà soát 2026-11-23
 
@@ -39,19 +41,19 @@ Trong hỏi đáp thủ công, đề xuất chỉ chứa source đầy đủ cho
 
 Chế độ Sửa mã tự kết nối phiên local do launcher mở, chụp snapshot và mở file validation trong CodeMirror với Explorer/tab, undo/redo, tìm kiếm và Ctrl+S. Token dài hạn ở Next server; browser dùng cookie HttpOnly tối đa 8 giờ. Không có phiên thì chỉ dẫn chạy `npm run workspace`; kết nối token thủ công nằm trong mục thu gọn. Reload dùng phiên còn hạn, lấy source hiện tại; bản nháp chưa lưu không được tự khôi phục. Ngắt kết nối hủy phiên và xóa source. Xem [ranh giới phiên local](../system/authorization.md#phiên-workspace-local).
 
-Lưu/Ctrl+S chỉ lưu revision; Chạy test tự lưu mã chưa lưu rồi tạo job. Hai POST vẫn riêng biệt, tuần tự, có idempotency; lỗi tạo job giữ bản đã lưu để thử lại, không tự tạo revision mới. Có thể test source chưa đổi hoặc lưu bản undo về nguồn gốc. Project mở lại source/snapshot, Chi tiết mở Proposal ID cũ; đóng/rời bản nháp có hộp thoại Lưu/Không lưu/Hủy. Status/evidence gắn revision/artifact, sửa tiếp giữ lịch sử với nhãn Bản cũ; mã chưa lưu không thuộc kết quả đã test. Kết quả mới nhất mở sẵn, lỗi tiếng Việt; ID/hash nằm trong Chi tiết kỹ thuật. Nội dung bị xóa khỏi view khi mất quyền/disconnect. Xem [contract và giới hạn T12](../system/change-workflow.md).
+Lưu/Ctrl+S có hai ngữ nghĩa theo quyền hiện tại: `repository.write` ghi source project qua worker; phiên chỉ `proposal.create` lưu revision. Chạy test tạo revision/job riêng và chỉ dùng evidence đúng artifact. Lỗi tạo job giữ bản đã lưu để retry, không tự tạo revision khác. Bản sửa tiếp giữ lịch sử với nhãn Bản cũ; draft chưa lưu không thuộc kết quả đã test. [Workflow T12](../system/change-workflow.md) và [runtime local](../system/workspace-runtime.md) sở hữu CAS/freshness/idempotency và gate.
 
-Agent assistance đã có backend adapter, cần key để gọi model thật; approval/deployment chưa nối backend. Các nút test/phê duyệt mẫu chỉ ở trang UI phụ. Nút Lưu/Chạy test của editor dùng API thật, không có thao tác triển khai. Token không nhúng vào bundle hoặc đọc file secret từ browser; chỉ đường kết nối Bearer nâng cao mới yêu cầu nhập thủ công.
+Agent assistance gọi provider thật khi có key; Workspace đã nối human approval/activation tại backend. Nút Chạy ứng dụng mở diff/artifact/evidence cho human có quyền; chọn revision hoặc test pass không tự triển khai. Các nút approval/test mô phỏng chỉ ở trang UI phụ. Token không nhúng bundle hoặc đọc từ browser.
 
 ## Báo giá — nối API thật ngày 2026-11-09
 
 Route /quotations mở từ sidebar hoặc liên kết Báo giá trên toolbar Workspace; IDE giữ hai vùng code/chat. Trang dùng UI kit hiện có: form tạo bên trái, danh sách và chi tiết bên phải, mobile xếp dọc. Không có dữ liệu/phản hồi thành công mẫu. Tạo, làm mới, tải thêm và chọn chi tiết gọi API báo giá độc lập, lưu/đọc PostgreSQL; mã do server cấp.
 
-- Kết nối bằng token fixture nhập ở ô password; token chỉ giữ trong bộ nhớ component, không lưu cookie/localStorage/sessionStorage hoặc cấu hình public. Rời route/reload/ngắt kết nối xóa phiên UI; 401 xóa dữ liệu và yêu cầu kết nối lại. Client không có dropdown role/tenant hoặc token mặc định; backend vẫn quyết định quyền, kể cả khi người dùng tự gọi API.
+- Launcher local tự kết nối qua phiên chung Workspace/Báo giá; token hai realm ở Next server. Bearer thủ công là mục nâng cao, chỉ giữ token trong bộ nhớ component. Logout/401 xóa dữ liệu tương ứng; chuyển hai route trong workbench giữ phiên. Client không có dropdown role/tenant hoặc token mặc định; backend quyết định quyền.
 - QuotationHttpClient tách khỏi hook/UI, nhận fetch adapter để kiểm thử. Chỉ tin response đúng contract v0.2/identity fixture; lỗi mạng/schema/quyền không đổi thành dữ liệu giả hoặc thông báo lưu thành công. Request không dùng browser credentials/cache; redirect bị từ chối. Hook abort và kiểm tra request hiện tại để response đến trễ không khôi phục dữ liệu sau đổi/ngắt phiên.
 - Form giữ chuỗi tiền, không ép Number hoặc làm tròn; ngày có bốn dạng missing, chuỗi (kể cả rỗng/sai lịch), null và JSON thô. Không parse/validate lịch hoặc sinh expiration_review; ghi ngắn Chưa kiểm tra ngày hết hạn. Chi tiết thể hiện đủ sáu trường và JSON mở khi cần; missing khác null/chuỗi rỗng.
 - Mỗi lần tạo có Idempotency-Key riêng. Khi mất response hoặc gặp lỗi chưa rõ kết quả, giữ nguyên body/key trong bộ nhớ, khóa sửa form và cho Thử lại lần gửi. Thành công chỉ sau response hợp lệ; refresh danh sách lỗi không biến báo giá đã lưu thành lần gửi chưa thành công. Reload/rời route mất key đang chờ: cần xem lại dữ liệu trước khi tạo lại; chưa có recovery bền vững qua reload hoặc audit workflow.
-- Chi tiết có nút Kiểm tra báo giá gọi POST validate thật; chỉ operator có đủ quyền read/validate, reader nhận lỗi 403 từ backend. QuotationValidationPanel hiển thị kết quả thuộc đúng báo giá đang chọn; baseline trả tập quy tắc rỗng và ghi Chưa áp dụng quy tắc nghiệp vụ, không tô Đạt/Ngày hợp lệ/Đã duyệt. Decoder từ chối sai quotation_id, thiếu fields hoặc metadata artifact/reference_date ngoài contract nền. Kết quả được xóa khi chọn record khác, refresh, tạo mới hoặc đổi/ngắt phiên; request bị hủy/kết quả đến trễ không phục hồi dữ liệu cũ. Validation không ghi DB và không phải test bản sửa trong Workspace.
+- Chi tiết có nút Kiểm tra báo giá gọi POST validate thật; cần read/validate, reader nhận 403. Panel hiển thị flags/evaluated_rules/config/reference_date của đúng quotation_id; baseline tập quy tắc rỗng khác artifact đã có `expiration_review`. Decoder hiện chấp nhận reference date null hoặc chuỗi ngày và yêu cầu active_artifact null. Artifact thực thi lấy từ Control runtime status, không từ response candidate. Đổi record/refresh/tạo mới/ngắt phiên xóa kết quả và bỏ response trễ; validation không ghi DB, duyệt báo giá hoặc thay test bản sửa. Source hiện có lỗi ở ngày bằng reference date đã ghi trong project-status.
 
 Nguồn ở features/quotations, CSS scope quotations.css; route chỉ lắp ghép. NEXT_PUBLIC_QUOTATION_API_URL là địa chỉ public của API, **không chứa token**. CORS, quyền và lệnh chạy/kiểm tra tại [setup](../general/setup.md#2b-api-báo-giá-độc-lập), [API](../system/api.md#http-báo-giá-đã-triển-khai) và [authorization](../system/authorization.md#quyền-api-báo-giá-đã-triển-khai). Realm báo giá riêng, không cấp quyền đọc/sửa/test/approval source.
 
@@ -61,15 +63,17 @@ Lát cắt đọc ngày 2026-11-11 đã được mở rộng bằng bản sửa/
 
 Request mới hủy request cũ và bỏ qua response cũ kể cả transport không thực sự hủy; đổi file xóa nội dung đang xem. Đổi snapshot, ngắt/rời trang xóa source đang mở. Lỗi tải cũng xóa source; 401/403/404 ngắt client, cần kết nối lại. Không lưu token/source vào localStorage, sessionStorage hoặc cache browser. Thu hồi quyền ngăn lần đọc tiếp theo, không thu hồi bytes đã đọc hoặc tự xóa tab đang đứng yên. Chưa polling/lease hoặc offline policy.
 
-Lát cắt đọc đã được nối thêm proposal/test và Agent assistance như đầu trang. Diff/test/approval mẫu giữ ở trang UI phụ, không nhận source/token của RepositoryPanel. Các mô tả bản xem trước bên dưới chỉ thuộc trang mẫu; triển khai chưa có. [API snapshot](../system/api.md#http-snapshot-đã-triển-khai) sở hữu wire/lỗi; [setup](../general/setup.md#2d-repository-snapshot-và-workspace) sở hữu cấu hình host.
+Lát cắt đọc đã được nối thêm proposal/test và Agent assistance như đầu trang. Diff/test/approval mô phỏng giữ ở trang UI phụ, không nhận source/token của RepositoryPanel. Workflow test/gate thật thuộc Workspace như phần trên; bản xem trước bên dưới không có side effects. [API snapshot](../system/api.md#http-snapshot-đã-triển-khai) sở hữu wire/lỗi; [setup](../general/setup.md#2d-repository-snapshot-và-workspace) sở hữu cấu hình host.
 
 Source thuộc features/repositories: repositoryApi.ts kiểm wire/bytes, useRepository.ts điều phối phiên/request, RepositoryConnection.tsx và RepositoryPanel.tsx sở hữu UI; DeveloperWorkspace chỉ lắp ghép/chuyển chế độ. Test adapter và browser thật kiểm quyền, binary, đổi/ngắt phiên, response trễ và responsive; chưa phải trace/nghiệm thu nghiên cứu.
 
 ## Developer Workspace — bản xem trước ngày 2026-11-02
 
+Phần này ghi thiết kế mô phỏng cũ, hiện giữ tại `/ui/workspace-preview`; không mô tả `/workspace` thật hoặc giới hạn backend hiện tại.
+
 Theo quy tắc tối giản chữ: không có lời giới thiệu, mô tả nhiệm vụ lặp, phần tổng kết diff hoặc footer quảng bá. Ghi chú mã/test mở khi cần; điều kiện duyệt và trạng thái chưa kết nối triển khai vẫn rõ.
 
-Đã thêm route `/workspace` và mục Workspace đầu sidebar, dùng chung tokens Nói, Button/Select/Checkbox/Icon và app shell. Các route Chat, Thiết lập, Số liệu và Tài liệu giữ hành vi cũ. Metadata gốc mô tả định hướng Secure Local Semantic Cache cho phát triển phần mềm; trang mới có title Developer Workspace · CacheSec.
+Tại mốc 02/11 đã thêm bản preview ở route `/workspace` (sau đó chuyển sang `/ui/workspace-preview`) và mục Workspace đầu sidebar, dùng chung tokens Nói, Button/Select/Checkbox/Icon và app shell. Các route Chat, Thiết lập, Số liệu và Tài liệu giữ hành vi cũ. Metadata gốc mô tả định hướng Secure Local Semantic Cache cho phát triển phần mềm; trang mới có title Developer Workspace · CacheSec.
 
 Từ yêu cầu bố cục IDE ngày 2026-11-07, màn chính chỉ có code bên trái và chat Agent bên phải, cao theo viewport và cuộn nội dung riêng. Dưới 1024 px hai vùng xếp dọc. Toolbar nhỏ giữ Workspace, nhãn Mô phỏng, Kiểm thử, Phê duyệt và nút Bắt đầu lại dạng icon. Không có card nhiệm vụ, progress, banner, breadcrumb, metadata repository/branch, nhãn vai trò/avatar, hội thoại có sẵn, thẻ cache hay gợi ý. Nhãn mô phỏng và trạng thái chỉ đọc phân biệt bản mẫu với Agent/code thực thi.
 
@@ -80,64 +84,35 @@ Từ yêu cầu bố cục IDE ngày 2026-11-07, màn chính chỉ có code bên
 - Nút Phê duyệt mở hộp thoại mô phỏng reviewer/developer. Chỉ cho duyệt mẫu sau xem kết quả, xác nhận diff đúng revision và chọn reviewer; có Yêu cầu chỉnh sửa. Đổi revision/vai trò đặt lại duyệt. Đây là logic trình bày, **không phải RBAC/ABAC hoặc approval gate backend**. Artifact/hash chưa có và Triển khai luôn khóa. Hộp thoại dùng native dialog, giữ focus trong modal, Escape/nút đóng trả focus về nút mở.
 - Nhật ký thu gọn trong hộp thoại Phê duyệt, ghi thứ tự thao tác demo trong phiên, không giả timestamp/digest hoặc audit evidence. Bắt đầu lại xóa trạng thái nhiệm vụ mẫu. State nằm trong component; rời route rồi quay lại hoặc reload bắt đầu phiên mẫu mới.
 
-Model/reducer và fixture tách khỏi UI tại `src/features/developer/`; CSS scope ở `styles/developer.css`. Test logic kiểm tra điều kiện duyệt và revision stale của mô phỏng; browser check kiểm tra thao tác, keyboard, không tràn ngang và không giả deployment. Những test này không chứng minh safety property backend. So sánh workflow và cache dashboard thật vẫn chưa triển khai.
+Model/reducer và fixture tách khỏi UI tại `src/features/developer/`; CSS scope ở `styles/developer.css`. Test logic kiểm tra điều kiện duyệt và revision stale của mô phỏng; browser check kiểm tra thao tác, keyboard, không tràn ngang và không giả deployment. Những test này không chứng minh safety property backend. Bản preview không có kết quả đo thật; comparison/history thực thi hiện có được mô tả ở phần Workspace và Số liệu.
 
 ## Định hướng mục tiêu còn lại
 
-Từ 2026-11-02, CacheSec nghiên cứu Secure Local Semantic Cache for AI-Assisted Software Development trong [kịch bản báo giá duy nhất](../general/overview.md). Workspace ở trên là bước xem thử UI; bảng dưới là định hướng tích hợp thật. Các phần chi tiết về bốn màn cũ bên dưới tiếp tục mô tả **As-Is**, không phải workflow Agent/approval đã hoạt động.
-
-| Thành phần hiện có | Tái sử dụng mục tiêu | Cần bổ sung, chưa triển khai |
-| --- | --- | --- |
-| Chat `/`, lịch sử và ô nhập chung | Developer Workspace: request tìm hiểu repo và yêu cầu đúng một thay đổi code | Repo/snapshot/scope, context có provenance, Agent adapter/tool status; không coi hai phản hồi mẫu là Agent |
-| Vòng Hit/Miss/Rejected, modal thông số | Cache Lookup & Verification Trace | Candidate/score/intent, source hashes, backend verification và lý do reject; hiện chưa có cache visualization/trace thật |
-| Số liệu `/metrics` | Workflow Evaluation và Cache Evaluation tách biệt | Năm chiều chính Developer-guided/AI-assisted; phần phụ AI Cache/No Cache/cold-warm; telemetry và mẫu số thật |
-| Thiết lập `/setup` | Experiment Configuration | Frozen source/fixture/gate/acceptance versions, model/Agent/tool policy, reset/preload protocol; không tự dùng manifest nội bộ cũ |
-| Tài liệu `/documents` | Nguồn repository/provenance được phép | Snapshot/file/symbol và quyền đọc hiện tại; không biến chọn tệp trong phiên thành authorized RAG |
-| Vùng code ở Workspace (mẫu) | Change Review thật | Diff chính xác, base/patch/artifact/fixture/test hashes, test results và trạng thái lỗi |
-| Hộp thoại Phê duyệt ở Workspace (mẫu) | Approval Center thật | Reviewer/authority, quyết định tường minh đúng change, trạng thái backend/control và deployment audit |
-
-Đây là phương án kiến trúc tích hợp thật, chưa chốt thêm route ngoài `/workspace` xem trước. Tái sử dụng components/layout/tokens và state patterns; không xóa màn cũ hoặc đổi package/path. UI comparison Cache/No Cache được giữ làm nền phép thử phụ, không đổi tên nó thành so sánh Developer-guided/AI-assisted khi chưa có hai workflow thật.
-
-Luồng mục tiêu: Developer request → cache/retrieval trace → Agent proposal → diff/test → human approval → deployment decision/audit. Câu hỏi tra cứu có thể kết thúc ở answer đã xác minh; thao tác deploy phải kiểm soát ở backend, nút UI không cấp phép. Cache verification không thay approval, test pass không thành approved, mã/artifact đổi sau duyệt phải thể hiện revision mới cần test/approval lại.
-
-UI tương lai cần hiển thị rõ trạng thái mô phỏng/đo thật theo dữ liệu, unknown/error/timeout và IDs/digests của evidence; tránh trình bày local hit là “đã được duyệt triển khai”. Approval dùng cho code, không dùng làm quyết định chấp nhận báo giá. Thiết kế gate và payload tin cậy thuộc [authorization](../system/authorization.md), protocol/mẫu số thuộc [evaluation](../evaluation/design.md); UI không tự tính quyền hoặc dựng approval log.
-
-Fine-tune/FL, sweep nhiều policy/embedding/eviction và server-cache benchmark trong UI cũ chưa là phạm vi PoC ưu tiên. Xem [lộ trình](../general/implementation-plan.md) trước thay giao diện.
-
-## UI đang có (As-Is)
-
-Ngoài Workspace xem trước, bốn khu cũ được giữ từ mốc 2026-10-29:
-
-- **Thiết lập:** chuẩn bị cấu hình và điều kiện thí nghiệm, lưu bản kế hoạch trong phiên.
-
-- **Chat:** trao đổi với trợ lý nội bộ, lịch sử, chat mới và chọn không cache/có cache/so sánh chia đôi qua nút bánh răng.
-- **Số liệu:** dashboard trực quan bám các tiêu chí đánh giá đồ án, ngay sau Chat và trước Tài liệu.
-- **Tài liệu:** chọn/thả tệp, phân loại và tìm/lọc danh sách.
-
-So sánh hai nhánh nằm trong Chat với một ô nhập chung. Yêu cầu ngày 2026-10-29 bổ sung trang Thiết lập tối giản; runner và benchmark vẫn chưa triển khai. Các tham số thí nghiệm chỉ nằm ở Thiết lập, không đưa vào luồng hỏi đáp.
+Hoàn thiện bộ chọn Project/Task từ catalog/registry được cấp quyền, cùng runner độc lập cho web/CLI/IDE. Lượt chạy cần liên kết model request, tool call, cache decision và outcome; số liệu Action Cache đọc cùng durable results với runner, không suy savings từ shadow. Chưa cần extension hoặc một IDE web mới. Gate báo giá đã có và tiếp tục độc lập với cache; runner đa repo phải giữ ranh giới quyền/source/evaluator.
 
 ## Route và trạng thái thực tế
 
 | Route | Giao diện | Giới hạn |
 | --- | --- | --- |
-| `/workspace` | Phiên local, editor/revision/test và Agent assistance | Model cần key; chỉ file validation trong bản riêng; chưa cache/Agent tự điều phối/gate |
-| `/ui/workspace-preview` | Workflow mô phỏng giữ để tham chiếu UI | Source/test/approval mẫu, không nhận phiên repository thật |
-| `/setup` | Thiết lập cache và kế hoạch thí nghiệm | Chỉ lưu nháp trong phiên; chưa áp dụng vào Chat, cache hay benchmark |
-| `/` | Chat nội bộ, lịch sử trong sidebar, gợi ý hỏi, gửi/sao chép, chat mới và ba chế độ qua nút bánh răng | Phản hồi mẫu; chưa gọi AI/RAG hoặc cache thật |
-| `/metrics` | Dashboard, lọc hội thoại, biểu đồ, đánh giá chất lượng/quyền và chi tiết lượt gửi | Tổng hợp phiên mô phỏng; chưa có telemetry hoặc nhãn đánh giá thật |
-| `/documents` | Chọn nhiều tệp, kéo thả, danh mục khi thêm, đổi danh mục từng tệp, tìm tên/lọc/bỏ khỏi danh sách | Tệp chỉ trong bộ nhớ trình duyệt, chưa tải lên server hay được chatbot đọc |
-| `/chat`, `/settings`, `/experiments` | Chuyển về Chat để giữ liên kết cũ | Không mở lại màn tham số/thí nghiệm |
-| `/ui` | Thư viện 21 component, truy cập trực tiếp cho phát triển | Không có mục điều hướng trong app chính |
+| `/workspace` | Source/editor/revision/diff, Agent API hoặc Codex, Docker test và human gate | Một binding/profile báo giá; Action Cache chưa thay inference |
+| `/quotations` | App mẫu: tạo/đọc/validate và trạng thái runtime từ Control | Realm riêng; không là bộ quản lý tất cả project |
+| `/setup` | Đọc cấu hình/quyền/model/target hiện tại qua API local | Chỉ đọc; không sửa cấu hình hoặc chạy benchmark |
+| `/documents` | Nguồn repo: metadata, tạo snapshot và xem file đã kiểm hash | Đúng profile được cấp; chưa chọn mọi folder trên máy |
+| `/metrics` | Lịch sử comparison Workspace thật và trace Codex | Không là benchmark/paper; số thiếu giữ unknown |
+| `/` | Chat mô phỏng, lịch sử và ba chế độ nhánh | Phản hồi mẫu, chưa AI/RAG/cache thật |
+| `/setup?view=preview` | Bản nháp thông số/kế hoạch thí nghiệm | Không áp vào runtime hoặc cấp quyền |
+| `/documents?view=preview` | Chọn/phân loại tệp trong phiên | Chưa đọc nội dung/upload/ingest |
+| `/metrics?source=sample`, `?source=session` | Fixture UI hoặc dữ liệu Chat mô phỏng | Tách khỏi Workspace đo thật |
+| `/ui/workspace-preview`, `/ui` | Workflow mô phỏng và thư viện component | Không thực thi source/test/approval |
+| `/chat`, `/settings`, `/experiments` | Redirect tới `/`, `/setup`, `/setup?view=preview` tương ứng | Tương thích liên kết cũ |
 
-Sidebar theo thứ tự Workspace → Báo giá → Thiết lập → Chat → Số liệu → Tài liệu. Lịch sử chat dùng cùng sidebar, không tạo thêm cột điều hướng. Thanh đầu trang Chat giữ Thông số và cài đặt ở góc phải; đã bỏ nhãn Mô phỏng và phần giới hạn mở từ nhãn đó. Nội dung và hành động giữ ngắn, dùng hệ màu/font/border của Nói.
-
-Lịch sử và nút Chat mới nằm lồng ngay dưới mục Chat, trước Số liệu. Mặc định thu gọn; bấm Chat hoặc mũi tên để mở/đóng với hiệu ứng chiều cao và độ mờ (tắt khi giảm chuyển động). Mỗi lần mở hiện 5 hội thoại đầu danh sách, theo thứ tự mới tạo trước; **Hiển thị thêm** mở tiếp từng nhóm 5 và ẩn khi hết. Hội thoại đang chọn được tô nền, tên dài rút gọn bằng dấu ba chấm. Có thể chọn lịch sử từ Số liệu/Tài liệu để trở về đúng hội thoại; giữ bản nháp và chế độ. Trên điện thoại, mở lịch sử giữ drawer để chọn; chọn hội thoại/Chat mới đóng drawer. Nội dung thu gọn không nhận focus hoặc xuất hiện với trình đọc màn hình; nút mũi tên hỗ trợ bàn phím và báo trạng thái mở/đóng.
+Sidebar ưu tiên Workspace → Báo giá → Số liệu → Nguồn repo → Thiết lập; Chat có nhãn mô phỏng. Nội dung/hành động ngắn, lỗi và dữ liệu mẫu phải nhận diện được. Các mục về Chat, thiết lập thí nghiệm và upload tệp dưới đây mô tả UI mô phỏng/preview; không phủ định năng lực API thật ở bảng trên.
 
 ## Thiết lập thí nghiệm
 
 Mục này ghi lại UI nháp hiện có để bảo toàn công việc trước. Dataset tài liệu nội bộ, alias embedding, threshold/TTL mặc định và ma trận dự kiến **không phải fixture hoặc protocol báo giá đã được chốt**. Chưa chuyển cấu hình này sang yêu cầu thực nghiệm mới.
 
-Trang `/setup` dùng hai cột **Thông số / Chức năng** trên desktop; mobile xếp tên, mô tả và điều khiển của từng nhóm theo chiều dọc. Tên thí nghiệm ở đầu; chín nhóm theo yêu cầu ngày 2026-10-29:
+Bản preview `/setup?view=preview` dùng hai cột **Thông số / Chức năng** trên desktop; mobile xếp tên, mô tả và điều khiển của từng nhóm theo chiều dọc. Tên thí nghiệm ở đầu; chín nhóm theo yêu cầu ngày 2026-10-29:
 
 | Thông số | Điều khiển |
 | --- | --- |
@@ -217,7 +192,7 @@ Trong hai nguồn cũ `?source=sample/session`, thanh tab **Chung**, **Không ca
 
 Nguồn `?source=sample` hiển thị dữ liệu mẫu để xem bố cục có số liệu. Các nhãn mẫu trong biểu đồ/chi tiết phân biệt fixture với số đo thật. Fixture cố định gồm 24 truy vấn Cả hai trong hai hội thoại riêng: 15 Hit, 7 Miss, 2 Rejected; Rejected bỏ cache và sinh lại. Thẻ, đường biểu diễn, vòng cache, bảng đối chiếu và chi tiết cùng lấy từ một nguồn trong `metricsPreview.ts`; lọc tính lại tổng/mẫu số. Chỉ trong fixture, độ trễ là trung bình ms/truy vấn, mức giảm là phần trăm giữa hai trung bình; hit rate tính Hit/24 lượt tra, calls/token tiết kiệm là hiệu tổng hai nhánh. Các tỷ lệ chất lượng và ca quyền có mẫu số; giá trị 0 là kịch bản giả, không phải chứng minh an toàn. Những phép tính này phục vụ xem giao diện, chưa chốt đặc tả đánh giá thật.
 
-Nguồn phiên vẫn có tại `/metrics?source=session` cho phát triển/kiểm thử, dùng `ChatProvider` và cập nhật khi phản hồi về dù đang rời Chat; `/metrics` hoặc nguồn khác dùng fixture. Thay query qua điều hướng client giữ phiên; tải lại vẫn xóa dữ liệu Chat. Dữ liệu mẫu không ghi vào hội thoại, cache, storage hoặc kết quả đánh giá. Đổi nguồn đặt bộ lọc về tất cả, chọn lại Chung, reset biểu đồ/bảng và đóng chi tiết; Back/Forward cập nhật đúng nguồn, không lưu lựa chọn vào storage. Trang dùng Suspense cho nguồn phụ thuộc query. Các quy tắc chưa đo/chưa chấm bên dưới áp dụng cho **dữ liệu phiên Chat**, độc lập với fixture xem trước.
+Nguồn phiên vẫn có tại `/metrics?source=session` cho phát triển/kiểm thử, dùng `ChatProvider` và cập nhật khi phản hồi về dù đang rời Chat; `/metrics?source=sample` dùng fixture; `/metrics` mặc định đọc lịch sử Workspace thật. Thay query qua điều hướng client giữ phiên; tải lại vẫn xóa dữ liệu Chat. Dữ liệu mẫu không ghi vào hội thoại, cache, storage hoặc kết quả đánh giá. Đổi nguồn đặt bộ lọc về tất cả, chọn lại Chung, reset biểu đồ/bảng và đóng chi tiết; Back/Forward cập nhật đúng nguồn, không lưu lựa chọn vào storage. Trang dùng Suspense cho nguồn phụ thuộc query. Các quy tắc chưa đo/chưa chấm bên dưới áp dụng cho **dữ liệu phiên Chat**, độc lập với fixture xem trước.
 
 Chỉ giữ bộ lọc tất cả hoặc một hội thoại; bỏ ô Lượt gửi, tổng hợp mọi lượt gửi trong hội thoại đã chọn. Tab Chung đếm mỗi lượt chia đôi một lần, giữ hai kết quả nhánh; prompt trùng vẫn giữ ID riêng. Tab nhánh chỉ đếm và liệt kê lượt thực sự chạy nhánh đó, bao gồm lượt chia đôi, đang chờ và lỗi. Không gán usage 0 cho nhánh không chạy. Không có bộ lọc ngày, tenant, cold/warm hay local/server giả khi chưa có dữ liệu tương ứng.
 
@@ -232,13 +207,13 @@ Nội dung bám [tiêu chí đánh giá](../evaluation/design.md), không thêm 
 
 Biểu đồ **Hiệu suất theo số truy vấn** thay biểu đồ thanh tổng hợp trong tab Chung. Trục X là số truy vấn tăng dần trong bộ lọc, không phải giờ/phút; trục Y chọn Độ trễ (ms), Lượt gọi LLM hoặc Token LLM theo từng truy vấn, không phải tổng tích lũy. Hai đường Không cache/Cache giữ màu nhất quán và đều vẽ nét liền. Đoạn chồng lên nhau xen kẽ hai màu trên một nét liên tục: lớp màu xen chỉ xuất hiện tại phần giao với đường còn lại, không tạo khoảng trắng hoặc thay đổi giá trị/vị trí dữ liệu. Giữ dấu điểm và thanh đọc giá trị để phân biệt hai nhánh. Mỗi lượt Cả hai chỉ chiếm một vị trí X; prompt trùng, lượt đang chờ/lỗi vẫn có vị trí riêng. `ChatTurn.sequence` giữ thứ tự gửi chung trong phiên, độc lập thứ tự tạo hội thoại hoặc hoàn tất phản hồi; bảng chi tiết vẫn nhóm theo hội thoại như trước. Lọc một hội thoại đánh lại trục X từ 1 theo thứ tự gửi của hội thoại đó.
 
-Thanh chọn Truy vấn mặc định theo lượt mới nhất; chọn bằng chuột/cảm ứng hoặc phím mũi tên để đọc hai giá trị. Đổi bộ lọc đưa biểu đồ về Độ trễ và lượt gần nhất; đổi tab giữ lựa chọn. Không có lượt thì khóa thanh chọn. Thiếu số đo, nhánh không chạy, NaN/Infinity hoặc giá trị âm tạo khoảng trống, không nối đường qua khoảng đó hoặc biến thành 0. Thời gian phản hồi mẫu không dùng làm độ trễ; demo chỉ vẽ usage 0 ở các nhánh thực sự chạy. Khi chưa có số đo độ trễ, giữ trục số truy vấn và ghi Chưa có số đo. Chưa thêm telemetry, timestamp, schema API, phép tính mức giảm hay kết quả benchmark; biểu đồ demo không chứng minh lợi ích khi cache ấm.
+Thanh chọn Truy vấn mặc định theo lượt mới nhất; chọn bằng chuột/cảm ứng hoặc phím mũi tên để đọc hai giá trị. Đổi bộ lọc đưa biểu đồ về Độ trễ và lượt gần nhất; đổi tab giữ lựa chọn. Không có lượt thì khóa thanh chọn. Thiếu số đo, nhánh không chạy, NaN/Infinity hoặc giá trị âm tạo khoảng trống, không nối đường qua khoảng đó hoặc biến thành 0. Thời gian phản hồi mẫu không dùng làm độ trễ; demo chỉ vẽ usage 0 ở các nhánh thực sự chạy. Khi chưa có số đo độ trễ, giữ trục số truy vấn và ghi Chưa có số đo. Các mô tả biểu đồ Chat này không định nghĩa telemetry/API hoặc kết quả benchmark; biểu đồ demo không chứng minh lợi ích khi cache ấm.
 
 Sáu thẻ tổng quan chỉ thuộc tab Chung. Bỏ dòng tổng lượt gửi/lượt có cả hai nhánh phía trên thẻ; số câu hỏi chỉ hiển thị tại Total Queries. Total Queries lấy số lượt gửi trong phạm vi hội thoại đã lọc: một lượt gửi Cả hai chỉ tính một câu, gửi lại cùng prompt vẫn là lượt mới, giữ cả lượt đang chờ/lỗi. Năm chỉ số còn lại ghi — với tooltip Chưa đo khi chưa có telemetry/nhãn quyền đáng tin cậy. Không trừ usage demo 0 để tạo tiết kiệm, không gán hit rate hoặc Security Violations bằng 0 từ phản hồi mẫu/lỗi/DENY. Security Violations ở đây chỉ lượt trả cache trái quyền, chưa phải tổng disclosure của toàn bộ RAG. Công thức, mẫu số, đơn vị mức giảm và cách xác nhận vi phạm vẫn cần đặc tả khi có backend; chưa thêm API hoặc số đo thật.
 
 Trong bảng đối chiếu, giá trị tốt hơn được in đậm và dùng màu của nhánh: Không cache chữ xanh dương/nền xanh nhạt, Cache chữ nâu cam/nền cam nhạt, cùng màu chú giải đường, kèm nhãn ẩn Tốt hơn. Mỗi hàng khai báo một đơn vị chung, cùng bộ định dạng cho hai cột; không đặt số lượt kiểm tra quyền cạnh số cache bị chặn. Ba tỷ lệ hiện % và số ca bên dưới: đạt yêu cầu/tất cả ca đã chấm, disclosure/ca đáng ra bị chặn, false denial/ca đáng ra được phép; fixture dùng cùng tập/mẫu số cho hai nhánh và lọc tính lại. Không có ca thì ghi —, không gán 0% từ mẫu số 0. Tỷ lệ thiếu hoặc khác mẫu số không được tô bên tốt hơn. Độ trễ, calls/token, disclosure và false denial ưu tiên thấp hơn; tỷ lệ câu trả lời đạt yêu cầu ưu tiên cao hơn. Chỉ so sánh khi hai số hữu hạn, không âm và caller đã xác lập cùng điều kiện/tập ca; cùng đơn vị hoặc mẫu số chưa đủ chứng minh tương đương. Bằng nhau, thiếu dữ liệu hoặc phép đo không tương đương giữ trung tính. Dữ liệu phiên Chat chưa có cặp đo AI/cache tương đương nên không tô bên tốt hơn, kể cả usage 0; đây là model trình bày, không phải schema telemetry/API, công thức nghiên cứu đã chốt hay quyết định quyền.
 
-Bỏ dòng thông báo nguồn phản hồi mẫu ở đầu dashboard; các giá trị chưa đo/chưa chấm/chưa xác minh vẫn hiển thị đúng tại từng chỉ số. Reload mất dữ liệu phiên. Chưa có kết quả đo, nhãn đánh giá, runner, lưu run hoặc schema telemetry/API. Demo hai nhánh không thay benchmark; cần cặp đo tương đương, tách cold/warm và vị trí/scope cache khi nối phép đo thật. Chưa chốt thêm công thức thống kê, rubric hay chính sách bảo mật.
+Bỏ dòng thông báo nguồn phản hồi mẫu ở đầu dashboard; các giá trị chưa đo/chưa chấm/chưa xác minh vẫn hiển thị đúng tại từng chỉ số. Reload mất dữ liệu phiên. Chat mô phỏng chưa có kết quả đo hoặc nhãn đánh giá; lịch sử/số đo Workspace thật là nguồn riêng. Demo hai nhánh không thay benchmark; cần cặp đo tương đương, tách cold/warm và vị trí/scope cache khi nối phép đo thật. Chưa chốt thêm công thức thống kê, rubric hay chính sách bảo mật.
 
 Giữ tokens Nói, nền trắng/viền trung tính, hai màu nhất quán cho baseline/cache. Riêng kết quả cache dùng Hit xanh lá (#16a34a), Miss xanh dương (#2563eb), Rejected đỏ hồng (#e11d48), đồng bộ lát vòng và chấm chú giải ở tab Chung/Cache; giữ nhãn và số đếm để đọc không phụ thuộc màu. Sáu thẻ Chung xếp ba cột/hai hàng trên desktop và hai cột/ba hàng trên vùng hẹp; các tab riêng giữ bốn thẻ, giảm xuống hai cột, các panel biểu đồ xếp dọc trên vùng hẹp; bảng đối chiếu Chung giữ ba cột trên mobile, cho phép chữ xuống dòng trong ô để không tràn ngang. Bảng rộng cuộn trong vùng có nhãn và nhận focus bàn phím. Biểu đồ có tên/mô tả và số liệu dạng chữ; trạng thái không chỉ phân biệt bằng màu.
 
@@ -257,26 +232,9 @@ Hiện không đọc nội dung, parse, chunk, embed, upload hoặc lập chỉ 
 
 ## Tổ chức code
 
-| Thư mục trong `frontend/` | Trách nhiệm |
-| --- | --- |
-| `src/app/` | Route, metadata và lắp ghép provider |
-| `src/components/layout/` | Sidebar Chat/Số liệu/Tài liệu, drawer mobile, khung trang |
-| `src/components/ui/` | Component React dùng chung, không gọi API/storage |
-| `src/features/chat/` | Context giữ phiên, hook điều phối, reducer, UI và phản hồi mẫu tách riêng |
-| `src/features/developer/` | Developer Workspace xem trước: fixture/reducer, hội thoại, diff/test/approval/trace mô phỏng |
-| `src/features/metrics/` | Lọc/tổng hợp demo, thứ tự/đoạn đường theo truy vấn, biểu đồ và dashboard; không suy diễn telemetry/quyền |
-| `src/features/documents/` | Model/validation/lọc, provider giữ File trong phiên và màn tài liệu |
-| `src/features/setup/` | Trang thiết lập chín nhóm thông số và xuất cấu hình nháp |
-| `src/features/experiment-config/` | Model/validation và provider giữ cấu hình thiết lập trong phiên; các profile/kế hoạch nghiên cứu cũ giữ riêng |
-| `src/features/comparison/`, `experiments/`, `settings/` | Phần nghiên cứu đã hoãn, không nằm trong luồng app hiện tại |
-| `src/features/ui-library/` | Catalog và mã ví dụ cho phát triển |
-| `src/styles/` | Tokens, UI chung, layout, chat, metrics và documents |
-| `scripts/` | Test state/validation và browser smoke |
-| `design-reference/` | Bản xuất thiết kế gốc, không chạy script DOM trong app |
+Route/entrypoint chỉ lắp ghép. `features/repositories`, `agent`, `codex-agent`, `code-changes`, `comparisons` và `context-cache` sở hữu workflow thật; `quotations` sở hữu UI/client app mẫu; `runtime-settings` đọc cấu hình. `local-workspace` sở hữu phiên/proxy cùng origin, `workbench` giữ trạng thái hai màn. Chat/preview và experiment-config giữ dữ liệu mô phỏng/bản nháp riêng. API adapter nằm ở feature sở hữu, không gom vào thư mục lib chung.
 
-Bản gốc nằm tại [frontend/design-reference](../../frontend/design-reference/). Chế độ browser `--reference` chỉ sửa lỗi cú pháp `$$let` trong response preview để chụp ảnh, không sửa bản gốc. Bố cục app hiện tại gồm Workspace, Thiết lập, Chat, Số liệu và Tài liệu.
-
-Đổi màu/font tại `styles/tokens.css`; đổi điều hướng tại `components/layout/AppShell.tsx`. Client API tương lai thuộc `src/lib/` theo [kiến trúc](../system/architecture.md), không đặt upload/RAG/auth vào component trình bày. Xem [hướng dẫn chạy và kiểm tra](../general/setup.md#kiểm-tra).
+[Bản đồ source](../system/code-organization.md#frontend) sở hữu tên module/component/test và [UI template](../system/code-organization.md#ui-template-tham-chiếu) sở hữu source/bundle tham chiếu. Không sửa tay bundle hoặc vá browser response để che lỗi source. Giữ tokens Nói và UI kit; không viết lại frontend để đổi kiến trúc backend. [Kiểm tra](../general/setup.md#kiểm-tra).
 
 ## Phiên local chung Workspace/Báo giá
 

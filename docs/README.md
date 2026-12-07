@@ -6,7 +6,7 @@
 | --- | --- |
 | [Mục tiêu và phạm vi](general/overview.md) | Yêu cầu demo, quyết định đã chốt và câu hỏi mở |
 | [Trạng thái](general/project-status.md) | Hiện trạng có bằng chứng và việc còn thiếu |
-| [Kế hoạch](general/implementation-plan.md) | Lộ trình tích hợp Agent thật, mốc bằng chứng và kế hoạch Context Cache trước đây |
+| [Kế hoạch](general/implementation-plan.md) | Lộ trình P0–P6: tích hợp, runner độc lập, repo/task, đối chứng và paper |
 | [Đánh giá](evaluation/design.md) | Fixture/oracle, chỉ số, nguồn đo và protocol |
 | [Kế hoạch paper](evaluation/paper-plan.md) | Câu hỏi/đóng góp ứng viên, related work ban đầu, workload và các cổng trước thực nghiệm/paper |
 | [Cài đặt](general/setup.md) | Lệnh chạy, môi trường và xử lý lỗi local |
@@ -25,4 +25,4 @@
 | [Tổ chức source](system/code-organization.md) | Vị trí implementation và quy ước |
 | [Frontend](frontend/design.md) | UI hiện có và phần có thể tái sử dụng |
 
-Mỗi nội dung có một nơi chính; dùng liên kết thay vì chép lại. Phân biệt **đã thống nhất**, **đề xuất**, **đã triển khai** và **đã kiểm chứng**. Không coi màn mẫu, test double hoặc đặc tả mục tiêu là kết quả chạy thật. Mã T trong các tài liệu kỹ thuật là tên gói lịch sử, không phải kế hoạch thực hiện song song với D1–D6.
+Mỗi nội dung có một nơi chính; dùng liên kết thay vì chép lại. Phân biệt **đã thống nhất**, **đề xuất**, **đã triển khai** và **đã kiểm chứng**. Không coi màn mẫu, test double hoặc đặc tả mục tiêu là kết quả chạy thật. P0–P6 là lộ trình hiện tại. Mã T và D1–D6 là gói lịch sử; các bản ghi có ngày trong project-status giữ bằng chứng theo từng mốc, không thay hiện trạng ở đầu trang. Báo giá là một project mẫu; yêu cầu một repo/fixture của giảng viên được giữ riêng với hướng sản phẩm nhiều repo.

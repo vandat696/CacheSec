@@ -1,6 +1,14 @@
 # Trạng thái CacheSec
 
-Cập nhật 2026-12-03. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+Cập nhật 2026-12-07. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+
+## 2026-12-07 — Đồng bộ tài liệu với hướng sản phẩm và source sau refactor
+
+Đã thống nhất mô tả bốn yêu cầu sản phẩm, lõi Action Cache độc lập host, báo giá là một project mẫu và mỗi project sở hữu descriptor/source/task. Dataset nghiên cứu tham chiếu task/snapshot; web là giao diện/host hiện có, CLI/IDE nhắm đến cùng runner. Cập nhật README, luật/ngữ cảnh agent, kiến trúc/bản đồ source, UI/API/quyền/cache và kế hoạch; bỏ các cây/thiết kế chuyển tiếp đã bị thay thế khỏi mô tả hiện tại. Giữ riêng nghiên cứu giảng viên một repo/fixture/gate/threshold và các câu hỏi chưa được duyệt.
+
+Wheel exact/shadow và catalog chỉ đọc đã có theo mốc 03/12; runner Agent đa repo, inference bypass/resume, protocol và kết quả paper vẫn chưa hoàn thành. Source báo giá có rule và lỗi ngày bằng reference date đã biết; baseline chưa rule phải chuẩn bị riêng. Kiểm nội dung và 324 link nội bộ (gồm anchors) đạt; diff check đạt. Lượt này chỉ sửa tài liệu, không đổi source/runtime/config, cấp quyền, khởi động stack hoặc chạy model/thực nghiệm. Không chạy lại test ứng dụng; các số test ở mục dưới là bằng chứng lịch sử, không phải test chạy lại ngày 07/12.
+
+Các mục có ngày bên dưới là lịch sử từng mốc, mới nhất trước. Những câu như “chưa có loader” tại mốc trung gian chỉ mô tả thời điểm đó; hiện trạng ưu tiên mục áp dụng cây source ngay sau đây. Bước tiếp theo là P0 bypass/resume, sau đó runner và đối chứng theo [kế hoạch](implementation-plan.md).
 
 ## 2026-12-03 — Áp dụng cây source mục tiêu
 
@@ -46,7 +54,7 @@ Kiểm chứng: hồi quy Python trên PostgreSQL/pgvector tạm riêng **624 te
 
 ## 2026-12-03 — Thiết kế thống nhất project, task, run và backend
 
-Đã thay đề xuất phân tán trước bằng [thiết kế thống nhất](../system/code-organization.md#đề-xuất-thu-gọn-theo-ứng-dụng-sở-hữu--2026-12-03): project sở hữu descriptor/source/task; dataset là tập tham chiếu task/snapshot theo protocol, không duy trì thêm bản sao ở `research/datasets/`; run làm việc trên snapshot riêng, raw results private và bản xuất nghiên cứu tách baseline. Web hiện có là giao diện chính, CLI/IDE dùng cùng bộ chạy độc lập. Backend tổ chức theo công việc agents/projects/experiments/execution cùng identity/artifacts/shared đã có; không còn chủ trương gom mọi feature dưới Control chỉ để giảm số folder cấp đầu.
+Đã thay đề xuất phân tán trước bằng [thiết kế thống nhất](../system/code-organization.md#project-task-và-run): project sở hữu descriptor/source/task; dataset là tập tham chiếu task/snapshot theo protocol, không duy trì thêm bản sao ở `research/datasets/`; run làm việc trên snapshot riêng, raw results private và bản xuất nghiên cứu tách baseline. Web hiện có là giao diện chính, CLI/IDE dùng cùng bộ chạy độc lập. Backend tổ chức theo công việc agents/projects/experiments/execution cùng identity/artifacts/shared đã có; không còn chủ trương gom mọi feature dưới Control chỉ để giảm số folder cấp đầu.
 
 Tại mốc thiết kế này chưa move source hoặc đổi runtime; phần phân nhóm backend đã triển khai sau đó được ghi ở mục phía trên. `quotation_demo` và gate/Context Cache giữ nguyên binding giai đoạn đầu. Bước chức năng ưu tiên vẫn là P0 bypass/resume rồi một đường chạy project/task → Agent/cache → test → trace/report. Yêu cầu nghiệm thu một repo/một fixture của giảng viên chưa được thay bằng thí nghiệm nhiều repo; schema/authority/admission/protocol/cỡ mẫu còn cần review.
 

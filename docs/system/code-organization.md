@@ -1,8 +1,48 @@
 # Tổ chức source và quy ước đặt tên
 
-Áp dụng từ refactor 2026-11-07. [AGENTS.md](../../AGENTS.md) chứa luật; tài liệu này là bản đồ source hiện tại. Tổ chức theo feature/domain và trách nhiệm, không áp một cây OOP cố định cho cả React và Python.
+Cập nhật 2026-12-07. [AGENTS.md](../../AGENTS.md) chứa luật; tài liệu này là bản đồ source hiện tại. Tổ chức theo feature/domain và trách nhiệm, không áp một cây OOP cố định cho cả React và Python.
 
-## Tooling local
+## Cây thư mục hiện tại
+
+```text
+CacheSec/
+  cachesec/                         thư viện cache độc lập: contracts, engine,
+                                    matching, verification, storage, tests
+  backend/
+    app/
+      control/                      composition, cấu hình, health, migration
+      projects/                     catalog, source, snapshot và HTTP repository
+      agents/                       API Agent và Codex adapters
+      execution/                    worker, executor, workspace host adapters
+      experiments/                  Context comparison hiện có
+      change_workflow/              proposal, revision, test và evidence
+      workspace_runtime/            source write, approval, deployment, recovery
+      identity/                     identity, scope, capability
+      artifacts/                    bytes/index/provenance
+      context_cache/                verifier Context Cache của web PoC
+      testing/                      recipe báo giá đã ghim và CLI tương thích
+      shared/                       PostgreSQL/migration mechanics dùng chung
+      codex_agent/                  CLI host tương thích
+      quotation_demo/               namespace tương thích; không chứa app thứ hai
+    tests/                          theo feature sở hữu
+    config/                         cấu hình mẫu, không chứa secret
+    .local/                         cấu hình private và dữ liệu runtime, ngoài Git
+  frontend/src/                     app, features, components, styles
+  demo-projects/
+    quotation/
+      project.json                  descriptor v1
+      source/                       app, dependency và tests riêng
+      tasks/expiration/task.json    task kỹ thuật, chưa là fixture nghiên cứu
+      Dockerfile                    build từ repo root
+  research/                         protocols, analysis, results
+  docs/
+  scripts/
+  infra/
+```
+
+Chỉ tạo module khi có trách nhiệm thực. Không cần một backend chung thứ hai cho app mẫu: `backend/` là host CacheSec; API báo giá thuộc source của project, chạy độc lập. Các shim/recipe giữ tương thích có lý do cụ thể, không phải bản sao implementation. Project khác được thêm theo descriptor mà không sửa lõi cache; đường chạy Agent nhiều project vẫn cần runner chung.
+
+## Lõi và tooling local
 
 ### Cấu trúc mục tiêu đã áp dụng
 
@@ -12,17 +52,17 @@ Source báo giá sở hữu tại `demo-projects/quotation/source/app/quotation_
 
 `projects/project_catalog.py` và `scripts/list_projects.py` đọc descriptor v1 từ root operator chọn, không chạy code hoặc cấp quyền. [Contract catalog](project-catalog.md) ghi validation và ranh giới. Binding prefix do host sở hữu giữ logical paths/profile digests cũ khi source chuyển vật lý; worker dùng cùng root/prefix. Context Cache, recipe báo giá và các entrypoint cũ giữ chức năng đang dùng trong backend.
 
-`research/protocols/quotation-study.json` là draft tham chiếu project/task với threshold, fixture và định nghĩa ngày còn để mở; không cấp phép chạy thực nghiệm. Phần analysis/results giữ trách nhiệm hiện có. Root `pyproject.toml` thu thập test của backend, core, project source, research và scripts. Các đoạn lịch sử chuyển tiếp bên dưới cần đọc theo mốc; vị trí hiện tại ở mục này thay các ghi chú trước đây về việc chưa di chuyển báo giá.
+`research/protocols/quotation-study.json` là draft tham chiếu project/task với threshold, fixture và định nghĩa ngày còn để mở; không cấp phép chạy thực nghiệm. Phần analysis/results giữ trách nhiệm hiện có. Root `pyproject.toml` thu thập test của backend, core, project source, research và scripts. Vị trí ở đây là trạng thái hiện tại; lịch sử từng đợt chuyển tiếp nằm trong project-status.
 
 ### Lõi và adapter sau refactor 2026-12-03
 
-`cachesec/contracts.py` sở hữu DecisionState/ReadOpportunity; `action_memory.py` chỉ dùng port ReadDecisionStore để ghi/tra quyết định exact. SQLite nằm ở `cachesec/storage/sqlite_read_decisions.py`, giữ nguyên table/key `read_unique_v1`. Caller lắp ghép storage tường minh; ActionMemory không import backend, Codex, fixture hoặc database driver. Metadata caller truyền không tự chứng minh quyền; đây vẫn là prediction/shadow prototype, chưa là engine semantic reuse có thể thay inference.
+`cachesec/contracts.py` sở hữu DecisionState/ReadOpportunity/CacheDecision; CacheEngine nhận port ReadDecisionStore, lắp matching/verification và storage. SQLite adapter giữ table/key `read_unique_v1`; `action_memory.py` chỉ giữ alias tương thích. Metadata caller truyền không tự chứng minh quyền; host phải xác minh nguồn/scope hiện tại. Đây là prototype exact/shadow, chưa thay inference.
 
 Demo quan sát Codex thuộc `backend/app/agents/codex/observation_demo/`; test ở `backend/tests/agents/codex/test_observation_demo.py`. CLI `scripts/observe_codex.py` lắp ghép root/backend import paths và chỉ chạy provider khi có `--live`. Frontend gọi CLI này. `cachesec/codex_demo/` chỉ giữ hai entrypoint cũ để tương thích lệnh, không còn fixture, MCP server hoặc parser implementation. Các shim cần checkout đầy đủ; chúng không là API của thư viện lõi.
 
-Reader và đánh giá trace offline thuộc `research/analysis/workspace_trace.py`, test cùng owner; backend runtime không import research. Chưa tạo các folder matching/verification/engine rỗng hoặc công bố SDK. `quotation_demo` và recipe/profile đã ghim giữ vị trí cho tới đợt migration binding sau runner/project contract; `demo-projects/` chưa có loader hoặc source bản sao.
+Reader và đánh giá trace offline thuộc `research/analysis/workspace_trace.py`, test ở `research/analysis/test_workspace_trace.py`; backend runtime không import research. Engine, matching và verification đã có implementation thực; source báo giá đã tách theo cây ở trên.
 
-`cachesec/tool_prediction.py` sở hữu baseline dự đoán chuyển tiếp tool độc lập host; `research/analysis/workspace_trace.py` là adapter/CLI phân tích offline trace Workspace, test ở `cachesec/tests/test_tool_prediction.py`. [Contract và giới hạn](tool-prediction-shadow.md). Không phụ thuộc backend nghiệp vụ, không dùng làm executor hoặc authorization.
+`cachesec/tool_prediction.py` sở hữu baseline dự đoán chuyển tiếp tool độc lập host; `research/analysis/workspace_trace.py` là adapter/CLI phân tích offline trace Workspace, test predictor ở `cachesec/tests/test_tool_prediction.py`, test reader ở `research/analysis/test_workspace_trace.py`. [Contract và giới hạn](tool-prediction-shadow.md). Không phụ thuộc backend nghiệp vụ, không dùng làm executor hoặc authorization.
 
 `cachesec/live_tool_shadow.py` quan sát và học trong phiên qua callback sự kiện; `app/agents/codex/host.py` lắp ghép vào vòng đời Codex. `CodexShadowSummary.tsx` và timeline hiển thị kết quả; smoke opt-in `--codex-shadow` ở `frontend/scripts/codex-shadow-browser-check.mjs`. Test state/hủy/parallel nằm ở `cachesec/tests/test_live_tool_shadow.py`; test backend kiểm shadow không đổi lời gọi tool hoặc nội dung gửi model.
 
@@ -78,89 +118,18 @@ Trong quotations: quotationModel.ts sở hữu wire types/draft và bảo toàn 
 
 ## Backend
 
-### Đề xuất thu gọn theo ứng dụng sở hữu — 2026-12-03
+### Project, task và run
 
-Backend đã được phân nhóm bước đầu theo owner; [bản đồ thực tế](#bản-đồ-backend-đã-tổ-chức-lại-ngày-2026-12-03) ghi phần đã chuyển. Cấu trúc project/task và bộ chạy tổng quát dưới đây vẫn là thiết kế cần contract trước triển khai. Thay cho hai đề xuất trước (tách dataset theo một root khác và gom gần hết backend vào Control), thiết kế này ưu tiên một nơi sở hữu project/task, bộ chạy độc lập và phân nhóm theo công việc. Không tối ưu số thư mục bằng cách che các feature dưới một thư mục lớn; chỉ tạo module khi có implementation thực.
+- **Project** sở hữu descriptor, source và tasks. Folder có thể nằm trong Git repo cha hoặc checkout độc lập; không bắt buộc remote hoặc `.git` riêng. Root/scope/identity thực thi do host tin cậy đăng ký, không lấy tên folder làm quyền.
+- **Source** là code ứng dụng và test phát triển. Agent chỉ nhận snapshot/phần source được phép; app không phụ thuộc Control/Agent/cache để chạy nghiệp vụ. Dependency/build recipe cần được khai báo khi thêm project.
+- **Task** sở hữu prompt, editable paths và profile tham chiếu theo [descriptor v1](project-catalog.md). Loader hiện chưa cung cấp schema nghiên cứu đầy đủ cho baseline/oracle/env; evaluator bảo vệ fixture/grader, không cho Agent sửa chúng.
+- **Run** là lần thực thi task theo Agent/config/cache mode cụ thể. Runner mục tiêu vật hóa snapshot vào working directory riêng, không ghi đè source baseline hoặc task. Config/events/patch/test/outcome cần liên kết và lưu bền; runner tổng quát này chưa hoàn thành.
 
-#### Một project chứa source và các task của chính nó
+Catalog chỉ đọc root operator chọn; không tự đăng ký authority, cấp grant, tin command hoặc chạy source. Repo ngoài có thể dùng root riêng, không buộc copy hoặc symlink vào `demo-projects/`. Hiện Control vẫn có một binding/profile và tool/recipe gắn báo giá; thêm descriptor không tự làm Agent chạy repo mới.
 
-```text
-CacheSec/
-  cachesec/                         lõi cache độc lập host/nghiệp vụ
-  backend/                          API, điều phối và thực thi tin cậy
-  frontend/                         web hiện có, giao diện chính trước mắt
-  demo-projects/
-    python-api/
-      project.json                  mô tả project, source và profile tham chiếu
-      source/                       ứng dụng bình thường, có dependency/test riêng
-      tasks/
-        fix-validation/
-          task.json                 prompt, baseline, scope, fixture/oracle refs
-    typescript-utils/
-      project.json
-      source/
-      tasks/
-        fix-empty-input/
-          task.json
-  research/
-    analysis/                       script phân tích khi triển khai
-    results/                        bản xuất đã chọn cho phân tích/paper
-```
+Không duy trì bản sao source/task trong `research/datasets/`. Dataset là tập tham chiếu project/task/snapshot/digest và split trong protocol có version. `research/protocols/quotation-study.json` là draft, chưa khóa fixture/threshold/định nghĩa ngày. Raw results/source/cache/artifact nằm trong private runtime store; `research/results/` chỉ chứa bản xuất đã chọn có provenance, không là database thứ hai.
 
-Cây trên là mục tiêu, không scaffold thư mục, app hoặc file cấu hình trong đợt thiết kế. Tên `project.json`/`task.json` là quy ước đề xuất; schema, version và validator phải được review trước khi triển khai loader.
-
-- **Project** là một ứng dụng/repo logic có identity ổn định, root/scope và môi trường được đăng ký. Folder có thể nằm trong Git repo cha hoặc là checkout độc lập; không bắt buộc nested Git/submodule/remote. Registry xác minh identity/root, không dùng basename hoặc Git root cha để mở rộng scope.
-- **Source** là code Agent đọc/sửa trong run. `source/` có thể chứa API/frontend/library hoặc CLI của chính app và test phát triển. App chạy độc lập, không import CacheSec/Control để làm nghiệp vụ.
-- **Task** là bài thử trên project: prompt, snapshot xuất phát, scope, profile test và oracle. Một `task.json` đủ cho ca nhỏ; chỉ tách fixture/expected/test chấm thành file bổ sung khi thực sự có dữ liệu/logic tương ứng. Evaluator sở hữu tiêu chí chấm; Agent chỉ nhận nội dung/task input được cấp, không được sửa grader hay đọc file ngoài scope chỉ vì cùng parent folder.
-- **Run** là một lần thực thi task với Agent/config/cache mode cụ thể. Run không ghi đè `source/` hoặc `tasks/`; harness vật hóa snapshot vào working directory/runtime riêng và lưu config, events, patch/test/outcome bất biến theo phiên bản.
-
-Danh sách repo trên web được đọc từ project registry/manifest trong root đã cấp quyền; backend/CLI/IDE dùng cùng identity và descriptor. Có thể quét root để phát hiện ứng viên nhưng không tự chạy code, cấp grants hoặc tin command trong manifest chưa review. Repo ngoài có thể được đăng ký root riêng, không buộc copy source hoặc tạo filesystem symlink vào `demo-projects`.
-
-Không duy trì bản sao task/fixture thứ hai tại `research/datasets/`. Dataset nghiên cứu là danh sách task/snapshot/digest được chọn và phân vùng trong protocol có version; nhiều dataset có thể tham chiếu cùng task mà không chép source. Placeholder `.gitkeep` cũ của `research/datasets/` đã được bỏ sau khi xác nhận không có dữ liệu; chưa tạo thêm project/fixture hoặc loader mới. `demo-projects/README.md` chỉ dẫn tới thiết kế và ghi rõ app báo giá chuyển tiếp.
-
-Raw events/source/artifact/cache snapshot thuộc private runtime store được cấu hình và metadata hiện có; vị trí/transport cụ thể cần chốt cùng schema/retention. Dùng namespace theo run, không ghi kết quả sinh ra vào project mẫu hoặc Git. `research/results/` chỉ nhận bản xuất có provenance phục vụ phân tích/paper; không là một database kết quả thứ hai và không thay policy Git hiện tại.
-
-#### Backend theo công việc thực tế
-
-```text
-backend/app/
-  control/                          ASGI composition/config/health và migration hiện có
-  agents/                           adapter phiên/model/tool, ví dụ Codex
-  projects/                         registry, source, snapshot và task descriptor
-  experiments/                      run, so sánh, events, đánh giá và truy vấn báo cáo
-  execution/                        worker/executor, workspace và test thực thi
-  identity/                         authority/capability hiện có
-  artifacts/                        blob/provenance hiện có
-  shared/                           connection/migration mechanics đã dùng chung
-```
-
-Đây là các nhóm mục tiêu của luồng nghiên cứu, không phải cây hiện tại hoặc yêu cầu tạo tám layer rỗng. HTTP/CLI chỉ lắp ghép/call use case; mỗi feature giữ domain/ports/adapters tương ứng khi có trách nhiệm thực. Báo cáo nhỏ có thể nằm cùng `experiments`, không cần một hệ thống metrics riêng. Core `cachesec/` vẫn ngoài backend; không đưa prototype shadow vào production chỉ bằng đổi tên.
-
-| Phần đang có | Hướng sử dụng/chuyển tiếp |
-| --- | --- |
-| `app/control/` | Giữ entrypoint/config/migrations; route API thuộc feature sở hữu. Không biến Control thành thư mục chứa mọi nghiệp vụ. |
-| `app/agents/codex/`, `app/agents/api_agent/` | Đã tập trung transport/host/API Agent theo owner; `app/codex_agent/host.py` chỉ giữ CLI entrypoint cũ. Chỉ dẫn/tool còn gắn báo giá; package move không biến chúng thành Agent cho repo bất kỳ. |
-| `app/projects/`, repository HTTP/config | Là nền cho projects; bổ sung task/registry contract theo P1/P2. Phát hiện root không tự cấp quyền hoặc tạo test profile. |
-| `app/experiments/context_comparison/` | Giữ luồng Context Cache đã chạy; chỉ tái sử dụng phần phù hợp cho experiments. So sánh Action Cache cần model request events và oracle riêng, không đổi nhãn kết quả cũ. |
-| `app/execution/`, recipe trong `app/testing/` | Executor/worker/source writer/Docker adapters đã ở execution; use cases gate/journal vẫn ở workspace_runtime, recipe và CLI entrypoint cũ giữ riêng. Test suite thuộc `backend/tests/`; browser lifecycle của host Agent vẫn cần P1. |
-| `app/change_workflow/`, gate/journal trong `app/workspace_runtime/` | Giữ proposal/test/approval/deployment đã kiểm chứng. Không ép toàn bộ vào experiments hoặc gộp cache verifier với approval gate. |
-| `app/context_cache/` | Giữ implementation Context Cache và namespace hiện có; không tạo bản sao hoặc nhầm nó với lõi Action Cache. |
-| `app/quotation_demo/`, `app/shared/` | Giữ đường dẫn giai đoạn đầu vì profile/image/source hashes đã ghim. App mới nằm ngoài backend; chuyển app cũ cần một đợt migration binding riêng. |
-| `app/identity/`, `app/artifacts/` | Tái sử dụng ownership/contract và kiểm quyền hiện có; không di chuyển chỉ để giảm số thư mục cấp đầu. |
-
-Vì còn các feature đang phục vụ demo cũ, target trên không có nghĩa xóa chúng hoặc làm tất cả việc di chuyển trong một lần. Không tạo `legacy/` để đổ code đang được dùng vào đó. Không gộp model/service/HTTP/PostgreSQL vào một file lớn hoặc đổi tên package/repository chỉ để trình bày cây mới.
-
-#### Thứ tự áp dụng
-
-1. Giữ working tree và kiểm consumer/import graph; nhận diện rõ source đang chạy, ví dụ, generated artifacts và code thực sự không dùng. Chưa đề nghị xóa theo tên hoặc số dòng/file.
-2. Kiểm P0 trên một ca kỹ thuật có scope: chặn trước model request, chạy hành động đã xác minh và resume phiên. Đây là cổng khả thi; không cần refactor toàn backend hoặc viết extension trước khi thử.
-3. Làm một đường chạy độc lập theo P1/P2: một project/task descriptor → snapshot → Agent/cache → tool/test → durable events/outcome. Web và CLI gọi cùng use case, không nhân đôi orchestrator.
-4. Đưa hai chế độ vào runner theo P3/P4 từ cùng baseline/config; tách cache off/shadow/verified reuse và cold/warm. Hoàn thiện số liệu rồi tái sử dụng màn Project/Lượt chạy/Số liệu trên web theo P5.
-5. Chỉ refactor feature cần cho đường chạy đó. Di chuyển phải cập nhật tất cả imports/tests/scripts/Docker inputs/snippets/docs cùng đợt, chạy checks liên quan và rà diff. P6 chỉ chạy sau khi khóa điều kiện nghiên cứu.
-
-Bản đồ hiện trạng bên dưới vẫn ghi đường dẫn thực. Giữ các entrypoint đang cấu hình trong giai đoạn đầu: `app.control.control_api`, `app.codex_agent.host`, `app.testing.test_worker` và app báo giá. Không tạo alias chỉ để che consumer chưa sửa. Đổi entrypoint sau này phải có nhu cầu thực và cập nhật đầy đủ consumers.
-
-Đợt đầu giữ source báo giá tại chỗ để bảo toàn binding. Đợt áp dụng cây mục tiêu sau đó đã chuyển implementation với host binding prefix và namespace tương thích; SQL bytes, logical profile paths và deployment snapshots giữ nguyên. Không rebuild hoặc restart app đã duyệt khi chuyển source.
+Web là giao diện hiện có, CLI/IDE là các host tích hợp. Bộ chạy chung phải độc lập browser và dùng cùng use cases/executor/instrumentation; không nhân orchestrator theo giao diện. [Lộ trình P0–P6](../general/implementation-plan.md) sở hữu thứ tự hoàn thiện chức năng.
 
 ### Bản đồ backend đã tổ chức lại ngày 2026-12-03
 
@@ -209,7 +178,7 @@ backend/app/
 
 `execution/` sở hữu side effects trên host. `execution/workspace/` có `filesystem_source_writer`, `docker_runtime`, `docker_completed_deployment`, `quotation_gateway` và `host_operations`. Use cases/ports/journal/HTTP source-write/approval/activation vẫn ở `workspace_runtime/`, không đổi reservation, permit, single-use approval hoặc target version. CLI `python -m app.testing.test_worker CONFIG` giữ ổn định bằng entrypoint mỏng tới `execution/test_worker.py`; imports WorkerLock dùng trực tiếp `execution/worker_lock.py`.
 
-Recipe báo giá được giữ trong `testing/` vì demo-projects/quotation/Dockerfile và profile đã ghim image/suite/source. Hai file `http_smoke_harness.py` và `expiration_checks.py`, source app, shared module, SQL migrations và test-profile contract không đổi bytes. Gateway chuyển cùng Docker adapter nhưng raw script bytes không đổi để giữ ingress digest. Không rebuild image, đổi private config, migrate hoặc restart app đang chạy trong refactor source này.
+Recipe báo giá giữ trong `testing/` vì Dockerfile và profile đã ghim image/suite/source. Source app/SQL và hai file harness giữ bytes để bảo toàn binding/checksum. Refactor chuyển source đã cập nhật root/prefix của host/worker và Compose mount; logical paths, runtime/test-profile digest và deployment snapshots giữ nguyên. Không rebuild hoặc restart app đã duyệt chỉ vì đổi vị trí source.
 
 App `demo-projects/quotation/source/app/quotation_demo/` giữ các nhóm api/business/auth/database; có entrypoint `app.quotation_demo.quotation_api:create_app --factory` và migration CLI riêng. Business không import Control/Agent/cache/HTTP/PostgreSQL. QuotationService nhận authority/transaction dependencies qua port, repository không tự commit/grant quyền, validation giữ nguyên hành vi hiện có kể cả lỗi demo đã ghi nhận. Backend runtime không import script phân tích của research.
 
@@ -228,7 +197,7 @@ Test suite đi theo owner:
 | App báo giá | `demo-projects/quotation/source/tests/` |
 | Recipe kiểm ngày đã ghim | `backend/tests/testing/` |
 
-`tests/conftest.py` cấp `temporary_database` và `control_database` dùng chung cho các feature; chỉ tạo/dọn DB tên ngẫu nhiên đã tạo thành công, không reset database từ URL nguồn. Test CLI entrypoints dùng doubles, không khởi động worker/Codex thật. Các manual Docker/browser checks đã cập nhật import/path, vẫn opt-in và không được chạy tự động trên app dev.
+`backend/tests/conftest.py` cấp `temporary_database` và `control_database` dùng chung cho các feature; chỉ tạo/dọn DB tên ngẫu nhiên đã tạo thành công, không reset database từ URL nguồn. Test CLI entrypoints dùng doubles, không khởi động worker/Codex thật. Các manual Docker/browser checks đã cập nhật import/path, vẫn opt-in và không được chạy tự động trên app dev.
 
 ## Workflow sửa và test kỹ thuật
 

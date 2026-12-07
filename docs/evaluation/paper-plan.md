@@ -33,7 +33,7 @@ Lập bảng full review: cache unit, state/dependency/authority model, điểm 
 
 ## Thiết kế workload đề xuất
 
-Task/fixture/oracle được sở hữu cùng project theo [cấu trúc thống nhất](../system/code-organization.md#đề-xuất-thu-gọn-theo-ứng-dụng-sở-hữu--2026-12-03), tách scope Agent với evaluator. Dataset paper là tập tham chiếu task/snapshot/digest cùng split/protocol đã khóa; không tạo thêm bản sao source/task dưới một thư mục dataset khác. Raw run results lưu riêng, bản xuất cho paper giữ provenance. Vị trí đặt file không thay kiểm quyền hoặc chứng minh các task/repo là mẫu thống kê độc lập.
+Task/fixture/oracle được sở hữu cùng project theo [cấu trúc thống nhất](../system/code-organization.md#project-task-và-run), tách scope Agent với evaluator. Dataset paper là tập tham chiếu task/snapshot/digest cùng split/protocol đã khóa; không tạo thêm bản sao source/task dưới một thư mục dataset khác. Raw run results lưu riêng, bản xuất cho paper giữ provenance. Vị trí đặt file không thay kiểm quyền hoặc chứng minh các task/repo là mẫu thống kê độc lập.
 
 - Dùng một ngôn ngữ/stack và một Agent/adapter/model đầu tiên để kiểm cơ chế. Scope có thể mở rộng sau bằng chứng tích hợp; không cần làm plugin cho mọi IDE hoặc phục vụ nhiều model ngay từ đầu.
 - Tách tập synthetic có kiểm soát để tái hiện edge cases khỏi task repo thực để khảo sát tính thực dụng. Không chỉ lấy vài đoạn code tự sinh rồi suy rộng sang software development thực tế. Một repo cần nhiều task/snapshot có test/oracle phù hợp; nhiều folder sao chép gần trùng không phải nhiều nguồn độc lập.

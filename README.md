@@ -2,7 +2,16 @@
 
 **Secure Local Semantic Cache for AI-Assisted Software Development.** CacheSec nghiên cứu khi nào một Coding Agent có thể dùng lại quyết định hành động từ kinh nghiệm thực thi trước đó. Mục tiêu là tránh lượt gọi LLM chọn bước tiếp theo khi trạng thái, nguồn, quyền và công cụ hiện tại cho phép.
 
-## Kịch bản và phạm vi
+CacheSec hướng tới bốn khả năng:
+
+- Quan sát phiên Agent, hành động, tool và kết quả.
+- So sánh Có cache/Không cache từ cùng prompt và điều kiện xuất phát.
+- Quản lý danh mục nhiều project/repo làm dữ liệu demo và thử nghiệm.
+- Xem số liệu có nguồn để đánh giá chất lượng, thời gian và chi phí.
+
+Lõi cache độc lập với host và nghiệp vụ. Web là giao diện quan sát/tích hợp hiện có; hướng tích hợp CLI/IDE dùng adapter theo contract chung. **Báo giá là một project mẫu**, không giới hạn toàn bộ sản phẩm. [Yêu cầu và phần còn mở](docs/general/overview.md) · [Cấu trúc source](docs/system/code-organization.md).
+
+## Kịch bản giảng viên và phạm vi nghiên cứu
 
 Trong ứng dụng tiếp nhận báo giá nhà cung cấp giả lập, Developer cần thêm **đúng một quy tắc**: đánh dấu báo giá thiếu ngày hết hạn hợp lệ để con người xem xét. Agent hỗ trợ tìm hiểu repository, đề xuất patch và chạy test.
 
@@ -55,7 +64,7 @@ App báo giá chạy HTTP độc lập với quyền fixture; control lấy tena
 | `infra/` | Docker Compose và init SQL PostgreSQL/pgvector |
 | `docs/` | Yêu cầu, kiến trúc, đánh giá, lộ trình và trạng thái có bằng chứng |
 
-Giữ ranh giới LLM/embedding adapter, storage/matching/validation, admission/TTL/eviction/invalidation và provenance/version. None/local/server và exact/semantic vẫn là khả năng thiết kế; server storage chưa chốt, hai tầng/fine-tune/FL để sau. Không đổi package/repository/path hoặc xây lại frontend trong đợt cập nhật này.
+Giữ ranh giới LLM/embedding adapter, storage/matching/validation, admission/TTL/eviction/invalidation và provenance/version. None/local/server và exact/semantic vẫn là khả năng thiết kế; server storage chưa chốt, hai tầng/fine-tune/FL để sau. Giữ frontend hiện có để tái sử dụng. Chưa có runner Agent đa repo hoặc Action Cache thay inference; wheel prototype và catalog chỉ đọc chưa chứng minh hai khả năng này.
 
 ## Chạy và kiểm tra
 
@@ -84,5 +93,5 @@ Xem database trên web: sau npm ci và cấu hình QUOTATION_DATABASE_URL trong 
 - [Kiến trúc](docs/system/architecture.md), [cache](docs/system/cache.md), [bảo mật và approval gate](docs/system/authorization.md).
 - [Tổ chức source và đặt tên](docs/system/code-organization.md): frontend theo component/feature, backend theo domain/adapter và UI template source theo tên component.
 - [Frontend hiện tại và phương án tái sử dụng](docs/frontend/design.md), [thiết kế đánh giá](docs/evaluation/design.md).
-- [Kế hoạch PoC](docs/general/implementation-plan.md): đã có nền DB và API báo giá với quyền fixture; validation/fixture và control/workflow tiếp tục theo điều kiện từng gói.
+- [Kế hoạch triển khai](docs/general/implementation-plan.md): kiểm chứng điểm can thiệp trước inference, runner độc lập, repo/task, cache và đối chứng; nghiên cứu chạy sau khi khóa protocol.
 - [Trạng thái kiểm chứng](docs/general/project-status.md), [mục lục docs](docs/README.md), [quy tắc cho agent](AGENTS.md).
