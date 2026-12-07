@@ -14,7 +14,7 @@ export class QuotationApiError extends Error {
   constructor(status: number, requestId?: string) {
     super(({
       400: "Dữ liệu gửi không đúng định dạng.",
-      401: "Token không hợp lệ hoặc đã bị thu hồi.",
+      401: "Phiên local đã hết hạn hoặc không còn quyền truy cập.",
       403: "Danh tính này không có quyền thực hiện thao tác.",
       404: "Không tìm thấy báo giá.",
       409: "Lần gửi này đã dùng cho dữ liệu khác.",

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { readEditorText } from "./editor-browser-actions.mjs";
+import {closeBrowserLocalSession} from "./local-session-browser-actions.mjs";
 
 export async function checkRepositoryDev({ cdp, navigate, evaluate, waitFor, click, fill, screenshot }) {
   const token = process.env.CONTROL_REPOSITORY_READ_TOKEN;
@@ -10,15 +11,8 @@ export async function checkRepositoryDev({ cdp, navigate, evaluate, waitFor, cli
   const validation = (await readFile(new URL("../../demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py", import.meta.url), "utf8"))
     .replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   const connected = "document.querySelector('.repository-panel')?.dataset.connected === 'true'";
-  async function connect(value = token) {
-    await waitFor("!document.querySelector('#repository-token').disabled");
-    if (!await evaluate("document.querySelector('.repository-manual-connection').open")) await click(".repository-manual-connection > summary");
-    await fill("#repository-token", value);
-    await click('.repository-connection button[type="submit"]');
-  }
+  async function connect() {await waitFor(connected);}
   await navigate("/workspace");
-  await connect("invalid-dev-smoke-token");
-  await waitFor("document.querySelector('.repository-error')?.textContent.includes('Phiên không hợp lệ')");
   await connect(); await waitFor(connected);
   await waitFor("!!document.querySelector('.cm-content')");
   assert.deepEqual(await evaluate("[...document.querySelectorAll('.repository-explorer button')].map(button => button.dataset.path)"), expectedPaths);
@@ -39,8 +33,8 @@ export async function checkRepositoryDev({ cdp, navigate, evaluate, waitFor, cli
     assert.equal((await readEditorText({ evaluate })).replace(/^\uFEFF/, ""), validation);
     assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
     await screenshot(`repository-ide-${width}.png`);
-    await click("#repository-disconnect");
-    await waitFor("!!document.querySelector('#repository-token')");
+    await closeBrowserLocalSession(evaluate);
+    await waitFor("!!document.querySelector('.repository-connection')");
     assert.equal(await evaluate("!!document.querySelector('.cm-content')"), false);
   }
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });

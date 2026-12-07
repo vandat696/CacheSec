@@ -1,3 +1,4 @@
+import {closeBrowserLocalSession} from "./local-session-browser-actions.mjs";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { LocalSessionStore } from "../src/features/local-workspace/localSessionStore.ts";
@@ -61,13 +62,13 @@ export async function checkWorkbench({ cdp, navigate, evaluate, waitFor, click, 
   await screenshot("workbench-session-workspace.png");
   await click('.dev-quotation-link'); await waitFor("location.pathname === '/quotations'");
   await screenshot("workbench-session-quotations.png");
-  await click("#quotation-disconnect");
+  await closeBrowserLocalSession(evaluate);
   await waitFor("document.querySelector('.quotation-workspace')?.dataset.connected === 'false'");
   await waitFor("document.querySelector('.repository-panel')?.dataset.connected === 'false'");
   assert.equal(await evaluate("!!document.querySelector('.cm-content')"), false);
   assert.equal(await evaluate("!!document.querySelector('.quotation-details')"), false);
   await cdp("Page.reload");
-  await waitFor("!!document.querySelector('#quotation-token') && !document.querySelector('#quotation-token').disabled");
-  assert.equal(await evaluate(quotationConnected), false);
-  assert.equal(await evaluate(workspaceConnected), false);
+  await waitFor(quotationConnected);
+  await waitFor(workspaceConnected);
+  assert.equal(await evaluate("!!document.querySelector('input[type=password]')"), false);
 }

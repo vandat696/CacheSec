@@ -1,24 +1,23 @@
 import assert from "node:assert/strict";
 import { visibleEditorText } from "./editor-browser-actions.mjs";
+import {installLocalSessionTransport, closeBrowserLocalSession} from "./local-session-browser-actions.mjs";
 
 // Real control HTTP/PostgreSQL; only delayed/failed UI responses below are fault injection.
 export async function checkRepository({ cdp, navigate, evaluate, waitFor, click, fill, screenshot }) {
   const token = process.env.CACHESEC_BROWSER_CONTROL_TOKEN;
   assert.ok(token?.startsWith("test-only-"), "Start repository_browser_server.py with a test-only token.");
   const connected = "document.querySelector('.repository-panel')?.dataset.connected === 'true'";
+  const transport = await installLocalSessionTransport({cdp, evaluate}, {
+    controlToken: "invalid-test-token", controlUrl: process.env.CACHESEC_BROWSER_CONTROL_URL,
+  });
   async function connect(value = token) {
-    await waitFor("!document.querySelector('#repository-token').disabled");
-    if (!await evaluate("document.querySelector('.repository-manual-connection').open")) await click(".repository-manual-connection > summary");
-    await fill("#repository-token", value);
-    await click('.repository-connection button[type="submit"]');
+    await transport.setControl(value);
+    await waitFor("!!document.querySelector('.repository-connection button')");
+    await click('.repository-connection button');
   }
   const injection = await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
     const original = window.fetch.bind(window);
     window.fetch = async (url, init) => {
-      if (${JSON.stringify(process.env.CACHESEC_BROWSER_CONTROL_URL ?? "")} && String(url).includes('/api/v1/repository')) {
-        const target = new URL(String(url));
-        url = ${JSON.stringify(process.env.CACHESEC_BROWSER_CONTROL_URL ?? "")} + target.pathname + target.search;
-      }
       if (String(url).includes('/files/')) {
         if (window.repositoryDenyFiles) return new Response('{}', { status: 403 });
         if (window.repositoryDelayFiles) {
@@ -32,11 +31,10 @@ export async function checkRepository({ cdp, navigate, evaluate, waitFor, click,
     };
   })()` });
   await navigate("/workspace");
-  await waitFor("!!document.querySelector('#repository-token')");
+  await waitFor("!!document.querySelector('.repository-connection')");
   assert.equal(await evaluate("document.querySelector('#preview-open-tests').disabled"), true);
   assert.equal(await evaluate("document.querySelector('#preview-open-approval').disabled"), true);
   assert.equal(await evaluate("document.querySelector('#developer-prompt').disabled"), true);
-  await connect("invalid-test-token");
   await waitFor("document.querySelector('.repository-error')?.textContent.includes('Phiên không hợp lệ')");
   await connect(token + "-denied");
   await waitFor("document.querySelector('.repository-error')?.textContent.includes('không có quyền')");
@@ -66,9 +64,9 @@ export async function checkRepository({ cdp, navigate, evaluate, waitFor, click,
   await evaluate("window.repositoryDelayFiles = true");
   await click(".repository-explorer button[data-path=\"quotation_validation.py\"]");
   await waitFor("typeof window.releaseRepositoryResponse === 'function'");
-  await click("#repository-disconnect");
+  await closeBrowserLocalSession(evaluate);
   await evaluate("window.releaseRepositoryResponse(); window.repositoryDelayFiles = false");
-  await waitFor("!!document.querySelector('#repository-token')");
+  await waitFor("!!document.querySelector('.repository-connection')");
   assert.equal(await evaluate("!!document.querySelector('.cm-content')"), false);
   await connect(); await waitFor(connected);
   await click(".repository-open summary");
@@ -88,7 +86,7 @@ export async function checkRepository({ cdp, navigate, evaluate, waitFor, click,
   for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
     await cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 768 });
     await navigate("/workspace");
-    await waitFor("!!document.querySelector('#repository-token')");
+    await waitFor("!!document.querySelector('.repository-connection')");
     await connect(); await waitFor(connected);
     await click(".repository-open summary");
     await fill("#repository-snapshot-id", savedId);
@@ -100,8 +98,7 @@ export async function checkRepository({ cdp, navigate, evaluate, waitFor, click,
     await screenshot(`repository-source-${width}.png`);
     await click("#workspace-preview");
     await click('.dev-source-mode button:first-child');
-    await waitFor("!!document.querySelector('#repository-token')");
-    assert.equal(await evaluate("!!document.querySelector('.cm-content')"), false);
+    await waitFor(connected);
   }
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: injection.identifier });

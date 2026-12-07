@@ -8,7 +8,7 @@ Trên máy đã cài đặt CacheSec, mở Docker Desktop rồi chạy lệnh sa
 .\scripts\start-local.ps1
 ```
 
-Workspace mở ở [cổng 3000](http://127.0.0.1:3000/workspace). Thêm `-Studio` nếu cần xem cơ sở dữ liệu. [Cài đặt và xử lý lỗi](setup.md#mở-toàn-bộ-stack-local-bằng-một-lệnh).
+Workspace mở ở [cổng 3000](http://127.0.0.1:3000/workspace). Khi dịch vụ đã chạy, mở trực tiếp địa chỉ này cũng tự kết nối, không nhập token. Nếu dịch vụ chưa sẵn sàng, khởi động lại rồi bấm **Thử lại**. Thêm `-Studio` nếu cần xem cơ sở dữ liệu. [Cài đặt và xử lý lỗi](setup.md#mở-toàn-bộ-stack-local-bằng-một-lệnh).
 
 ## Mở folder và tệp
 
@@ -49,7 +49,7 @@ Diff dự kiến đổi `>` thành `>=`. Ca `expiration_equal` phải đạt tr�
 - Cuộn xuống dưới Workspace để xem **Không cache** và **Có Context Cache**. Dòng thêm có **`+` màu xanh**, dòng xóa có **`−` màu đỏ**. Bấm **Đến dòng sửa** để nhảy tới thay đổi đầu tiên.
 - Ở nhánh **Có Context Cache**, **Miss** nghĩa là Agent đọc lại mã nguồn. **Verified Hit** nghĩa là backend đã kiểm tra quyền và phiên bản nguồn rồi cho dùng lại ngữ cảnh đã lưu. Agent vẫn gọi Gemini để tạo bản sửa cho lượt đó.
 - Nếu gặp `MODEL_UNAVAILABLE`, mở **Chi tiết** để xem mã HTTP nếu có. Agent thử gọi lại tối đa một lần trong mỗi nhánh khi gặp lỗi tạm thời. `MODEL_RATE_LIMIT` nghĩa là đã chạm hạn mức nhà cung cấp.
-- Để xem ví dụ đã qua test, mở [phiên so sánh đã lưu trên cổng 3100](http://127.0.0.1:3100/workspace?comparison=7811520c-68bf-4f66-b17e-b42fa0ac1c55) khi demo riêng đang chạy. Nếu chưa kết nối, chọn **Kết nối bằng token** và nhập `control_token` từ `backend/.local/comparison-demo-20261118/access.json`. Nút **đồng hồ** trên thanh Agent mở các phiên đã lưu.
+- Ví dụ cũ đã qua test nằm trong demo riêng cổng 3100. Giao diện hiện tại bỏ kết nối Bearer thủ công; luồng dùng hằng ngày là host local cổng 3000 tự kết nối. Kiểm hồi quy demo cũ dùng transport riêng trong browser harness, chưa chuyển cấu hình demo đó sang phiên local mới. Nút **đồng hồ** trên thanh Agent mở các phiên đã lưu trong backend đang kết nối.
 
 ## Lưu, duyệt hoặc xem lại mã gốc
 

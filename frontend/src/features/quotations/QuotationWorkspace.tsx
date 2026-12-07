@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { writeViewReference } from "../workbench/viewReferences";
 import { PageHeading } from "@/components/layout/PageHeading";
-import { Button } from "@/components/ui/Button";
 import { QuotationConnection } from "./QuotationConnection";
 import { QuotationForm } from "./QuotationForm";
 import { QuotationList } from "./QuotationList";
@@ -21,15 +20,13 @@ export function QuotationWorkspace() {
   const busy = quotation.busy !== null;
   return (
     <div className="content-page quotation-workspace" data-connected={quotation.connected}>
-      <PageHeading title="Báo giá" action={quotation.connected
-        ? <Button id="quotation-disconnect" variant="tertiary" onClick={quotation.disconnect}>Ngắt kết nối</Button>
-        : <span className="quotation-note">Identity fixture · PoC</span>} />
+      <PageHeading title="Báo giá" />
       {quotation.connected && <QuotationRuntimeStatus onChanged={quotation.invalidateValidation} />}
       {quotation.error && <div className="quotation-error" role="alert">
         <p>{quotation.error}</p>
         {quotation.requestId && <small>Mã yêu cầu: {quotation.requestId}</small>}
       </div>}
-      {!quotation.connected ? <QuotationConnection busy={busy} onConnect={quotation.connect} /> : (
+      {!quotation.connected ? <QuotationConnection busy={busy} onRetry={quotation.retry} /> : (
         <div className="quotation-layout">
           <QuotationForm busy={busy} onCreate={quotation.create} />
           <div className="quotation-records">

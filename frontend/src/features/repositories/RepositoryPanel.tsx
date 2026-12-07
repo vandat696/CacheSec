@@ -27,7 +27,7 @@ export function RepositoryPanel({ ref, repo }: { ref?: Ref<RepositoryWorkspaceHa
         {repo.projectId && <Button variant="tertiary" disabled={repo.busy} onClick={event => {
           event.currentTarget.closest("details")?.removeAttribute("open"); workspace.current?.newFile?.();}}>Tệp mới…</Button>}
         {repo.projectId && <Button variant="tertiary" disabled={repo.busy} onClick={event => {
-          event.currentTarget.closest("details")?.removeAttribute("open"); requestLeave(() => {void repo.connect(null);});}}>Mở project Control</Button>}
+          event.currentTarget.closest("details")?.removeAttribute("open"); requestLeave(() => {void repo.connect();});}}>Mở project Control</Button>}
       </div></details>
       {repo.projectId && <strong>{repo.projectId}</strong>}
     </div>
@@ -35,7 +35,7 @@ export function RepositoryPanel({ ref, repo }: { ref?: Ref<RepositoryWorkspaceHa
       onOpen={id => requestLeave(() => {void repo.openFolder(id);})} />
     <OpenFileDialog open={picker === "file"} files={repo.snapshot?.files ?? []} onClose={() => setPicker(null)}
       onOpen={file => workspace.current?.openFile?.(file)} />
-    {!repo.repository ? <RepositoryConnection busy={repo.busy} onConnect={repo.connect} /> : <>
+    {!repo.repository ? <RepositoryConnection busy={repo.busy} onRetry={repo.retry} /> : <>
       <div className="repository-project-menu">
         <details className="repository-open"><summary>Project</summary>
           <div className="repository-project-options">
@@ -53,7 +53,6 @@ export function RepositoryPanel({ ref, repo }: { ref?: Ref<RepositoryWorkspaceHa
             {repo.snapshot && <><dt>Manifest</dt><dd>{repo.snapshot.manifest_digest}</dd>
               <dt>Profile</dt><dd>{repo.snapshot.source_profile_digest}</dd></>}</dl>
         </details>
-        <Button variant="tertiary" id="repository-disconnect" onClick={() => requestLeave(repo.disconnect)}>Ngắt kết nối</Button>
       </div>
     </>}
     {repo.error && <div className="repository-error" role="alert">{repo.error}

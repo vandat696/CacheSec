@@ -12,7 +12,6 @@ import {
   type Repository, type RepositorySnapshot, type SnapshotFile,
 } from "./repositoryApi";
 
-const apiUrl = process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "http://127.0.0.1:8000";
 export type RepositoryFileContent = { text: string | null; raw: string | null; binary: boolean };
 
 function decodeFile(bytes: Uint8Array): RepositoryFileContent {
@@ -51,12 +50,12 @@ export function useRepository() {
     return () => window.removeEventListener(localSessionEnded, ended);
   }, []);
 
-  const openSession = useEffectEvent(() => connect(null));
+  const openSession = useEffectEvent(() => connect());
   useEffect(() => {
     let cancelled = false;
     initializeLocalWorkspace().then(async connected => {
       if (!cancelled && connected) await openSession();
-    }).catch(() => { if (!cancelled) setError("Không mở được phiên local. Hãy chạy lại npm run workspace."); })
+    }).catch(() => { if (!cancelled) setError("Chưa mở được phiên local. Kiểm tra dịch vụ rồi thử lại."); })
       .finally(() => { if (!cancelled) { clearLocalBootstrap(); setCheckingSession(false); } });
     return () => { cancelled = true; };
   }, []);
@@ -104,22 +103,28 @@ export function useRepository() {
       setRequestId(failure instanceof RepositoryApiError || failure instanceof ChangeApiError ? failure.requestId : undefined);
     } finally { if (active(controller)) setBusy(false); }
   }
-  async function connect(token: string | null) {
+  async function retry() {
+    setCheckingSession(true); setError("");
+    try {if (await initializeLocalWorkspace()) await connect();}
+    catch {setError("Chưa mở được phiên local. Kiểm tra dịch vụ rồi thử lại.");}
+    finally {setCheckingSession(false);}
+  }
+  async function connect() {
     localSnapshot.current = null;
     setProjectId(undefined);
     client.current = null; setRepository(null); clearSource();
     setChanges(null); setAgent(null);
-    localSession.current = token === null;
-    const baseUrl = token === null ? "/api/local-control" : apiUrl;
-    const api = new RepositoryHttpClient(baseUrl, token);
-    const workflow = new ChangeWorkflowClient(baseUrl, token);
+    localSession.current = true;
+    const baseUrl = "/api/local-control";
+    const api = new RepositoryHttpClient(baseUrl, null);
+    const workflow = new ChangeWorkflowClient(baseUrl, null);
     await run(async (signal) => {
       const data = await api.describe(signal);
       const proposalId = readViewReference("proposal");
       const revision = proposalId ? await workflow.open(proposalId, signal) : null;
       const opened = await prepareSnapshot(api, data.repository_identity, signal);
       return () => { client.current = api; setRepository(data); setChanges(workflow);
-        setAgent(new AgentHttpClient(baseUrl, token)); setRestoredRevision(revision); opened(); };
+        setAgent(new AgentHttpClient(baseUrl, null)); setRestoredRevision(revision); opened(); };
     });
   }
   async function prepareSnapshot(api: NonNullable<typeof client.current>, identity: string, signal: AbortSignal, snapshotId?: string) {
@@ -200,5 +205,5 @@ export function useRepository() {
     return result;
   }
   return { repository, projectId, snapshot, contextSnapshot, selected, content, rawContent, changes, agent, restoredRevision, openedFiles, binary, busy: busy || checkingSession, error, requestId,
-    connect, disconnect, load, openFolder, select, sourceSaved, saveLocalFile, getLocalSnapshot: () => localSnapshot.current };
+    connect, retry, disconnect, load, openFolder, select, sourceSaved, saveLocalFile, getLocalSnapshot: () => localSnapshot.current };
 }

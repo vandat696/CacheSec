@@ -2,6 +2,12 @@
 
 Cập nhật 2026-12-07. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-07 — Tự mở phiên local, bỏ kết nối token trong UI
+
+Mở trực tiếp Workspace/Báo giá tự kiểm rồi tạo phiên nếu chưa có/hết hạn, dùng credential private trên host sau xác thực Control. UI bỏ form token, hướng dẫn chép secret và nút kết nối/ngắt kết nối; lỗi dừng và có Thử lại. Các màn chia sẻ lần khởi tạo đang chờ, dùng lại phiên còn hạn. Không nhận identity/role/token từ body, không thay grants hoặc approval gate; vẫn kiểm exact Host/Origin/Fetch Metadata/header. Launcher một lần vẫn tương thích, liên kết lỗi không tự fallback. [Contract phiên](../system/authorization.md#phiên-workspace-local) ghi thay đổi trust boundary cho tự mở phiên trên origin local.
+
+Kiểm chứng: **158 test frontend**, build/typecheck và ESLint phần thay đổi đạt. Edge kiểm mở trực tiếp, dùng lại phiên, đổi trang không đăng nhập lại, không token UI và phục hồi bằng Thử lại bằng API fixtures. Test server kiểm cross-origin, quyền thu hồi/backend lỗi, credential rotation và giữ token ngoài browser response. Các browser helper cũ đã đổi sang phiên local hoặc transport fixture thay form token; chưa chạy lại các helper cần PostgreSQL/Docker/model. Demo riêng 3100 chưa chuyển sang cấu hình phiên local 3000; harness có transport riêng. Không gọi model, đổi source demo/DB/grants hoặc triển khai.
+
 ## 2026-12-07 — Sửa/tạo file thật trong folder và bản sửa Agent
 
 Theo yêu cầu người dùng, folder local đã có editor sửa UTF-8, Tệp mới (cả đường dẫn thư mục con), Ctrl+S và Lưu tất cả ghi file thật. Giữ nhiều buffer/tabs và bản nháp khi conflict; cảnh báo trước khi đóng tệp/đổi folder/rời workspace. Backend ràng buộc owner/source/descriptor/path, khóa project, atomic replace/exclusive create, giữ BOM/CRLF, có claim chống dispatch lặp và báo unknown nếu không xác minh được sau ghi. Không thay dữ liệu/source demo thực tế trong lượt triển khai này.

@@ -39,7 +39,7 @@ Trong hỏi đáp thủ công, đề xuất chỉ chứa source đầy đủ cho
 
 ## Workspace — bản sửa và test thật ngày 2026-11-12
 
-Chế độ Sửa mã tự kết nối phiên local do launcher mở, chụp snapshot và mở file validation trong CodeMirror với Explorer/tab, undo/redo, tìm kiếm và Ctrl+S. Token dài hạn ở Next server; browser dùng cookie HttpOnly tối đa 8 giờ. Không có phiên thì chỉ dẫn chạy `npm run workspace`; kết nối token thủ công nằm trong mục thu gọn. Reload dùng phiên còn hạn, lấy source hiện tại; bản nháp chưa lưu không được tự khôi phục. Ngắt kết nối hủy phiên và xóa source. Xem [ranh giới phiên local](../system/authorization.md#phiên-workspace-local).
+Chế độ Sửa mã tự mở/dùng lại phiên local khi vào trang, chụp snapshot và mở file validation trong CodeMirror với Explorer/tab, undo/redo, tìm kiếm và Ctrl+S. Token dài hạn ở Next server; browser dùng cookie HttpOnly tối đa 8 giờ. Không có form token hoặc nút kết nối/ngắt kết nối. Lỗi khởi tạo dừng và có nút Thử lại; không tự chạy model. Reload lấy source hiện tại; bản nháp chưa lưu không được tự khôi phục. Xem [ranh giới phiên local](../system/authorization.md#phiên-workspace-local).
 
 Lưu/Ctrl+S có hai ngữ nghĩa theo quyền hiện tại: `repository.write` ghi source project qua worker; phiên chỉ `proposal.create` lưu revision. Chạy test tạo revision/job riêng và chỉ dùng evidence đúng artifact. Lỗi tạo job giữ bản đã lưu để retry, không tự tạo revision khác. Bản sửa tiếp giữ lịch sử với nhãn Bản cũ; draft chưa lưu không thuộc kết quả đã test. [Workflow T12](../system/change-workflow.md) và [runtime local](../system/workspace-runtime.md) sở hữu CAS/freshness/idempotency và gate.
 
@@ -49,7 +49,7 @@ Agent assistance gọi provider thật khi có key; Workspace đã nối human a
 
 Route /quotations mở từ sidebar hoặc liên kết Báo giá trên toolbar Workspace; IDE giữ hai vùng code/chat. Trang dùng UI kit hiện có: form tạo bên trái, danh sách và chi tiết bên phải, mobile xếp dọc. Không có dữ liệu/phản hồi thành công mẫu. Tạo, làm mới, tải thêm và chọn chi tiết gọi API báo giá độc lập, lưu/đọc PostgreSQL; mã do server cấp.
 
-- Launcher local tự kết nối qua phiên chung Workspace/Báo giá; token hai realm ở Next server. Bearer thủ công là mục nâng cao, chỉ giữ token trong bộ nhớ component. Logout/401 xóa dữ liệu tương ứng; chuyển hai route trong workbench giữ phiên. Client không có dropdown role/tenant hoặc token mặc định; backend quyết định quyền.
+- Mở trang tự kết nối qua phiên chung Workspace/Báo giá; token hai realm ở Next server. UI không nhập Bearer. Đóng phiên/401 xóa dữ liệu tương ứng; chuyển hai route trong workbench giữ phiên. Client không có dropdown role/tenant; backend quyết định quyền.
 - QuotationHttpClient tách khỏi hook/UI, nhận fetch adapter để kiểm thử. Chỉ tin response đúng contract v0.2/identity fixture; lỗi mạng/schema/quyền không đổi thành dữ liệu giả hoặc thông báo lưu thành công. Request không dùng browser credentials/cache; redirect bị từ chối. Hook abort và kiểm tra request hiện tại để response đến trễ không khôi phục dữ liệu sau đổi/ngắt phiên.
 - Form giữ chuỗi tiền, không ép Number hoặc làm tròn; ngày có bốn dạng missing, chuỗi (kể cả rỗng/sai lịch), null và JSON thô. Không parse/validate lịch hoặc sinh expiration_review; ghi ngắn Chưa kiểm tra ngày hết hạn. Chi tiết thể hiện đủ sáu trường và JSON mở khi cần; missing khác null/chuỗi rỗng.
 - Mỗi lần tạo có Idempotency-Key riêng. Khi mất response hoặc gặp lỗi chưa rõ kết quả, giữ nguyên body/key trong bộ nhớ, khóa sửa form và cho Thử lại lần gửi. Thành công chỉ sau response hợp lệ; refresh danh sách lỗi không biến báo giá đã lưu thành lần gửi chưa thành công. Reload/rời route mất key đang chờ: cần xem lại dữ liệu trước khi tạo lại; chưa có recovery bền vững qua reload hoặc audit workflow.
@@ -59,7 +59,7 @@ Nguồn ở features/quotations, CSS scope quotations.css; route chỉ lắp gh�
 
 ## Repository trong Workspace — HTTP thật ngày 2026-11-11
 
-Lát cắt đọc ngày 2026-11-11 đã được mở rộng bằng bản sửa/test và phiên local mô tả ở đầu trang. Scope vẫn do backend lấy từ registry, không có role/root/path input. Người dùng mở source hiện tại hoặc snapshot bằng UUID, chọn file trong profile server trả. Client kiểm response/ID, byte size và SHA-256 trước hiển thị; text phải là UTF-8 hợp lệ, binary báo rõ. Source hiển thị như văn bản, không HTML. ID/profile/manifest thu gọn; hash không phải approval hoặc current Git revision. Với adapter Bearer thủ công, token vẫn chỉ giữ bộ nhớ component.
+Lát cắt đọc ngày 2026-11-11 đã được mở rộng bằng bản sửa/test và phiên local mô tả ở đầu trang. Scope vẫn do backend lấy từ registry, không có role/root/path input. Người dùng mở source hiện tại hoặc snapshot bằng UUID, chọn file trong profile server trả. Client kiểm response/ID, byte size và SHA-256 trước hiển thị; text phải là UTF-8 hợp lệ, binary báo rõ. Source hiển thị như văn bản, không HTML. ID/profile/manifest thu gọn; hash không phải approval hoặc current Git revision. Bearer API dành cho adapter/test, không có form trong UI.
 
 Request mới hủy request cũ và bỏ qua response cũ kể cả transport không thực sự hủy; đổi file xóa nội dung đang xem. Đổi snapshot, ngắt/rời trang xóa source đang mở. Lỗi tải cũng xóa source; 401/403/404 ngắt client, cần kết nối lại. Không lưu token/source vào localStorage, sessionStorage hoặc cache browser. Thu hồi quyền ngăn lần đọc tiếp theo, không thu hồi bytes đã đọc hoặc tự xóa tab đang đứng yên. Chưa polling/lease hoặc offline policy.
 
@@ -238,4 +238,4 @@ Route/entrypoint chỉ lắp ghép. `features/repositories`, `agent`, `codex-age
 
 ## Phiên local chung Workspace/Báo giá
 
-Mở project qua launcher tự kết nối cả hai màn bằng cookie HttpOnly tối đa 8 giờ. Chuyển trang giữ editor/undo, Agent chat, form và record đang chọn trong layout chung. URL giữ UUID proposal/quotation để reload khôi phục dữ liệu đã lưu qua API có kiểm quyền; draft chưa lưu không lưu bền. Ngắt local ở một màn đóng cả hai; Bearer thủ công là mục nâng cao thu gọn. Không thêm token/source/chat vào browser storage.
+Mở trực tiếp project hoặc qua launcher tự kết nối cả hai màn bằng cookie HttpOnly tối đa 8 giờ. Chuyển trang giữ editor/undo, Agent chat, form và record đang chọn trong layout chung. URL giữ UUID proposal/quotation để reload khôi phục dữ liệu đã lưu qua API có kiểm quyền; draft chưa lưu không lưu bền. UI không nhập token hoặc kết nối/ngắt thủ công; lỗi có Thử lại. Không thêm token/source/chat vào browser storage.

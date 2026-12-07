@@ -31,9 +31,9 @@ Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn Codex → C�
 
 Workspace có **File → Mở folder/repo… / Mở tệp… / Tệp mới…**, Explorer và tabs. Editor sửa/tạo file, Ctrl+S/Lưu tất cả ghi vào source thật. Codex tạo bản sửa riêng theo nhánh để mở trong editor và lưu; test/deploy vẫn theo cấu hình, không tự chạy khi lưu. [Cách dùng](docs/general/workspace-quickstart.md#mở-folder-và-tệp).
 
-Demo so sánh mới chạy riêng tại **http://127.0.0.1:3100/workspace**, app đã human duyệt tại cổng 18001; xem [contract/hướng dẫn](docs/system/context-comparison.md) và [trạng thái](docs/general/project-status.md). Stack dev 3000/8000/8001 dùng config cũ, không bị reset để làm demo.
+Demo Context comparison lịch sử dùng cổng 3100/18001; UI hiện tại tự kết nối host local cổng 3000, chưa chuyển demo lịch sử sang phiên local mới. Xem [contract/hướng dẫn](docs/system/context-comparison.md) và [trạng thái](docs/general/project-status.md). Stack dev 3000/8000/8001 không bị reset để làm demo.
 
-Máy dev đã cấu hình: bật Docker Desktop rồi chạy `npm --prefix frontend run local` để mở stack; Workspace và Báo giá tự kết nối, không dán token. Đổi giữa hai trang giữ bản sửa và báo giá đang chọn, không nhập lại ID. Nếu dịch vụ đang chạy, `npm --prefix frontend run workspace` chỉ mở project. Phiên local tối đa 8 giờ; [hướng dẫn](docs/general/setup.md#mở-toàn-bộ-stack-local-bằng-một-lệnh) có tùy chọn Studio và giới hạn.
+Máy dev đã cấu hình: bật Docker Desktop rồi chạy `npm --prefix frontend run local` để mở stack; Workspace và Báo giá tự kết nối, không dán token. Mở trực tiếp `http://127.0.0.1:3000/workspace` cũng tự kết nối, không có form token. Đổi giữa hai trang giữ bản sửa và báo giá đang chọn, không nhập lại ID. Nếu dịch vụ đang chạy, `npm --prefix frontend run workspace` chỉ mở project. Phiên local tối đa 8 giờ; [hướng dẫn](docs/general/setup.md#mở-toàn-bộ-stack-local-bằng-một-lệnh) có tùy chọn Studio và giới hạn.
 
 Workspace `/workspace` mở, sửa và tạo file trong folder local. Project Control báo giá giữ luồng revision/test/runtime cho file validation. Các màn chatbot nội bộ cũ tiếp tục được giữ để tái sử dụng; không phải kết quả cache/benchmark.
 

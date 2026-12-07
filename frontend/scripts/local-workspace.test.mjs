@@ -121,6 +121,50 @@ test("no backend identity or unavailable backend cannot create a local session",
   }
 });
 
+test("direct local connection uses configured credentials without a launch or browser token", async t => {
+  const seen = [];
+  const {store, server} = await fixture(t, async (url, init) => {seen.push({url, init}); return Response.json({});});
+  await quotationAccess(store);
+  const response = await server.session(request("/session", "POST", {action: "connect"}));
+  assert.equal(response.status, 200);
+  const cookie = response.headers.get("set-cookie").split(";")[0];
+  assert.equal(seen[0].init.headers.Authorization, "Bearer " + token);
+  assert.equal((await response.json()).connected, true);
+  assert.equal((await server.session(request("/session", "GET", undefined, cookie)).then(r => r.json())).connected, true);
+  assert.equal((await server.proxy(request("/api/v1/quotations", "GET", undefined, cookie))).status, 200);
+  assert.equal(seen.at(-1).init.headers.Authorization, "Bearer " + quotationToken);
+  assert.ok(!cookie.includes(token));
+});
+
+test("automatic connection rejects foreign origins and browser authority before using host credentials", async t => {
+  let calls = 0;
+  const {server} = await fixture(t, async () => {calls++; return Response.json({});});
+  for (const extra of [{origin: "http://127.0.0.1:4000"}, {"sec-fetch-site": "cross-site"},
+    {"sec-fetch-site": "same-site"}, {host: "evil.example:3000"}, {"x-cachesec-workspace": ""}, {origin: ""}]) {
+    const response = await server.session(request("/session", "POST", {action: "connect"}, undefined, extra));
+    assert.equal(response.status, 403); assert.equal(response.headers.get("set-cookie"), null);
+  }
+  for (const body of [{token}, {action: "connect", token}, {action: "connect", role: "admin"}, {action: "other"}])
+    assert.equal((await server.session(request("/session", "POST", body))).status, 400);
+  assert.equal(calls, 0);
+});
+
+test("automatic connection never hides revoked identity, outage or credential changes during authentication", async t => {
+  for (const status of [401, 403, 503]) {
+    const {server} = await fixture(t, async () => Response.json({}, {status}));
+    const response = await server.session(request("/session", "POST", {action: "connect"}));
+    assert.equal(response.status, status); assert.equal(response.headers.get("set-cookie"), null);
+  }
+  let credential;
+  const fixtureValue = await fixture(t, async () => {
+    await writeFile(credential, `CONTROL_REPOSITORY_READ_TOKEN=${token}rotated\n`);
+    return Response.json({});
+  });
+  credential = fixtureValue.credential;
+  const response = await fixtureValue.server.session(request("/session", "POST", {action: "connect"}));
+  assert.equal(response.status, 401); assert.equal(response.headers.get("set-cookie"), null);
+});
+
 test("proxy preserves artifact request and retry key, rechecks upstream each time, strips browser authority headers", async t => {
   let last, calls = 0;
   const { store, server } = await fixture(t, async (url, init) => {

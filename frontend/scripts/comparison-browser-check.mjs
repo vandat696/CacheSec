@@ -6,6 +6,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { visibleEditorText } from "./editor-browser-actions.mjs";
 import { LocalSessionStore } from "../src/features/local-workspace/localSessionStore.ts";
+import {installLocalSessionTransport, closeBrowserLocalSession} from "./local-session-browser-actions.mjs";
 
 const chatTab = index => `.comparison-chat-tabs [role=tab]:nth-of-type(${index})`;
 const selectedChat = ".comparison-chat-tabs [role=tabpanel]:not([hidden])";
@@ -18,6 +19,12 @@ export async function checkComparisons({ cdp, navigate, evaluate, waitFor, click
   const manifest = JSON.parse(await readFile(resolve(root, "manifest.json"), "utf8"));
   assert.ok(["ready-awaiting-human-approval", "active-human-approved"].includes(manifest.status));
   const access = JSON.parse(await readFile(resolve(root, "access.json"), "utf8"));
+  // This isolated legacy demo has different API ports; the harness supplies its transport.
+  await installLocalSessionTransport({cdp, evaluate}, {
+    controlToken: access.control_token, quotationToken: access.quotation_token,
+    controlUrl: process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "http://127.0.0.1:18000",
+    quotationUrl: process.env.NEXT_PUBLIC_QUOTATION_API_URL ?? "http://127.0.0.1:18001",
+  });
   const resume = process.env.CACHESEC_COMPARISON_PAIR_ID;
   if (manifest.status === "active-human-approved") assert.ok(resume, "Use history-only mode after activation; prepare a new isolated baseline for another live task.");
   if (resume) assert.match(resume, /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
@@ -37,9 +44,6 @@ export async function checkComparisons({ cdp, navigate, evaluate, waitFor, click
     };
   })()` });
   const connect = async () => {
-    await waitFor("!!document.querySelector('.repository-manual-connection')");
-    await click(".repository-manual-connection > summary"); await fill("#repository-token", access.control_token);
-    await click('.repository-connection button[type="submit"]');
     await waitFor("document.querySelector('.repository-panel')?.dataset.connected === 'true'");
     await waitFor("document.querySelector('.dev-assistant')?.dataset.agentReady === 'true'");
     assert.equal(await evaluate("document.querySelector('#agent-comparison-toggle')?.getAttribute('aria-pressed')"), "true");
@@ -192,13 +196,10 @@ export async function checkComparisons({ cdp, navigate, evaluate, waitFor, click
       assert.equal(before.expires_on, null);
       assert.deepEqual(before.flags, []);
       await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-      await click("#repository-disconnect");
       await discardDraft();
+      await closeBrowserLocalSession(evaluate);
       await waitFor("document.querySelector('.repository-panel')?.dataset.connected === 'false'");
       await navigate("/quotations?quotation=" + deployed.quotation_id);
-      await waitFor("!!document.querySelector('.quotation-manual-connection') && !document.querySelector('#quotation-token').disabled");
-      await click(".quotation-manual-connection > summary"); await fill("#quotation-token", access.quotation_token);
-      await click('.quotation-connection button[type="submit"]');
       await waitFor("document.querySelector('.quotation-workspace')?.dataset.connected === 'true'");
       await waitFor("!!document.querySelector('#quotation-validate')"); await click("#quotation-validate");
       await waitFor("!!window.__comparisonValidation && document.querySelectorAll('.quotation-validation li').length === 1");

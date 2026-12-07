@@ -6,7 +6,6 @@ import { QuotationApiError, QuotationHttpClient, quotationError } from "./quotat
 import type { QuotationCreate, QuotationRecord, QuotationValidation } from "./quotationModel";
 import { readViewReference, writeViewReference } from "../workbench/viewReferences";
 
-const apiUrl = process.env.NEXT_PUBLIC_QUOTATION_API_URL ?? "http://127.0.0.1:8001";
 type Busy = "connect" | "list" | "detail" | "create" | "validate" | null;
 export type CreationResult = { saved: boolean; uncertain: boolean };
 
@@ -26,12 +25,12 @@ export function useQuotations() {
   const localSession = useRef(false);
 
   useEffect(() => () => { current.current?.abort(); client.current = null; }, []);
-  const openSession = useEffectEvent(() => connect(null));
+  const openSession = useEffectEvent(() => connect());
   const endSession = useEffectEvent(() => { if (localSession.current) { localSession.current = false; clearConnection(); } });
   useEffect(() => {
     let cancelled = false;
     initializeLocalWorkspace().then(async connected => { if (!cancelled && connected) await openSession(); })
-      .catch(() => { if (!cancelled) setError("Chưa mở được phiên local. Hãy chạy npm run workspace."); })
+      .catch(() => { if (!cancelled) setError("Chưa mở được phiên local. Kiểm tra dịch vụ rồi thử lại."); })
       .finally(() => { if (!cancelled) setCheckingSession(false); });
     const ended = () => endSession(); window.addEventListener(localSessionEnded, ended);
     return () => { cancelled = true; window.removeEventListener(localSessionEnded, ended); };
@@ -69,12 +68,18 @@ export function useQuotations() {
   }
   function finish(controller: AbortController) { if (active(controller)) setBusy(null); }
 
-  async function connect(token: string | null) {
+  async function retry() {
+    setCheckingSession(true); setError("");
+    try {if (await initializeLocalWorkspace()) await connect();}
+    catch {setError("Chưa mở được phiên local. Kiểm tra dịch vụ rồi thử lại.");}
+    finally {setCheckingSession(false);}
+  }
+  async function connect() {
     const controller = begin("connect");
     setListUnavailable(false);
     clearData(); setConnected(false); client.current = null;
-    localSession.current = token === null;
-    const api = new QuotationHttpClient(token === null ? "/api/local-control" : apiUrl, token);
+    localSession.current = true;
+    const api = new QuotationHttpClient("/api/local-control", null);
     try {
       const response = await api.list(controller.signal);
       if (!active(controller)) return;
@@ -162,5 +167,5 @@ export function useQuotations() {
   }
 
   return { connected, items, listUnavailable, cursor, selected, validation, busy: checkingSession ? "connect" as const : busy,
-    error, requestId, connect, disconnect, load, select, create, validate, invalidateValidation };
+    error, requestId, connect, retry, disconnect, load, select, create, validate, invalidateValidation };
 }

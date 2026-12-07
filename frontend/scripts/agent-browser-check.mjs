@@ -1,3 +1,4 @@
+import {closeBrowserLocalSession} from "./local-session-browser-actions.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -112,7 +113,7 @@ export async function checkAgent({ cdp, navigate, evaluate, waitFor, click, fill
     await key("Escape");
     await screenshot(`workspace-agent-${width}.png`);
   }
-  await click("#repository-disconnect");
+  await closeBrowserLocalSession(evaluate);
   await waitFor("!document.querySelector('.cm-content')");
   assert.equal(await evaluate("document.querySelectorAll('.dev-message').length"), 0);
   assert.equal(await evaluate("document.querySelector('#agent-prompt').disabled"), true);

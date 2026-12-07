@@ -1,3 +1,4 @@
+import {closeBrowserLocalSession} from "./local-session-browser-actions.mjs";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { LocalSessionStore } from "../src/features/local-workspace/localSessionStore.ts";
@@ -54,13 +55,12 @@ export async function checkLocalWorkspace({ cdp, navigate, evaluate, waitFor, cl
   assert.ok(requests.filter(r => r.path.includes("/api/")).every(r => r.path.startsWith("/api/local-control/")));
   const protections = await fetch("http://127.0.0.1:3000/workspace");
   assert.equal(protections.headers.get("content-security-policy"), "frame-ancestors 'none'");
-  await click("#repository-disconnect");
+  await closeBrowserLocalSession(evaluate);
   await waitFor("!!document.querySelector('.repository-connection')");
   await waitFor("!document.querySelector('.cm-content')");
   await navigate("/workspace");
-  await waitFor("!document.querySelector('#repository-token').disabled");
-  assert.equal(await evaluate(connected), false);
-  assert.equal(await evaluate("document.querySelector('.repository-manual-connection').open"), false);
+  await waitFor(connected);
+  assert.equal(await evaluate("!!document.querySelector('input[type=password]')"), false);
   await openLaunch(launch);
   await waitFor("!!document.querySelector('.repository-error')");
   assert.equal(await evaluate(connected), false);
@@ -68,5 +68,5 @@ export async function checkLocalWorkspace({ cdp, navigate, evaluate, waitFor, cl
   // A fresh owner-issued link opens the same project again without typing anything.
   await openLaunch(await store.issueLaunch());
   await waitFor(connected);
-  await click("#repository-disconnect");
+  await closeBrowserLocalSession(evaluate);
 }

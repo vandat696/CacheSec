@@ -76,10 +76,18 @@ export class LocalWorkspaceServer {
       if (request.headers.get("content-type") !== "application/json") return failure(400);
       const body = await limitedBody(request, 128);
       const value: unknown = JSON.parse(body);
-      if (!value || typeof value !== "object" || !("launch" in value)
-        || typeof value.launch !== "string" || Object.keys(value).length !== 1) return failure(400);
+      if (!value || typeof value !== "object" || Object.keys(value).length !== 1) return failure(400);
       let claimed;
-      try { claimed = await this.store.consumeLaunch(value.launch, localOrigin); }
+      try {
+        if ("action" in value && value.action === "connect") {
+          // Direct navigation uses only the configured host identity, after exact-origin checks.
+          const credential = await this.store.credential();
+          const quotation = await this.store.quotationCredential().catch(() => null);
+          claimed = {token: credential.token, data: {credential: credential.digest, quotation: quotation?.digest ?? null}};
+        } else if ("launch" in value && typeof value.launch === "string") {
+          claimed = await this.store.consumeLaunch(value.launch, localOrigin);
+        } else return failure(400);
+      }
       catch { return failure(401); }
       // A local session never turns an invalid/revoked backend credential into a login.
       const result = await this.upstream("/api/v1/repository", claimed.token, request.signal);

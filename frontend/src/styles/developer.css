@@ -34,9 +34,6 @@
 .repository-connection, .repository-actions, .repository-open, .repository-reference { padding: 12px 16px; }
 .repository-connection { display: grid; gap: 18px; align-content: start; width: min(100%, 480px); margin: 40px auto; }
 .repository-welcome h2 { font-size: 21px; font-weight: 600; margin: 0 0 8px; }
-.repository-welcome p, .repository-token-help { color: var(--nui-muted); font-size: 12px; line-height: 1.6; }
-.repository-token-help summary { cursor: pointer; }
-.repository-token-help p { margin-top: 10px; overflow-wrap: anywhere; }
 .repository-connection button { justify-self: start; }
 .repository-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .repository-actions > span { overflow-wrap: anywhere; margin-right: auto; }

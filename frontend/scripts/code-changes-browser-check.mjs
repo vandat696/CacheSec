@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { editableSource, editorShortcut, replaceEditor } from "./editor-browser-actions.mjs";
+import {closeBrowserLocalSession} from "./local-session-browser-actions.mjs";
 
 // Actual IDE interactions and technical Docker checks. Never edits the host source.
-export async function checkCodeChanges({ cdp, navigate, evaluate, waitFor, click, fill, screenshot }) {
+export async function checkCodeChanges({ cdp, navigate, evaluate, waitFor, click, screenshot }) {
   const token = process.env.CONTROL_REPOSITORY_READ_TOKEN;
   assert.ok(token, "Load the private dev credential before this technical smoke.");
   const paths = ["quotation_models.py", "quotation_service.py", "quotation_validation.py"]
@@ -11,10 +12,6 @@ export async function checkCodeChanges({ cdp, navigate, evaluate, waitFor, click
   const original = (await readFile(new URL("../../demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py", import.meta.url), "utf8"))
     .replace(/\r\n?/g, "\n");
   await navigate("/workspace");
-  await waitFor("!document.querySelector('#repository-token').disabled");
-  await click(".repository-manual-connection > summary");
-  await fill("#repository-token", token);
-  await click('.repository-connection button[type="submit"]');
   await waitFor("document.querySelector('.repository-panel')?.dataset.connected === 'true'");
   await waitFor(`!!document.querySelector(${JSON.stringify(editableSource + '[contenteditable="true"]')})`);
   assert.equal(await evaluate("document.querySelector('#change-save').disabled"), true);
@@ -96,14 +93,12 @@ export async function checkCodeChanges({ cdp, navigate, evaluate, waitFor, click
     assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
     await screenshot(`workspace-ide-${width}.png`);
   }
-  await click("#repository-disconnect");
-  await waitFor("!!document.querySelector('#repository-token')");
+  await closeBrowserLocalSession(evaluate);
+  await waitFor("!!document.querySelector('.repository-connection')");
   assert.equal(await evaluate("!!document.querySelector('.cm-content')"), false);
 
   // A normal IDE can run the current source before any edit, then save a real undo.
-  await click(".repository-manual-connection > summary");
-  await fill("#repository-token", token);
-  await click('.repository-connection button[type="submit"]');
+  await click('.repository-connection button');
   await waitFor(`!!document.querySelector(${JSON.stringify(editableSource + '[contenteditable="true"]')})`);
   await waitFor("!document.querySelector('#change-test').disabled");
   await click("#change-test");
@@ -140,8 +135,8 @@ export async function checkCodeChanges({ cdp, navigate, evaluate, waitFor, click
   await waitFor("!!document.querySelector('dialog[open] #unsaved-title')");
   await click('dialog[open] button:first-child');
   assert.equal(await evaluate("location.pathname"), "/workspace");
-  await click("#repository-disconnect");
+  await click(".repository-open summary");
+  await click("#repository-capture");
   await click('dialog[open] button:nth-child(2)');
-  await waitFor("!!document.querySelector('#repository-token')");
-  assert.equal(await evaluate("!!document.querySelector('.cm-content')"), false);
+  await waitFor("!!document.querySelector('.cm-content')");
 }

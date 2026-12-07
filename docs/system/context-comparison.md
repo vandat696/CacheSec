@@ -76,7 +76,7 @@ Restart không resume model. Nhánh process cũ đang chạy thành incomplete; 
 
 - Control `127.0.0.1:18000`, frontend `127.0.0.1:3100`.
 - Target chờ human approval `127.0.0.1:18001`. Baseline chỉ chạy khi cần kiểm, trong một container tự xóa khi thoát. Hai phiên bản đọc cùng dữ liệu báo giá demo. Target sau thay đổi chưa chạy khi chưa duyệt.
-- Secrets/process IDs trong root private; `access.json` dùng kết nối thủ công trên host demo. Không đưa token vào URL/export/public docs.
+- Secrets/process IDs trong root private; `access.json` thuộc adapter kiểm thử demo cũ. UI hiện tại không còn nhập token; host local cổng 3000 tự kết nối. Browser harness demo cấp transport riêng cho các API 18000/18001, chưa chuyển cấu hình demo 3100 sang phiên local mới. Không đưa token vào URL/export/public docs.
 - Từ frontend: `node --experimental-strip-types scripts/browser-smoke.mjs --comparisons`; đặt `CACHESEC_COMPARISON_DEMO_ROOT` nếu root khác. Opt-in này gửi ba source file tới Gemini generation, prompt tới embedding và chạy Docker thật.
 - Smoke lưu cold/warm results và `review.md`; chỉ tạo proposal/test và mở history. Human chọn, xem diff/evidence rồi duyệt đúng artifact trước activation.
 - Khi target đã active, chỉ đọc lại bằng `CACHESEC_COMPARISON_PAIR_ID` và `--comparisons`; thêm `--comparison-approved` để kiểm app đã duyệt. Không generation lại nhiệm vụ trên project đã có rule.

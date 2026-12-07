@@ -30,7 +30,7 @@ App báo giá và control có entrypoint/base URL riêng. Các route mới dư�
 
 Danh mục HTTP mô tả host web PoC; tích hợp lõi cache vào Agent/IDE khác không bắt buộc dựng ứng dụng báo giá hoặc toàn bộ WorkflowRun API. Host khác có thể dùng contract context/lookup/verify/admit/invalidate với adapter nguồn/quyền tin cậy tương ứng. Không đưa Quotation hoặc ReviewDecision vào kiểu dữ liệu lõi cache.
 
-Workspace local có adapter phiên ở Next server: `GET/POST/DELETE /api/local-control/session` kiểm phiên, exchange launch capability và logout; proxy `/api/local-control/api/v1/...` chỉ chuyển tiếp allowlist repository, changes read/propose/test và Agent assistance đến backend loopback. Đây là transport của web host, không đổi contract Bearer v0.2 hoặc quyền backend. Request cần header/metadata cùng origin, session cookie private và no-store; xem [authorization](authorization.md#phiên-workspace-local). Không có proxy admin/worker/approval/deploy hoặc URL tùy ý.
+Workspace local có adapter phiên ở Next server: `GET/POST/DELETE /api/local-control/session` kiểm phiên, mở phiên và hủy phiên. Mở trực tiếp trang tự GET rồi POST `{ "action": "connect" }` khi thiếu phiên; server dùng credential private đã cấu hình và kiểm lại với Control. POST `{ "launch": "..." }` giữ tương thích launcher, không nhận body token hoặc role. UI không còn nhập token/ngắt kết nối; lỗi chỉ có Thử lại. Proxy `/api/local-control/api/v1/...` giữ allowlist và quyền backend, không đổi contract Bearer v0.2. Request cần header/metadata cùng origin, session cookie private và no-store; xem [authorization](authorization.md#phiên-workspace-local). Không có proxy admin/worker/approval/deploy hoặc URL tùy ý.
 
 ## Agent assistance
 
