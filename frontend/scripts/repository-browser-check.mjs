@@ -33,6 +33,8 @@ export async function checkRepository({
     await transport.setControl(value);
     await waitFor("!!document.querySelector('.repository-connection button')");
     await click(".repository-connection button");
+    await waitFor("!!document.querySelector('#repository-start-control')");
+    await click("#repository-start-control");
   }
   const injection = await cdp("Page.addScriptToEvaluateOnNewDocument", {
     source: `(() => {

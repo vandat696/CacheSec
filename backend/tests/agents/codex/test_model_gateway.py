@@ -5,11 +5,11 @@ import urllib.error
 import urllib.request
 
 import pytest
+from cachesec.contracts import ToolAction
+from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
 
 from app.agents.codex.model_gateway import ModelGateway, OpenAIResponsesUpstream
 from app.agents.codex.responses_wire import action_response, canonical, response_sse
-from cachesec.contracts import ToolAction
-from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
 
 PATH = "source/validation.py"
 
@@ -156,7 +156,8 @@ def test_pair_refuses_a_different_initial_model_input_before_dispatch():
         with pytest.raises(ValueError, match="COMPARISON_INITIAL_INPUT_CHANGED"):
             resolve(gateway)
         assert not calls
-        assert events[-1] == ("error", {"code": "COMPARISON_INITIAL_INPUT_CHANGED"})
+        assert ("error", {"code": "COMPARISON_INITIAL_INPUT_CHANGED"}) in events
+        assert events[-1][1]["cache_reason"] == "initial_input_changed"
     finally:
         gateway.close()
 

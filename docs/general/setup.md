@@ -4,15 +4,17 @@ Source app báo giá hiện thuộc `demo-projects/quotation/`. Từ root, dùng
 
 ## Mở folder như IDE
 
-Trong Workspace chọn **File → Mở folder/repo…** rồi chọn folder con của `demo-projects/`; **Mở tệp…** tìm file trong snapshot đang mở. Folder thường không cần descriptor; project có `project.json` thì dùng đúng thư mục source đã khai báo. Editor sửa/tạo file và Ctrl+S/Lưu tất cả ghi source thật. Codex tạo buffer sửa/thêm riêng; Mở bản sửa rồi lưu để áp dụng. Không tự áp dụng test/gate báo giá cho folder khác hoặc tự deploy khi lưu.
+Workspace tự kết nối local rồi hiện **Chọn repo**; chọn folder con của `demo-projects/` để tải source. Không tự mở báo giá hoặc repo gần nhất. **File → Mở folder/repo…** đổi repo; **Mở tệp…** tìm file trong snapshot đang mở. Folder thường không cần descriptor; project có `project.json` thì dùng đúng thư mục source đã khai báo. Editor sửa/tạo file và Ctrl+S/Lưu tất cả ghi source thật. Codex tạo buffer sửa/thêm riêng; Mở bản sửa rồi lưu để áp dụng. Không tự áp dụng test/gate báo giá cho folder khác hoặc tự deploy khi lưu.
 
 Để đổi root, đặt `CACHESEC_PROJECTS_ROOT` thành đường dẫn tuyệt đối trong môi trường tiến trình frontend rồi mở lại frontend. Root là cấu hình của host, không nhận từ browser. Không cần thêm JSON/env file theo từng project. Vẫn cần phiên Workspace local và Control đang xác minh quyền. Chọn **File → Mở project Control** để quay lại workflow đã cấu hình. [Contract và giới hạn](../system/project-catalog.md#mở-folder-trong-workspace).
+
+Kiểm màn chọn repo bằng API fixture: frontend build/start tại cổng 3100, rồi từ `frontend/` chạy `node --experimental-strip-types scripts/browser-smoke.mjs --workspace-start`. Kiểm chọn/đổi repo, source chỉ tải sau lựa chọn, reload, lỗi/rỗng/retry và desktop/mobile; không cần model, Docker hoặc DB. [Kiểm phiên local](#mở-toàn-bộ-stack-local-bằng-một-lệnh) là luồng hằng ngày.
 
 ## Workspace ghi file và chạy bản đã duyệt
 
 Mở stack bằng `npm --prefix frontend run local`, vào `/workspace`. Phiên dev đã được cấu hình tường minh khả năng ghi source và self-review/chạy local; đăng nhập/cookie không tự cấp quyền. [Luồng và giới hạn](../system/workspace-runtime.md) phân biệt lưu source, test và activation.
 
-1. Workspace mở sẵn mã nguồn và chat **Cả hai**. Sửa trực tiếp trong editor hoặc gửi prompt rồi cuộn xuống xem hai bản sửa. Chọn **Mở đề xuất trong editor** để làm tiếp trên một bản. Chỉ file validation được ghi. Hai file phụ thuộc chỉ đọc.
+1. Trên màn chọn repo, chọn **Workflow báo giá** để mở source Control và chat **Cả hai**. Sửa trực tiếp trong editor hoặc gửi prompt rồi cuộn xuống xem hai bản sửa. Chọn **Mở đề xuất trong editor** để làm tiếp trên một bản. Chỉ file validation được ghi. Hai file phụ thuộc chỉ đọc.
 2. Ctrl+S ghi file project thật và hiện Đã lưu vào project sau ACK worker. Undo rồi Ctrl+S lưu lại bản trước; file đổi ngoài editor sẽ conflict. Nếu nút là Lưu revision, phiên chưa có repository.write.
 3. Chạy test. Profile dev expiration-review-v1 có 5 check nền và 16 nhóm check ngày với R=2026-11-07; nhóm định dạng thử thêm ngày ISO tuần. Source và app dev đã có rule Gemini qua human approval/activation (target v1); image baseline vẫn giữ nguyên. Không rebuild baseline từ source mới để né approval. Không coi check kỹ thuật là acceptance nghiên cứu.
 4. Khi test đúng revision đạt, chọn Chạy ứng dụng, đọc diff/artifact rồi Phê duyệt và chạy bản này. Backend mới kích hoạt app tại cổng 8001; mở Báo giá để kiểm hành vi thật. Agent không tự duyệt. Không mount working tree hay bật auto-reload để bỏ gate.
@@ -70,6 +72,8 @@ Nếu gặp `COMPARISON_API_MISSING` hoặc `COMPARISON_HISTORY_UNAVAILABLE`, ki
 
 Frontend dùng production build hiện có, build lần đầu nếu chưa có `.next/BUILD_ID`. Khi sửa UI cần build/restart frontend theo mục 3; chạy launcher lại không tự thay tiến trình đang hoạt động. Worker lock xác định root đang được sử dụng, chưa phải health/heartbeat của worker. Các HTTP probe chỉ đọc cấu hình workflow/dữ liệu báo giá, không tạo record hoặc chạy thí nghiệm. Máy chưa provisioning cần thực hiện các mục setup, không dùng launcher như installer.
 
+Nếu vẫn thấy UI cũ hoặc `/_next/static/chunks/…` trả 404 sau build, khởi động lại riêng frontend để nạp build mới rồi tải lại `/workspace` bằng Ctrl+F5. Build thành công không có nghĩa tiến trình đang chạy đã nhận bản mới; không cần reset Docker/DB hoặc runtime báo giá để cập nhật UI.
+
 ### Dữ liệu local
 
 `backend/.local/` là dữ liệu private của máy dev, bị Git bỏ qua; không phải source hoặc dataset nghiên cứu. Cấu hình được gom theo thành phần sử dụng; dữ liệu runtime giữ riêng:
@@ -101,7 +105,7 @@ backend/.local/
 | `config/quotation/`                  | Env runtime báo giá, credential cho proxy local và image bootstrap đã ghim                                                                                                |
 | `control-store/`, `test-workspaces/` | Artifact, snapshot, receipt và working directory; có source đang được container đã duyệt mount, không xóa hoặc chuyển chỉ vì container đã dừng                            |
 | `comparison-demo-20261118/`          | Môi trường demo riêng đã có binding/container; giữ đường dẫn hiện tại                                                                                                     |
-| `codex-agent/`, `action-cache/`      | Trace Agent và kinh nghiệm shadow; là dữ liệu quan sát, không tự coi là benchmark. `codex-agent/host-*` là login/profile tạm, chỉ dọn khi chắc process sở hữu đã kết thúc |
+| `codex-agent/`, `action-cache/`      | Trace/shadow và SQLite `action-cache/decisions.sqlite3` cho Action Cache folder local. `codex-agent/managed-profiles/` có một lease và profile transient theo namespace; app tự dọn profile owned khi đóng, giữ cache riêng. `host-*` là profile Control cũ, chỉ dọn khi process đã kết thúc. Không tự coi dữ liệu này là benchmark. |
 | `workspace-sessions/`                | Capability mở Workspace và phiên local; giữ phiên còn hạn và claim chống dùng lại. Hết hạn không có nghĩa mọi file sẽ được tự dọn                                         |
 | `launcher/`                          | Log, lock và trạng thái khởi chạy gần nhất                                                                                                                                |
 | `reports/`                           | Báo cáo kiểm kỹ thuật, profile/fixture lịch sử; không là cấu hình active hoặc database thứ hai                                                                            |
@@ -314,7 +318,7 @@ $env:PYTHONPATH = "$env:CACHESEC_ROOT/backend"
 
 Worker chạy foreground trong terminal riêng, giữ file lock; không chạy thêm worker cùng root. Python host không import psycopg/OpenSSL, không cần tắt App Control. Cấu hình private `config/worker/worker.json` gồm `api_url` loopback, UUID `worker_id`, `credential_file` và `workspace_root` tuyệt đối. Credential file chỉ chứa secret worker; secret tương ứng nằm ở `CONTROL_TEST_WORKER_TOKEN` trong runtime env control. Không dùng token human cho worker, không đưa secret vào argv, browser hoặc image. `.local` cần ACL private như môi trường dev đã kiểm tra.
 
-Chạy `npm run workspace` từ frontend → **sửa mã → Ctrl+S → Chạy test**. Snapshot/file mở sẵn; chỉ sửa bản riêng. Chạy test tự lưu nội dung chưa lưu trước khi tạo job; có thể test source nền chưa đổi. Proposal ID nằm trong Chi tiết để mở lại bản đã lưu sau reconnect/reload; bản nháp chưa lưu không tự khôi phục. Phiên local theo hướng dẫn đầu trang, bản sửa/evidence lưu backend. Khi bước tạo job lỗi, bản đã lưu vẫn hiện và có thể thử lại; kết quả cũ ghi Bản cũ khi revision tăng. Đây là technical smoke, chưa nghiên cứu hoặc triển khai.
+Chạy `npm run workspace` từ frontend → **Workflow báo giá → sửa mã → Ctrl+S → Chạy test**. Source chỉ mở sau lựa chọn workflow; chỉ sửa bản riêng. Chạy test tự lưu nội dung chưa lưu trước khi tạo job; có thể test source nền chưa đổi. Proposal ID nằm trong Chi tiết để mở lại bản đã lưu sau reconnect/reload; bản nháp chưa lưu không tự khôi phục. Phiên local theo hướng dẫn đầu trang, bản sửa/evidence lưu backend. Khi bước tạo job lỗi, bản đã lưu vẫn hiện và có thể thử lại; kết quả cũ ghi Bản cũ khi revision tăng. Đây là technical smoke, chưa nghiên cứu hoặc triển khai.
 
 Trong frontend: `$env:APP_URL='http://127.0.0.1:3000'; node scripts/browser-smoke.mjs --code-changes` chạy browser dev thật, tạo snapshot/proposal/job kỹ thuật. Worker và Docker phải đang chạy. Không xóa staging/test credential tự động; private root giữ lại để đối soát, chưa có GC.
 
@@ -413,7 +417,7 @@ Tài liệu tham khảo: [Next.js installation](https://nextjs.org/docs/app/gett
 
 ## So sánh Codex có và không Action Cache
 
-Chọn Codex trong Workspace, Có Action Cache / Không cache / Cả hai rồi Phiên mới. Cache tích lũy qua các prompt trong cùng phiên; không có lượt tự chạy chuẩn bị. Cần CLI 0.164.0/login và build frontend mới. Không cần bật fixture demo cũ. Gateway loopback private là một phần host, không là dịch vụ cần cài thêm; không đặt provider URL/key trong browser. [Contract/hướng dẫn](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) ghi scope exact read, kiểm chứng và giới hạn. Không rebuild/restart app báo giá hoặc thay DB chỉ để đổi chế độ cache.
+Chọn Codex trong Workspace, Có Action Cache / Không cache / Cả hai rồi Phiên mới. Folder local giữ cache qua hội thoại/host mới khi cùng nguồn/quyền/config; không tự chạy chuẩn bị. Default prototype local là 100 entry LRU, TTL tuyệt đối 24 giờ; source đổi tách namespace. Workflow Control cũ giữ cache trong RAM. Cần CLI 0.164.0/login và build frontend mới. Không cần bật fixture demo cũ. Gateway loopback private là một phần host, không là dịch vụ cần cài thêm; không đặt provider URL/key trong browser. [Contract/hướng dẫn](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) ghi scope, entry/state và số đo. Không rebuild/restart app báo giá hoặc thay DB chỉ để đổi chế độ cache.
 
 ## Demo so sánh riêng
 

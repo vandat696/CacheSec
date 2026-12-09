@@ -50,6 +50,7 @@ export async function checkLocalSessionAuto({
       }
       if (!state.connected) return Response.json({}, {status:401});
       const path = url.pathname;
+      if(path.endsWith('/projects'))return Response.json(envelope([]));
       if (path.endsWith('/repository')) return Response.json(envelope(${JSON.stringify(repository)}));
       if (path.endsWith('/repository/snapshots')) return Response.json(envelope(${JSON.stringify(snapshot)}));
       if (path.endsWith('/quotations')) return Response.json(envelope({items:[], next_cursor:null}));
@@ -59,7 +60,7 @@ export async function checkLocalSessionAuto({
   })()`,
   });
   const workspaceReady =
-    "document.querySelector('.repository-panel')?.dataset.connected === 'true'";
+    "document.querySelector('.repository-panel')?.dataset.sessionReady === 'true'";
   const quotationReady =
     "document.querySelector('.quotation-workspace')?.dataset.connected === 'true'";
   async function noManualControls() {
@@ -86,6 +87,7 @@ export async function checkLocalSessionAuto({
     assert.equal(calls.filter((call) => call.method === "POST").length, 1);
     assert.ok(calls.every((call) => !call.bearer));
     await noManualControls();
+    assert.equal(await evaluate("document.querySelector('.repository-panel')?.dataset.connected"), "false");
     await click(".dev-quotation-link");
     await waitFor(quotationReady);
     assert.equal(

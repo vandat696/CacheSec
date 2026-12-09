@@ -15,6 +15,8 @@ import { checkRepositoryDev } from "./repository-dev-browser-check.mjs";
 import { checkCodeChanges } from "./code-changes-browser-check.mjs";
 import { checkLocalWorkspace } from "./local-workspace-browser-check.mjs";
 import { checkLocalSessionAuto } from "./local-session-auto-browser-check.mjs";
+import { checkWorkspaceStart } from "./workspace-start-browser-check.mjs";
+import {checkCodexCacheMetrics} from "./codex-cache-browser-check.mjs";
 import { checkAgent, checkAgentLive } from "./agent-browser-check.mjs";
 import { checkAgentRuns } from "./agent-run-browser-check.mjs";
 import { checkAgentRunLive } from "./agent-run-live-browser-check.mjs";
@@ -38,6 +40,7 @@ const codeChanges = process.argv.includes("--code-changes");
 const repositoryDev = process.argv.includes("--repository-dev") || codeChanges;
 const localWorkspace = process.argv.includes("--local-workspace");
 const localSessionAuto = process.argv.includes("--local-session-auto");
+const workspaceStart = process.argv.includes("--workspace-start");
 const agentOnly = process.argv.includes("--agent");
 const agentLive = process.argv.includes("--agent-live");
 const agentRuns = process.argv.includes("--agent-runs");
@@ -55,11 +58,13 @@ const appPages = process.argv.includes("--app-pages");
 const codexTrace = process.argv.includes("--codex-trace");
 const codexShadow = process.argv.includes("--codex-shadow");
 const codexAgent = process.argv.includes("--codex-agent") || codexShadow;
+const codexCacheMetrics = process.argv.includes("--codex-cache-metrics");
 const repositoryOnly =
   process.argv.includes("--repository-only") ||
   repositoryDev ||
   localWorkspace ||
   localSessionAuto ||
+  workspaceStart ||
   agentOnly ||
   agentLive ||
   agentRuns ||
@@ -73,6 +78,7 @@ const repositoryOnly =
   comparisonDeployment ||
   appPages ||
   codexTrace ||
+  codexCacheMetrics ||
   codexAgent;
 if (repositoryDev) {
   // This private file contains only the dedicated read credential, never the backend DSN.
@@ -371,10 +377,17 @@ try {
       );
     }
     // Existing API-Agent checks explicitly select that adapter; Codex is the new UI default.
+    // Legacy checks choose the registered workflow explicitly; the product starts at repo selection.
+    if (pathname === "/workspace" && repositoryOnly && !localSessionAuto && !workspaceStart) {
+      await waitFor("document.querySelector('.repository-panel')?.getAttribute('aria-busy') === 'false' && (document.querySelector('.repository-panel')?.dataset.sessionReady === 'true' || !!document.querySelector('.repository-connection button'))");
+      if (await evaluate("!!document.querySelector('#repository-start-control')")) await click("#repository-start-control");
+    }
     if (
       pathname === "/workspace" &&
       repositoryOnly &&
       !codexAgent &&
+      !codexCacheMetrics &&
+      !workspaceStart &&
       !codexTrace
     ) {
       await waitFor("!!document.querySelector('.workspace-agent-select')");
@@ -387,6 +400,8 @@ try {
       pathname === "/workspace" &&
       repositoryOnly &&
       !codexAgent &&
+      !codexCacheMetrics &&
+      !workspaceStart &&
       !codexTrace &&
       !comparisons &&
       !comparisonLayout &&
@@ -566,6 +581,8 @@ try {
       click,
       screenshot,
     });
+  if (workspaceStart)
+    await checkWorkspaceStart({cdp, navigate, evaluate, waitFor, click, fill, screenshot});
   if (agentOnly) {
     await checkAgent({
       cdp,
@@ -641,6 +658,7 @@ try {
       click,
       screenshot,
     });
+  if (codexCacheMetrics) await checkCodexCacheMetrics({cdp, navigate, evaluate, waitFor, click, screenshot});
   if (codexAgent)
     await (codexShadow ? checkCodexShadow : checkCodexAgent)({
       cdp,
@@ -2489,7 +2507,8 @@ try {
   }
   assert.deepEqual(errors, [], "Lỗi runtime/React trên trình duyệt");
   console.log(
-    codexShadow
+    codexCacheMetrics ? "Đạt: số liệu cache và kết quả tool, API fixtures, desktop/mobile."
+    : codexShadow
       ? "Đạt: shadow trên Codex thật; chưa thay inference."
       : codexAgent
         ? "Đạt: Codex Workspace thật; proposal/test, gửi tiếp/Dừng, reload và ba bố cục."
@@ -2521,6 +2540,8 @@ try {
                                   ? "Đạt: Workspace gọi Gemini thật qua phiên local và hiển thị phản hồi; không áp dụng bản sửa."
                                   : agentOnly
                                     ? "Đạt: Workspace/Agent một màn, đề xuất/apply/test và ba bố cục; model response là test double."
+                                    : workspaceStart
+                                      ? "Đạt: màn chọn repo, tải source sau lựa chọn, reload và lỗi danh sách; API fixtures."
                                     : localSessionAuto
                                       ? "Đạt: tự mở/dùng lại phiên local, không token UI, lỗi dừng và Thử lại; API fixtures."
                                       : localWorkspace

@@ -11,6 +11,8 @@ import time
 
 import pytest
 from cachesec.contracts import ToolAction
+from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
+from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
 
 from app.agents.codex import comparison_host, host
 from app.agents.codex.app_server import AppServer, executable
@@ -23,7 +25,7 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.parametrize("wire", ["function", "code"])
-@pytest.mark.parametrize("local_folder", [False, True])
+@pytest.mark.parametrize("local_folder", [False, True, "durable-restart"])
 def test_real_codex_cache_learns_from_prompts_and_continues(
     monkeypatch, tmp_path, wire, local_folder
 ):
@@ -172,6 +174,16 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
             return super().call(method, params)
 
     monkeypatch.setattr(host, "ControlTools", FixtureTools)
+    durable = local_folder == "durable-restart"
+    monkeypatch.setattr(
+        host,
+        "create_action_store",
+        lambda *_: (
+            SqliteActionDecisionStore(tmp_path / "action-cache.sqlite3")
+            if durable
+            else MemoryActionDecisionStore()
+        ),
+    )
     binding = None
     if local_folder:
         from app.agents.codex.local_project_tools import LocalProjectTools
@@ -206,14 +218,13 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
     monkeypatch.setattr(
         comparison_host.CodexComparisonHost, "emit", lambda _, *event: events.append(event)
     )
-    instance = comparison_host.CodexComparisonHost(
-        {
-            "token": "fixture-only",
-            "snapshot_id": "fixture-snapshot",
-            "cache_mode": "compare",
-            **({"local_project": binding} if binding else {}),
-        }
-    )
+    setup = {
+        "token": "fixture-only",
+        "snapshot_id": "fixture-snapshot",
+        "cache_mode": "compare",
+        **({"local_project": binding} if binding else {}),
+    }
+    instance = comparison_host.CodexComparisonHost(setup)
     try:
         for index in range(2):
             instance.command({"action": "send", "prompt": "Read the validation file and finish."})
@@ -236,7 +247,17 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
             assert branches["verified"]["model_requests"] == steps - index
             assert branches["verified"]["inference_bypassed"] == index
             assert branches["verified"]["admitted"] == (1 if index == 0 else 0)
+            assert branches["verified"]["cached_tools_succeeded"] == index
+            assert branches["verified"]["cached_tools_failed"] == 0
+            assert branches["verified"]["cache_entries_at_start"] == index
             assert all(branch["test_status"] is None for branch in branches.values())
+            if durable and index == 0:
+                instance.close()
+                refreshed, _ = LocalProjectSource(root).capture("selected")
+                assert refreshed["snapshot"]["snapshot_id"] != binding["snapshot"]["snapshot_id"]
+                setup["local_project"] = refreshed
+                setup["snapshot_id"] = refreshed["snapshot"]["snapshot_id"]
+                instance = comparison_host.CodexComparisonHost(setup)
         assert len(executions) == (12 if local_folder else 4)
         assert len(requests) == (15 if local_folder else 7)
         if local_folder:

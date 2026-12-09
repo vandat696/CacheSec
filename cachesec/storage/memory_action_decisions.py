@@ -24,7 +24,7 @@ class MemoryActionDecisionStore:
         return entry
 
     def put(self, key: ActionKey, entry: ActionEntry) -> bool:
-        if entry.expires_at <= self.clock():
+        if entry.schema_version != 1 or entry.expires_at <= self.clock():
             return False
         self._entries[key] = entry
         self._entries.move_to_end(key)
@@ -33,6 +33,7 @@ class MemoryActionDecisionStore:
         return True
 
     def count(self, namespace: str) -> int:
-        return sum(key.namespace == namespace and entry.expires_at > self.clock()
-                   for key, entry in self._entries.items())
-
+        return sum(
+            key.namespace == namespace and entry.expires_at > self.clock()
+            for key, entry in self._entries.items()
+        )

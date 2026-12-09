@@ -51,6 +51,7 @@ function decodeFile(bytes: Uint8Array): RepositoryFileContent {
 
 export function useRepository() {
   const [repository, setRepository] = useState<Repository | null>(null);
+  const [sessionReady, setSessionReady] = useState(false);
   const [projectId, setProjectId] = useState<string>();
   const [snapshot, setSnapshot] = useState<RepositorySnapshot | null>(null);
   const [contextSnapshot, setContextSnapshot] =
@@ -102,7 +103,13 @@ export function useRepository() {
     return () => window.removeEventListener(localSessionEnded, ended);
   }, []);
 
-  const openSession = useEffectEvent(() => connect());
+  async function acceptSession() {
+    localSession.current = true;
+    setSessionReady(true);
+    if (readViewReference("proposal") || readViewReference("comparison"))
+      await connect();
+  }
+  const openSession = useEffectEvent(acceptSession);
   useEffect(() => {
     let cancelled = false;
     initializeLocalWorkspace()
@@ -139,6 +146,7 @@ export function useRepository() {
     clearFile();
   }
   function clearConnection() {
+    setSessionReady(false);
     localSnapshot.current = null;
     current.current?.abort();
     current.current = null;
@@ -201,6 +209,7 @@ export function useRepository() {
         setRepository(null);
         setChanges(null);
         setAgent(null);
+        if ([401, 403].includes(failure.status)) setSessionReady(false);
       }
       setError(
         failure instanceof RepositoryApiError ||
@@ -222,7 +231,7 @@ export function useRepository() {
     setCheckingSession(true);
     setError("");
     try {
-      if (await initializeLocalWorkspace()) await connect();
+      if (await initializeLocalWorkspace()) await acceptSession();
     } catch {
       setError("Chưa mở được phiên local. Kiểm tra dịch vụ rồi thử lại.");
     } finally {
@@ -301,6 +310,7 @@ export function useRepository() {
   }
   async function openFolder(id: string) {
     writeViewReference("proposal", null);
+    writeViewReference("comparison", null);
     client.current = null;
     setRepository(null);
     setProjectId(undefined);
@@ -405,6 +415,7 @@ export function useRepository() {
   }
   return {
     repository,
+    sessionReady,
     projectId,
     snapshot,
     contextSnapshot,

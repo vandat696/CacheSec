@@ -12,13 +12,17 @@ Workspace mở ở [cổng 3000](http://127.0.0.1:3000/workspace). Khi dịch v�
 
 ## Mở folder và tệp
 
-Chọn **File → Mở folder/repo…**, rồi chọn một folder trong `demo-projects/`. Explorer hiển thị source của folder; bấm file hoặc **File → Mở tệp…** để tìm và mở tab. Có `project.json` thì lấy thư mục source đã khai báo; folder thường không cần descriptor.
+Mở `/workspace` sẽ thấy **Chọn repo**, có ô tìm và danh sách folder trong `demo-projects/`. Chọn một repo để tải source; không tự mở báo giá hoặc repo gần nhất. Reload trang thường trở về màn chọn. Phiên local vẫn tự kết nối, không nhập token. Link mở proposal/comparison cụ thể giữ luồng khôi phục workflow Control.
+
+Để đổi repo, chọn **File → Mở folder/repo…**. Explorer hiển thị source của folder; bấm file hoặc **File → Mở tệp…** để tìm và mở tab. Có `project.json` thì lấy thư mục source đã khai báo; folder thường không cần descriptor. **Workflow báo giá** trên màn chọn mở luồng Control có revision/test/gate đã cấu hình; chọn folder `quotation` trong danh sách dùng luồng editor local thông thường.
 
 Bạn có thể sửa file và **Ctrl+S** để lưu vào folder thật. **File → Tệp mới…** nhận đường dẫn như `src/example.py`; **Lưu tất cả** lưu các buffer đang sửa. Nếu file đổi bên ngoài, app chặn ghi đè và giữ bản nháp.
 
 Codex đọc đúng project, sửa/thêm file trong bản nháp riêng của nhánh. Chọn **Mở bản sửa → Lưu/Lưu tất cả** để áp dụng vào source thật. Đổi folder hoặc lưu source sẽ đóng phiên Codex cũ; mở phiên mới để Agent dùng source hiện tại. Sửa/lưu không tự chạy test hoặc triển khai. **File → Mở project Control** trở lại workflow báo giá đã cấu hình. [Phạm vi và giới hạn](../system/project-catalog.md#mở-folder-trong-workspace).
 
 ## So sánh Action Cache với Codex
+
+Chọn repo xong nhập yêu cầu ở ô **Nhắn cho Codex** bên phải rồi bấm **Gửi**. App mở phiên nếu cần, chờ sẵn sàng rồi gửi. **Phiên mới** dùng khi muốn bắt đầu hội thoại khác. Trong lúc chờ vẫn soạn tiếp được; lỗi giữ bản nháp và không tự gửi lại. Đổi repo hủy lượt đang chờ mở phiên.
 
 Trong Workspace chọn **Codex → Có Action Cache / Không cache / Cả hai → Phiên mới**, rồi gửi prompt. Cache ban đầu rỗng và tích lũy qua các prompt trong phiên, không tự chạy chuẩn bị. Cả hai nhánh dùng cùng model/snapshot/prompt, test/proposal riêng. Theo dõi nhãn Model/Cache trên tool và bảng request/thời gian/token/test ở cuối cặp. Matching hiện là exact, prompt khác có thể miss. Đây chưa là semantic hoặc benchmark nghiên cứu; xem [contract và trạng thái kiểm chứng](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 

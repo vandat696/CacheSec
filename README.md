@@ -25,11 +25,11 @@ Harness hỏi CacheSec trước bước chọn hành động. Khi có quyết đ
 
 **Hiện có:** Agent Gemini/Context Cache của PoC trước và Codex Workspace với đường thử nghiệm Có Action Cache/Không cache dùng cùng model/adapter. Exact cache chỉ reuse quyết định đọc đã kiểm chứng; semantic và runner đa repo chưa có. [Cách chạy và giới hạn](docs/system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
-Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn Codex → Có Action Cache / Không cache / Cả hai → Phiên mới. Cache tích lũy qua các prompt trong phiên, không tự chạy chuẩn bị. Hai nhánh so sánh có thread/proposal/test riêng từ cùng snapshot. Đã kiểm bypass bằng hồi quy và [smoke model thật trên repo tạm](docs/evaluation/codex-cache-review-2026-12-08.md), authority mô phỏng; ít request hơn chưa chứng minh tăng tốc. Chưa kiểm toàn stack hoặc có kết quả nghiên cứu.
+Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn repo → chế độ cache → nhập yêu cầu → Gửi; lần đầu mở phiên và chờ sẵn sàng. Phiên mới vẫn có để bắt đầu hội thoại khác. Folder local giữ cache theo repo/nguồn/quyền qua hội thoại, không tự chạy chuẩn bị; Control cũ giữ RAM. Trace tách bypass với kết quả tool, lý do và timing. Hai nhánh có thread/draft riêng từ cùng snapshot. Bản entry/persistence 09/12 đã kiểm Codex thật/model giả qua restart; [smoke model thật 08/12](docs/evaluation/codex-cache-review-2026-12-08.md) thuộc phiên bản trước. Chưa kết luận tăng tốc hoặc có kết quả nghiên cứu.
 
 ## Trạng thái thực tế
 
-Workspace có **File → Mở folder/repo… / Mở tệp… / Tệp mới…**, Explorer và tabs. Editor sửa/tạo file, Ctrl+S/Lưu tất cả ghi vào source thật. Codex tạo bản sửa riêng theo nhánh để mở trong editor và lưu; test/deploy vẫn theo cấu hình, không tự chạy khi lưu. [Cách dùng](docs/general/workspace-quickstart.md#mở-folder-và-tệp).
+Workspace mở đầu bằng **Chọn repo**, không tự mở báo giá hoặc repo gần nhất; phiên local vẫn tự kết nối. Có **File → Mở folder/repo… / Mở tệp… / Tệp mới…**, Explorer và tabs. Editor sửa/tạo file, Ctrl+S/Lưu tất cả ghi vào source thật. Codex tạo bản sửa riêng theo nhánh để mở trong editor và lưu; test/deploy vẫn theo cấu hình, không tự chạy khi lưu. [Cách dùng](docs/general/workspace-quickstart.md#mở-folder-và-tệp).
 
 Demo Context comparison lịch sử dùng cổng 3100/18001; UI hiện tại tự kết nối host local cổng 3000, chưa chuyển demo lịch sử sang phiên local mới. Xem [contract/hướng dẫn](docs/system/context-comparison.md) và [trạng thái](docs/general/project-status.md). Stack dev 3000/8000/8001 không bị reset để làm demo.
 

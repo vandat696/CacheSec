@@ -2,7 +2,7 @@
 
 Cập nhật 2026-12-07. [Mục tiêu](overview.md) và [trạng thái](project-status.md) phân biệt đích tích hợp với phần mềm hiện có.
 
-Cây source đã áp dụng; có core wheel, catalog chỉ đọc và source/tests/task báo giá tách khỏi host. Paired Codex off/verified dùng exact read cache tích lũy qua các prompt, không chạy chuẩn bị riêng. P0 bypass/resume có bằng chứng Codex/model thật trước thay đổi vòng đời với source/authority mô phỏng và hồi quy model giả hiện tại. Kiểm toàn luồng, P1 runner độc lập/đa repo, semantic và protocol nghiên cứu vẫn mở.
+Cây source đã áp dụng; core/cache và project mẫu tách khỏi host. Paired Codex off/verified giữ baseline/draft riêng. Mốc 09/12 có entry/dependency versioned, trace bypass/tool/reason/timing và SQLite local theo repo qua hội thoại, không chạy chuẩn bị. Codex thật/model giả đã kiểm qua restart; smoke model thật 08/12 thuộc phiên bản trước. Intent/state còn dùng exact request, invalidation whole manifest; semantic, dependency chọn lọc, kiểm toàn stack, runner nghiên cứu đa repo và protocol vẫn mở.
 
 ## Lộ trình Action Cache và nền nghiên cứu đề xuất
 

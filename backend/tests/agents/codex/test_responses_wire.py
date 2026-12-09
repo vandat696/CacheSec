@@ -6,6 +6,59 @@ import pytest
 from app.agents.codex.responses_wire import admitted_action, code_mode_read, request_digest
 
 
+def paired_calls(first="call_alpha", second="call_beta"):
+    return {
+        "model": "fixture",
+        "input": [
+            {
+                "type": "function_call",
+                "call_id": first,
+                "name": "read_file",
+                "arguments": '{"path":"a.py"}',
+            },
+            {"type": "function_call_output", "call_id": first, "output": "source-a"},
+            {
+                "type": "function_call",
+                "call_id": second,
+                "name": "read_file",
+                "arguments": '{"path":"b.py"}',
+            },
+            {"type": "function_call_output", "call_id": second, "output": "source-b"},
+        ],
+    }
+
+
+def test_complete_call_graph_can_rename_ids_without_mutating_input_or_changing_results():
+    original = paired_calls()
+    before = copy.deepcopy(original)
+    assert request_digest(original) == request_digest(paired_calls("new_alpha", "new_beta"))
+    assert original == before
+    changed = paired_calls("new_alpha", "new_beta")
+    changed["input"][1]["output"] = "source-b"
+    assert request_digest(original) != request_digest(changed)
+    changed = paired_calls("new_alpha", "new_beta")
+    changed["input"][1]["call_id"], changed["input"][3]["call_id"] = "new_beta", "new_alpha"
+    assert request_digest(original) != request_digest(changed)
+
+
+@pytest.mark.parametrize("kind", ["orphan", "duplicate", "opaque", "referenced", "bad_id"])
+def test_ambiguous_or_semantically_referenced_call_ids_are_not_normalized(kind):
+    from app.agents.codex.call_graph import canonical_call_graph
+
+    request = paired_calls()
+    if kind == "orphan":
+        request["input"] = request["input"][1:]
+    elif kind == "duplicate":
+        request["input"].append(copy.deepcopy(request["input"][1]))
+    elif kind == "opaque":
+        request["input"].append({"type": "reasoning", "encrypted_content": "opaque"})
+    elif kind == "bad_id":
+        request["input"][1]["call_id"] = {"unexpected": "shape"}
+    else:
+        request["instructions"] = "Keep call_alpha as an explicit reference"
+    assert canonical_call_graph(request) == request
+
+
 def test_only_transport_ids_are_normalized_not_instructions_source_or_policy():
     request = {
         "model": "model-a",

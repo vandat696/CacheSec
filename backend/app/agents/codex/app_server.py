@@ -9,6 +9,8 @@ import threading
 from concurrent.futures import Future
 from pathlib import Path
 
+from app.agents.codex.managed_profile import ManagedCodexProfile
+
 VERSION = "codex-cli 0.164.0"
 
 
@@ -54,12 +56,18 @@ def executable():
 
 
 class AppServer:
-    def __init__(self, private_root, notification, server_request, failed, *, gateway=None):
+    def __init__(
+        self, private_root, notification, server_request, failed, *, gateway=None, profile_key=None
+    ):
         self.notification, self.server_request, self.failed = notification, server_request, failed
         self.gateway = gateway
         self.pending, self.sequence = {}, 0
         self.lock = threading.RLock()
-        self.directory = tempfile.TemporaryDirectory(prefix="host-", dir=private_root)
+        self.directory = (
+            ManagedCodexProfile(Path(private_root), profile_key)
+            if profile_key
+            else tempfile.TemporaryDirectory(prefix="host-", dir=private_root)
+        )
         try:
             self._launch()
         except Exception:

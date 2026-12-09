@@ -1,3 +1,5 @@
+import {cacheCount, cacheReason, cacheSeconds} from "./cacheObservationModel";
+
 const labels: Record<string, string> = {
   prepare: "Chuẩn bị",
   off: "Không cache",
@@ -20,8 +22,13 @@ type Branch = {
   model_requests: number;
   inference_bypassed: number;
   admitted: number;
+  cached_tools_succeeded?: number;
+  cached_tools_failed?: number;
+  cache_entries_at_start?: number;
+  cache_reasons?: Record<string, number>;
+  timings_ms?: Record<string, number>;
   duration_ms: number;
-  usage: { inputTokens?: number; outputTokens?: number } | null;
+  usage: { inputTokens?: number; outputTokens?: number; cachedInputTokens?: number } | null;
   test_status: string | null;
 };
 
@@ -67,6 +74,11 @@ export function CodexCacheSummary({ data }: { data: Record<string, unknown> }) {
               ))}
             </tr>
             <tr>
+              <th>Tool từ cache · xong / lỗi</th>
+              {branches.map(branch => <td key={branch.branch}>
+                {cacheCount(branch.cached_tools_succeeded)} / {cacheCount(branch.cached_tools_failed)}</td>)}
+            </tr>
+            <tr>
               <th>Entry được nhận</th>
               {branches.map((branch) => (
                 <td key={branch.branch}>{branch.admitted}</td>
@@ -102,6 +114,18 @@ export function CodexCacheSummary({ data }: { data: Record<string, unknown> }) {
           </tbody>
         </table>
       </div>
+      <details><summary>Chi tiết cache</summary>
+        <div className="codex-cache-table"><table><thead><tr><th>Chỉ số</th>{branches.map(branch => <th key={branch.branch}>{labels[branch.branch]}</th>)}</tr></thead>
+          <tbody>
+            <tr><th>Entry lúc bắt đầu</th>{branches.map(branch => <td key={branch.branch}>{cacheCount(branch.cache_entries_at_start)}</td>)}</tr>
+            <tr><th>Token cache phía provider</th>{branches.map(branch => <td key={branch.branch}>{cacheCount(branch.usage?.cachedInputTokens)}</td>)}</tr>
+            {([ ["verification_ms", "Xác minh (s)"], ["fingerprint_ms", "Fingerprint (s)"], ["lookup_ms", "Lookup (s)"], ["upstream_ms", "Model (s)"], ["tool_ms", "Tool (s)"] ] as const)
+              .map(([key, label]) => <tr key={key}><th>{label}</th>{branches.map(branch => <td key={branch.branch}>{cacheSeconds(branch.timings_ms?.[key])}</td>)}</tr>)}
+            {[...new Set(branches.flatMap(branch => Object.keys(branch.cache_reasons ?? {})))].map(reason => <tr key={reason}>
+              <th>{cacheReason(reason)}</th>{branches.map(branch => <td key={branch.branch}>{branch.cache_reasons ? cacheCount(branch.cache_reasons[reason] ?? 0) : "—"}</td>)}</tr>)}
+          </tbody></table></div>
+        <small>Tool xong không phải kết luận chất lượng nhiệm vụ. Token provider tách khỏi Action Cache.</small>
+      </details>
       <small>Đo kỹ thuật. Thứ tự cố định.</small>
     </section>
   );

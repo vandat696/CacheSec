@@ -435,6 +435,23 @@
   padding: 8px;
   margin: 8px 0;
 }
+.repository-start {
+  width: min(560px, 100%);
+  margin: auto;
+  padding: 24px;
+}
+.repository-start h2 {
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+.repository-folder-list > input {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+.repository-start > .nui-button {
+  margin-top: 12px;
+}
 .repository-picker-list {
   max-height: 50vh;
   overflow: auto;

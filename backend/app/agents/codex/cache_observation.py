@@ -27,7 +27,9 @@ class CacheObservation:
         return True
 
     def summary(self):
-        return {"cached_tools_succeeded": self.cached_tools_succeeded,
-                "cached_tools_failed": self.cached_tools_failed,
-                "cache_reasons": dict(self.reasons),
-                "timings_ms": {key: round(value, 3) for key, value in self.timings.items()}}
+        return {
+            "cached_tools_succeeded": self.cached_tools_succeeded,
+            "cached_tools_failed": self.cached_tools_failed,
+            "cache_reasons": dict(self.reasons),
+            "timings_ms": {key: round(value, 3) for key, value in self.timings.items()},
+        }

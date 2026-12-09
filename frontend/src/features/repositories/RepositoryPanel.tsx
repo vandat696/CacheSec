@@ -12,6 +12,7 @@ import { useRepository } from "./useRepository";
 import { OpenFolderDialog } from "./OpenFolderDialog";
 import { OpenFileDialog } from "./OpenFileDialog";
 import { LocalProjectWorkspace } from "./LocalProjectWorkspace";
+import { RepositoryStart } from "./RepositoryStart";
 
 export function RepositoryPanel({
   ref,
@@ -37,6 +38,7 @@ export function RepositoryPanel({
     <div
       className="repository-panel"
       data-connected={!!repo.repository}
+      data-session-ready={repo.sessionReady}
       aria-busy={repo.busy}
     >
       <div className="repository-project-menu">
@@ -45,7 +47,7 @@ export function RepositoryPanel({
           <div className="repository-project-options">
             <Button
               variant="tertiary"
-              disabled={repo.busy}
+              disabled={repo.busy || !repo.sessionReady}
               onClick={(event) => {
                 event.currentTarget.closest("details")?.removeAttribute("open");
                 setPicker("folder");
@@ -77,10 +79,11 @@ export function RepositoryPanel({
                 Tệp mới…
               </Button>
             )}
-            {repo.projectId && (
+            {(!repo.repository || repo.projectId) && (
               <Button
                 variant="tertiary"
-                disabled={repo.busy}
+                id="repository-open-control"
+                disabled={repo.busy || !repo.sessionReady}
                 onClick={(event) => {
                   event.currentTarget
                     .closest("details")
@@ -113,7 +116,15 @@ export function RepositoryPanel({
         onOpen={(file) => workspace.current?.openFile?.(file)}
       />
       {!repo.repository ? (
-        <RepositoryConnection busy={repo.busy} onRetry={repo.retry} />
+        repo.sessionReady ? (
+          <RepositoryStart
+            busy={repo.busy}
+            onOpen={(id) => { void repo.openFolder(id); }}
+            onOpenControl={() => { void repo.connect(); }}
+          />
+        ) : (
+          <RepositoryConnection busy={repo.busy} onRetry={repo.retry} />
+        )
       ) : (
         <>
           <div className="repository-project-menu">
@@ -210,7 +221,7 @@ export function RepositoryPanel({
           />
         )
       ) : (
-        repo.busy && (
+        repo.repository && repo.busy && (
           <p className="repository-notice" role="status">
             Đang mở project…
           </p>

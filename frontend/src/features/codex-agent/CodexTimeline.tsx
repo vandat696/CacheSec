@@ -2,6 +2,7 @@ import type { CodexEvent } from "./codexModel";
 import { codexErrors } from "./codexModel";
 import { CodexShadowSummary } from "./CodexShadowSummary";
 import { CodexCacheSummary } from "./CodexCacheSummary";
+import {CodexRequestEvent} from "./CodexRequestEvent";
 import type { LocalFileChange } from "../repositories/localProjectChange";
 
 const labels: Record<string, string> = {
@@ -64,25 +65,9 @@ export function CodexTimeline({
           );
         }
         if (event.kind === "model_request")
-          return (
-            <details key={index} className="codex-tool">
-              <summary>
-                <span>
-                  {data.source === "cache"
-                    ? "Action Cache · Hit"
-                    : "Request model"}
-                </span>
-                <small>HTTP {String(data.http_status)}</small>
-              </summary>
-              <div>
-                <p>
-                  {String(data.cache_outcome)} ·{" "}
-                  {(Number(data.duration_ms) / 1000).toFixed(2)} s
-                </p>
-                <code>{String(data.request_digest)}</code>
-              </div>
-            </details>
-          );
+          return <CodexRequestEvent key={index} event={event}
+            result={typeof data.decision_id === "string" ? events.find(item => item.kind === "decision_tool_result"
+              && eventKey(item, item.data.decision_id) === eventKey(event, data.decision_id)) : undefined} />;
         if (event.kind === "branch_start")
           return (
             <p key={index} className="codex-branch-label">

@@ -122,6 +122,7 @@ class CodexComparisonHost:
                     off_initial_digest if phase == "verified" else None
                 )
                 gateway.attempts = gateway.model_requests = gateway.hits = gateway.admitted = 0
+                gateway.reset_observations()
                 self.host.calls.clear()
                 self.host.start_thread()
                 self.finished.clear()

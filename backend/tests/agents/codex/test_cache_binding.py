@@ -1,0 +1,46 @@
+from types import SimpleNamespace
+
+from app.agents.codex.cache_binding import dependencies, namespace
+
+
+def tools():
+    return SimpleNamespace(
+        local_project=True,
+        repository={"repo_id": "repo-a", "authority_epoch": 1},
+        snapshot={
+            "snapshot_id": "uuid-a",
+            "manifest_digest": "source-a",
+            "source_profile_digest": "profile-a",
+        },
+        config={"tool_policy": "v1"},
+        staged={},
+    )
+
+
+def scope(value):
+    return namespace({"token": "fixture"}, value, "instructions", [], "pinned-cli")
+
+
+def test_local_namespace_survives_ui_snapshot_ids_but_not_source_policy_or_authority():
+    value = tools()
+    original = scope(value)
+    value.snapshot["snapshot_id"] = "uuid-b"
+    assert scope(value) == original
+    for target, key in [
+        (value.snapshot, "manifest_digest"),
+        (value.snapshot, "source_profile_digest"),
+        (value.repository, "repo_id"),
+        (value.repository, "authority_epoch"),
+        (value.config, "tool_policy"),
+    ]:
+        before = target[key]
+        target[key] = "changed"
+        assert scope(value) != original
+        target[key] = before
+
+
+def test_dependency_fingerprint_includes_actual_draft_state():
+    value = tools()
+    before = dependencies(value)
+    value.staged["a.py"] = b"changed source"
+    assert dependencies(value) != before

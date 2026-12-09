@@ -229,6 +229,8 @@ export async function checkCodeChanges({
 
   // A normal IDE can run the current source before any edit, then save a real undo.
   await click(".repository-connection button");
+  await waitFor("!!document.querySelector('#repository-start-control')");
+  await click("#repository-start-control");
   await waitFor(
     `!!document.querySelector(${JSON.stringify(editableSource + '[contenteditable="true"]')})`,
   );

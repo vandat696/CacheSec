@@ -28,11 +28,11 @@ export function CodexAgentPanel({
   const [cacheMode, setCacheMode] = useState<CodexCacheMode>("compare");
   const log = useRef<HTMLDivElement>(null);
   const session = agent.session;
-  const ready = !!session && ["ready", "running"].includes(session.status);
+  const canCompose = connected && !!snapshotId;
   const running = session?.status === "running";
   const changed = !!session && (session.cacheMode ?? "off") !== cacheMode;
   const canSend =
-    ready && !changed && !(running && session?.cacheMode === "compare");
+    canCompose && !(running && (session?.cacheMode === "compare" || changed));
   const metadata = session?.events.find(
     (event) => event.kind === "ready",
   )?.data;
@@ -49,15 +49,14 @@ export function CodexAgentPanel({
       <header className="dev-agent-navbar">
         <h2>Codex</h2>
         <span className="codex-state" role="status">
-          {
+          {session ?
             {
               starting: "Đang kết nối",
               ready: "Sẵn sàng",
               running: "Đang làm việc",
               closed: "Đã kết thúc",
               error: "Có lỗi",
-            }[session?.status ?? "closed"]
-          }
+            }[session.status] : "Chưa mở phiên"}
         </span>
         <Button
           variant="tertiary"
@@ -107,7 +106,7 @@ export function CodexAgentPanel({
       </div>
       {changed && (
         <p className="agent-information-note">
-          Chọn Phiên mới để áp dụng chế độ.
+          Lượt gửi tiếp sẽ mở phiên với chế độ đã chọn.
         </p>
       )}
       <div
@@ -119,7 +118,7 @@ export function CodexAgentPanel({
       >
         {!session && (
           <p className="agent-empty">
-            Mở phiên mới để làm việc với source được cấp quyền.
+            {canCompose ? "Nhập yêu cầu để bắt đầu." : "Chọn repo để bắt đầu."}
           </p>
         )}
         <CodexTimeline
@@ -142,10 +141,10 @@ export function CodexAgentPanel({
         className="dev-composer"
         onSubmit={(event) => {
           event.preventDefault();
-          if (draft.trim() && ready) {
-            if (!canSend) return;
+          if (draft.trim()) {
+            if (!canSend || agent.busy) return;
             const sent = draft;
-            void agent.send(sent).then((accepted) => {
+            void agent.send(sent, cacheMode).then((accepted) => {
               if (accepted)
                 setDraft((current) => (current === sent ? "" : current));
             });
@@ -159,8 +158,8 @@ export function CodexAgentPanel({
           <textarea
             aria-label="Nhắn cho Codex"
             placeholder={
-              running
-                ? "Đang chạy…"
+              !canCompose
+                ? "Chọn repo để nhập yêu cầu…"
                 : projectId
                   ? "Yêu cầu Codex đọc, sửa hoặc thêm tệp…"
                   : "Yêu cầu Codex đọc, sửa và test…"
@@ -168,7 +167,7 @@ export function CodexAgentPanel({
             rows={3}
             maxLength={4000}
             value={draft}
-            disabled={!canSend || agent.busy}
+            disabled={!canCompose}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (

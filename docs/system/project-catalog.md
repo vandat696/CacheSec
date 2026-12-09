@@ -2,6 +2,8 @@
 
 ## Mở folder trong Workspace
 
+Mở `/workspace` không kèm proposal/comparison sẽ tự xác thực phiên local rồi hiện **Chọn repo**. Chỉ liệt kê folder trước lựa chọn; không capture source, mở phiên Agent hoặc khôi phục repo gần nhất. Reload trang thường trở về bộ chọn; chuyển trang trong cùng phiên UI vẫn giữ repo/buffer đang mở. **Workflow báo giá** là lựa chọn tường minh cho Control cũ; link proposal/comparison cụ thể giữ khôi phục Control. Lỗi danh sách hiển thị lỗi/Thử lại, không chuyển sang repo khác.
+
 Workspace có **File → Mở folder/repo…**: liệt kê các folder con trực tiếp trong root host cho phép, mặc định `demo-projects/`. Host có thể đặt `CACHESEC_PROJECTS_ROOT` thành đường dẫn tuyệt đối trước khi mở frontend. Browser chỉ gửi ID folder, không truyền root, path tuyệt đối, command hoặc grants. Bộ chọn nằm trong web; chưa mở hộp chọn thư mục tùy ý của hệ điều hành.
 
 Folder thông thường dùng chính folder đó làm source. Nếu có `project.json` v1 hợp lệ, chỉ mở `source` theo descriptor; task/fixture bên ngoài source không được đưa vào Explorer hoặc Agent. Không yêu cầu tạo descriptor cho mỗi folder chỉ để xem file. Folder rỗng được mở với danh sách file rỗng.

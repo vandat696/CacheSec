@@ -14,6 +14,9 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from uuid import uuid4
 
+from cachesec.contracts import ActionEntry, ActionKey
+from cachesec.engine import ExactActionCache
+
 from app.agents.codex.cache_observation import CacheObservation
 from app.agents.codex.responses_wire import (
     action_response,
@@ -24,8 +27,6 @@ from app.agents.codex.responses_wire import (
     response_sse,
     valid_action,
 )
-from cachesec.contracts import ActionEntry, ActionKey
-from cachesec.engine import ExactActionCache
 
 MAX_BODY = 2_000_000
 MAX_RESPONSE = 4_000_000
@@ -84,8 +85,19 @@ class OpenAIResponsesUpstream:
 
 class ModelGateway:
     def __init__(
-        self, *, mode, cache, namespace, check, permitted, upstream, emit, verify_request=None,
-        dependency_digest=None, clock=time.time, ttl_seconds=86400,
+        self,
+        *,
+        mode,
+        cache,
+        namespace,
+        check,
+        permitted,
+        upstream,
+        emit,
+        verify_request=None,
+        dependency_digest=None,
+        clock=time.time,
+        ttl_seconds=86400,
     ):
         if mode not in {"off", "verified"}:
             raise ValueError("INVALID_CACHE_MODE")
@@ -176,14 +188,28 @@ class ModelGateway:
             started = time.monotonic()
             decision_id = uuid4().hex
             self.current_decision = {"id": decision_id, "source": "none"}
-            timings = {"verification_ms": 0.0, "lookup_ms": 0.0, "upstream_ms": 0.0}
-            key, reason, outcome, status, dispatched = None, "request_rejected", "rejected", 503, False
+            entry_evidence_id = None
+            timings = {
+                "verification_ms": 0.0,
+                "lookup_ms": 0.0,
+                "upstream_ms": 0.0,
+                "fingerprint_ms": 0.0,
+            }
+            key, reason, outcome, status, dispatched = (
+                None,
+                "request_rejected",
+                "rejected",
+                503,
+                False,
+            )
+
             def timed(label, work):
                 before = time.monotonic()
                 try:
                     return work()
                 finally:
                     timings[label] += (time.monotonic() - before) * 1000
+
             try:
                 if self.initial_input_rejected:
                     raise ValueError("COMPARISON_INITIAL_INPUT_CHANGED")
@@ -191,10 +217,15 @@ class ModelGateway:
                     timed("verification_ms", lambda: self.verify_request(value))
                 timed("verification_ms", self.check)  # Same guards in off and verified.
                 dependencies = timed("verification_ms", self.dependencies)
-                key = ActionKey(self.namespace, request_digest(value))
+                key = ActionKey(
+                    self.namespace, timed("fingerprint_ms", lambda: request_digest(value))
+                )
                 if self.initial_request_digest is None:
                     self.initial_request_digest = key.request_digest
-                    if self.expected_initial_digest and self.expected_initial_digest != key.request_digest:
+                    if (
+                        self.expected_initial_digest
+                        and self.expected_initial_digest != key.request_digest
+                    ):
                         self.initial_input_rejected = True
                         self.emit("error", {"code": "COMPARISON_INITIAL_INPUT_CHANGED"})
                         raise ValueError("COMPARISON_INITIAL_INPUT_CHANGED")
@@ -202,15 +233,26 @@ class ModelGateway:
                 if self.mode == "verified":
                     reason = "storage_unavailable"
                     if self.entries_at_start is None:
-                        self.entries_at_start = timed("lookup_ms", lambda: self.cache.store.count(self.namespace))
+                        self.entries_at_start = timed(
+                            "lookup_ms", lambda: self.cache.store.count(self.namespace)
+                        )
                     entry = timed("lookup_ms", lambda: self.cache.lookup(key))
-                outcome, reason = ("off", "cache_disabled") if self.mode == "off" else ("miss", "no_exact_entry")
+                outcome, reason = (
+                    ("off", "cache_disabled") if self.mode == "off" else ("miss", "no_exact_entry")
+                )
                 if entry is not None:
                     reason = "invalid_candidate"
                     action = entry.action
-                    if (entry.schema_version != 1 or entry.dependency_digest != dependencies
-                        or entry.expires_at <= self.clock()
-                        or not valid_action(action.name, json.loads(action.arguments_json), self.permitted)):
+                    if entry.dependency_digest != dependencies:
+                        raise ValueError("CACHE_DEPENDENCIES_CHANGED")
+                    if (
+                        entry.schema_version != 1
+                        or not entry.created_at <= self.clock() < entry.expires_at
+                        or entry.expires_at > entry.created_at + self.ttl_seconds
+                        or not valid_action(
+                            action.name, json.loads(action.arguments_json), self.permitted
+                        )
+                    ):
                         raise ValueError("CACHE_ACTION_REJECTED")
                     timed("verification_ms", self.check)
                     if timed("verification_ms", self.dependencies) != dependencies:
@@ -218,6 +260,7 @@ class ModelGateway:
                     self.hits += 1
                     outcome, reason = "hit", "exact_verified"
                     self.current_decision["source"] = "cache"
+                    entry_evidence_id = entry.evidence_id
                     response = action_response(action)
                     self.sources[response["output"][0]["call_id"]] = "cache"
                     self.cached_execution = executed_action(action, self.permitted)
@@ -226,34 +269,61 @@ class ModelGateway:
                     self.model_requests += 1
                     dispatched = True
                     self.current_decision["source"] = "model"
-                    status, payload, routing = timed("upstream_ms", lambda: self.upstream(body, headers))
+                    status, payload, routing = timed(
+                        "upstream_ms", lambda: self.upstream(body, headers)
+                    )
                     timed("verification_ms", self.check)
                     response = completed_response(payload) if status == 200 else None
                     action = admitted_action(response, self.permitted) if response else None
                     if self.mode == "verified" and action:
                         self.pending = (key, action, dependencies, decision_id)
                     elif self.mode == "verified":
-                        self.emit("cache_admission", {"decision_id": decision_id,
-                            "reason": "ineligible_response" if status == 200 else "model_http_error"})
+                        self.emit(
+                            "cache_admission",
+                            {
+                                "decision_id": decision_id,
+                                "reason": "ineligible_response"
+                                if status == 200
+                                else "model_http_error",
+                            },
+                        )
                     if status != 200:
                         payload = b'{"error":{"message":"Model request failed"}}'
                 return status, payload, routing
             except Exception as error:
                 outcome = "rejected"
-                reason = {"STALE_SNAPSHOT": "source_changed", "AUTHORITY_CHANGED": "authority_changed",
-                    "AGENT_DENIED": "authority_denied", "INTERRUPTED": "interrupted",
+                reason = {
+                    "STALE_SNAPSHOT": "source_changed",
+                    "AUTHORITY_CHANGED": "authority_changed",
+                    "AGENT_DENIED": "authority_denied",
+                    "INTERRUPTED": "interrupted",
+                    "CONTROL_HTTP_401": "authority_denied",
+                    "CONTROL_HTTP_403": "authority_denied",
+                    "CONTROL_UNAVAILABLE": "verification_unavailable",
                     "CODEX_MODEL_REQUEST_SCOPE_CHANGED": "request_scope_changed",
                     "COMPARISON_INITIAL_INPUT_CHANGED": "initial_input_changed",
-                    "CACHE_DEPENDENCIES_CHANGED": "dependencies_changed"}.get(str(error), reason)
+                    "CACHE_DEPENDENCIES_CHANGED": "dependencies_changed",
+                }.get(str(error), "model_unavailable" if dispatched else reason)
+                status = 503
                 raise
             finally:
                 self.observation.request(reason, timings)
-                self.emit("model_request", {"attempt": self.attempts, "decision_id": decision_id,
-                    "source": self.current_decision["source"], "model_dispatched": dispatched,
-                    "cache_outcome": outcome, "cache_reason": reason, "http_status": status,
-                    "duration_ms": round((time.monotonic() - started) * 1000, 3),
-                    "timings_ms": {k: round(v, 3) for k, v in timings.items()},
-                    "request_digest": key.request_digest if key else None})
+                self.emit(
+                    "model_request",
+                    {
+                        "attempt": self.attempts,
+                        "decision_id": decision_id,
+                        "source": self.current_decision["source"],
+                        "model_dispatched": dispatched,
+                        "cache_outcome": outcome,
+                        "cache_reason": reason,
+                        "http_status": status,
+                        "duration_ms": round((time.monotonic() - started) * 1000, 3),
+                        "timings_ms": {k: round(v, 3) for k, v in timings.items()},
+                        "request_digest": key.request_digest if key else None,
+                        "entry_evidence_id": entry_evidence_id,
+                    },
+                )
 
     def tool_completed(self, name, args, success, *, call_id=None, duration_ms=0):
         from app.agents.codex.responses_wire import canonical
@@ -261,7 +331,9 @@ class ModelGateway:
         with self.lock:
             pending = getattr(self, "pending", None)
             self.pending = None
-            context = self.execution_decisions.pop(call_id, None) if call_id else self.current_decision
+            context = (
+                self.execution_decisions.pop(call_id, None) if call_id else self.current_decision
+            )
             if not context:
                 return
             expected = executed_action(pending[1], self.permitted) if pending else None
@@ -272,13 +344,23 @@ class ModelGateway:
                     try:
                         self.check()
                     finally:
-                        self.observation.timings["verification_ms"] += (time.monotonic() - before) * 1000
-                if (pending and success and expected and expected.name == name
-                    and expected.arguments_json == canonical(args) and pending[3] == context["id"]):
+                        self.observation.timings["verification_ms"] += (
+                            time.monotonic() - before
+                        ) * 1000
+                if (
+                    pending
+                    and success
+                    and expected
+                    and expected.name == name
+                    and expected.arguments_json == canonical(args)
+                    and pending[3] == context["id"]
+                ):
                     if self.dependencies() != pending[2]:
                         raise ValueError("CACHE_DEPENDENCIES_CHANGED")
                     now = self.clock()
-                    entry = ActionEntry(pending[1], pending[2], context["id"], now, now + self.ttl_seconds)
+                    entry = ActionEntry(
+                        pending[1], pending[2], context["id"], now, now + self.ttl_seconds
+                    )
                     recorded = self.cache.record(pending[0], entry)
                     reason = "admitted" if recorded else "store_rejected"
                     self.admitted += int(recorded)
@@ -286,10 +368,20 @@ class ModelGateway:
                 success, reason = False, "verification_or_storage_failed"
                 raise
             finally:
-                if self.observation.tool((context["id"], call_id), context["source"], success, duration_ms):
-                    self.emit("decision_tool_result", {"decision_id": context["id"], "call_id": call_id,
-                        "source": context["source"], "tool": name, "success": success,
-                        "duration_ms": round(duration_ms, 3)})
+                if self.observation.tool(
+                    (context["id"], call_id), context["source"], success, duration_ms
+                ):
+                    self.emit(
+                        "decision_tool_result",
+                        {
+                            "decision_id": context["id"],
+                            "call_id": call_id,
+                            "source": context["source"],
+                            "tool": name,
+                            "success": success,
+                            "duration_ms": round(duration_ms, 3),
+                        },
+                    )
                 if pending:
                     self.emit("cache_admission", {"decision_id": pending[3], "reason": reason})
 

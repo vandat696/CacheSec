@@ -31,6 +31,7 @@ def fixture_comparison(monkeypatch, *, outcome="completed", change_after_off=Fal
             self.gateway = SimpleNamespace(
                 namespace="source-a",
                 lock=threading.Lock(),
+                reset_observations=lambda: None,
                 summary=lambda: {
                     "initial_request_digest": "same-request",
                     "model_requests": 1,

@@ -8,11 +8,12 @@ from pathlib import Path
 
 from cachesec.live_tool_shadow import LiveToolShadow
 from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
+from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
 
+from app.agents.codex import cache_binding
 from app.agents.codex.app_server import VERSION, AppServer, uses_chatgpt_login
 from app.agents.codex.control_tools import ControlTools, ToolFailure, specifications
 from app.agents.codex.model_gateway import ModelGateway, OpenAIResponsesUpstream
-from app.agents.codex.responses_wire import digest
 
 INSTRUCTIONS = """You are the coding agent in CacheSec Workspace. Respond in Vietnamese.
 Use the provided tools to inspect the authorized quotation repository and perform the user's task.
@@ -40,6 +41,12 @@ Do not delegate.
 """
 
 
+def create_action_store(setup, root):
+    if setup.get("local_project") and setup.get("cache_mode") != "off":
+        return SqliteActionDecisionStore(root / "action-cache/decisions.sqlite3")
+    return MemoryActionDecisionStore()
+
+
 class CodexHost:
     def __init__(self, setup, *, emit=None, experiment_stop=None):
         self.event_sink = emit
@@ -56,21 +63,31 @@ class CodexHost:
         self.count = 0
         self.completed_turns = set()
         self.tools = self.create_tools()
+        private_root = Path(__file__).resolve().parents[3] / ".local"
         self.gateway = ModelGateway(
             mode="verified" if setup.get("cache_mode") == "verified" else "off",
-            cache=MemoryActionDecisionStore(),
+            cache=create_action_store(setup, private_root),
             namespace=self.cache_namespace(),
             check=self.check_model,
             permitted=frozenset(f["path"] for f in self.tools.snapshot["files"]),
             upstream=OpenAIResponsesUpstream(chatgpt=uses_chatgpt_login()),
             emit=self.emit,
             verify_request=self.verify_model_request,
+            dependency_digest=lambda: cache_binding.dependencies(self.tools),
+            ttl_seconds=cache_binding.TTL_SECONDS,
         )
         root = Path(__file__).resolve().parents[3] / ".local/codex-agent"
         root.mkdir(parents=True, exist_ok=True)
         try:
             self.server = AppServer(
-                root, self.notification, self.tool, self.failed, gateway=self.gateway
+                root,
+                self.notification,
+                self.tool,
+                self.failed,
+                gateway=self.gateway,
+                profile_key=self.cache_namespace()
+                if getattr(self.tools, "local_project", False)
+                else None,
             )
         except Exception:
             self.gateway.close()
@@ -83,19 +100,8 @@ class CodexHost:
         threading.Thread(target=self.watchdog, daemon=True).start()
 
     def cache_namespace(self):
-        import hashlib
-
-        return digest(
-            {
-                "policy": "codex-exact-read-v1",
-                "cli": VERSION,
-                "instructions": self.instructions(),
-                "credential": hashlib.sha256(self.setup["token"].encode()).hexdigest(),
-                "repository": self.tools.repository,
-                "snapshot": self.tools.snapshot,
-                "change_configuration": self.tools.config,
-                "tools": self.tool_specifications(),
-            }
+        return cache_binding.namespace(
+            self.setup, self.tools, self.instructions(), self.tool_specifications(), VERSION
         )
 
     def create_tools(self):
@@ -281,14 +287,29 @@ class CodexHost:
             )
             self.emit(
                 "tool_start",
-                {"call_id": call_id, "tool": name, "arguments": args, "decision_source": source},
+                {
+                    "call_id": call_id,
+                    "tool": name,
+                    "arguments": args,
+                    "decision_source": source,
+                    "decision_id": self.gateway.tool_decision_id(call_id)
+                    if getattr(self, "gateway", None)
+                    else None,
+                },
             )
+            tool_started = time.monotonic()
             try:
                 if self.count > 30:
                     raise ToolFailure("TOOL_LIMIT")
                 result = self.tools.execute(name, args)
                 if getattr(self, "gateway", None):
-                    self.gateway.tool_completed(name, args, True)
+                    self.gateway.tool_completed(
+                        name,
+                        args,
+                        True,
+                        call_id=call_id,
+                        duration_ms=(time.monotonic() - tool_started) * 1000,
+                    )
                 success = True
             except ToolFailure as error:
                 self.shadow.invalidate("tool_error")
@@ -302,7 +323,13 @@ class CodexHost:
             outcome = str(result.get("status", "success")) if success else "failed"
             self.shadow.completed(call_id, name, outcome)
             if not success and getattr(self, "gateway", None):
-                self.gateway.tool_completed(name, args, False)
+                self.gateway.tool_completed(
+                    name,
+                    args,
+                    False,
+                    call_id=call_id,
+                    duration_ms=(time.monotonic() - tool_started) * 1000,
+                )
         self.server.send(
             {
                 "id": message["id"],

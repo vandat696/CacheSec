@@ -1,6 +1,42 @@
 # Trạng thái CacheSec
 
-Cập nhật 2026-12-08. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+Cập nhật 2026-12-09. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+
+## 2026-12-09 — Gửi yêu cầu Codex trực tiếp
+
+Hoàn thiện bước Gửi còn bị khóa trước khi mở phiên: chọn repo/source, nhập yêu cầu rồi Gửi sẽ mở phiên nếu cần, chờ ready và gửi một lần. Phiên mới vẫn là thao tác tùy chọn; đổi cache mode áp dụng bằng phiên mới ở lượt gửi tiếp. Bấm lặp khi đang chờ bị chặn; source đổi/unmount hủy prompt đang chờ startup. Lỗi giữ draft và không tự retry; cùng prompt/phiên chưa ACK giữ idempotency key. Response khôi phục lịch sử đến trễ không thay phiên mới do người dùng vừa tạo.
+
+Kiểm chứng: **159 test frontend**, build/TypeScript và ESLint phần đổi đạt. Browser Codex/API fixtures kiểm Gửi đầu, chờ ready, chống trùng, follow-up, mode mới, lỗi HTTP/startup/send, retry giữ key/draft và hủy khi đổi repo. Đã nạp build tại cổng 3000; với repo thật kiểm gõ và nút Gửi bật trước khi có phiên, không phát start/send khi chỉ nhập chữ. Cập nhật hướng dẫn Codex/quickstart/README. Chưa gửi prompt tới model thật hoặc chạy test/deploy project trong lượt này.
+
+## 2026-12-09 — Ô nhập Codex sau khi chọn repo
+
+Sửa ô nhập bị khóa theo trạng thái phiên: khi repo/source đã mở, có thể soạn bản nháp trước Phiên mới và trong lúc kết nối/chạy. Gửi vẫn yêu cầu phiên sẵn sàng, đúng chế độ, không đang chờ thao tác; cặp đang chạy không nhận bổ sung. Nhập chữ không tạo phiên/gọi model. Chưa mở phiên có nhãn đúng và hướng dẫn chọn Phiên mới.
+
+Build/TypeScript, ESLint phần đổi và browser `--workspace-start` đạt, gồm gõ trước mở phiên và chặn submit sớm. Đã cập nhật frontend cổng 3000; trình duyệt với repo `quotation`/dịch vụ thật kiểm focus và nhập bản nháp thành công, Gửi còn khóa trước Phiên mới, chỉ đọc lịch sử Codex. Không mở host/gọi model hoặc ghi source project; chưa kiểm gửi prompt thật trong lượt này. Hướng dẫn Codex/quickstart đã cập nhật.
+
+## 2026-12-09 — Vào Workspace hiện màn chọn repo
+
+Theo lựa chọn người dùng, `/workspace` thường tự kết nối local rồi hiện **Chọn repo** với tìm kiếm và danh sách folder của root host. Không tự mở báo giá/repo gần nhất, capture source hoặc mở Agent trước lựa chọn; reload trang thường trở về bộ chọn. Menu File dùng chung danh sách có tải/rỗng/lỗi/Thử lại. **Workflow báo giá** mở Control tường minh; link proposal/comparison cụ thể vẫn khôi phục workflow. Chọn folder local xóa hai tham chiếu này để không khôi phục nhầm sau reload.
+
+Kiểm chứng: **159 test frontend**, build/TypeScript và ESLint phần đổi đạt. Browser fixtures `--workspace-start`, `--local-session-auto`, `--codex-cache-metrics` đạt: tìm/chọn/đổi folder, đọc source kiểm checksum, reload, lỗi/rỗng/retry không fallback, mở Control tường minh, tự đăng nhập/dùng lại phiên, số liệu cache và bố cục 1440/390. Đã cập nhật quickstart/setup, frontend, catalog và hướng dẫn Codex. Không gọi model, thay Docker/DB hoặc kiểm toàn stack thật trong lượt này.
+
+Kiểm bổ sung trực tiếp cổng 3000: tiến trình Next cũ giữ HTML tham chiếu chunk không còn trên đĩa (404) sau build. Đã khởi động lại riêng frontend đúng repo. Trình duyệt với phiên/dịch vụ thật hiện Chọn repo, danh sách `quotation`, chưa chọn repo, không form snapshot, không request capture source/Codex; toàn bộ 11 asset JS trả thành công. Không sửa source project hoặc gọi model/test/deploy; tab đang mở cần tải lại. Chưa kiểm vòng Agent thật trong lượt khắc phục này.
+
+## 2026-12-09 — Dọn tài nguyên Docker không còn cần giữ
+
+Theo yêu cầu người dùng, đã xóa container test `cachesec-ide-check-db` (đã dừng, label ide-check, dữ liệu tmpfs, không volume), mạng `cachesec-ide-check` sau khi không còn container tham chiếu, và container baseline cũ `cachesec-quotation-dev-quotation-1` (đã dừng, không mount dữ liệu, image khớp bootstrap ghim). Recovery chấp nhận không có container baseline; Compose có thể tạo lại từ image ghim khi target thực sự cần baseline. Không tạo/reuse approval hoặc khởi động app.
+
+Kiểm sau dọn còn **6 container** với đúng ID cũ: DB/Control dev và hai cặp app/gateway đã duyệt ở 8001/18001, vẫn dừng như trước. Giữ nguyên image baseline, toàn bộ 6 volume và các mạng dev/demo; 5 volume vô danh chưa xác định nguồn gốc không bị xóa. Không prune toàn máy, xóa image hoặc sửa DB/source/grants. **18 test recovery Docker double đạt**, gồm thiếu baseline; chưa khởi động/kiểm toàn stack thật trong lượt dọn này.
+
+## 2026-12-09 — Entry, quan sát cache và vòng đời theo repo local
+
+Đã thử cải tiến theo phản biện 08/12: ActionEntry v1 có action/dependency/evidence/expiry, SQLite local private theo repo/credential/source/config qua hội thoại, TTL tuyệt đối 24 giờ và LRU 100 entry tổng. RAM/SQLite cùng contract; off không lookup/admit/đọc SQLite. Request vẫn exact, chỉ đổi tên call IDs một-một khi graph đầy đủ và không có tham chiếu/record opaque; chưa suy diễn intent hoặc bật semantic. Dependency gồm whole manifest/profile và draft/revision; chưa invalidation chọn lọc theo file.
+
+Trace/UI tách bypass với tool cache thành công/lỗi, reason, entry ban đầu và thời gian fingerprint/lookup/verification/model/executor; provider cached tokens hiển thị riêng. decision_id và entry_evidence_id giữ liên kết bằng chứng, trace cũ thiếu số liệu vẫn hiện dấu gạch. Storage/candidate/source/quyền lỗi chặn reuse, không giả success. Quyền/gate deployment và baseline hai nhánh giữ nguyên.
+
+Native restart đã phát hiện đường dẫn skills trong profile ngẫu nhiên làm key đổi dù entry còn. Folder local nay dùng đường dẫn profile transient theo namespace, một lease cross-process, marker/resolved-scope trước cleanup/recovery; auth và state profile được dọn, SQLite riêng vẫn giữ. Không kế thừa cấu hình/plugin người dùng hoặc chấp nhận path từ browser. Control cũ giữ profile ngẫu nhiên/RAM. [Contract entry/lifecycle](../system/cache.md#exact-action-entry-v1--2026-12-09) sở hữu các default prototype và giới hạn.
+
+Kiểm chứng: **140 test core/Codex/source/write**, gồm Codex thật/model giả function/code-mode qua đóng/mở host và recapture UUID snapshot mới; scope, draft/source đổi, authority, TTL/LRU, integrity và rollback; **159 test frontend**, build/typecheck, ESLint phần đổi và Ruff đạt. Browser fixture kiểm phân biệt bypass/tool lỗi, timing/reason/provider tokens/số thiếu ở 1440/390. Chưa chạy model thật hoặc toàn stack sau cải tiến, không có số đo tăng tốc mới; smoke 08/12 vẫn là bằng chứng lịch sử. Server cache storage/SDK đa host, semantic, oracle/protocol nghiên cứu còn mở.
 
 ## 2026-12-08 — Quan sát model thật và phản biện Action Cache
 

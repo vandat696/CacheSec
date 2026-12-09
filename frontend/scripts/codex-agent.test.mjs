@@ -7,6 +7,17 @@ import { randomUUID } from "node:crypto";
 import { CodexProcessStore } from "../src/features/codex-agent/codexProcessStore.ts";
 import { handleCodexRequest } from "../src/features/codex-agent/codexRequest.ts";
 import { codexEventStatus } from "../src/features/codex-agent/codexModel.ts";
+import {cacheCount, cacheReason, cacheSeconds} from "../src/features/codex-agent/cacheObservationModel.ts";
+
+test("cache observation keeps missing values separate from zero and hides unknown diagnostics", () => {
+  assert.equal(cacheCount(undefined), "—");
+  assert.equal(cacheCount(0), "0");
+  assert.equal(cacheCount(NaN), "—");
+  assert.equal(cacheSeconds(1250), "1.250");
+  assert.equal(cacheSeconds(undefined), "—");
+  assert.equal(cacheReason("source_changed"), "Source đã đổi");
+  assert.equal(cacheReason("private arbitrary upstream error"), "Chưa xác định");
+});
 
 const owner = {
   owner: "owner-a",
