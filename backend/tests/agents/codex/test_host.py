@@ -104,6 +104,28 @@ def test_old_thread_model_request_is_rejected_before_reuse_or_forwarding():
         host.verify_model_request({})
 
 
+def test_provider_error_preserves_safe_quota_code_without_raw_diagnostics():
+    instance, _, _, events = host_fixture()
+    instance.gateway = SimpleNamespace(last_failure="CODEX_QUOTA_EXCEEDED")
+    instance.notification(
+        {"method": "error", "params": {"threadId": "thread-a", "error": {"message": "PRIVATE"}}}
+    )
+    assert events[-1] == ("error", {"code": "CODEX_QUOTA_EXCEEDED"})
+    assert "PRIVATE" not in str(events)
+
+
+def test_transient_retry_notification_does_not_mark_the_turn_failed():
+    instance, _, _, events = host_fixture()
+    instance.gateway = SimpleNamespace(last_failure="CODEX_RATE_LIMITED")
+    instance.notification(
+        {
+            "method": "error",
+            "params": {"threadId": "thread-a", "willRetry": True, "error": {"message": "PRIVATE"}},
+        }
+    )
+    assert events == []
+
+
 def test_namespace_binds_change_configuration_and_never_contains_control_credential():
     host, _, _, _ = host_fixture()
     host.setup = {"token": "fixture-private-control-credential"}
@@ -153,7 +175,10 @@ def test_local_thread_exposes_write_tool_while_builtin_sandbox_stays_readonly(se
     assert params["approvalPolicy"] == "never"
     assert params["runtimeWorkspaceRoots"] == []
     assert {tool["name"] for tool in params["dynamicTools"]} == {
-        "list_files", "search_source", "read_file", "write_file"
+        "list_files",
+        "search_source",
+        "read_file",
+        "write_file",
     }
     assert "not to the provided write_file tool" in params["developerInstructions"]
     assert "call write_file" in params["developerInstructions"]

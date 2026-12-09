@@ -2,6 +2,12 @@
 
 Cập nhật 2026-12-09. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-09 — Xử lý giới hạn Codex và kết thúc lượt lỗi
+
+Trace phiên kichban_1 `45e82b0d…` có request cuối HTTP 429 và lượt failed; adapter trước đó bỏ mã quota thành lỗi chung, UI khóa chuỗi nhưng chưa nói rõ nguyên nhân. Gateway nay phân loại quota bằng code/type có cấu trúc, 429 không rõ chỉ là giới hạn chung; trả mã an toàn cho CLI/trace, không thông báo gốc hoặc metadata tài khoản. Host giữ mã lỗi cụ thể, không coi willRetry tạm thời là lỗi cuối. Sequence kết thúc failed khi có lỗi cuối dù thiếu turn/completed, không đợi 620 giây, không chạy nhánh còn lại/tự retry. UI báo Giới hạn sử dụng, bỏ spinner, giữ source/lịch sử/nháp có thể soạn và lối mở Phiên mới sau khi tài khoản dùng lại được. Không đổi quota hoặc tự resume chuỗi lỗi.
+
+**41 test backend**, **187 test frontend**, Ruff/ESLint phần đổi, build/TypeScript đạt. **4 ca Codex CLI thật/model giả/key giả loopback** đạt: hai ca chuỗi bình thường và hai ca quota 429 không bị kẹt, giữ mã lỗi không lộ payload. Browser API fixtures kiểm quota kết thúc, source/nháp giữ nguyên, nút Phiên mới còn dùng, không gửi lặp; hồi quy mở repo và chuỗi đạt. Nạp frontend 3000 sau khi xác minh lượt thực tế đã failed, không gọi model/tài khoản thật hoặc đổi file kết quả. Cập nhật contract/quickstart, kiểm link/diff. Chưa xác minh quota/reset tài khoản thật, không suy 429 cũ thành hết weekly; hạn mức OpenAI vẫn áp dụng.
+
 ## 2026-12-09 — Sửa nhầm sandbox chỉ đọc với tool ghi file
 
 Kiểm trace phiên kichban_1 `76b8ae1f…`: hai nhánh chỉ gọi list_files, trả code trong chat, không write_file/workspace_saved; hai thư mục no-cache/cache tồn tại nhưng đều 0 file. Đây là chưa thực thi ghi, không phải Explorer bỏ sót ACK. Làm rõ instructions/dynamic tool description: sandbox built-in vẫn chỉ đọc, write_file do host cung cấp vẫn tạo/sửa file trong nhánh. List nhánh trả write_tool/write_mode; yêu cầu triển khai phải dùng tool, chỉ báo lưu sau ACK. Không tự trích code trả lời để ghi hoặc mở rộng quyền shell. Namespace cache đổi theo instructions/specs như contract hiện có. Kết quả chuỗi không có ACK ghi hiển thị Chưa ghi tệp.

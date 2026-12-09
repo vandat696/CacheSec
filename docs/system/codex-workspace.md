@@ -8,6 +8,8 @@ Sau khi repo/source đã mở, ô nhập cho phép soạn và sửa yêu cầu n
 
 Chờ startup tối đa 90 giây; một thao tác Gửi chỉ phát một prompt sau khi phiên khớp snapshot/project/chế độ và đã sẵn sàng. Bấm lặp khi đang chờ không tạo thêm phiên hoặc gửi trùng. Mở phiên/gửi lỗi giữ bản nháp, không tự retry; thử gửi lại cùng prompt trong cùng phiên dùng lại idempotency key khi chưa có ACK. Bản nháp sửa thêm lúc chờ được giữ. Đổi repo/unmount hủy yêu cầu đang chờ startup, không đưa prompt sang repo khác. Khôi phục lịch sử đến trễ không ghi đè phiên vừa mở bằng thao tác người dùng.
 
+HTTP 429 có mã provider xác nhận usage/quota được phân loại `CODEX_QUOTA_EXCEEDED`; 429 không đủ bằng chứng chỉ là `CODEX_RATE_LIMITED`, không đoán hết tuần hoặc thời gian reset. Gateway giữ mã lỗi đã chuẩn hóa cho CLI/trace nhưng bỏ thông báo gốc và metadata tài khoản. Host không coi thông báo `willRetry` tạm thời là lỗi cuối. Với lỗi cuối trong chuỗi, coordinator ghi failed và kết thúc chờ ngay cả khi thiếu `turn/completed`, không chạy nhánh tiếp theo hoặc tự gửi lại. File đã ghi và số đo lỗi vẫn giữ. UI hiển thị Giới hạn sử dụng, bỏ spinner, giữ editor/lịch sử/nháp có thể soạn; gửi bị chặn cho phiên lỗi, Phiên mới vẫn dùng được. Phiên mới không reset quota; chỉ bắt đầu chuỗi khác sau khi tài khoản dùng lại được, chưa resume chuỗi lỗi qua reset/restart. Trace cũ chỉ có 429 hiển thị giới hạn chung.
+
 ## Action Cache và so sánh cùng Codex — 2026-12-07
 
 Ở chế độ **Cả hai**, khung chat có hai tab **Không cache / Có cache** và một ô prompt chung. Đổi tab chỉ xem trace của nhánh đó, không gọi model hoặc đổi chế độ thực thi. Trạng thái phân biệt đang chờ/chạy/hoàn tất/lỗi/chưa chạy; nhánh cache chờ nhánh không cache theo thứ tự hiện tại.

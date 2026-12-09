@@ -33,6 +33,9 @@ export function codexEventStatus(
 }
 
 export const codexErrors: Record<string, string> = {
+  CODEX_QUOTA_EXCEEDED: "Hết hạn mức Codex. Chờ reset hoặc bổ sung hạn mức trước khi tạo phiên mới; file đã ghi vẫn được giữ.",
+  CODEX_RATE_LIMITED: "Codex trả HTTP 429: đang bị giới hạn request hoặc hạn mức. Kiểm tra Usage trước khi thử lại.",
+  CODEX_TURN_ERROR: "Lượt Codex gặp lỗi từ model. Xem request và trạng thái lượt chạy.",
   SEQUENCE_TERMINATED: "Chuỗi đã dừng sau lỗi hoặc bị hủy. Chọn Phiên mới để bắt đầu chuỗi khác; file cũ vẫn được giữ.",
   PROJECT_WRITE_UNKNOWN: "Không xác nhận được kết quả ghi file workspace. Dừng chuỗi và kiểm tra file trước khi tiếp tục.",
   CODEX_START_FAILED:

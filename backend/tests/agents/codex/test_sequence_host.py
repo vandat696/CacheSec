@@ -143,6 +143,39 @@ def test_external_source_change_blocks_both_branches_before_dispatch(tmp_path, m
     assert [d for k, d in events if k == "comparison_summary"][-1]["status"] == "failed"
 
 
+def test_quota_error_without_terminal_notification_finishes_and_preserves_files(
+    tmp_path, monkeypatch
+):
+    instance, events, _, _ = fixture_sequence(tmp_path, monkeypatch)
+    send(instance, "P1")
+    before = {
+        branch: (instance.workspace.root / branch / "main.py").read_bytes()
+        for branch in ("no-cache", "cache")
+    }
+    commands = []
+
+    def quota(command):
+        commands.append(command)
+        instance.host.gateway.initial_request_digest = "quota-request"
+        instance.event("error", {"code": "CODEX_QUOTA_EXCEEDED"})
+        # No turn/completed ever arrives: coordinator must not wait 620 seconds.
+
+    instance.host.command = quota
+    send(instance, "P2")
+    assert len(commands) == 1
+    assert instance.blocked
+    summary = [data for kind, data in events if kind == "comparison_summary"][-1]
+    assert summary["status"] == "failed"
+    assert [branch["branch"] for branch in summary["branches"]] == ["off"]
+    assert summary["branches"][0]["status"] == "failed"
+    assert before == {
+        branch: (instance.workspace.root / branch / "main.py").read_bytes()
+        for branch in ("no-cache", "cache")
+    }
+    with pytest.raises(ToolFailure, match="SEQUENCE_TERMINATED"):
+        instance.command({"action": "send", "prompt": "P3"})
+
+
 def test_no_dispatch_while_previous_tool_is_stopping(tmp_path, monkeypatch):
     instance, _, calls, _ = fixture_sequence(tmp_path, monkeypatch)
     with instance.host.tools.tool_lock:

@@ -18,6 +18,7 @@ from cachesec.contracts import ActionEntry, ActionKey
 from cachesec.engine import ExactActionCache
 
 from app.agents.codex.cache_observation import CacheObservation
+from app.agents.codex.model_errors import model_error_payload, model_failure_code
 from app.agents.codex.responses_wire import (
     action_response,
     admitted_action,
@@ -120,6 +121,7 @@ class ModelGateway:
         self.initial_request_digest = None
         self.expected_initial_digest = None
         self.initial_input_rejected = False
+        self.last_failure = None
         self.path = "/" + secrets.token_urlsafe(32) + "/responses"
         gateway = self
 
@@ -185,6 +187,7 @@ class ModelGateway:
             self.sources.clear()
             self.pending = None
             self.attempts += 1
+            self.last_failure = None
             started = time.monotonic()
             decision_id = uuid4().hex
             self.current_decision = {"id": decision_id, "source": "none"}
@@ -287,8 +290,9 @@ class ModelGateway:
                                 else "model_http_error",
                             },
                         )
+                    self.last_failure = model_failure_code(status, payload)
                     if status != 200:
-                        payload = b'{"error":{"message":"Model request failed"}}'
+                        payload = model_error_payload(self.last_failure)
                 return status, payload, routing
             except Exception as error:
                 outcome = "rejected"
@@ -318,6 +322,7 @@ class ModelGateway:
                         "cache_outcome": outcome,
                         "cache_reason": reason,
                         "http_status": status,
+                        "provider_error": self.last_failure,
                         "duration_ms": round((time.monotonic() - started) * 1000, 3),
                         "timings_ms": {k: round(v, 3) for k, v in timings.items()},
                         "request_digest": key.request_digest if key else None,
@@ -422,6 +427,7 @@ class ModelGateway:
 
     def reset_observations(self):
         self.observation = CacheObservation()
+        self.last_failure = None
         self.execution_decisions.clear()
         self.entries_at_start = None
 

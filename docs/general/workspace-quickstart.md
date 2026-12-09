@@ -32,6 +32,8 @@ Chọn repo xong nhập yêu cầu ở ô **Nhắn cho Codex** bên phải rồi
 
 Giữ **Cả hai**, gửi P1, chờ hai nhánh xong rồi gửi P2/P3. **Phiên mới** tạo chuỗi khác từ mã gốc và giữ folder kết quả cũ; chuỗi lỗi/hủy cần mở phiên mới. Chưa khôi phục thread để tiếp tục sau restart. Hai nhánh chỉ bảo đảm cùng baseline đầu chuỗi; kết quả phát triển có thể khác nhau ở các bước sau. **So sánh Codex → Toàn chuỗi** cộng số liệu các bước. Cache của repo chưa có entry bắt đầu rỗng, học qua prompt; không tự chạy chuẩn bị. Matching exact, lịch sử/prompt/source đổi có thể miss. Đây chưa là benchmark nghiên cứu; [contract và trạng thái kiểm chứng](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
+Nếu hiện **Giới hạn sử dụng**, kiểm tra quota/reset trong tài khoản Codex. App giữ file, lịch sử và nháp, không tự thử lại model; hết quota thì tạo Phiên mới hoặc tải lại trang cũng không tăng hạn mức. Sau khi tài khoản dùng lại được, chọn **Phiên mới** để bắt đầu chuỗi khác. HTTP 429 chưa rõ mã quota có thể là giới hạn request tạm thời; app không tự kết luận đã hết weekly.
+
 ## Xem số liệu Codex
 
 Chọn repo rồi dùng ô **Lịch sử phiên** ngay trong thanh chat Codex. Chọn phiên cũ để xem hội thoại/tool của repo đó; **Tải thêm phiên…** lấy các phiên cũ hơn, nút tải lại làm mới danh sách. **Phiên hiện tại** quay về phiên/nháp đang làm; **Số liệu phiên** mở dashboard đã lọc đúng phiên đang xem. Đăng nhập lại cùng danh tính local vẫn xem được lịch sử có thể xác minh, không cần snapshot cũ. Phiên cũ chỉ xem, không tự tiếp tục Codex hoặc áp bản sửa vào source. Không có trang lịch sử riêng; `/history` cũ chuyển về Workspace.

@@ -12,6 +12,7 @@ import { CodexBranchTabs } from "./CodexBranchTabs";
 import { codexBranchEvents, codexBranchLabels, codexBranchStatus, codexComparisonRuns, type CodexBranch } from "./codexComparisonModel";
 import { useCodexHistory } from "../codex-history/useCodexHistory";
 import { CodexHistorySelect } from "../codex-history/CodexHistorySelect";
+import { codexUsageLimit } from "./codexUsageLimit";
 
 export function CodexAgentPanel({
   snapshotId,
@@ -60,6 +61,7 @@ export function CodexAgentPanel({
   const session = history.session ?? agent.session;
   const paired = (session?.cacheMode ?? cacheMode) === "compare";
   const events = session?.events ?? [];
+  const usageLimit = codexUsageLimit(events);
   const activeRun = paired ? codexComparisonRuns(events).at(-1) : undefined;
   const visibleEvents = paired ? codexBranchEvents(events, branch) : events;
   const canCompose = connected && !!snapshotId;
@@ -71,7 +73,7 @@ export function CodexAgentPanel({
     (lastSummary?.data.comparison_kind === "prompt-sequence" && lastSummary.data.status !== "completed")
   );
   const canSend =
-    canCompose && !archived && !history.busy && !sequenceStopped && !(running && (session?.cacheMode === "compare" || changed));
+    canCompose && !archived && !usageLimit && !history.busy && !sequenceStopped && !(running && (session?.cacheMode === "compare" || changed));
   const metadata = session?.events.find(
     (event) => event.kind === "ready",
   )?.data;
@@ -93,7 +95,7 @@ export function CodexAgentPanel({
       <header className="dev-agent-navbar">
         <h2>Codex</h2>
         <span className="codex-state" role="status">
-          {archived ? "Chỉ xem" : session ?
+          {archived ? "Chỉ xem" : usageLimit ? "Giới hạn sử dụng" : sequenceStopped ? "Đã dừng" : session ?
             {
               starting: "Đang kết nối",
               ready: "Sẵn sàng",
@@ -141,7 +143,10 @@ export function CodexAgentPanel({
           Lượt gửi tiếp sẽ mở phiên với chế độ đã chọn.
         </p>
       )}
-      {sequenceStopped && <p className="agent-information-note">Chuỗi đã dừng. Chọn Phiên mới để bắt đầu chuỗi khác; file chuỗi cũ vẫn được giữ.</p>}
+      {usageLimit ? <p role="status" className="agent-information-note">
+        {usageLimit === "quota" ? "Hết hạn mức Codex." : "Codex trả HTTP 429. Kiểm tra hạn mức hoặc giới hạn request."}
+        {" "}Sau khi dùng lại được, chọn Phiên mới. Mã và lịch sử vẫn được giữ.
+      </p> : sequenceStopped && <p className="agent-information-note">Chuỗi đã dừng. Chọn Phiên mới để bắt đầu chuỗi khác; file chuỗi cũ vẫn được giữ.</p>}
       {paired && <CodexBranchTabs id={tabsId} selected={branch} onSelect={setBranch} run={activeRun} />}
       <div
         id={paired ? `${tabsId}-panel` : undefined}
@@ -166,7 +171,7 @@ export function CodexAgentPanel({
         {session && paired && !visibleEvents.length && <p className="agent-empty">
           {activeRun ? `${codexBranchLabels[branch]} · ${codexBranchStatus(activeRun, branch)}` : "Chưa có hoạt động."}
         </p>}
-        {running && (!paired || codexBranchStatus(activeRun, branch) === "Đang chạy") && (
+        {running && !usageLimit && (!paired || codexBranchStatus(activeRun, branch) === "Đang chạy") && (
           <p role="status" className="agent-information-note">
             Codex đang xử lý…
           </p>

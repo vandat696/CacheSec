@@ -130,6 +130,25 @@ export async function checkCodexSequence({cdp,navigate,evaluate,waitFor,click,fi
     await waitFor("location.pathname==='/workspace' && document.querySelector('.sequence-workspace .cm-content')?.textContent.includes('off P2')");
     assert.equal(await evaluate("document.querySelector('.codex-agent textarea').value"),'P3 draft chưa gửi');
     assert.equal(await evaluate("window.__sequence.calls.filter(c=>c.action==='start').length"),1);
+    // A quota failure ends the turn, keeps the next draft and source, and exposes recovery controls.
+    await evaluate(`(() => {
+      const state=window.__sequence,at=Date.now()/1000;
+      state.session={...state.session,status:'ready',events:[...state.session.events,
+        {kind:'comparison_start',at,data:{run_id:'quota-run',comparison_kind:'prompt-sequence'}},
+        {kind:'model_request',at,data:{run_id:'quota-run',branch:'off',http_status:429,provider_error:'CODEX_QUOTA_EXCEEDED'}},
+        {kind:'error',at,data:{run_id:'quota-run',branch:'off',code:'CODEX_QUOTA_EXCEEDED'}},
+        {kind:'comparison_summary',at,data:{run_id:'quota-run',comparison_kind:'prompt-sequence',status:'failed',branches:[]}}
+      ]};
+    })()`);
+    await waitFor("document.querySelector('.codex-agent .codex-state')?.textContent==='Giới hạn sử dụng'");
+    assert.equal(await evaluate("document.querySelector('.codex-agent textarea').value"),'P3 draft chưa gửi');
+    assert.equal(await evaluate("document.querySelector('.codex-agent textarea').disabled"),false);
+    assert.equal(await evaluate("document.querySelector('.codex-agent button[type=submit]').disabled"),true);
+    assert.equal(await evaluate("[...document.querySelectorAll('.codex-agent > header button')].find(b=>b.textContent==='Phiên mới').disabled"),false);
+    assert.equal(await evaluate("document.querySelector('.codex-agent .dev-messages').textContent.includes('Codex đang xử lý')"),false);
+    assert.ok(await evaluate("document.querySelector('.sequence-workspace .cm-content').textContent.includes('off P2')"));
+    assert.equal(await evaluate("window.__sequence.calls.filter(c=>c.action==='send').length"),2);
+    await screenshot('codex-sequence-quota.png');
     console.log('Đạt: repo trống, một phiên/hai prompt, file mới tự hiện, đổi nhánh đúng source, readonly và tổng cả chuỗi; API fixtures.');
   } finally {await cdp('Page.removeScriptToEvaluateOnNewDocument',{identifier:script.identifier});}
 }

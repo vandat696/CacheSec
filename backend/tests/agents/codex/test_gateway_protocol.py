@@ -25,12 +25,13 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.parametrize("wire", ["function", "code"])
-@pytest.mark.parametrize("local_folder", [False, True, "durable-restart", "sequence"])
+@pytest.mark.parametrize("local_folder", [False, True, "durable-restart", "sequence", "quota"])
 def test_real_codex_cache_learns_from_prompts_and_continues(
     monkeypatch, tmp_path, wire, local_folder
 ):
     executions, events, requests = [], [], []
-    sequence = local_folder == "sequence"
+    quota = local_folder == "quota"
+    sequence = local_folder in ("sequence", "quota")
     read_path = "example.py" if local_folder else EDITABLE
 
     class FixtureTools:
@@ -58,6 +59,8 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
         assert headers.get("Authorization") == "Bearer fixture-only-not-real-api-key"
         request = json.loads(body)
         requests.append(request)
+        if quota:
+            return 429, b'{"error":{"type":"usage_limit_reached","message":"PRIVATE"}}', None
         inputs = request["input"]
         if sequence:
             last_user = max(i for i, item in enumerate(inputs) if item.get("role") == "user")
@@ -273,6 +276,18 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
             while instance.active.is_alive() and time.monotonic() < deadline:
                 instance.active.join(timeout=0.2)
             summaries = [data for kind, data in events if kind == "comparison_summary"]
+            if quota:
+                assert not instance.active.is_alive()
+                assert summaries[-1]["status"] == "failed"
+                assert instance.blocked
+                assert any(
+                    kind == "error" and data["code"] == "CODEX_QUOTA_EXCEEDED"
+                    for kind, data in events
+                )
+                assert not executions
+                assert "PRIVATE" not in str(events)
+                assert (root / "selected/example.py").read_bytes() == b"fixture-source-bytes"
+                return
             assert len(summaries) == index + 1 and summaries[-1]["status"] == "completed", {
                 "requests": len(requests),
                 "executions": len(executions),

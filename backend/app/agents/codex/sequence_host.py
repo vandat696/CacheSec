@@ -73,6 +73,7 @@ class CodexSequenceHost:
             self.usage = data.get("total")
         if kind == "error" and self.phase:
             self.phase_failed = True
+            self.status = "failed"
             self.stop_event.set()
         if kind == "tool_end" and data.get("result", {}).get("error") in {
             "PROJECT_WRITE_UNKNOWN",
@@ -91,7 +92,7 @@ class CodexSequenceHost:
         if self.phase:
             data = {**data, "branch": self.phase, "run_id": self.run_id}
         self.emit(kind, data)
-        if terminal:
+        if terminal or (kind == "error" and self.phase):
             self.finished.set()
 
     def command(self, value):

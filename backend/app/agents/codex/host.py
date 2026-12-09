@@ -301,8 +301,18 @@ class CodexHost:
         elif method == "thread/tokenUsage/updated":
             self.emit("usage", params.get("tokenUsage", {}))
         elif method == "error":
+            code = getattr(getattr(self, "gateway", None), "last_failure", None)
+            error = params.get("error", {})
+            if (
+                not code
+                and isinstance(error, dict)
+                and error.get("codexErrorInfo") == "usageLimitExceeded"
+            ):
+                code = "CODEX_QUOTA_EXCEEDED"
+            if params.get("willRetry") is True and code != "CODEX_QUOTA_EXCEEDED":
+                return
             self.shadow.invalidate("provider_error")
-            self.emit("error", {"code": "CODEX_TURN_ERROR"})
+            self.emit("error", {"code": code or "CODEX_TURN_ERROR"})
 
     def tool(self, message):
         params = message.get("params", {})

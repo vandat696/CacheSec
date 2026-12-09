@@ -10,6 +10,16 @@ import { codexEventStatus } from "../src/features/codex-agent/codexModel.ts";
 import {cacheCount, cacheReason, cacheSeconds} from "../src/features/codex-agent/cacheObservationModel.ts";
 import {codexBranchEvents, codexBranchStatus, codexComparisonRuns} from "../src/features/codex-agent/codexComparisonModel.ts";
 import { sequenceTotals } from "../src/features/codex-agent/sequenceMetrics.ts";
+import { codexUsageLimit } from "../src/features/codex-agent/codexUsageLimit.ts";
+
+test("quota and transient 429 stay distinct, old traces remain understandable and later success clears the limit",()=>{
+  const event=(kind,data)=>({kind,data,at:1});
+  const known=event("model_request",{http_status:429,provider_error:"CODEX_QUOTA_EXCEEDED"});
+  assert.equal(codexUsageLimit([known,event("error",{code:"CODEX_QUOTA_EXCEEDED"})]),"quota");
+  assert.equal(codexUsageLimit([event("model_request",{http_status:429}),event("error",{code:"CODEX_TURN_ERROR"})]),"rate");
+  assert.equal(codexUsageLimit([known,event("model_request",{http_status:200})]),null);
+  assert.equal(codexUsageLimit([event("error",{code:"CODEX_DISCONNECTED"})]),null);
+});
 
 test("starting the second sequence thread does not unlock the shared composer mid-pair", () => {
   assert.equal(codexEventStatus({cacheMode:"compare",status:"running"},

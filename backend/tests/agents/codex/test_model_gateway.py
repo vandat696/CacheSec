@@ -44,6 +44,28 @@ def resolve(gateway, prompt="task"):
     return gateway.resolve(request, canonical(request).encode(), {})
 
 
+@pytest.mark.parametrize("mode", ["off", "verified"])
+def test_quota_failure_keeps_safe_code_and_counts_the_failed_request(mode):
+    raw = b'{"error":{"type":"usage_limit_reached","message":"PRIVATE","plan_type":"PRIVATE"}}'
+    gateway, _, events = fixture_gateway(mode=mode, upstream=lambda *_: (429, raw, None))
+    try:
+        status, payload, _ = resolve(gateway)
+        assert status == 429 and b"PRIVATE" not in payload
+        assert json.loads(payload)["error"]["type"] == "usage_limit_reached"
+        assert gateway.last_failure == "CODEX_QUOTA_EXCEEDED"
+        request = next(data for kind, data in events if kind == "model_request")
+        assert request["provider_error"] == "CODEX_QUOTA_EXCEEDED"
+        assert request["model_dispatched"] is True
+        assert gateway.summary()["model_requests"] == 1
+        assert gateway.summary()["admitted"] == 0
+        assert gateway.summary()["inference_bypassed"] == 0
+        gateway.upstream = lambda *_: (200, response_sse({"output": []}), None)
+        resolve(gateway, "after reset")
+        assert gateway.last_failure is None
+    finally:
+        gateway.close()
+
+
 def test_admission_requires_successful_real_tool_and_reuse_does_not_call_model():
     store = MemoryActionDecisionStore()
     gateway, calls, _ = fixture_gateway(cache=store)
