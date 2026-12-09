@@ -1,4 +1,4 @@
-"""Storage port for host-admitted, exact tool decisions."""
+"""Storage port for versioned, host-admitted tool decisions."""
 
 from typing import Protocol
 

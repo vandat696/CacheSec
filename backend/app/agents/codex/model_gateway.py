@@ -14,20 +14,20 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from uuid import uuid4
 
-from cachesec.contracts import ActionEntry, ActionKey
-from cachesec.engine import ExactActionCache
-
 from app.agents.codex.cache_observation import CacheObservation
 from app.agents.codex.model_errors import model_error_payload, model_failure_code
+from app.agents.codex.read_decisions import catalog_query, is_catalog_action
 from app.agents.codex.responses_wire import (
     action_response,
-    admitted_action,
+    admission_result,
     completed_response,
     executed_action,
     request_digest,
     response_sse,
     valid_action,
 )
+from cachesec.contracts import ActionEntry, ActionKey
+from cachesec.engine import ExactActionCache, ScopedActionCache
 
 MAX_BODY = 2_000_000
 MAX_RESPONSE = 4_000_000
@@ -103,6 +103,8 @@ class ModelGateway:
         if mode not in {"off", "verified"}:
             raise ValueError("INVALID_CACHE_MODE")
         self.mode, self.cache = mode, ExactActionCache(cache)
+        self.scoped_cache = ScopedActionCache(cache)
+        self.catalog_pending = False
         self.namespace, self.check, self.permitted = namespace, check, permitted
         self.upstream, self.emit = upstream, emit
         self.verify_request = verify_request
@@ -181,6 +183,11 @@ class ModelGateway:
     def base_url(self):
         return f"http://127.0.0.1:{self.server.server_port}" + self.path.removesuffix("/responses")
 
+    def begin_turn(self, *, catalog=False):
+        with self.lock:
+            self.catalog_pending = catalog
+            self.pending = None
+
     def resolve(self, value, body, headers):
         with self.lock:
             self.cached_execution = None
@@ -192,6 +199,10 @@ class ModelGateway:
             decision_id = uuid4().hex
             self.current_decision = {"id": decision_id, "source": "none"}
             entry_evidence_id = None
+            query = None
+            match_kind = "exact"
+            candidate_reason = None
+            candidate_rejection = None
             timings = {
                 "verification_ms": 0.0,
                 "lookup_ms": 0.0,
@@ -233,35 +244,66 @@ class ModelGateway:
                         self.emit("error", {"code": "COMPARISON_INITIAL_INPUT_CHANGED"})
                         raise ValueError("COMPARISON_INITIAL_INPUT_CHANGED")
                 entry = None
+                if self.catalog_pending:
+                    query = catalog_query(value, self.namespace)
                 if self.mode == "verified":
                     reason = "storage_unavailable"
                     if self.entries_at_start is None:
                         self.entries_at_start = timed(
                             "lookup_ms", lambda: self.cache.store.count(self.namespace)
                         )
-                    entry = timed("lookup_ms", lambda: self.cache.lookup(key))
+                    if query:
+                        result = timed(
+                            "lookup_ms",
+                            lambda: self.scoped_cache.lookup(
+                                self.namespace,
+                                query,
+                                now=self.clock(),
+                                ttl_seconds=self.ttl_seconds,
+                            ),
+                        )
+                        entry = result.entry
+                        candidate_reason = result.reason
+                        if result.outcome == "rejected":
+                            candidate_rejection = result.reason
+                        if entry:
+                            match_kind = "scoped"
+                    if entry is None:
+                        entry = timed("lookup_ms", lambda: self.cache.lookup(key))
                 outcome, reason = (
-                    ("off", "cache_disabled") if self.mode == "off" else ("miss", "no_exact_entry")
+                    ("off", "cache_disabled")
+                    if self.mode == "off"
+                    else ("miss", candidate_reason or "no_exact_entry")
                 )
                 if entry is not None:
-                    reason = "invalid_candidate"
                     action = entry.action
-                    if entry.dependency_digest != dependencies:
-                        raise ValueError("CACHE_DEPENDENCIES_CHANGED")
-                    if (
-                        entry.schema_version != 1
+                    if match_kind == "exact" and entry.dependency_digest != dependencies:
+                        entry, reason = None, "dependencies_changed"
+                        candidate_rejection = reason
+                    elif (
+                        entry.schema_version != (2 if match_kind == "scoped" else 1)
                         or not entry.created_at <= self.clock() < entry.expires_at
                         or entry.expires_at > entry.created_at + self.ttl_seconds
                         or not valid_action(
                             action.name, json.loads(action.arguments_json), self.permitted
                         )
+                        or (
+                            match_kind == "scoped" and not is_catalog_action(action, self.permitted)
+                        )
                     ):
-                        raise ValueError("CACHE_ACTION_REJECTED")
+                        entry, reason = None, "invalid_candidate"
+                        candidate_rejection = reason
+                if entry is not None:
                     timed("verification_ms", self.check)
-                    if timed("verification_ms", self.dependencies) != dependencies:
+                    if (
+                        match_kind == "exact"
+                        and timed("verification_ms", self.dependencies) != dependencies
+                    ):
+                        raise ValueError("CACHE_DEPENDENCIES_CHANGED")
+                    if match_kind == "scoped" and catalog_query(value, self.namespace) != query:
                         raise ValueError("CACHE_DEPENDENCIES_CHANGED")
                     self.hits += 1
-                    outcome, reason = "hit", "exact_verified"
+                    outcome, reason = "hit", match_kind + "_verified"
                     self.current_decision["source"] = "cache"
                     entry_evidence_id = entry.evidence_id
                     response = action_response(action)
@@ -277,17 +319,18 @@ class ModelGateway:
                     )
                     timed("verification_ms", self.check)
                     response = completed_response(payload) if status == 200 else None
-                    action = admitted_action(response, self.permitted) if response else None
+                    action, admission_reason = admission_result(response, self.permitted)
                     if self.mode == "verified" and action:
-                        self.pending = (key, action, dependencies, decision_id)
+                        scoped = (
+                            query if query and is_catalog_action(action, self.permitted) else None
+                        )
+                        self.pending = (key, action, dependencies, decision_id, scoped)
                     elif self.mode == "verified":
                         self.emit(
                             "cache_admission",
                             {
                                 "decision_id": decision_id,
-                                "reason": "ineligible_response"
-                                if status == 200
-                                else "model_http_error",
+                                "reason": admission_reason if status == 200 else "model_http_error",
                             },
                         )
                     self.last_failure = model_failure_code(status, payload)
@@ -311,6 +354,8 @@ class ModelGateway:
                 status = 503
                 raise
             finally:
+                # A retry/second inference is never another catalog opportunity.
+                self.catalog_pending = False
                 self.observation.request(reason, timings)
                 self.emit(
                     "model_request",
@@ -327,6 +372,9 @@ class ModelGateway:
                         "timings_ms": {k: round(v, 3) for k, v in timings.items()},
                         "request_digest": key.request_digest if key else None,
                         "entry_evidence_id": entry_evidence_id,
+                        "match_kind": match_kind,
+                        "decision_kind": query.kind if query else None,
+                        "candidate_rejection": candidate_rejection,
                     },
                 )
 
@@ -364,9 +412,21 @@ class ModelGateway:
                         raise ValueError("CACHE_DEPENDENCIES_CHANGED")
                     now = self.clock()
                     entry = ActionEntry(
-                        pending[1], pending[2], context["id"], now, now + self.ttl_seconds
+                        pending[1],
+                        self.scoped_cache.dependency_digest(pending[4])
+                        if pending[4]
+                        else pending[2],
+                        context["id"],
+                        now,
+                        now + self.ttl_seconds,
+                        schema_version=2 if pending[4] else 1,
+                        decision=pending[4],
                     )
-                    recorded = self.cache.record(pending[0], entry)
+                    recorded = (
+                        self.scoped_cache.record(self.namespace, pending[4], entry)
+                        if pending[4]
+                        else self.cache.record(pending[0], entry)
+                    )
                     reason = "admitted" if recorded else "store_rejected"
                     self.admitted += int(recorded)
             except Exception:
@@ -388,7 +448,14 @@ class ModelGateway:
                         },
                     )
                 if pending:
-                    self.emit("cache_admission", {"decision_id": pending[3], "reason": reason})
+                    self.emit(
+                        "cache_admission",
+                        {
+                            "decision_id": pending[3],
+                            "reason": reason,
+                            "decision_kind": pending[4].kind if pending[4] else "exact-read",
+                        },
+                    )
 
     def summary(self):
         return {

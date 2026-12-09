@@ -4,9 +4,6 @@ import json
 from dataclasses import replace
 
 import pytest
-from cachesec.contracts import ActionKey, ToolAction
-from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
-from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
 
 from app.agents.codex.model_gateway import ModelGateway
 from app.agents.codex.responses_wire import (
@@ -15,6 +12,9 @@ from app.agents.codex.responses_wire import (
     completed_response,
     response_sse,
 )
+from cachesec.contracts import ActionKey, ToolAction
+from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
+from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
 
 
 def gateway(store=None, *, dependencies=lambda: "source-a", check=lambda: None):
@@ -84,18 +84,17 @@ def test_bypass_is_not_a_successful_tool_and_trace_links_the_decision():
         instance.close()
 
 
-def test_state_changed_before_use_rejects_candidate_without_model_fallback():
+def test_stale_entry_falls_back_when_current_source_and_authority_are_verified():
     state = ["source-a"]
     instance, calls, events = gateway(dependencies=lambda: state[0])
     try:
         first, _ = request(instance)
         complete(instance, first)
         state[0] = "source-b"
-        with pytest.raises(ValueError, match="CACHE_DEPENDENCIES_CHANGED"):
-            request(instance)
-        assert len(calls) == 1
+        _, source = request(instance)
+        assert source == "model" and len(calls) == 2
         assert events[-1][1]["cache_reason"] == "dependencies_changed"
-        assert events[-1][1]["model_dispatched"] is False
+        assert events[-1][1]["model_dispatched"] is True
     finally:
         instance.close()
 
@@ -148,8 +147,8 @@ def test_rejected_future_entry_does_not_count_as_bypass():
         key = ActionKey(instance.namespace, instance.initial_request_digest)
         old = instance.cache.store.get(key)
         instance.cache.store.put(key, replace(old, created_at=old.created_at + 100))
-        with pytest.raises(ValueError, match="CACHE_ACTION_REJECTED"):
-            request(instance)
-        assert instance.hits == 0 and len(calls) == 1
+        _, source = request(instance)
+        assert source == "model"
+        assert instance.hits == 0 and len(calls) == 2
     finally:
         instance.close()

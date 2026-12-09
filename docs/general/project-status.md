@@ -1,6 +1,16 @@
 # Trạng thái CacheSec
 
-Cập nhật 2026-12-09. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+Cập nhật 2026-12-10. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+
+## 2026-12-10 — Quyết định đọc có phạm vi và dependency riêng
+
+Thêm DecisionQuery/ScopedActionCache, entry v2 với loại quyết định/intent/scope/context và phụ thuộc có phiên bản; RAM/SQLite đọc được cả v1/v2, giữ TTL/LRU/checksum/transaction. Local namespace không còn gắn manifest; writable sequence dùng profile baseline đã xác minh để file mới không đổi namespace. Policy mới tách entry cũ, không xóa DB/log. Candidate lỗi thời có thể quay về model khi nguồn/quyền hiện tại hợp lệ; lỗi quyền/source/storage/integrity vẫn chặn.
+
+Nhóm tích hợp đầu tiên là catalog đầu lượt local: cả hai nhánh dùng cùng instructions, chỉ học quyết định list_files đơn sau tool thành công và chạy lại tool live khi reuse. Có thể qua prompt/source mới, không tự chạy chuẩn bị. Các read/search khác vẫn exact/whole-manifest; chưa semantic hoặc tự suy intent/phụ thuộc. Trace/UI phân biệt scoped/exact và lý do admission cụ thể. [Contract và giới hạn](../system/cache.md#quyết-định-có-phạm-vi-v2--2026-12-10).
+
+**168 test Python đạt** (167 hồi quy core/Codex/working copy và một ca chống tổng quát hóa read_file bổ sung), gồm **12 ca Codex CLI thật/model/key giả loopback**; **25 test frontend**, TypeScript, ESLint phần đổi và Ruff đạt. Unit fixtures kiểm 7 intent/source thay đổi, selective invalidation, metadata/TTL, persistence, thu hồi quyền và chặn write; CLI fixtures kiểm hai working copy tạo/sửa file và reuse catalog ở prompt tiếp theo trong cả direct/code-mode. Windows sandbox chặn thư mục pytest; chạy lại với quyền test và TEMP ngắn đạt, không sửa ACL. Tài liệu thiết kế/host/đánh giá/lộ trình đã cập nhật. Không gọi provider/tài khoản thật, thay DB/Docker, sửa repo demo hoặc restart host web; phiên host cũ cần Phiên mới để dùng backend mới, nhãn UI cần build/restart frontend theo quy trình dev.
+
+Chưa chạy lại `kichban_2` bằng model thật hoặc production build mới. Pha catalog có thể được controller làm trực tiếp; cần đối chứng đó trước kết luận lợi ích cache. Chưa chứng minh tiết kiệm ròng/chất lượng hoặc hoàn tất semantic Action Cache.
 
 ## 2026-12-09 — Xử lý giới hạn Codex và kết thúc lượt lỗi
 

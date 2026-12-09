@@ -5,11 +5,11 @@ import urllib.error
 import urllib.request
 
 import pytest
-from cachesec.contracts import ToolAction
-from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
 
 from app.agents.codex.model_gateway import ModelGateway, OpenAIResponsesUpstream
 from app.agents.codex.responses_wire import action_response, canonical, response_sse
+from cachesec.contracts import ToolAction
+from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
 
 PATH = "source/validation.py"
 
@@ -124,6 +124,7 @@ def test_off_neither_looks_up_nor_admits():
 
     gateway, calls, _ = fixture_gateway(mode="off", cache=ForbiddenStore())
     try:
+        gateway.begin_turn(catalog=True)
         resolve(gateway)
         gateway.tool_completed("read_file", {"path": PATH}, True)
         assert len(calls) == 1

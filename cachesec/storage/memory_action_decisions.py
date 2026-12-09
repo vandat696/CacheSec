@@ -24,7 +24,7 @@ class MemoryActionDecisionStore:
         return entry
 
     def put(self, key: ActionKey, entry: ActionEntry) -> bool:
-        if entry.schema_version != 1 or entry.expires_at <= self.clock():
+        if entry.schema_version not in (1, 2) or entry.expires_at <= self.clock():
             return False
         self._entries[key] = entry
         self._entries.move_to_end(key)

@@ -5,9 +5,8 @@ import json
 import re
 from uuid import uuid4
 
-from cachesec.contracts import ToolAction
-
 from app.agents.codex.call_graph import canonical_call_graph
+from cachesec.contracts import ToolAction
 
 
 def canonical(value) -> str:
@@ -100,6 +99,29 @@ def valid_action(name, args, permitted: frozenset[str]) -> bool:
             and 1 <= len(args["query"]) <= 200
         )
     return False
+
+
+def admission_result(response: dict | None, permitted: frozenset[str]):
+    """Explain abstention without admitting a subset of a mixed model decision."""
+    if not response or response.get("status") != "completed":
+        return None, "response_not_completed"
+    action = admitted_action(response, permitted)
+    if action:
+        return action, "eligible_read"
+    output = response.get("output")
+    if not isinstance(output, list):
+        return None, "invalid_response_output"
+    calls = [item for item in output if item.get("type") != "reasoning"]
+    if len(calls) != 1:
+        return None, "multiple_output_items" if calls else "no_tool_decision"
+    call = calls[0]
+    if call.get("type") == "message":
+        return None, "final_or_narrative_response"
+    if call.get("name") == "exec":
+        return None, "unsupported_tool_program"
+    if call.get("name") not in {"list_files", "search_source", "read_file"}:
+        return None, "non_read_tool"
+    return None, "invalid_read_arguments"
 
 
 def code_mode_read(args: dict, permitted: frozenset[str]) -> ToolAction | None:

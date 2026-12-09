@@ -1,8 +1,8 @@
 # Kế hoạch triển khai CacheSec
 
-Cập nhật 2026-12-07. [Mục tiêu](overview.md) và [trạng thái](project-status.md) phân biệt đích tích hợp với phần mềm hiện có.
+Cập nhật 2026-12-10. [Mục tiêu](overview.md) và [trạng thái](project-status.md) phân biệt đích tích hợp với phần mềm hiện có.
 
-Cây source đã áp dụng; core/cache và project mẫu tách khỏi host. Paired Codex off/verified giữ baseline/draft riêng. Mốc 09/12 có entry/dependency versioned, trace bypass/tool/reason/timing và SQLite local theo repo qua hội thoại, không chạy chuẩn bị. Codex thật/model giả đã kiểm qua restart; smoke model thật 08/12 thuộc phiên bản trước. Intent/state còn dùng exact request, invalidation whole manifest; semantic, dependency chọn lọc, kiểm toàn stack, runner nghiên cứu đa repo và protocol vẫn mở.
+Cây source đã áp dụng; core/cache và project mẫu tách khỏi host. Paired Codex off/verified giữ baseline/draft riêng. Có entry/dependency versioned, trace bypass/tool/reason/timing và SQLite local qua hội thoại, không chạy chuẩn bị. Mốc 10/12 thêm DecisionQuery/ScopedActionCache với kiểm phụ thuộc riêng và tích hợp pha catalog đầu lượt local; quyết định đọc khác vẫn exact/whole manifest. Codex thật/model giả đã kiểm chuỗi và restart; smoke model thật 08/12 thuộc phiên bản trước. Semantic, suy intent/phụ thuộc cho thao tác tùy ý, kiểm toàn stack, runner nghiên cứu đa repo và protocol vẫn mở. Pha catalog cần đối chứng controller trực tiếp, không tự coi bypass là đóng góp cache.
 
 ## Lộ trình Action Cache và nền nghiên cứu đề xuất
 

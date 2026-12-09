@@ -12,7 +12,7 @@ class CacheDecision:
 
 @dataclass(frozen=True)
 class ActionKey:
-    """Exact decision input, partitioned by a binding authenticated by the host."""
+    """Decision fingerprint, partitioned by a binding authenticated by the host."""
 
     namespace: str
     request_digest: str
@@ -27,6 +27,21 @@ class ToolAction:
 
 
 @dataclass(frozen=True)
+class DecisionQuery:
+    """A host-defined operation, not a semantic classification of arbitrary prompts.
+
+    Dependencies contain only evidence used to select the action. Tool results are
+    always fetched live. The host must authenticate scope and supply complete evidence.
+    """
+
+    kind: str
+    intent: str
+    scope: str
+    context_digest: str
+    dependencies: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
 class ActionEntry:
     """Versioned evidence for one decision; current authority is always checked by the host."""
 
@@ -36,6 +51,14 @@ class ActionEntry:
     created_at: float
     expires_at: float
     schema_version: int = 1
+    decision: DecisionQuery | None = None
+
+
+@dataclass(frozen=True)
+class ActionLookup:
+    outcome: Literal["candidate", "miss", "rejected"]
+    reason: str
+    entry: ActionEntry | None = None
 
 
 @dataclass(frozen=True)

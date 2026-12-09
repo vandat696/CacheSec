@@ -4,22 +4,25 @@ import hashlib
 
 from app.agents.codex.responses_wire import digest
 
-POLICY = "codex-exact-read-v2-call-graph"
+POLICY = "codex-scoped-read-v3"
 TTL_SECONDS = 86400
 
 
 def namespace(setup, tools, instructions, specifications, cli_version):
     snapshot = tools.snapshot
     if getattr(tools, "local_project", False):
-        # Snapshot/file UUIDs are UI handles; verified manifest/profile bind the physical source.
+        # A writable sequence's baseline profile binds its authorized source root;
+        # generated files belong to mutable branch state, not a new cache namespace.
+        profile = snapshot["source_profile_digest"]
+        if getattr(tools, "sequence_workspace", False):
+            profile = tools.workspace.baseline["snapshot"]["source_profile_digest"]
         snapshot = {
-            "manifest_digest": snapshot["manifest_digest"],
-            "source_profile_digest": snapshot["source_profile_digest"],
+            "source_profile_digest": profile,
         }
     return digest(
         {
             "policy": POLICY,
-            "entry_version": 1,
+            "entry_version": 2,
             "ttl_seconds": TTL_SECONDS,
             "cli": cli_version,
             "instructions": instructions,

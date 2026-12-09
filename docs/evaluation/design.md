@@ -33,6 +33,8 @@ Các mục này là thiết kế để review, chưa cho phép chạy benchmark 
 
 Ghi một lần lookup theo bước, đủ candidate/rejected/miss/error/timeout, nguồn quyết định và mã lần gọi tool nối với outcome. Số bước dự đoán đúng trong chế độ quan sát và số hit sinh hành động thật là hai phép đếm riêng. Ghi mọi model request, kể cả retry, lỗi và lượt sửa sai sau đó. Một bước do controller vốn đã ấn định không có lượt inference để tiết kiệm.
 
+Policy scoped catalog 10/12 quy định cùng bước đọc danh mục đầu lượt cho cả hai nhánh. Bypass ở đây chỉ chứng minh thay được request/tool protocol; chưa chứng minh Action Cache tốt hơn controller gọi `list_files` trực tiếp. Khi thiết kế benchmark phải có đối chứng quy tắc này, tính overhead discovery mới và báo riêng loại quyết định; không dùng số hit catalog để suy hiệu quả trên các prompt thêm tính năng của `kichban_2`. Chưa chạy benchmark hoặc khóa protocol mới.
+
 | Câu hỏi                         | Phép đo đề xuất                                                                                                                                                                                                                                  |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Cache bao phủ bao nhiêu bước?   | Số bước dùng lại quyết định / tổng số bước chọn hành động đủ điều kiện; báo cả tổng bước, số lookup và số lỗi.                                                                                                                                   |

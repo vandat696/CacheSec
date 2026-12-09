@@ -1,6 +1,6 @@
 # Thiết kế Secure Local Semantic Cache
 
-Cập nhật 2026-12-07. Action Cache là hướng hiện tại; Context Cache là PoC trước đây còn được tái sử dụng. Hai loại có contract và bằng chứng riêng.
+Cập nhật 2026-12-10. Action Cache là hướng hiện tại; Context Cache là PoC trước đây còn được tái sử dụng. Hai loại có contract và bằng chứng riêng.
 
 ## Phần đã triển khai
 
@@ -8,11 +8,25 @@ Cập nhật 2026-12-07. Action Cache là hướng hiện tại; Context Cache l
 
 Demo CLI cũ dùng CacheEngine/read opportunity ở chế độ quan sát. Codex Workspace có ExactActionCache và [adapter model boundary](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) cho off/verified. Từ 09/12, folder local có entry versioned, dependency fingerprint và SQLite theo repo/configuration, tách khỏi vòng đời hội thoại; workflow Control cũ giữ RAM. ActionKey/ToolAction/ActionEntry và store port độc lập host; host sở hữu admission, fingerprint normalization, kiểm quyền/source và tool dispatch. Smoke model thật 08/12 thuộc phiên bản trước; bản 09/12 đã kiểm Codex thật/model giả qua restart, chưa chạy lại model thật. LiveToolShadow/ToolPredictor vẫn chỉ quan sát, tách khỏi cache thực thi.
 
+### Quyết định có phạm vi v2 — 2026-12-10
+
+`DecisionQuery` gồm kind, intent do host xác định, scope, context/configuration digest và danh sách phụ thuộc `(nguồn, phiên bản/hash)`. `ScopedActionCache` tìm ứng viên theo kind/intent/scope/context; phụ thuộc được kiểm riêng để phân biệt miss với entry lỗi thời. Entry v2 giữ query, action, bằng chứng tool đã chạy, dependency digest và thời hạn. Core không xác thực metadata do caller đưa vào; host phải tạo query từ trạng thái tin cậy, cung cấp đầy đủ phụ thuộc dùng để chọn hành động và kiểm quyền/source hiện tại trước dispatch. Không bỏ lịch sử của request tùy ý rồi coi hai intent là giống nhau.
+
+Namespace policy `codex-scoped-read-v3` giữ credential/repository/authority, profile, cấu hình, instructions/tool schema và CLI; manifest source local không còn là namespace. Trong chuỗi writable, profile baseline đã xác minh xác định phạm vi, còn nội dung/danh sách file nhánh là trạng thái thay đổi. Folder đơn vẫn tách namespace khi source profile thay đổi. Exact fallback giữ whole-source/draft dependency fingerprint; entry mới không tự thừa hưởng entry policy cũ. Không xóa database hoặc log cũ.
+
+Nhóm tích hợp đầu tiên là **source-catalog ở đầu lượt local**. Cả off và verified nhận cùng instructions: bước đầu là một `list_files` độc lập, kết quả đọc live. Host chỉ mở cơ hội này trước inference đầu của lượt mới, không suy intent từ prompt hay dùng lại ở bước sau/steering. Lần chưa có entry vẫn hỏi model; chỉ học khi model chọn đúng quyết định đọc đơn và tool thực thi thành công. Sau đó có thể dùng lại quyết định qua prompt khác/source nhánh đổi. Việc chọn hành động này phụ thuộc policy của pha, không phụ thuộc nội dung file cũ; tool luôn liệt kê snapshot/overlay hiện tại sau kiểm quyền/source. Không tự chạy khi mở repo hoặc chuẩn bị trước nhiệm vụ.
+
+Các quyết định `read_file`/`search_source` khác vẫn dùng exact request và kiểm toàn manifest; core có contract kiểm phụ thuộc chọn lọc nhưng adapter chưa tự suy phụ thuộc cho mã tùy ý. Chưa semantic matching, read-range tracking hoặc cache quyết định viết mã. Entry v2 không chứa prompt, nội dung source/tool output, reasoning, test verdict hoặc approval.
+
+Candidate lỗi thời/không hợp lệ quay về model chỉ khi kiểm nguồn/quyền hiện tại đã đạt; lỗi xác minh, thu hồi quyền, source ngoài thay đổi, lỗi storage/integrity vẫn chặn. Trace thêm `decision_kind`, `match_kind`, lý do scoped/exact và các lý do admission cụ thể: văn bản, tool không phải đọc, nhiều output, chương trình tool chưa hỗ trợ, tham số không hợp lệ. Không trích một read ra khỏi chương trình hỗn hợp để tính đã thay cả inference.
+
+Đây là bước tích hợp có phạm vi hẹp. Pha catalog đơn giản có thể được controller thực hiện trực tiếp không cần model; benchmark phải có đối chứng quy tắc trực tiếp để tách lợi ích cache khỏi việc sửa harness. Hit/bypass kỹ thuật không chứng minh tiết kiệm ròng, chất lượng hoặc đóng góp nghiên cứu; xem [thiết kế đánh giá](../evaluation/design.md).
+
 ### Exact Action Entry v1 — 2026-12-09
 
-Entry chứa action/arguments, dependency digest, evidence decision ID, schema version và created_at/expires_at. Không lưu raw request/prompt, source output, reasoning, test verdict hoặc approval. Namespace policy `codex-exact-read-v2-call-graph` gắn credential digest, repository/authority, manifest/profile, tool/instruction và CLI. Folder local không dùng UUID snapshot/file ngẫu nhiên làm repo identity; request vẫn giữ nguyên nội dung tool results, kể cả UUID trong payload nếu có. Đổi source/profile/quyền/configuration tách namespace, không tự reuse entry cũ.
+Entry chứa action/arguments, dependency digest, evidence decision ID, schema version và created_at/expires_at. Không lưu raw request/prompt, source output, reasoning, test verdict hoặc approval. Bản 09/12 dùng namespace policy `codex-exact-read-v2-call-graph` gắn cả manifest/profile; từ 10/12 áp dụng namespace và scoped lookup nêu trên. Folder local không dùng UUID snapshot/file ngẫu nhiên làm repo identity; exact request vẫn giữ nguyên nội dung tool results, kể cả UUID trong payload nếu có.
 
-Trạng thái trước quyết định hiện vẫn là digest của đầy đủ request đã chuẩn hóa; chưa suy diễn intent hoặc giai đoạn nhiệm vụ để reuse giữa prompt khác nhau. Dependency digest bổ sung whole-source manifest/profile và toàn bộ draft overlay/revision. Đọc xong tool chỉ học khi dependency còn khớp; trước reuse và tại executor vẫn kiểm nguồn/quyền hiện tại. Invalidation hiện bảo thủ ở mức toàn manifest, chưa có index chọn lọc theo từng file/symbol.
+Đường exact giữ digest của đầy đủ request đã chuẩn hóa. Dependency digest bổ sung whole-source manifest/profile và toàn bộ draft overlay/revision. Đọc xong tool chỉ học khi dependency còn khớp; trước reuse và tại executor vẫn kiểm nguồn/quyền hiện tại. Ngoài pha catalog v2, invalidation vẫn bảo thủ ở mức toàn manifest, chưa có index chọn lọc theo từng file/symbol.
 
 Chuẩn hóa call graph chỉ đổi tên opaque call_id bằng ánh xạ một-một cho các cặp call/result đầy đủ, đúng loại, không trùng/orphan. Nếu ID xuất hiện trong text/code/metadata hoặc có record opaque/không biết thì giữ nguyên. Không bỏ quan hệ call–result, không đổi tool name/arguments/output, instructions, role hoặc trường chưa biết; request gửi model không bị rewrite. Exact có thể tiếp tục miss vì item IDs, snapshot IDs trong output hoặc ngữ cảnh khác. Schema/policy mới tách khỏi cache v1 trước đây.
 

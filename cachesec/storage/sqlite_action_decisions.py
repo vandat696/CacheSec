@@ -1,4 +1,4 @@
-"""Private local exact action entries. SQLite is an adapter, not an authorization service."""
+"""Private versioned action entries. SQLite is an adapter, not an authorization service."""
 
 import hashlib
 import json
@@ -9,7 +9,7 @@ from contextlib import closing, contextmanager
 from dataclasses import asdict
 from pathlib import Path
 
-from cachesec.contracts import ActionEntry, ActionKey, ToolAction
+from cachesec.contracts import ActionEntry, ActionKey, DecisionQuery, ToolAction
 
 
 class SqliteActionDecisionStore:
@@ -54,8 +54,12 @@ class SqliteActionDecisionStore:
                 raise ValueError("CACHE_ENTRY_INTEGRITY")
             value = json.loads(payload)
             action = value.pop("action")
+            if value.get("decision") is not None:
+                query = value["decision"]
+                query["dependencies"] = tuple(tuple(pair) for pair in query["dependencies"])
+                value["decision"] = DecisionQuery(**query)
             entry = ActionEntry(action=ToolAction(**action), **value)
-            if entry.schema_version != 1 or entry.expires_at != expiry:
+            if entry.schema_version not in (1, 2) or entry.expires_at != expiry:
                 raise ValueError("CACHE_ENTRY_VERSION")
             db.execute(
                 "UPDATE action_entries_v1 SET touched=? WHERE namespace=? AND request_digest=?",
@@ -64,20 +68,16 @@ class SqliteActionDecisionStore:
             return entry
 
     def put(self, key: ActionKey, entry: ActionEntry) -> bool:
-        if entry.schema_version != 1 or entry.expires_at <= self.clock():
+        if entry.schema_version not in (1, 2) or entry.expires_at <= self.clock():
             return False
-        payload = json.dumps(
-            asdict(entry), sort_keys=True, separators=(",", ":"), allow_nan=False
-        )
+        payload = json.dumps(asdict(entry), sort_keys=True, separators=(",", ":"), allow_nan=False)
         if len(payload.encode()) > 16384:
             return False
         checksum = hashlib.sha256(
             (key.namespace + "\0" + key.request_digest + "\0" + payload).encode()
         ).hexdigest()
         with self.connection() as db:
-            db.execute(
-                "DELETE FROM action_entries_v1 WHERE expires_at<=?", (self.clock(),)
-            )
+            db.execute("DELETE FROM action_entries_v1 WHERE expires_at<=?", (self.clock(),))
             db.execute(
                 "INSERT OR REPLACE INTO action_entries_v1 VALUES (?,?,?,?,?,?)",
                 (

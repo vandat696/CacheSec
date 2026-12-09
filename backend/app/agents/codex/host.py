@@ -6,14 +6,14 @@ import threading
 import time
 from pathlib import Path
 
-from cachesec.live_tool_shadow import LiveToolShadow
-from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
-from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
-
 from app.agents.codex import cache_binding
 from app.agents.codex.app_server import VERSION, AppServer, uses_chatgpt_login
 from app.agents.codex.control_tools import ControlTools, ToolFailure, specifications
 from app.agents.codex.model_gateway import ModelGateway, OpenAIResponsesUpstream
+from app.agents.codex.read_decisions import CATALOG_INSTRUCTION
+from cachesec.live_tool_shadow import LiveToolShadow
+from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
+from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
 
 INSTRUCTIONS = """You are the coding agent in CacheSec Workspace. Respond in Vietnamese.
 Use the provided tools to inspect the authorized quotation repository and perform the user's task.
@@ -143,9 +143,9 @@ class CodexHost:
 
     def instructions(self):
         if getattr(self.tools, "sequence_workspace", False):
-            return SEQUENCE_PROJECT_INSTRUCTIONS
+            return SEQUENCE_PROJECT_INSTRUCTIONS + CATALOG_INSTRUCTION
         return (
-            LOCAL_PROJECT_INSTRUCTIONS
+            LOCAL_PROJECT_INSTRUCTIONS + CATALOG_INSTRUCTION
             if getattr(self.tools, "local_project", False)
             else INSTRUCTIONS
         )
@@ -166,16 +166,22 @@ class CodexHost:
                     ),
                 }
             reads = [
-                tool for tool in tools
+                tool
+                for tool in tools
                 if tool["name"] in {"list_files", "search_source", "read_file"}
             ]
             if getattr(self.tools, "sequence_workspace", False):
                 reads = [
-                    {**tool, "description": (
-                        "List source files in your writable experiment branch. "
-                        "An empty list is an empty project, not a read-only restriction. "
-                        "Use write_file to create the requested files."
-                    )} if tool["name"] == "list_files" else tool
+                    {
+                        **tool,
+                        "description": (
+                            "List source files in your writable experiment branch. "
+                            "An empty list is an empty project, not a read-only restriction. "
+                            "Use write_file to create the requested files."
+                        ),
+                    }
+                    if tool["name"] == "list_files"
+                    else tool
                     for tool in reads
                 ]
             return reads + [write]
@@ -430,6 +436,8 @@ class CodexHost:
                 raise ToolFailure("PREVIOUS_MODEL_REQUEST_STOPPING")
             self.cancelled.clear()
             self.tools.check()
+            if getattr(self, "gateway", None):
+                self.gateway.begin_turn(catalog=getattr(self.tools, "local_project", False))
             self.count = 0
             self.tools.edits = 0
             self.started = time.monotonic()
