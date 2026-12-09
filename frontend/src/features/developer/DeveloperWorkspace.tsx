@@ -2,7 +2,6 @@
 
 import { useRef, useState, type CSSProperties, type SetStateAction } from "react";
 import { PaneResizeHandle } from "@/components/layout/PaneResizeHandle";
-import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { RepositoryPanel } from "@/features/repositories/RepositoryPanel";
@@ -87,10 +86,6 @@ export function DeveloperWorkspace() {
                 Agent API · Gemini
               </option>
             </select>
-            <Link href="/quotations" className="dev-quotation-link">
-              <Icon name="file" />
-              Báo giá
-            </Link>
             <Button
               variant="tertiary"
               id="workspace-editor-toggle"

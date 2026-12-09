@@ -29,6 +29,8 @@ Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn repo → ch�
 
 ## Trạng thái thực tế
 
+Host web đã bỏ Workflow/trang Báo giá riêng; `quotation` mở như các repo khác. Workspace tập trung vào repo và Codex, với hai working copy tự lưu file qua chuỗi prompt. `/quotations` cũ chuyển về Workspace; source, dữ liệu và approval gate backend vẫn giữ.
+
 Workspace mở đầu bằng **Chọn repo**, không tự mở báo giá hoặc repo gần nhất; phiên local vẫn tự kết nối. Có **File → Mở folder/repo… / Mở tệp… / Tệp mới…**, Explorer và tabs. Editor sửa/tạo file, Ctrl+S/Lưu tất cả ghi vào source thật. Codex tạo bản sửa riêng theo nhánh để mở trong editor và lưu; test/deploy vẫn theo cấu hình, không tự chạy khi lưu. [Cách dùng](docs/general/workspace-quickstart.md#mở-folder-và-tệp).
 
 Demo Context comparison lịch sử dùng cổng 3100/18001; UI hiện tại tự kết nối host local cổng 3000, chưa chuyển demo lịch sử sang phiên local mới. Xem [contract/hướng dẫn](docs/system/context-comparison.md) và [trạng thái](docs/general/project-status.md). Stack dev 3000/8000/8001 không bị reset để làm demo.

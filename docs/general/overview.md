@@ -12,6 +12,8 @@ Báo giá là một ứng dụng mẫu trong danh mục nhiều project. Ca đư
 
 ## Phạm vi sản phẩm đã xác nhận ngày 2026-12-03
 
+Cập nhật giao diện 09/12: người dùng yêu cầu bỏ Workflow/trang Báo giá riêng. Host web tập trung chọn repo, Agent và so sánh; `quotation` giữ như một repo mẫu thông thường. Thay đổi này không xóa source/data hoặc thay phê duyệt exact artifact tại backend; chưa có quyết định thay yêu cầu nghiên cứu giảng viên.
+
 Người dùng xác nhận bốn khả năng cần có; đây là yêu cầu, không phải tính năng đã hoàn thành:
 
 | Khả năng                  | Kết quả cần cung cấp                                                                                                                                                                                             |

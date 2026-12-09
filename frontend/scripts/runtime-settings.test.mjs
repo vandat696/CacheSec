@@ -25,18 +25,8 @@ const responses = {
     can_propose: true,
     can_test: false,
   },
-  "/api/v1/changes/workspace/config": {
-    can_write: true,
-    can_review: false,
-    can_activate: false,
-    can_read: true,
-    configured: true,
-    target_version: 0,
-    active_artifact: null,
-    pending_id: null,
-  },
 };
-test("settings read four existing contracts through the local session without mutations or browser authority", async () => {
+test("settings read repository/agent/workflow without fetching the retired deployment UI config", async () => {
   const original = global.fetch;
   const seen = [];
   try {
@@ -60,7 +50,7 @@ test("settings read four existing contracts through the local session without mu
     assert.deepEqual(seen.sort(), Object.keys(responses).sort());
     assert.equal(result.agent.configured, false);
     assert.equal(result.workflow.can_test, false);
-    assert.equal(result.target.active_artifact, null);
+    assert.equal(Object.hasOwn(result, "target"), false);
   } finally {
     global.fetch = original;
   }
@@ -71,7 +61,7 @@ test("settings reject a denied API and mismatched repository instead of presenti
     for (const deny of [true, false]) {
       global.fetch = async (url) => {
         const path = String(url).replace("/api/local-control", "");
-        if (deny && path.endsWith("workspace/config"))
+        if (deny && path.endsWith("changes/config"))
           return Response.json(
             { error: { code: "FORBIDDEN" } },
             { status: 403 },

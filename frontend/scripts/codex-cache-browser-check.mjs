@@ -9,12 +9,12 @@ export async function checkCodexCacheMetrics({cdp, navigate, evaluate, waitFor, 
     event("comparison_start", {run_id:"one", model:"fixture-model"}),
     event("branch_start", {branch:"off"}),
     event("user", {run_id:"one",branch:"off",text:"Một prompt chung"}),
-    event("message", {run_id:"one",branch:"off",id:"same",text:"Phản hồi không cache lượt 1"}),
+    event("message", {run_id:"one",branch:"off",id:"same",text:"Phản hồi không cache lượt 1\n\nĐã đọc cấu trúc project và tạo bản sửa cho main.py.\n\n• Giữ nguyên API hiện có.\n• Thêm kiểm tra đầu vào.\n\nChưa chạy test."}),
     event("local_change", {run_id:"one",branch:"off",path:"main.py",content:"off draft one"}),
     event("branch_summary", {branch:"off",status:"completed"}),
     event("branch_start", {branch:"verified"}),
     event("user", {run_id:"one",branch:"verified",text:"Một prompt chung"}),
-    event("message", {run_id:"one",branch:"verified",id:"same",text:"Phản hồi có cache lượt 1"}),
+    event("message", {run_id:"one",branch:"verified",id:"same",text:"Phản hồi có cache lượt 1\n\nĐã tạo bản sửa cho main.py. Lượt này có thao tác bị chặn do source thay đổi.\n\nCần kiểm tra lại source trước khi tiếp tục. Chưa chạy test."}),
     event("local_change", {run_id:"one",branch:"verified",path:"main.py",content:"cache draft one"}),
     event("model_request", {run_id:"one", branch:"verified", decision_id: "decision-a", source: "cache", cache_outcome: "hit",
       cache_reason: "exact_verified", http_status: 200, duration_ms: 122, timings_ms: {...timings, upstream_ms: 0}}),
@@ -44,6 +44,15 @@ export async function checkCodexCacheMetrics({cdp, navigate, evaluate, waitFor, 
       const path=new URL(typeof input==='string'?input:input.url,location.href).pathname;
       if(!path.startsWith('/api/local-control/'))return original(input,init);
       if(path.endsWith('/session'))return Response.json({connected:true});
+      if(path.endsWith('/projects')){
+        const body=JSON.parse(init.body);
+        if(body.action==='list')return Response.json(envelope([{id:'fixture-repo',name:'Fixture repo'}]));
+        if(body.action==='open')return Response.json(envelope({project_id:body.projectId,
+          repository:{tenant_id:id,repo_id:id,repository_identity:'fixture',authority_epoch:1},
+          snapshot:{snapshot_id:id,repository_identity:'fixture',source_profile_digest:'sha256:'+'a'.repeat(64),
+            manifest_digest:'sha256:'+'b'.repeat(64),files:[]}}));
+        throw Error('Unexpected project mutation');
+      }
       if(path.endsWith('/repository'))return Response.json(envelope({tenant_id:id,repo_id:id,repository_identity:'fixture',authority_epoch:1}));
       if(path.endsWith('/repository/snapshots'))return Response.json(envelope({snapshot_id:id,repository_identity:'fixture',
         source_profile_digest:'sha256:'+'a'.repeat(64),manifest_digest:'sha256:'+'b'.repeat(64),
@@ -52,7 +61,7 @@ export async function checkCodexCacheMetrics({cdp, navigate, evaluate, waitFor, 
         const body=JSON.parse(init.body);
         window.__codexUiActions.push(body.action);
         if(body.action==='list')return Response.json([{id,snapshotId:id,createdAt:1}]);
-        if(body.action==='read')return Response.json({id,snapshotId:id,cacheMode:'compare',status:'closed',events,createdAt:1});
+        if(body.action==='read')return Response.json({id,snapshotId:id,projectId:'fixture-repo',cacheMode:'compare',status:'closed',events,createdAt:1});
         if(body.action==='close')return Response.json({});
         throw Error('This browser check cannot start/send Codex');
       }
@@ -61,6 +70,8 @@ export async function checkCodexCacheMetrics({cdp, navigate, evaluate, waitFor, 
   })()`});
   try {
     await navigate("/workspace");
+    await waitFor("!!document.querySelector('.repository-start .repository-picker-list button')");
+    await click('.repository-start .repository-picker-list button');
     await waitFor("!!document.querySelector('.codex-cache-summary')");
     assert.equal(await evaluate("!!document.querySelector('.codex-agent .codex-cache-summary')"),false);
     assert.equal(await evaluate("document.querySelector('#workspace-codex-comparison').closest('.dev-workbench')===null"),true);
@@ -70,6 +81,8 @@ export async function checkCodexCacheMetrics({cdp, navigate, evaluate, waitFor, 
     await evaluate("(() => {const el=document.querySelector('select[aria-label=\"Lượt so sánh Codex\"]');el.value='one';el.dispatchEvent(new Event('change',{bubbles:true}));})()");
     await waitFor("document.querySelector('#workspace-codex-comparison').textContent.includes('Phản hồi không cache lượt 1')");
     assert.equal(await evaluate("document.querySelector('#workspace-codex-comparison').textContent.includes('Phản hồi không cache lượt 2')"),false);
+    assert.equal(await evaluate("document.querySelector('.codex-comparison-branch[data-branch=off] .codex-comparison-answer').textContent.includes('Phản hồi có cache')"),false);
+    assert.equal(await evaluate("document.querySelector('.codex-comparison-branch[data-branch=verified] .codex-comparison-answer').textContent.includes('Phản hồi không cache')"),false);
     await click('.codex-branch-tabs button:nth-child(2)');
     assert.equal(await evaluate("document.querySelector('.codex-agent [role=tabpanel]').textContent.includes('Phản hồi có cache lượt 1')"),true);
     assert.equal(await evaluate("document.querySelector('.codex-agent [role=tabpanel]').textContent.includes('Phản hồi không cache')"),false);
@@ -84,6 +97,16 @@ export async function checkCodexCacheMetrics({cdp, navigate, evaluate, waitFor, 
     for (const [width,height] of [[1440,900],[390,844]]) {
       await cdp("Emulation.setDeviceMetricsOverride", {width,height,deviceScaleFactor:1,mobile:width<768});
       assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"), true);
+      const columns=await evaluate("[...document.querySelectorAll('.codex-comparison-branch')].map(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,bottom:r.bottom,width:r.width,height:r.height};})");
+      assert.equal(columns.length,2);
+      if(width>=768) {
+        assert.ok(Math.abs(columns[0].top-columns[1].top)<1);
+        assert.ok(Math.abs(columns[0].width-columns[1].width)<1);
+        assert.ok(Math.abs(columns[0].height-columns[1].height)<1);
+        assert.ok(columns[1].left>columns[0].left+columns[0].width);
+      } else assert.ok(columns[1].top>=columns[0].bottom);
+      await evaluate("document.querySelector('#workspace-codex-comparison').scrollIntoView({block:'start'})");
+      await screenshot(`codex-comparison-columns-${width}.png`);
       await evaluate("document.querySelector('.codex-agent').scrollIntoView({block:'start'})");
       if(width<768)assert.ok(await evaluate("document.querySelector('.codex-agent .dev-messages').clientHeight>=120"));
       await screenshot(`codex-tabs-${width}.png`);

@@ -16,7 +16,7 @@ Workspace mở ở [cổng 3000](http://127.0.0.1:3000/workspace). Khi dịch v�
 
 Mở `/workspace` sẽ thấy **Chọn repo**, có ô tìm và danh sách folder trong `demo-projects/`. Chọn một repo để tải source; không tự mở báo giá hoặc repo gần nhất. Reload trang thường trở về màn chọn. Phiên local vẫn tự kết nối, không nhập token. Link mở proposal/comparison cụ thể giữ luồng khôi phục workflow Control.
 
-Để đổi repo, chọn **File → Mở folder/repo…**. Explorer hiển thị source của folder; bấm file hoặc **File → Mở tệp…** để tìm và mở tab. Có `project.json` thì lấy thư mục source đã khai báo; folder thường không cần descriptor. **Workflow báo giá** trên màn chọn mở luồng Control có revision/test/gate đã cấu hình; chọn folder `quotation` trong danh sách dùng luồng editor local thông thường.
+Để đổi repo, chọn **File → Mở folder/repo…**. Explorer hiển thị source của folder; bấm file hoặc **File → Mở tệp…** để tìm và mở tab. Có `project.json` thì lấy thư mục source đã khai báo; folder thường không cần descriptor. `quotation` là một repo trong danh sách, dùng cùng editor/Codex như các repo khác. Không còn nút Workflow báo giá hoặc trang Báo giá riêng; URL `/quotations` cũ chuyển về Workspace.
 
 Bạn có thể sửa file và **Ctrl+S** để lưu vào folder thật. **File → Tệp mới…** nhận đường dẫn như `src/example.py`; **Lưu tất cả** lưu các buffer đang sửa. Nếu file đổi bên ngoài, app chặn ghi đè và giữ bản nháp.
 
@@ -31,6 +31,8 @@ Chọn repo xong nhập yêu cầu ở ô **Nhắn cho Codex** bên phải rồi
 Giữ **Cả hai**, gửi P1, chờ hai nhánh xong rồi gửi P2/P3. **Phiên mới** tạo chuỗi khác từ mã gốc và giữ folder kết quả cũ; chuỗi lỗi/hủy cần mở phiên mới. Chưa khôi phục thread để tiếp tục sau restart. Hai nhánh chỉ bảo đảm cùng baseline đầu chuỗi; kết quả phát triển có thể khác nhau ở các bước sau. **So sánh Codex → Toàn chuỗi** cộng số liệu các bước. Cache của repo chưa có entry bắt đầu rỗng, học qua prompt; không tự chạy chuẩn bị. Matching exact, lịch sử/prompt/source đổi có thể miss. Đây chưa là benchmark nghiên cứu; [contract và trạng thái kiểm chứng](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
 ## Demo Context Cache với Gemini
+
+**Lịch sử PoC:** các mục từ đây mô tả giao diện báo giá trước 09/12, đã gỡ khỏi host hiện tại. Không còn các nút workflow/trang Báo giá hoặc smoke UI cũ. Dùng luồng Codex/repo phía trên cho demo hiện tại; [Context comparison](../system/context-comparison.md) giữ thiết kế và bằng chứng cũ.
 
 Dùng project demo riêng có bản mã gốc, trước khi thêm `expiration_review`. Mã dev hiện đã có quy tắc này. [Chuẩn bị demo riêng](../system/context-comparison.md#demo-riêng).
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import type {
   ChangeWorkflowClient,
   Revision,
@@ -63,7 +62,6 @@ export function ComparisonDeployment({
           onBusyChange={onBusyChange}
         />
       )}
-      <Link href="/quotations">Mở ứng dụng Báo giá</Link>
     </section>
   );
 }

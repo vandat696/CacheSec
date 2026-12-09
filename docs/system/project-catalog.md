@@ -2,7 +2,7 @@
 
 ## Mở folder trong Workspace
 
-Mở `/workspace` không kèm proposal/comparison sẽ tự xác thực phiên local rồi hiện **Chọn repo**. Chỉ liệt kê folder trước lựa chọn; không capture source, mở phiên Agent hoặc khôi phục repo gần nhất. Reload trang thường trở về bộ chọn; chuyển trang trong cùng phiên UI vẫn giữ repo/buffer đang mở. **Workflow báo giá** là lựa chọn tường minh cho Control cũ; link proposal/comparison cụ thể giữ khôi phục Control. Lỗi danh sách hiển thị lỗi/Thử lại, không chuyển sang repo khác.
+Mở `/workspace` không kèm proposal/comparison sẽ tự xác thực phiên local rồi hiện **Chọn repo**. Chỉ liệt kê folder trước lựa chọn; không capture source, mở phiên Agent hoặc khôi phục repo gần nhất. Reload trang thường trở về bộ chọn. Không có lựa chọn Workflow báo giá/Mở project Control; `quotation` dùng cùng luồng mở folder như các repo khác. Link proposal/comparison cụ thể giữ cơ chế đọc workflow lịch sử có kiểm quyền. Lỗi danh sách hiển thị lỗi/Thử lại, không chuyển sang repo khác.
 
 Workspace có **File → Mở folder/repo…**: liệt kê các folder con trực tiếp trong root host cho phép, mặc định `demo-projects/`. Host có thể đặt `CACHESEC_PROJECTS_ROOT` thành đường dẫn tuyệt đối trước khi mở frontend. Browser chỉ gửi ID folder, không truyền root, path tuyệt đối, command hoặc grants. Bộ chọn nằm trong web; chưa mở hộp chọn thư mục tùy ý của hệ điều hành.
 
@@ -22,7 +22,7 @@ Theo yêu cầu người dùng ngày 07/12, workspace nguồn local cho phép **
 
 Codex local ở chế độ **Cả hai** dùng [hai working copy vật lý](#chuỗi-prompt-hai-workspace). Chế độ đơn lẻ vẫn sửa buffer riêng; người dùng chọn **Mở bản sửa → Lưu/Lưu tất cả** để ghi source gốc. Cache không reuse thao tác write. Đổi folder hoặc lưu source gốc đóng host cũ; phiên tiếp theo dùng snapshot mới. **File → Mở tệp…** tìm file trong editor nguồn; khi đang xem chuỗi, chọn file bằng Explorer của nhánh.
 
-**File → Mở project Control** quay về workflow source/proposal/test/gate đã cấu hình. Sửa/lưu folder không tự chạy code, test hoặc deploy; runner test nhiều project vẫn chưa có. Deployment báo giá tiếp tục yêu cầu approval exact artifact tại backend.
+Trang Báo giá, các nút mở workflow và phần triển khai báo giá ở Thiết lập đã được gỡ khỏi host web; `/quotations` chuyển về `/workspace`, không tự chọn repo. Source/data project, API và approval gate backend vẫn giữ. Sửa/lưu folder không tự chạy code, test hoặc deploy; runner test nhiều project vẫn chưa có. Deployment báo giá tiếp tục yêu cầu approval exact artifact tại backend.
 
 ## Chuỗi prompt hai workspace
 

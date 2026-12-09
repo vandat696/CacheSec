@@ -1,5 +1,7 @@
 # Chạy môi trường phát triển
 
+Cập nhật UI 09/12: Workspace chỉ chọn repo/folder, không còn Workflow báo giá, Mở project Control hoặc trang Báo giá; `/quotations` chuyển về Workspace. Repo `quotation` vẫn mở bình thường trong danh sách. [Hướng dẫn hiện tại](workspace-quickstart.md) sở hữu luồng repo/Codex. Các mục triển khai, giao diện báo giá và smoke UI Control/Gemini bên dưới giữ làm lịch sử PoC; các cờ smoke UI cũ được báo ngừng hỗ trợ, không chạy lại chúng trên giao diện mới. Backend/API/gate và dữ liệu mẫu không bị gỡ.
+
 Source app báo giá hiện thuộc `demo-projects/quotation/`. Từ root, dùng `backend/.venv/Scripts/python.exe scripts/list_projects.py --root demo-projects` để xem project/task descriptors. Root `pyproject.toml` thu thập đầy đủ backend/core/project/research/scripts tests: `backend/.venv/Scripts/python.exe -m pytest -m "not baseline_only"`. Package core có thể build riêng bằng `backend/.venv/Scripts/python.exe -m pip wheel ./cachesec --no-deps --wheel-dir test-results/dist`; có exact/shadow contracts và ActionDecisionStore cho adapter Codex, chưa semantic reuse. [Contract project/binding](../system/project-catalog.md) ghi cách giữ profile cũ khi source chuyển vật lý.
 
 ## Mở folder như IDE
@@ -8,7 +10,7 @@ Có thể tạo ngay trên web: **Tạo repo → tên repo → Tạo và mở** 
 
 Workspace tự kết nối local rồi hiện **Chọn repo**; chọn folder con của `demo-projects/` để tải source. Không tự mở báo giá hoặc repo gần nhất. **File → Mở folder/repo…** đổi repo; **Mở tệp…** tìm file trong snapshot đang mở. Folder thường không cần descriptor; project có `project.json` thì dùng đúng thư mục source đã khai báo. Editor sửa/tạo file và Ctrl+S/Lưu tất cả ghi source thật. Codex tạo buffer sửa/thêm riêng; Mở bản sửa rồi lưu để áp dụng. Không tự áp dụng test/gate báo giá cho folder khác hoặc tự deploy khi lưu.
 
-Để đổi root, đặt `CACHESEC_PROJECTS_ROOT` thành đường dẫn tuyệt đối trong môi trường tiến trình frontend rồi mở lại frontend. Root là cấu hình của host, không nhận từ browser. Không cần thêm JSON/env file theo từng project. Vẫn cần phiên Workspace local và Control đang xác minh quyền. Chọn **File → Mở project Control** để quay lại workflow đã cấu hình. [Contract và giới hạn](../system/project-catalog.md#mở-folder-trong-workspace).
+Để đổi root, đặt `CACHESEC_PROJECTS_ROOT` thành đường dẫn tuyệt đối trong môi trường tiến trình frontend rồi mở lại frontend. Root là cấu hình của host, không nhận từ browser. Không cần thêm JSON/env file theo từng project. Vẫn cần phiên Workspace local và Control xác minh quyền. [Contract và giới hạn](../system/project-catalog.md#mở-folder-trong-workspace).
 
 Kiểm màn chọn repo bằng API fixture: frontend build/start tại cổng 3100, rồi từ `frontend/` chạy `node --experimental-strip-types scripts/browser-smoke.mjs --workspace-start`. Kiểm chọn/đổi repo, source chỉ tải sau lựa chọn, reload, lỗi/rỗng/retry và desktop/mobile; không cần model, Docker hoặc DB. [Kiểm phiên local](#mở-toàn-bộ-stack-local-bằng-một-lệnh) là luồng hằng ngày.
 

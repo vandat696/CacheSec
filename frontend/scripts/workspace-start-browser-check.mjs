@@ -189,9 +189,12 @@ export async function checkWorkspaceStart({cdp, navigate, evaluate, waitFor, cli
     await navigate('/workspace');
     await waitFor(chooser);
     await assertUnselected();
-    await click('#repository-start-control');
-    await waitFor(selected);
-    assert.equal((await calls()).filter(call=>call.path.endsWith('/repository/snapshots')).length,1);
+    assert.equal(await evaluate("!!document.querySelector('#repository-start-control, #repository-open-control, .dev-quotation-link, a[href=\"/quotations\"], [data-workbench-view=quotations]')"),false);
+    assert.equal((await calls()).filter(call=>call.path.endsWith('/repository/snapshots')).length,0);
+    // The retired page redirects to the normal chooser without opening any repository.
+    await navigate('/quotations');
+    await waitFor("location.pathname==='/workspace' && !!document.querySelector('.repository-start')");
+    await assertUnselected();
 
     // List failures stay visible and never substitute another repository.
     await navigate('/workspace?denied=1');

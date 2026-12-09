@@ -82,23 +82,6 @@ export function RepositoryPanel({
                 Tệp mới…
               </Button>
             )}
-            {(!repo.repository || repo.projectId) && (
-              <Button
-                variant="tertiary"
-                id="repository-open-control"
-                disabled={repo.busy || !repo.sessionReady}
-                onClick={(event) => {
-                  event.currentTarget
-                    .closest("details")
-                    ?.removeAttribute("open");
-                  requestLeave(() => {
-                    void repo.connect();
-                  });
-                }}
-              >
-                Mở project Control
-              </Button>
-            )}
           </div>
         </details>
         {repo.projectId && <strong>{repo.projectId}</strong>}
@@ -123,7 +106,6 @@ export function RepositoryPanel({
           <RepositoryStart
             busy={repo.busy}
             onOpen={(id) => { void repo.openFolder(id); }}
-            onOpenControl={() => { void repo.connect(); }}
           />
         ) : (
           <RepositoryConnection busy={repo.busy} onRetry={repo.retry} />

@@ -61,8 +61,6 @@ export async function checkLocalSessionAuto({
   });
   const workspaceReady =
     "document.querySelector('.repository-panel')?.dataset.sessionReady === 'true'";
-  const quotationReady =
-    "document.querySelector('.quotation-workspace')?.dataset.connected === 'true'";
   async function noManualControls() {
     assert.equal(
       await evaluate(
@@ -88,14 +86,7 @@ export async function checkLocalSessionAuto({
     assert.ok(calls.every((call) => !call.bearer));
     await noManualControls();
     assert.equal(await evaluate("document.querySelector('.repository-panel')?.dataset.connected"), "false");
-    await click(".dev-quotation-link");
-    await waitFor(quotationReady);
-    assert.equal(
-      await evaluate(
-        "window.__autoSessionTest.calls.filter(call => call.method === 'POST').length",
-      ),
-      1,
-    );
+    assert.equal(await evaluate("!!document.querySelector('.dev-quotation-link, a[href=\"/quotations\"], .quotation-workspace')"), false);
     await noManualControls();
     await screenshot("local-session-auto.png");
 
@@ -130,7 +121,7 @@ export async function checkLocalSessionAuto({
       2,
     );
     console.log(
-      "Đạt: tự mở phiên, dùng lại phiên, không token UI, đổi trang không đăng nhập lại, lỗi dừng và Thử lại (API fixtures).",
+      "Đạt: tự mở/dùng lại phiên, không token UI hoặc trang Báo giá, lỗi dừng và Thử lại (API fixtures).",
     );
   } finally {
     await cdp("Page.removeScriptToEvaluateOnNewDocument", {

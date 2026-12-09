@@ -37,6 +37,15 @@ import {
 import { LocalSessionStore } from "../src/features/local-workspace/localSessionStore.ts";
 
 const frontend = fileURLToPath(new URL("..", import.meta.url));
+const retiredWorkflowFlags = [
+  "--quotations-only", "--repository-only", "--repository-dev", "--code-changes",
+  "--local-workspace", "--agent", "--agent-live", "--agent-runs", "--agent-run-live",
+  "--workbench", "--workspace-files", "--proposal-review", "--comparisons",
+  "--comparison-approved", "--comparison-layout", "--workspace-data",
+  "--comparison-deployment", "--app-pages", "--codex-agent", "--codex-shadow",
+];
+const retiredFlag = retiredWorkflowFlags.find(flag => process.argv.includes(flag));
+if (retiredFlag) throw new Error(`${retiredFlag}: giao diện workflow Báo giá đã được gỡ. Dùng --workspace-start, --local-session-auto, --codex-sequence hoặc --codex-cache-metrics cho Workspace hiện tại; kiểm gate/API qua backend tests.`);
 const codeChanges = process.argv.includes("--code-changes");
 const repositoryDev = process.argv.includes("--repository-dev") || codeChanges;
 const localWorkspace = process.argv.includes("--local-workspace");
@@ -355,7 +364,7 @@ try {
     await cdp("Page.navigate", { url: new URL(path, baseUrl).href });
     const requestedPath = new URL(path, baseUrl).pathname;
     const pathname =
-      requestedPath === "/chat"
+      requestedPath === "/quotations" ? "/workspace" : requestedPath === "/chat"
         ? "/"
         : ["/settings", "/experiments"].includes(requestedPath)
           ? "/setup"
@@ -380,11 +389,7 @@ try {
       );
     }
     // Existing API-Agent checks explicitly select that adapter; Codex is the new UI default.
-    // Legacy checks choose the registered workflow explicitly; the product starts at repo selection.
-    if (pathname === "/workspace" && repositoryOnly && !localSessionAuto && !workspaceStart && !codexSequence) {
-      await waitFor("document.querySelector('.repository-panel')?.getAttribute('aria-busy') === 'false' && (document.querySelector('.repository-panel')?.dataset.sessionReady === 'true' || !!document.querySelector('.repository-connection button'))");
-      if (await evaluate("!!document.querySelector('#repository-start-control')")) await click("#repository-start-control");
-    }
+    // Current Workspace checks choose a local repository in their own fixture.
     if (
       pathname === "/workspace" &&
       repositoryOnly &&
@@ -1137,13 +1142,13 @@ try {
     await closeMetrics();
     assert.equal(
       await evaluate("document.querySelectorAll('.sidebar nav a.nav').length"),
-      6,
+      5,
     );
     assert.deepEqual(
       await evaluate(
         "[...document.querySelectorAll('.sidebar nav a.nav')].map(link => link.textContent.trim())",
       ),
-      ["Workspace", "Báo giá", "Thiết lập", "Chat", "Số liệu", "Tài liệu"],
+      ["Workspace", "Số liệu", "Nguồn repo", "Thiết lập", "Chat mô phỏng"],
     );
     assert.equal(
       await evaluate(

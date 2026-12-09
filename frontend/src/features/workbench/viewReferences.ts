@@ -1,12 +1,10 @@
 // These IDs are navigation hints only. Every restore is fetched and authorized by the backend.
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-type View = "proposal" | "quotation" | "comparison";
+type View = "proposal" | "comparison";
 const routes = {
   proposal: "/workspace",
-  quotation: "/quotations",
   comparison: "/workspace",
 };
-export const viewReferenceChanged = "cachesec-view-reference-changed";
 
 export function readViewReference(view: View): string | null {
   const url = new URL(location.href),
@@ -32,7 +30,4 @@ export function writeViewReference(view: View, value: string | null) {
       "",
       url.pathname + url.search + url.hash,
     );
-  window.dispatchEvent(
-    new CustomEvent(viewReferenceChanged, { detail: { view, value } }),
-  );
 }

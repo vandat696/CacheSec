@@ -99,6 +99,10 @@ export async function checkCodexSequence({cdp,navigate,evaluate,waitFor,click,fi
     assert.equal(await evaluate("window.__sequence.calls.some(c=>c.action==='write')"),false);
     await evaluate("(() => {const el=document.querySelector('select[aria-label=\"Lượt so sánh Codex\"]');el.value='sequence-total';el.dispatchEvent(new Event('change',{bubbles:true}));})()");
     await waitFor("document.querySelector('.codex-cache-summary')?.textContent.includes('Toàn chuỗi · 2 bước')");
+    assert.equal(await evaluate("document.querySelectorAll('.codex-comparison-branch').length"),2);
+    assert.equal(await evaluate("document.querySelector('.codex-comparison-branch[data-branch=off] .codex-comparison-answer').textContent"),'off finished 2');
+    assert.equal(await evaluate("document.querySelector('.codex-comparison-branch[data-branch=verified] .codex-comparison-answer').textContent"),'verified finished 2');
+    assert.equal(await evaluate("document.querySelector('.codex-comparison-request > span').textContent"),'Prompt gần nhất');
     const rows=await evaluate("[...document.querySelectorAll('.codex-cache-table tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent))");
     assert.deepEqual(rows.find(row=>row[0]==='Request model').slice(1),['4','4']);
     for(const [width,height] of [[1440,900],[390,844]]) {

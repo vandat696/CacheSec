@@ -1,6 +1,6 @@
 # Codex trong Workspace
 
-Workspace mở đầu bằng bộ chọn repo; chọn folder hoặc **Workflow báo giá**, nhập yêu cầu rồi **Gửi**. Lần gửi đầu mở phiên, chờ Codex sẵn sàng rồi gửi đúng yêu cầu đã xác nhận. **Phiên mới** vẫn có để chủ động bắt đầu hội thoại khác. Mở từng thao tác để xem đầu vào và kết quả. **Mở bản sửa** đưa bản nháp/proposal vào editor hiện có. Workflow Control dùng chung editor/diff/test/gate với luồng Agent API cũ. **Dừng** yêu cầu ngắt lượt; có thể gửi thêm chỉ dẫn khi lượt đang chạy. Agent API/Gemini vẫn ở bộ chọn trên thanh Workspace.
+Workspace mở đầu bằng bộ chọn repo; chọn folder, nhập yêu cầu rồi **Gửi**. Lần gửi đầu mở phiên, chờ Codex sẵn sàng rồi gửi đúng yêu cầu đã xác nhận. **Phiên mới** bắt đầu hội thoại khác. Mở từng thao tác để xem đầu vào và kết quả. Chế độ Cả hai tự lưu hai working copy; chế độ đơn giữ **Mở bản sửa**. Workflow/trang Báo giá riêng đã gỡ khỏi UI; repo quotation mở như folder khác. Mô tả Control bên dưới phục vụ adapter/API và lịch sử, không phải nút chọn trên web. **Dừng** ngắt lượt; cặp so sánh không nhận steering giữa chừng.
 
 Sau khi repo/source đã mở, ô nhập cho phép soạn và sửa yêu cầu ngay cả khi chưa mở phiên, đang kết nối hoặc đang chạy. Soạn chữ không tạo phiên/gửi model. **Gửi** bật khi có nội dung và không có thao tác đang chờ; trong cặp so sánh đang chạy vẫn chặn gửi bổ sung. Chuỗi local đã đóng/lỗi/hủy yêu cầu **Phiên mới** để không âm thầm bắt đầu lại từ baseline. Chế độ đơn lẻ giữ cơ chế mở lại phiên khi gửi. Chưa chọn repo thì ô nhập nhắc chọn repo; phiên chưa mở hiển thị Chưa mở phiên.
 

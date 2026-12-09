@@ -29,14 +29,17 @@ export function CodexComparisonReview({ session, onOpenProposal, onOpenLocalChan
           {total && <option value="sequence-total">Toàn chuỗi</option>}
         </select>}
       </header>
-      {!showTotal && prompt && <p className="codex-comparison-prompt">{String(prompt.data.text)}</p>}
-      {showTotal ? <CodexCacheSummary data={total} /> : run ? <>
-        <div className="codex-comparison-grid">
-          {(["off", "verified"] as const).map((branch) => <CodexComparisonBranch key={branch}
-            run={run} branch={branch} onOpenProposal={onOpenProposal} onOpenLocalChanges={onOpenLocalChanges} />)}
-        </div>
-        {run.summary ? <CodexCacheSummary data={run.summary} /> : <p role="status">Đang chờ số liệu của lượt chạy.</p>}
-      </> : <p>Chưa có lượt so sánh.</p>}
+      {prompt && <div className="codex-comparison-request">
+        <span>{showTotal ? "Prompt gần nhất" : "Prompt chung"}</span>
+        <p className="codex-comparison-prompt">{String(prompt.data.text)}</p>
+      </div>}
+      <div className="codex-comparison-grid">
+        {(["off", "verified"] as const).map((branch) => <CodexComparisonBranch key={branch}
+          run={run} branch={branch} onOpenProposal={onOpenProposal} onOpenLocalChanges={onOpenLocalChanges} />)}
+      </div>
+      {showTotal ? <CodexCacheSummary data={total} />
+        : run?.summary ? <CodexCacheSummary data={run.summary} />
+        : run && <p role="status">Đang chờ số liệu của lượt chạy.</p>}
     </section>
   );
 }

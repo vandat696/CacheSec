@@ -114,31 +114,6 @@ export function RuntimeSettings() {
             </dl>
             <Link href="/workspace">Chọn model trong Workspace</Link>
           </section>
-          <section>
-            <h2>Triển khai Báo giá</h2>
-            <dl>
-              <dt>Trạng thái đăng ký</dt>
-              <dd>
-                {!data.target.configured
-                  ? "Chưa cấu hình"
-                  : data.target.pending_id
-                    ? "Đang xử lý / cần đối soát"
-                    : "Không có thao tác chờ"}
-              </dd>
-              <dt>Phiên bản</dt>
-              <dd>{data.target.target_version ?? "—"}</dd>
-              <dt>Quyền duyệt / chạy</dt>
-              <dd>
-                {data.target.can_review ? "Có" : "Không"} /{" "}
-                {data.target.can_activate ? "Có" : "Không"}
-              </dd>
-              <dt>Artifact</dt>
-              <dd>
-                <code>{data.target.active_artifact ?? "—"}</code>
-              </dd>
-            </dl>
-            <Link href="/quotations">Mở Báo giá</Link>
-          </section>
         </div>
       )}
       <details className="runtime-settings-reference">

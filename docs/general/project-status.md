@@ -2,6 +2,18 @@
 
 Cập nhật 2026-12-09. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-09 — Gỡ Workflow và trang Báo giá khỏi host web
+
+Gỡ lựa chọn Workflow báo giá/Mở project Control, link sidebar/toolbar, trang/form/hook/CSS Báo giá và khối triển khai báo giá trong Thiết lập. Workbench chỉ mount Workspace; URL `/quotations` chuyển về bộ chọn repo. `quotation` mở qua danh sách folder chung. Source/data demo, API và approval gate backend giữ nguyên; proposal/comparison lịch sử còn kiểm quyền. Client settings không fetch cấu hình deployment nữa. Smoke UI workflow cũ được đánh dấu ngừng, kiểm hiện tại dùng bốn cờ local/repo/Codex; không xóa bằng chứng cũ.
+
+**168 test frontend**, TypeScript/ESLint phần đổi và build đạt. Bốn browser API fixtures (workspace-start, local-session-auto, codex-sequence, codex-cache-metrics) đạt: không còn nút/link/trang báo giá, redirect không tự mở repo, tạo/chọn repo/Gửi và hai nhánh/số liệu vẫn hoạt động, desktop/mobile. Đã nạp frontend 3000. README, overview, setup/quickstart, catalog/Codex/UI docs đã cập nhật; kiểm link/diff đạt. Không gọi provider, thay Docker/DB hoặc sửa/xóa dữ liệu repo mẫu.
+
+## 2026-12-09 — Bố cục hai cột phản hồi Codex
+
+So sánh Codex hiển thị hai khung cân đối: Không cache bên trái, Có cache bên phải, tách trạng thái/phản hồi/file. Prompt chung ở trên, số liệu ở dưới; mobile xếp dọc. Toàn chuỗi vẫn giữ hai phản hồi mới nhất với nhãn Prompt gần nhất; chưa chạy hiện khung rỗng. Không thay runner hoặc cache.
+
+TypeScript/ESLint phần đổi và production build đạt. Browser API fixtures 1440/390 kiểm hai cột bằng nhau/cùng hàng, phản hồi đúng nhánh, mobile không tràn, bộ chọn lượt và Toàn chuỗi; hồi quy chuỗi prompt đạt. Đã nạp frontend 3000; cập nhật thiết kế frontend. Không gọi model thật hoặc sửa dữ liệu project.
+
 ## 2026-12-09 — Chuỗi prompt với hai workspace tự lưu file
 
 Local Codex Cả hai giữ hai thread và hai working copy qua các prompt; mỗi prompt chạy off rồi verified, chờ đủ hai nhánh trước bước tiếp theo. Source được copy từ cùng baseline một lần; repo rỗng có hai nhánh trống. Tool ghi file thật trong `demo-projects/<repo>/.cachesec/experiments/<sequence-id>/{no-cache,cache}/`, không sửa baseline. ACK cập nhật Explorer/editor theo tab; file mới tự hiện, editor nhánh chỉ đọc. Phiên mới giữ folder cũ. Metadata/API đọc ràng buộc owner, branch, hash và quyền hiện tại; ghi chưa rõ, source đổi, lỗi hoặc hủy dừng chuỗi. Không test/deploy hoặc đổi approval gate Control. [Contract](../system/project-catalog.md#chuỗi-prompt-hai-workspace).
