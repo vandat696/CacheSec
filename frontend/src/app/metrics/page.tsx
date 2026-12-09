@@ -5,5 +5,9 @@ import { MetricsWorkspace } from "@/features/metrics/MetricsWorkspace";
 export const metadata: Metadata = { title: "Số liệu · CacheSec" };
 
 export default function MetricsPage() {
-  return <Suspense><MetricsWorkspace /></Suspense>;
+  return (
+    <Suspense>
+      <MetricsWorkspace />
+    </Suspense>
+  );
 }

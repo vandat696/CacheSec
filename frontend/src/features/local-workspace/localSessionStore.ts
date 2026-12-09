@@ -9,8 +9,14 @@ export const launchLifetime = 60 * 1000;
 export const cookieName = "cachesec_workspace";
 export const sessionPath = "/api/local-control";
 const capability = /^[a-f0-9]{64}$/;
-type RecordData = { origin: string; expires: number; credential: string; quotation?: string | null };
-const digest = (value: string) => createHash("sha256").update(value).digest("hex");
+type RecordData = {
+  origin: string;
+  expires: number;
+  credential: string;
+  quotation?: string | null;
+};
+const digest = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
 
 /** Host-owned files only. No permissions or backend authorization decisions are stored here. */
 export class LocalSessionStore {
@@ -24,18 +30,27 @@ export class LocalSessionStore {
   }
   async credential() {
     const raw = await readFile(this.credentialFile, "utf8");
-    if (Buffer.byteLength(raw) > 70000) throw new Error("LOCAL_CREDENTIAL_UNAVAILABLE");
+    if (Buffer.byteLength(raw) > 70000)
+      throw new Error("LOCAL_CREDENTIAL_UNAVAILABLE");
     const token = parseEnv(raw).CONTROL_REPOSITORY_READ_TOKEN;
-    if (!token || !/^[\x21-\x7e]{32,65536}$/.test(token)) throw new Error("LOCAL_CREDENTIAL_UNAVAILABLE");
+    if (!token || !/^[\x21-\x7e]{32,65536}$/.test(token))
+      throw new Error("LOCAL_CREDENTIAL_UNAVAILABLE");
     return { token, digest: digest(token) };
   }
   async quotationCredential() {
     const raw = await readFile(this.quotationFile, "utf8");
-    if (Buffer.byteLength(raw) > 70000) throw new Error("LOCAL_CREDENTIAL_UNAVAILABLE");
+    if (Buffer.byteLength(raw) > 70000)
+      throw new Error("LOCAL_CREDENTIAL_UNAVAILABLE");
     const data: unknown = JSON.parse(raw);
-    if (!data || typeof data !== "object" || !("operator_token" in data)
-      || Object.keys(data).length !== 1 || typeof data.operator_token !== "string"
-      || !/^[\x21-\x7e]{32,65536}$/.test(data.operator_token)) throw new Error("LOCAL_CREDENTIAL_UNAVAILABLE");
+    if (
+      !data ||
+      typeof data !== "object" ||
+      !("operator_token" in data) ||
+      Object.keys(data).length !== 1 ||
+      typeof data.operator_token !== "string" ||
+      !/^[\x21-\x7e]{32,65536}$/.test(data.operator_token)
+    )
+      throw new Error("LOCAL_CREDENTIAL_UNAVAILABLE");
     return { token: data.operator_token, digest: digest(data.operator_token) };
   }
   private file(kind: "launch" | "sessions", value: string) {
@@ -45,15 +60,30 @@ export class LocalSessionStore {
   private async create(kind: "launch" | "sessions", data: RecordData) {
     await mkdir(join(this.root, kind), { recursive: true, mode: 0o700 });
     const value = randomBytes(32).toString("hex");
-    await writeFile(this.file(kind, value), JSON.stringify(data), { flag: "wx", mode: 0o600 });
+    await writeFile(this.file(kind, value), JSON.stringify(data), {
+      flag: "wx",
+      mode: 0o600,
+    });
     return value;
   }
-  private async read(kind: "launch" | "sessions", value: string, origin: string, now: number) {
-    const data: RecordData = JSON.parse(await readFile(this.file(kind, value), "utf8"));
+  private async read(
+    kind: "launch" | "sessions",
+    value: string,
+    origin: string,
+    now: number,
+  ) {
+    const data: RecordData = JSON.parse(
+      await readFile(this.file(kind, value), "utf8"),
+    );
     const credential = await this.credential();
-    if (data.origin !== origin || data.credential !== credential.digest
-      || !Number.isSafeInteger(data.expires) || data.expires <= now
-      || data.expires > now + (kind === "launch" ? launchLifetime : sessionLifetime)) {
+    if (
+      data.origin !== origin ||
+      data.credential !== credential.digest ||
+      !Number.isSafeInteger(data.expires) ||
+      data.expires <= now ||
+      data.expires >
+        now + (kind === "launch" ? launchLifetime : sessionLifetime)
+    ) {
       throw new Error("INVALID_SESSION");
     }
     return { data, token: credential.token };
@@ -61,8 +91,12 @@ export class LocalSessionStore {
   async issueLaunch(now = Date.now()) {
     const credential = await this.credential();
     const quotation = await this.quotationCredential().catch(() => null);
-    return this.create("launch", { origin: localOrigin, credential: credential.digest,
-      quotation: quotation?.digest ?? null, expires: now + launchLifetime });
+    return this.create("launch", {
+      origin: localOrigin,
+      credential: credential.digest,
+      quotation: quotation?.digest ?? null,
+      expires: now + launchLifetime,
+    });
   }
   async consumeLaunch(value: string, origin: string, now = Date.now()) {
     const result = await this.read("launch", value, origin, now);
@@ -73,9 +107,19 @@ export class LocalSessionStore {
     await unlink(path);
     return result;
   }
-  async createSession(origin: string, credential: string, now = Date.now(), quotation: string | null = null) {
+  async createSession(
+    origin: string,
+    credential: string,
+    now = Date.now(),
+    quotation: string | null = null,
+  ) {
     const expires = now + sessionLifetime;
-    const value = await this.create("sessions", { origin, credential, expires, quotation });
+    const value = await this.create("sessions", {
+      origin,
+      credential,
+      expires,
+      quotation,
+    });
     return { value, expires };
   }
   async session(value: string, origin: string, now = Date.now()) {
@@ -84,12 +128,14 @@ export class LocalSessionStore {
   async quotationSession(value: string, origin: string, now = Date.now()) {
     const session = await this.session(value, origin, now);
     const credential = await this.quotationCredential();
-    if (session.data.quotation !== credential.digest) throw new Error("INVALID_QUOTATION_SESSION");
+    if (session.data.quotation !== credential.digest)
+      throw new Error("INVALID_QUOTATION_SESSION");
     return { data: session.data, token: credential.token };
   }
   async remove(value: string) {
-    if (capability.test(value)) await unlink(this.file("sessions", value)).catch(error => {
-      if (error.code !== "ENOENT") throw error;
-    });
+    if (capability.test(value))
+      await unlink(this.file("sessions", value)).catch((error) => {
+        if (error.code !== "ENOENT") throw error;
+      });
   }
 }

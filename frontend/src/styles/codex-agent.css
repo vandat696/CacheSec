@@ -1,20 +1,108 @@
-.codex-agent { min-width: 0; }
-.codex-agent > header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
-.codex-agent h2 { font-size: 14px; margin: 0; }
-.codex-state { margin-right: auto; font-size: 12px; color: var(--nui-muted); }
-.codex-session-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--nui-border); }
-.codex-session-bar select { max-width: 100%; background: transparent; color: inherit; border: 1px solid var(--nui-border); border-radius: 6px; padding: 4px; }
-.codex-session-bar small { align-self: center; overflow-wrap: anywhere; }
-.codex-tool { border: 1px solid var(--nui-border); border-radius: 8px; margin: 8px 0; font-size: 12px; }
-.codex-tool summary { cursor: pointer; padding: 10px; }
-.codex-tool summary small { float: right; margin-left: 8px; }
-.codex-tool > div { padding: 0 10px 10px; }
-.codex-tool pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 280px; overflow: auto; font-size: 11px; }
-.codex-proposal { margin: 8px 0; padding: 8px 12px; cursor: pointer; color: inherit; background: transparent; border: 1px solid var(--nui-border); border-radius: 6px; }
-.workspace-agent-select { background: transparent; color: inherit; border: 1px solid var(--nui-border); border-radius: 6px; padding: 5px; }
-.codex-branch-label { font-size: 12px; font-weight: 600; padding-top: 12px; border-top: 1px solid var(--nui-border); }
-.codex-cache-summary { border: 1px solid var(--nui-border); border-radius: 8px; padding: 10px; font-size: 12px; margin: 10px 0; }
-.codex-cache-table { overflow-x: auto; }
-.codex-cache-summary table { width: 100%; border-collapse: collapse; margin: 8px 0; }
-.codex-cache-summary th, .codex-cache-summary td { text-align: right; padding: 6px; border-bottom: 1px solid var(--nui-border); white-space: nowrap; }
-.codex-cache-summary th:first-child { text-align: left; }
+.codex-agent {
+  min-width: 0;
+}
+.codex-agent > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.codex-agent h2 {
+  font-size: 14px;
+  margin: 0;
+}
+.codex-state {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--nui-muted);
+}
+.codex-session-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--nui-border);
+}
+.codex-session-bar select {
+  max-width: 100%;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--nui-border);
+  border-radius: 6px;
+  padding: 4px;
+}
+.codex-session-bar small {
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+.codex-tool {
+  border: 1px solid var(--nui-border);
+  border-radius: 8px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.codex-tool summary {
+  cursor: pointer;
+  padding: 10px;
+}
+.codex-tool summary small {
+  float: right;
+  margin-left: 8px;
+}
+.codex-tool > div {
+  padding: 0 10px 10px;
+}
+.codex-tool pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 280px;
+  overflow: auto;
+  font-size: 11px;
+}
+.codex-proposal {
+  margin: 8px 0;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--nui-border);
+  border-radius: 6px;
+}
+.workspace-agent-select {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--nui-border);
+  border-radius: 6px;
+  padding: 5px;
+}
+.codex-branch-label {
+  font-size: 12px;
+  font-weight: 600;
+  padding-top: 12px;
+  border-top: 1px solid var(--nui-border);
+}
+.codex-cache-summary {
+  border: 1px solid var(--nui-border);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+  margin: 10px 0;
+}
+.codex-cache-table {
+  overflow-x: auto;
+}
+.codex-cache-summary table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+.codex-cache-summary th,
+.codex-cache-summary td {
+  text-align: right;
+  padding: 6px;
+  border-bottom: 1px solid var(--nui-border);
+  white-space: nowrap;
+}
+.codex-cache-summary th:first-child {
+  text-align: left;
+}

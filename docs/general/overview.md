@@ -14,12 +14,12 @@ Báo giá là một ứng dụng mẫu trong danh mục nhiều project. Ca đư
 
 Người dùng xác nhận bốn khả năng cần có; đây là yêu cầu, không phải tính năng đã hoàn thành:
 
-| Khả năng | Kết quả cần cung cấp |
-| --- | --- |
-| Quan sát Agent | Phiên/lượt, hành động, tool và tham số/kết quả được phép quan sát, lỗi và nguồn quyết định model/cache/controller. Không yêu cầu hoặc giả lập reasoning nội bộ. |
-| Có cache / Không cache | Chạy cùng prompt và điều kiện xuất phát trên cùng harness/adapter; khác biệt can thiệp là chế độ cache. Source, môi trường, quyền, cấu hình và reset phải truy vết được; hai nhánh không ghi chung working tree. |
-| Danh sách repo thử nghiệm | Đăng ký và xem repo/folder được cấp quyền, snapshot, kịch bản, fixture/test và các lượt chạy liên quan. Repo mới không đòi sửa lõi cache hoặc dựng lại UI ứng dụng mẫu. |
-| Số liệu và thống kê | Đọc dữ liệu đo thật có nguồn, mẫu số, lỗi/missing và đối chiếu chất lượng với chi phí/thời gian; tái lập phân tích từ kết quả đã lưu. Không suy lợi ích inference từ cache hit hoặc tool agreement. |
+| Khả năng                  | Kết quả cần cung cấp                                                                                                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quan sát Agent            | Phiên/lượt, hành động, tool và tham số/kết quả được phép quan sát, lỗi và nguồn quyết định model/cache/controller. Không yêu cầu hoặc giả lập reasoning nội bộ.                                                  |
+| Có cache / Không cache    | Chạy cùng prompt và điều kiện xuất phát trên cùng harness/adapter; khác biệt can thiệp là chế độ cache. Source, môi trường, quyền, cấu hình và reset phải truy vết được; hai nhánh không ghi chung working tree. |
+| Danh sách repo thử nghiệm | Đăng ký và xem repo/folder được cấp quyền, snapshot, kịch bản, fixture/test và các lượt chạy liên quan. Repo mới không đòi sửa lõi cache hoặc dựng lại UI ứng dụng mẫu.                                          |
+| Số liệu và thống kê       | Đọc dữ liệu đo thật có nguồn, mẫu số, lỗi/missing và đối chiếu chất lượng với chi phí/thời gian; tái lập phân tích từ kết quả đã lưu. Không suy lợi ích inference từ cache hit hoặc tool agreement.              |
 
 Repo đang mở trong IDE hoặc cwd CLI là đầu vào để nhận diện workspace, không tự cấp quyền hoặc chứng minh mọi file được đọc. Không bắt buộc đăng ký lại source thủ công trên web cho từng demo. CLI/IDE/web là các host; chưa chốt extension cụ thể hoặc công bố tương thích mọi Agent. Kiến trúc đề xuất ưu tiên bộ chạy độc lập và adapter; giữ frontend hiện có để tái sử dụng, không viết lại web hoặc scaffold extension theo yêu cầu này.
 
@@ -33,12 +33,12 @@ Người dùng muốn phát triển tới một bài nghiên cứu/paper. Chưa 
 
 ## Yêu cầu trực tiếp từ giảng viên
 
-| Nội dung | Phạm vi |
-| --- | --- |
-| So sánh chính | Developer-guided / AI-assisted |
-| Ràng buộc | Một repository, một fixture cố định, một approval-control implementation, một acceptance rule định trước |
-| Safety property | Chỉ triển khai thay đổi validation sau khi người có quyền duyệt tường minh chính xác thay đổi đó |
-| Năm chiều đánh giá | Correctness, approval gate, reproducibility, trace completeness, engineering time/failures |
+| Nội dung           | Phạm vi                                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| So sánh chính      | Developer-guided / AI-assisted                                                                           |
+| Ràng buộc          | Một repository, một fixture cố định, một approval-control implementation, một acceptance rule định trước |
+| Safety property    | Chỉ triển khai thay đổi validation sau khi người có quyền duyệt tường minh chính xác thay đổi đó         |
+| Năm chiều đánh giá | Correctness, approval gate, reproducibility, trace completeness, engineering time/failures               |
 
 Nguồn: yêu cầu người dùng cung cấp ngày 2026-11-02. Acceptance threshold và protocol cụ thể chưa được giảng viên xác nhận.
 
@@ -67,29 +67,29 @@ Bytes source/artifact có thể ở kho blob bền hiện có; database lưu met
 
 ## Các quyết định đã chốt
 
-| Chủ đề | Quyết định |
-| --- | --- |
-| App mẫu | Sáu trường: id, supplier_name, description, total_amount, currency, expires_on; giữ contract validation nền hiện có |
-| Rule ngày | Chuỗi đúng YYYY-MM-DD, ngày tồn tại, d >= R; fixture dùng R = 2026-11-07 |
-| Parse | Không trim/ép kiểu/nhận timestamp; missing/null/rỗng/sai kiểu/sai định dạng/ngày sai hoặc trước R có cờ |
-| Identity PoC | Fixture do backend quản lý, công bố giới hạn; quyền/gate thực thi thật |
-| Human approval | Developer có quyền Reviewer được tự duyệt tường minh đúng artifact; Agent không được approve/deploy |
-| Storage/control | PostgreSQL metadata, blob local theo digest; Docker test/runtime và backend gate hiện có |
-| Tích hợp | App báo giá, Agent và lõi cache độc lập trong cùng repo. Web đã có Agent Gemini và host Codex riêng; hướng Action Cache nhắm đến harness thật qua adapter. |
-| UI | Nối backend đến đâu dùng được đến đó; ít chữ, chi tiết mở khi cần |
+| Chủ đề          | Quyết định                                                                                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App mẫu         | Sáu trường: id, supplier_name, description, total_amount, currency, expires_on; giữ contract validation nền hiện có                                        |
+| Rule ngày       | Chuỗi đúng YYYY-MM-DD, ngày tồn tại, d >= R; fixture dùng R = 2026-11-07                                                                                   |
+| Parse           | Không trim/ép kiểu/nhận timestamp; missing/null/rỗng/sai kiểu/sai định dạng/ngày sai hoặc trước R có cờ                                                    |
+| Identity PoC    | Fixture do backend quản lý, công bố giới hạn; quyền/gate thực thi thật                                                                                     |
+| Human approval  | Developer có quyền Reviewer được tự duyệt tường minh đúng artifact; Agent không được approve/deploy                                                        |
+| Storage/control | PostgreSQL metadata, blob local theo digest; Docker test/runtime và backend gate hiện có                                                                   |
+| Tích hợp        | App báo giá, Agent và lõi cache độc lập trong cùng repo. Web đã có Agent Gemini và host Codex riêng; hướng Action Cache nhắm đến harness thật qua adapter. |
+| UI              | Nối backend đến đâu dùng được đến đó; ít chữ, chi tiết mở khi cần                                                                                          |
 
 Quy tắc ngày trong bảng là cấu hình kỹ thuật cho demo. Định nghĩa ngày và nhãn dùng để nghiệm thu nghiên cứu vẫn cần giảng viên xác nhận. App local đã có rule được duyệt; source baseline dùng để tái hiện nhiệm vụ phải chưa có rule và được chuẩn bị riêng. [API](../system/api.md) · [Approval gate](../system/authorization.md) · [Runtime](../system/workspace-runtime.md).
 
 ## Giả định và câu hỏi mở
 
-| Trước khi làm | Cần chốt |
-| --- | --- |
-| Action Cache | Codex 0.164.0 có adapter exact read và smoke provider chỉ đọc với source/authority mô phỏng; cần kiểm toàn luồng và review contract/admission/dependency/lifecycle cho tích hợp rộng hơn, không suy prototype thành SDK tổng quát. |
-| Verification mở rộng | Offline/sharing ngoài principal và distributed execution; PoC online/full-source đã có registry/integrity/scope/epoch/source verification |
-| Lịch sử bền | Schema 006–007 và retention tới khi owner dọn đã xác nhận; endpoint xóa/retention tự động và assessment nghiên cứu còn mở |
-| Đóng băng fixture | Review từng nhãn oracle; cách một manifest liên kết ca báo giá/gate/reuse/trace; calibration/evaluation |
-| Thực nghiệm | Acceptance do cô quy định; baseline tools/người thực hiện, số lặp/thứ tự, reset/preload và cách tính lỗi/timeout |
-| Paper và nhiều repo | Câu hỏi/đóng góp sau review tài liệu, tập repo/task và license, phân vùng tạo entry/hiệu chỉnh/evaluation, baseline, ngân sách/cỡ mẫu, quality margin và nơi gửi. Có cache/Không cache là yêu cầu sản phẩm; protocol paper và việc mở rộng nghiệm thu của cô chưa được duyệt. |
+| Trước khi làm        | Cần chốt                                                                                                                                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Action Cache         | Codex 0.164.0 có adapter exact read và smoke provider chỉ đọc với source/authority mô phỏng; cần kiểm toàn luồng và review contract/admission/dependency/lifecycle cho tích hợp rộng hơn, không suy prototype thành SDK tổng quát.                                            |
+| Verification mở rộng | Offline/sharing ngoài principal và distributed execution; PoC online/full-source đã có registry/integrity/scope/epoch/source verification                                                                                                                                     |
+| Lịch sử bền          | Schema 006–007 và retention tới khi owner dọn đã xác nhận; endpoint xóa/retention tự động và assessment nghiên cứu còn mở                                                                                                                                                     |
+| Đóng băng fixture    | Review từng nhãn oracle; cách một manifest liên kết ca báo giá/gate/reuse/trace; calibration/evaluation                                                                                                                                                                       |
+| Thực nghiệm          | Acceptance do cô quy định; baseline tools/người thực hiện, số lặp/thứ tự, reset/preload và cách tính lỗi/timeout                                                                                                                                                              |
+| Paper và nhiều repo  | Câu hỏi/đóng góp sau review tài liệu, tập repo/task và license, phân vùng tạo entry/hiệu chỉnh/evaluation, baseline, ngân sách/cỡ mẫu, quality margin và nơi gửi. Có cache/Không cache là yêu cầu sản phẩm; protocol paper và việc mở rộng nghiệm thu của cô chưa được duyệt. |
 
 Các lựa chọn chưa chốt giữ trạng thái đề xuất và chặn phần phụ thuộc. Acceptance nghiên cứu khác similarity threshold; không mặc định acceptance 100%.
 

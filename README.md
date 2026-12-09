@@ -25,7 +25,7 @@ Harness hỏi CacheSec trước bước chọn hành động. Khi có quyết đ
 
 **Hiện có:** Agent Gemini/Context Cache của PoC trước và Codex Workspace với đường thử nghiệm Có Action Cache/Không cache dùng cùng model/adapter. Exact cache chỉ reuse quyết định đọc đã kiểm chứng; semantic và runner đa repo chưa có. [Cách chạy và giới hạn](docs/system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
-Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn Codex → Có Action Cache / Không cache / Cả hai → Phiên mới. Cache tích lũy qua các prompt trong phiên, không tự chạy chuẩn bị. Hai nhánh so sánh có thread/proposal/test riêng từ cùng snapshot. Đã kiểm cơ chế bỏ request model bằng hồi quy giao thức và smoke Codex/model thật chỉ đọc với source/authority mô phỏng trước thay đổi vòng đời; chưa kiểm toàn stack hoặc có kết quả nghiên cứu.
+Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn Codex → Có Action Cache / Không cache / Cả hai → Phiên mới. Cache tích lũy qua các prompt trong phiên, không tự chạy chuẩn bị. Hai nhánh so sánh có thread/proposal/test riêng từ cùng snapshot. Đã kiểm bypass bằng hồi quy và [smoke model thật trên repo tạm](docs/evaluation/codex-cache-review-2026-12-08.md), authority mô phỏng; ít request hơn chưa chứng minh tăng tốc. Chưa kiểm toàn stack hoặc có kết quả nghiên cứu.
 
 ## Trạng thái thực tế
 
@@ -37,16 +37,16 @@ Máy dev đã cấu hình: bật Docker Desktop rồi chạy `npm --prefix front
 
 Workspace `/workspace` mở, sửa và tạo file trong folder local. Project Control báo giá giữ luồng revision/test/runtime cho file validation. Các màn chatbot nội bộ cũ tiếp tục được giữ để tái sử dụng; không phải kết quả cache/benchmark.
 
-| Thành phần | Hiện có | Giới hạn |
-| --- | --- | --- |
-| Workspace `/workspace` | Editor đọc/sửa/tạo file local, Codex draft theo nhánh; Control có revision/diff, Docker test và gate | Folder mới chưa có test/deploy; workflow Control báo giá chỉ ghi file validation, không auto-approve/deploy |
-| Thiết lập `/setup` | Đọc cấu hình/quyền/model/target hiện tại qua API local | Chỉ đọc; mẫu cấu hình thí nghiệm giữ tại `?view=preview`, chưa chạy benchmark/training |
-| Chat `/` | Lịch sử, bản nháp, Không cache/Cache/Cả hai với prompt chung; modal thông số từng lượt | Phản hồi mô phỏng, chưa AI/RAG hoặc cache thật |
-| Số liệu `/metrics` | Đọc lịch sử Workspace thật qua phiên local; chọn phiên, xem số đo hai nhánh và mở bản sửa/test | Lượt gần nhất của mỗi phiên; mẫu tại `?source=sample`, Chat mô phỏng tại `?source=session`; chưa benchmark |
-| Nguồn repo `/documents` | Đọc repository, tạo snapshot trong scope và xem file có đối chiếu hash qua API | Chỉ profile repo được cấp quyền; mẫu tệp trong phiên ở `?view=preview`, chưa upload/ingest |
-| Backend control | Blob/registry/snapshot, revision/test/Agent, journal source write và gate runtime local | Dev được cấu hình quyền ghi/review/deploy riêng; chưa artifact-ready/audit nghiên cứu; readiness chỉ PostgreSQL |
-| Báo giá `/quotations` | API/PostgreSQL thật; rule ngày Gemini đã được human duyệt đúng artifact và chạy trên app local, target v1 | Fixture/oracle/acceptance nghiên cứu còn mở |
-| Hạ tầng | PostgreSQL/pgvector, control migration 007, worker host và Docker app/ingress | Runtime local có binding kỹ thuật; chưa artifact-ready nghiên cứu hoặc distributed fencing |
+| Thành phần              | Hiện có                                                                                                   | Giới hạn                                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Workspace `/workspace`  | Editor đọc/sửa/tạo file local, Codex draft theo nhánh; Control có revision/diff, Docker test và gate      | Folder mới chưa có test/deploy; workflow Control báo giá chỉ ghi file validation, không auto-approve/deploy     |
+| Thiết lập `/setup`      | Đọc cấu hình/quyền/model/target hiện tại qua API local                                                    | Chỉ đọc; mẫu cấu hình thí nghiệm giữ tại `?view=preview`, chưa chạy benchmark/training                          |
+| Chat `/`                | Lịch sử, bản nháp, Không cache/Cache/Cả hai với prompt chung; modal thông số từng lượt                    | Phản hồi mô phỏng, chưa AI/RAG hoặc cache thật                                                                  |
+| Số liệu `/metrics`      | Đọc lịch sử Workspace thật qua phiên local; chọn phiên, xem số đo hai nhánh và mở bản sửa/test            | Lượt gần nhất của mỗi phiên; mẫu tại `?source=sample`, Chat mô phỏng tại `?source=session`; chưa benchmark      |
+| Nguồn repo `/documents` | Đọc repository, tạo snapshot trong scope và xem file có đối chiếu hash qua API                            | Chỉ profile repo được cấp quyền; mẫu tệp trong phiên ở `?view=preview`, chưa upload/ingest                      |
+| Backend control         | Blob/registry/snapshot, revision/test/Agent, journal source write và gate runtime local                   | Dev được cấu hình quyền ghi/review/deploy riêng; chưa artifact-ready/audit nghiên cứu; readiness chỉ PostgreSQL |
+| Báo giá `/quotations`   | API/PostgreSQL thật; rule ngày Gemini đã được human duyệt đúng artifact và chạy trên app local, target v1 | Fixture/oracle/acceptance nghiên cứu còn mở                                                                     |
+| Hạ tầng                 | PostgreSQL/pgvector, control migration 007, worker host và Docker app/ingress                             | Runtime local có binding kỹ thuật; chưa artifact-ready nghiên cứu hoặc distributed fencing                      |
 
 App báo giá chạy HTTP độc lập với quyền fixture; control lấy tenant/repo từ principal và kiểm quyền hiện tại. Profile dev đọc ba file business, chỉ validation được ghi. API dùng Docker vì DLL psycopg Windows bị chặn; [setup](docs/general/setup.md) có cách chạy. [Agent Gemini](docs/general/setup.md#agent-gemini) dùng key private, vòng run trong một process; revision/evidence/source-write/approval/activation đã commit được lưu bền. Đã thêm [Context Cache và comparison](docs/system/context-comparison.md) với browser Dexie, Gemini query embedding, online verification và lịch sử PostgreSQL theo nhánh/revision. Chưa có fixture nghiên cứu đóng băng, audit nghiên cứu đầy đủ hoặc runner D6. Các màn review/nhật ký mẫu cũ vẫn là UI phụ; gate thật nằm ở backend và host worker. Hội thoại/draft chưa lưu mất khi reload; UI không tự cấp quyền.
 
@@ -56,15 +56,15 @@ App báo giá chạy HTTP độc lập với quyền fixture; control lấy tena
 
 ## Công nghệ và tổ chức
 
-| Thư mục | Vai trò |
-| --- | --- |
-| `frontend/` | Next.js/TypeScript; UI hiện có. Dexie/IndexedDB đã có cho Context Cache trong luồng so sánh |
-| `backend/` | Python/FastAPI; Control, agents, projects, context comparison và execution theo owner; giữ gate/profile báo giá hiện có |
-| `cachesec/` | Thư viện độc lập: prototype exact/shadow, exact action candidates và bounded memory store; trusted verification thuộc host |
+| Thư mục          | Vai trò                                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `frontend/`      | Next.js/TypeScript; UI hiện có. Dexie/IndexedDB đã có cho Context Cache trong luồng so sánh                                          |
+| `backend/`       | Python/FastAPI; Control, agents, projects, context comparison và execution theo owner; giữ gate/profile báo giá hiện có              |
+| `cachesec/`      | Thư viện độc lập: prototype exact/shadow, exact action candidates và bounded memory store; trusted verification thuộc host           |
 | `demo-projects/` | Repo/folder mẫu; web đọc/sửa/tạo file, Codex tạo draft theo folder; catalog CLI đọc descriptor, không tự cấp quyền hoặc chạy project |
-| `research/` | Protocol draft, phân tích trace và bản xuất kết quả; dataset tham chiếu project/task, chưa có pipeline thực nghiệm |
-| `infra/` | Docker Compose và init SQL PostgreSQL/pgvector |
-| `docs/` | Yêu cầu, kiến trúc, đánh giá, lộ trình và trạng thái có bằng chứng |
+| `research/`      | Protocol draft, phân tích trace và bản xuất kết quả; dataset tham chiếu project/task, chưa có pipeline thực nghiệm                   |
+| `infra/`         | Docker Compose và init SQL PostgreSQL/pgvector                                                                                       |
+| `docs/`          | Yêu cầu, kiến trúc, đánh giá, lộ trình và trạng thái có bằng chứng                                                                   |
 
 Giữ ranh giới LLM/embedding adapter, storage/matching/validation, admission/TTL/eviction/invalidation và provenance/version. None/local/server và exact/semantic vẫn là khả năng thiết kế; server storage chưa chốt, hai tầng/fine-tune/FL để sau. Giữ frontend hiện có để tái sử dụng. Đã có đường exact-read cache thử nghiệm thay request model trong Codex; runner Agent đa repo, semantic reuse và thực nghiệm nghiên cứu vẫn còn thiếu.
 

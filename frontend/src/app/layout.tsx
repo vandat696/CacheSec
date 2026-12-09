@@ -7,7 +7,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "CacheSec",
-  description: "Secure Local Semantic Cache cho quy trình phát triển phần mềm có AI hỗ trợ",
+  description:
+    "Secure Local Semantic Cache cho quy trình phát triển phần mềm có AI hỗ trợ",
 };
 
 export default function RootLayout({
@@ -18,7 +19,9 @@ export default function RootLayout({
       <body>
         <ChatProvider>
           <DocumentsProvider>
-            <ExperimentConfigProvider><AppShell>{children}</AppShell></ExperimentConfigProvider>
+            <ExperimentConfigProvider>
+              <AppShell>{children}</AppShell>
+            </ExperimentConfigProvider>
           </DocumentsProvider>
         </ChatProvider>
       </body>

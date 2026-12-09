@@ -112,7 +112,8 @@ export function ChatWorkspace() {
             Nhập tin nhắn để tiếp tục.
           </p>
           <span className="sr-only" id="composer-help">
-            Enter để gửi{split ? " cho cả hai bên" : ""}, Shift+Enter để xuống dòng.
+            Enter để gửi{split ? " cho cả hai bên" : ""}, Shift+Enter để xuống
+            dòng.
           </span>
         </form>
       </div>

@@ -9,7 +9,11 @@ import { Select } from "@/components/ui/forms/Select";
 import { Tabs } from "@/components/ui/navigation/Tabs";
 import { useToast } from "@/components/ui/feedback/ToastProvider";
 import { useExperimentConfig } from "@/features/experiment-config/ExperimentConfigProvider";
-import { cacheLabels, type CacheLocation, type ProfileDraft } from "@/features/experiment-config/cacheProfileModel";
+import {
+  cacheLabels,
+  type CacheLocation,
+  type ProfileDraft,
+} from "@/features/experiment-config/cacheProfileModel";
 
 function ProfileEditor({ profile }: { profile: ProfileDraft }) {
   const { saveProfile } = useExperimentConfig();

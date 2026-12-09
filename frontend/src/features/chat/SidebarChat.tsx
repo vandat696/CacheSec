@@ -41,7 +41,10 @@ export function SidebarChat({
           aria-controls="chat-history"
           aria-expanded={historyExpanded}
           onClick={() => {
-            if (collapsed) { onNavigate(); return; }
+            if (collapsed) {
+              onNavigate();
+              return;
+            }
             if (active) toggleHistory();
             else {
               setVisibleCount(PAGE_SIZE);
@@ -86,23 +89,27 @@ export function SidebarChat({
               Chat mới
             </Button>
             <div className="history-list" aria-label="Lịch sử hội thoại">
-              {chat.state.conversations.slice(0, visibleCount).map((conversation) => (
-                <Link
-                  key={conversation.id}
-                  href="/"
-                  className={`history-item${conversation.id === chat.state.activeId ? " active" : ""}`}
-                  aria-current={
-                    conversation.id === chat.state.activeId ? "true" : undefined
-                  }
-                  title={conversation.title}
-                  onClick={() => {
-                    chat.select(conversation.id);
-                    onNavigate();
-                  }}
-                >
-                  {conversation.title}
-                </Link>
-              ))}
+              {chat.state.conversations
+                .slice(0, visibleCount)
+                .map((conversation) => (
+                  <Link
+                    key={conversation.id}
+                    href="/"
+                    className={`history-item${conversation.id === chat.state.activeId ? " active" : ""}`}
+                    aria-current={
+                      conversation.id === chat.state.activeId
+                        ? "true"
+                        : undefined
+                    }
+                    title={conversation.title}
+                    onClick={() => {
+                      chat.select(conversation.id);
+                      onNavigate();
+                    }}
+                  >
+                    {conversation.title}
+                  </Link>
+                ))}
             </div>
             {visibleCount < chat.state.conversations.length && (
               <button

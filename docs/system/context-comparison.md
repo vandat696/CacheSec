@@ -4,16 +4,16 @@ Cấu hình PoC được người dùng xác nhận ngày 2026-11-18. Fixture/or
 
 ## Cấu hình thực thi
 
-| Mục | Lát cắt đầu |
-| --- | --- |
+| Mục            | Lát cắt đầu                                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Payload/intent | Toàn bộ source profile được cấp quyền; host Agent giới hạn ba file. Intent `full-authorized-source`, tách purpose inspect/change; không cache phân tích, patch, test verdict hoặc approval |
-| Browser | Dexie/IndexedDB riêng principal/tenant/repo; 100 entry, LRU, TTL 1.800 giây |
-| Embedding | Gemini `gemini-embedding-001`, 768 chiều, `SEMANTIC_SIMILARITY`, L2; chỉ gửi prompt giả lập, không gửi source vào embedding API |
-| Matching | Exact fingerprint giữ nguyên prompt; semantic cosine ≥ 0,85, top-3. Đây là threshold demo, chưa calibration/acceptance nghiên cứu |
-| Namespace | Principal/credential version, tenant/repo/identity, authority epoch, source profile/manifest, purpose/intent, policy, model và prompt version |
-| Verification | PostgreSQL registry giữ digest/provenance/vector do backend phát hành; đối chiếu payload và hash/size/path mọi dependency, quyền và source hiện tại |
-| Lifecycle | Online verification tại resolve và trước/sau generation; logout/account/source/config đổi xóa entry và đổi epoch browser, chặn request cũ ghi trở lại. Không offline reuse |
-| Retention | Lịch sử/registry đã commit giữ tới khi owner chủ động dọn; chưa có xóa/retention tự động |
+| Browser        | Dexie/IndexedDB riêng principal/tenant/repo; 100 entry, LRU, TTL 1.800 giây                                                                                                                |
+| Embedding      | Gemini `gemini-embedding-001`, 768 chiều, `SEMANTIC_SIMILARITY`, L2; chỉ gửi prompt giả lập, không gửi source vào embedding API                                                            |
+| Matching       | Exact fingerprint giữ nguyên prompt; semantic cosine ≥ 0,85, top-3. Đây là threshold demo, chưa calibration/acceptance nghiên cứu                                                          |
+| Namespace      | Principal/credential version, tenant/repo/identity, authority epoch, source profile/manifest, purpose/intent, policy, model và prompt version                                              |
+| Verification   | PostgreSQL registry giữ digest/provenance/vector do backend phát hành; đối chiếu payload và hash/size/path mọi dependency, quyền và source hiện tại                                        |
+| Lifecycle      | Online verification tại resolve và trước/sau generation; logout/account/source/config đổi xóa entry và đổi epoch browser, chặn request cũ ghi trở lại. Không offline reuse                 |
+| Retention      | Lịch sử/registry đã commit giữ tới khi owner chủ động dọn; chưa có xóa/retention tự động                                                                                                   |
 
 Provider: [Google embeddings](https://ai.google.dev/gemini-api/docs/embeddings). Payload đầy đủ không có phân tích phụ thuộc prompt; paraphrase chỉ reuse khi toàn bộ binding khớp. Không suy rộng sang summary/selected chunks/Answer Cache.
 
@@ -21,18 +21,18 @@ Provider: [Google embeddings](https://ai.google.dev/gemini-api/docs/embeddings).
 
 `app/context_cache` độc lập app báo giá và generation provider. `repository_context.py` chuẩn bị source của host; `cached_assistance.py` nối context đã xác minh với cùng adapter generation. Hai nhánh dùng lại controller Agent ba lượt/mười phút, store/proposal/revision/test riêng, cùng snapshot/model/prompt/profile.
 
-| HTTP dưới `/api/v1/agent` | Hành vi |
-| --- | --- |
-| `GET /config` | Trả model mặc định (`model`) và danh sách ID được backend cho phép (`models`) |
-| `POST /context/requests` | Chuẩn bị request gắn prompt/nguồn/identity, TTL request 300 giây; Local mới gọi embedding |
-| `POST /context/messages` | Consume request một lần, verify report rồi generation; retry đã consume trả conflict |
-| `POST /comparisons` | Idempotency-Key, snapshot/prompt, cold/warm/preload và consent tường minh. `model` tùy chọn. Gửi `session_id` của phiên đang mở để thêm lượt, bỏ trường này để tạo phiên mới |
-| `POST /comparisons/{id}/{mode}` | Transaction chuyển ready → starting trước consume; retry trả trạng thái, không enqueue lại |
-| `GET /comparisons` | 100 phiên cập nhật gần nhất của người tạo còn quyền repository/workflow. Mỗi phiên dùng câu hỏi đầu làm tiêu đề và mở lượt gần nhất |
-| `GET /comparisons/{session_id}/turns` | Các lượt theo thứ tự gửi, gồm câu hỏi và câu trả lời/trạng thái của hai nhánh |
-| `GET /comparisons/{id}` | Tải kết quả, test và evidence của đúng lượt đã lưu |
-| `POST /comparisons/{id}/{mode}/cancel` | Dừng controller; job đã dispatch có thể còn chạy, giữ reference để kiểm tra |
-| `POST /comparisons/{id}/cache-io` | Lưu client-reported write state/timing, gắn đúng admission entry; không thay verifier outcome |
+| HTTP dưới `/api/v1/agent`              | Hành vi                                                                                                                                                                      |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /config`                          | Trả model mặc định (`model`) và danh sách ID được backend cho phép (`models`)                                                                                                |
+| `POST /context/requests`               | Chuẩn bị request gắn prompt/nguồn/identity, TTL request 300 giây; Local mới gọi embedding                                                                                    |
+| `POST /context/messages`               | Consume request một lần, verify report rồi generation; retry đã consume trả conflict                                                                                         |
+| `POST /comparisons`                    | Idempotency-Key, snapshot/prompt, cold/warm/preload và consent tường minh. `model` tùy chọn. Gửi `session_id` của phiên đang mở để thêm lượt, bỏ trường này để tạo phiên mới |
+| `POST /comparisons/{id}/{mode}`        | Transaction chuyển ready → starting trước consume; retry trả trạng thái, không enqueue lại                                                                                   |
+| `GET /comparisons`                     | 100 phiên cập nhật gần nhất của người tạo còn quyền repository/workflow. Mỗi phiên dùng câu hỏi đầu làm tiêu đề và mở lượt gần nhất                                          |
+| `GET /comparisons/{session_id}/turns`  | Các lượt theo thứ tự gửi, gồm câu hỏi và câu trả lời/trạng thái của hai nhánh                                                                                                |
+| `GET /comparisons/{id}`                | Tải kết quả, test và evidence của đúng lượt đã lưu                                                                                                                           |
+| `POST /comparisons/{id}/{mode}/cancel` | Dừng controller; job đã dispatch có thể còn chạy, giữ reference để kiểm tra                                                                                                  |
+| `POST /comparisons/{id}/cache-io`      | Lưu client-reported write state/timing, gắn đúng admission entry; không thay verifier outcome                                                                                |
 
 Backend chọn adapter theo ID được phép. Model nằm trong fingerprint của cặp và namespace của context. Khi start nhánh, backend lấy model từ cặp đã lưu, đối chiếu với request context và dùng model đó cho mỗi lượt sửa/test. Entry của model khác bị verifier loại. Lượt standalone context dùng model mặc định. `POST /messages` và `POST /runs` của Agent cũng nhận `model` tùy chọn. URL, key và quyền do backend quản lý.
 

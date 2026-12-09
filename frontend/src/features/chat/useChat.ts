@@ -39,14 +39,22 @@ export function useChat() {
       await Promise.all(
         branches.map(async (branch) => {
           try {
-            const reply = await createDemoReply(prompt, controller.signal, branch);
+            const reply = await createDemoReply(
+              prompt,
+              controller.signal,
+              branch,
+            );
             if (!controller.signal.aborted)
               dispatch({
                 type: "reply",
                 conversationId,
                 requestId,
                 branch,
-                message: { id: crypto.randomUUID(), role: "assistant", text: reply },
+                message: {
+                  id: crypto.randomUUID(),
+                  role: "assistant",
+                  text: reply,
+                },
               });
           } catch {
             if (!controller.signal.aborted)

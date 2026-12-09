@@ -16,14 +16,14 @@ Mỗi lần lưu tạo candidate snapshot, patch manifest và artifact manifest 
 
 Envelope `data/meta` và lỗi dùng contract `v0.2`, request ID do backend tạo và `Cache-Control: no-store`. Scope lấy từ identity hiện tại, không từ browser. Mọi thao tác giữ authority lock cùng transaction snapshot/blob/workflow đến commit. Các lỗi 401/403/404/409/413/503 không giả thành kết quả test đạt.
 
-| Route dưới `/api/v1/changes` | Input | Quyền ngoài `repository.read` |
-| --- | --- | --- |
-| GET `/config` | Không có | Không; trả editable path, profile digest, khả năng propose/test |
-| POST `/proposals` | `base_snapshot_id`, `content` | `proposal.create` |
-| POST `/proposals/{id}/revisions` | `expected_revision`, `content` | `proposal.create` |
-| GET `/proposals/{id}` | Proposal ID | Không; trả revision hiện tại, content/diff và tối đa 20 job gần nhất |
-| POST `/proposals/{id}/tests` | `revision` | `test.run`; chỉ nhận head revision hiện tại |
-| GET `/tests/{job_id}` | Job ID | Không |
+| Route dưới `/api/v1/changes`     | Input                          | Quyền ngoài `repository.read`                                        |
+| -------------------------------- | ------------------------------ | -------------------------------------------------------------------- |
+| GET `/config`                    | Không có                       | Không; trả editable path, profile digest, khả năng propose/test      |
+| POST `/proposals`                | `base_snapshot_id`, `content`  | `proposal.create`                                                    |
+| POST `/proposals/{id}/revisions` | `expected_revision`, `content` | `proposal.create`                                                    |
+| GET `/proposals/{id}`            | Proposal ID                    | Không; trả revision hiện tại, content/diff và tối đa 20 job gần nhất |
+| POST `/proposals/{id}/tests`     | `revision`                     | `test.run`; chỉ nhận head revision hiện tại                          |
+| GET `/tests/{job_id}`            | Job ID                         | Không                                                                |
 
 POST public cần `Idempotency-Key` ASCII 1–128 ký tự không whitespace. Backend lưu hash key/payload theo scope/actor trong cùng transaction. Retry cùng nội dung trả cùng resource; dùng lại key cho nội dung khác trả 409. Replay vẫn kiểm identity/quyền/profile hiện tại. Client giữ cùng key khi chưa nhận ACK, không tự tạo revision/job khác để thử lại.
 

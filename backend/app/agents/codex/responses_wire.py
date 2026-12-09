@@ -7,6 +7,8 @@ from uuid import uuid4
 
 from cachesec.contracts import ToolAction
 
+from app.agents.codex.call_graph import canonical_call_graph
+
 
 def canonical(value) -> str:
     return json.dumps(
@@ -19,8 +21,8 @@ def digest(value) -> str:
 
 
 def request_digest(request: dict) -> str:
-    # Only transport-generated IDs/clock/cache affinity are normalized. Never rewrite
-    # instruction text, tool arguments/results, function call IDs, or unknown fields.
+    # Preserve instruction text, tool arguments/results and unknown fields.
+    # Complete call/result graphs can rename opaque IDs bijectively, never remove links.
     value = {k: v for k, v in request.items() if k != "prompt_cache_key"}
     if isinstance(value.get("input"), list):
         value["input"] = [
@@ -49,7 +51,7 @@ def request_digest(request: dict) -> str:
             }
             metadata["x-codex-turn-metadata"] = {k: v for k, v in turn.items() if k not in volatile}
         value["client_metadata"] = metadata
-    return digest(value)
+    return digest(canonical_call_graph(value))
 
 
 def admitted_action(response: dict, permitted: frozenset[str]) -> ToolAction | None:

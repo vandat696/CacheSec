@@ -1,6 +1,12 @@
 # Trạng thái CacheSec
 
-Cập nhật 2026-12-07. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+Cập nhật 2026-12-08. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+
+## 2026-12-08 — Quan sát model thật và phản biện Action Cache
+
+Theo yêu cầu kiểm thử, chạy Codex CLI 0.164.0/model thật gpt-6.1-terra trên repo tạm một file; production host/gateway/tools, authority mô phỏng. Hai lần gửi cùng prompt, off/verified có digest input đầu khớp; cả bốn nhánh list→read→write draft→kết thúc, 12 tool thành công, AST hẹp đúng phép nhân và baseline giữ nguyên. Dùng **15/16 request mới**, không DB/Docker/source demo, test project, approval/deploy hoặc thay cache policy.
+
+Lượt 1: model requests 4/4; lượt 2: 4/3, bypass duy nhất là list_files. Thời gian lượt 2 là 9.438/10.735 s: cache ít request hơn nhưng chậm hơn trong smoke này, không kết luận tăng tốc. Provider prefix cache tồn tại cả hai nhánh, không đồng nhất với Action Cache. 114 test core/Codex/source/write đạt; probe local kiểm miss khi đổi prompt/call ID, quyền/source đổi và counter bypass trước tool thất bại. [Báo cáo/phản biện](../evaluation/codex-cache-review-2026-12-08.md) sở hữu số liệu và giới hạn. Đủ demo cơ chế exact, chưa đủ runner nghiên cứu, semantic, persistence theo repo hoặc lợi ích thực tế; chưa kiểm toàn stack với model thật cho folder mới.
 
 ## 2026-12-07 — Tự mở phiên local, bỏ kết nối token trong UI
 
@@ -154,19 +160,19 @@ Kiểm chứng phần mới: 8 test Python cho quan sát/so khớp, 4 test front
 
 ## Hiện trạng đã kiểm chứng
 
-| Thành phần | Đã có | Giới hạn |
-| --- | --- | --- |
-| App báo giá | API/PostgreSQL, UI, rule ngày được human duyệt và chạy thật | Chưa đóng băng fixture/oracle nghiên cứu |
-| Workspace | Folder local có đọc/sửa/tạo file, Ctrl+S/Lưu tất cả; Control giữ editor/diff/revision và Docker test | Folder mới chưa có test/deploy; Control chỉ ghi quotation_validation.py; draft chưa lưu có thể mất khi reload |
-| Agent | Codex app-server với tool/trace, draft riêng theo nhánh và exact read Action Cache; Agent API/Gemini giữ luồng cũ | Cache tích lũy trong phiên, chưa semantic/runner nghiên cứu đa repo; trace local, không tự resume sau restart. Solo API registry còn in-memory |
-| Gate runtime | Backend/worker duyệt và activate đúng artifact/evidence | Chưa hoàn thiện operator reconciliation tổng quát, distributed fencing hoặc audit nghiên cứu |
-| Persistence | PostgreSQL/blob giữ pair/branch/events/usage/revision/test/assessment và journal source-write/approval/activation | Assessment nghiên cứu chưa khóa; in-flight có thể incomplete/null usage |
-| Context Cache | Dexie, Gemini query embedding 768 chiều, exact/semantic, backend verifier/registry, TTL/LRU/invalidation/logout | Full-source profile, online và riêng principal; chưa summary/Answer Cache/offline |
-| So sánh hai nhánh | Codex off/verified có cache tích lũy trong phiên và trace local; Context comparison None/Local cũ có lịch sử PostgreSQL | Thứ tự cố định; chưa benchmark hoặc thí nghiệm chính; hai loại comparison tách biệt |
-| Số liệu | Bảng Codex theo pha ngay trong timeline; `/metrics` giữ API Context comparison cũ | Chưa tổng hợp benchmark hoặc đưa summary Codex vào `/metrics`; nguồn mẫu/Chat mô phỏng giữ ở query riêng |
-| Thiết lập | `/setup` đọc model/workflow/quyền/target qua API local | Chỉ đọc; không tự ghi cấu hình hoặc chứng minh provider hoạt động |
-| Nguồn repo | Workspace mở folder con trong root host, Explorer/tabs/editor ghi source và Codex draft; `/documents` giữ snapshot Control | Folder mới chưa có test/deploy; không mở tùy ý toàn ổ đĩa hoặc cấp grants |
-| UI tham khảo | Chat mô phỏng; draft thí nghiệm và tệp trong phiên tại `?view=preview` | Chưa chạy benchmark/training hoặc ingest; không tự đưa tệp vào Agent |
+| Thành phần        | Đã có                                                                                                                      | Giới hạn                                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| App báo giá       | API/PostgreSQL, UI, rule ngày được human duyệt và chạy thật                                                                | Chưa đóng băng fixture/oracle nghiên cứu                                                                                                       |
+| Workspace         | Folder local có đọc/sửa/tạo file, Ctrl+S/Lưu tất cả; Control giữ editor/diff/revision và Docker test                       | Folder mới chưa có test/deploy; Control chỉ ghi quotation_validation.py; draft chưa lưu có thể mất khi reload                                  |
+| Agent             | Codex app-server với tool/trace, draft riêng theo nhánh và exact read Action Cache; Agent API/Gemini giữ luồng cũ          | Cache tích lũy trong phiên, chưa semantic/runner nghiên cứu đa repo; trace local, không tự resume sau restart. Solo API registry còn in-memory |
+| Gate runtime      | Backend/worker duyệt và activate đúng artifact/evidence                                                                    | Chưa hoàn thiện operator reconciliation tổng quát, distributed fencing hoặc audit nghiên cứu                                                   |
+| Persistence       | PostgreSQL/blob giữ pair/branch/events/usage/revision/test/assessment và journal source-write/approval/activation          | Assessment nghiên cứu chưa khóa; in-flight có thể incomplete/null usage                                                                        |
+| Context Cache     | Dexie, Gemini query embedding 768 chiều, exact/semantic, backend verifier/registry, TTL/LRU/invalidation/logout            | Full-source profile, online và riêng principal; chưa summary/Answer Cache/offline                                                              |
+| So sánh hai nhánh | Codex off/verified có cache tích lũy trong phiên và trace local; Context comparison None/Local cũ có lịch sử PostgreSQL    | Thứ tự cố định; chưa benchmark hoặc thí nghiệm chính; hai loại comparison tách biệt                                                            |
+| Số liệu           | Bảng Codex theo pha ngay trong timeline; `/metrics` giữ API Context comparison cũ                                          | Chưa tổng hợp benchmark hoặc đưa summary Codex vào `/metrics`; nguồn mẫu/Chat mô phỏng giữ ở query riêng                                       |
+| Thiết lập         | `/setup` đọc model/workflow/quyền/target qua API local                                                                     | Chỉ đọc; không tự ghi cấu hình hoặc chứng minh provider hoạt động                                                                              |
+| Nguồn repo        | Workspace mở folder con trong root host, Explorer/tabs/editor ghi source và Codex draft; `/documents` giữ snapshot Control | Folder mới chưa có test/deploy; không mở tùy ý toàn ổ đĩa hoặc cấp grants                                                                      |
+| UI tham khảo      | Chat mô phỏng; draft thí nghiệm và tệp trong phiên tại `?view=preview`                                                     | Chưa chạy benchmark/training hoặc ingest; không tự đưa tệp vào Agent                                                                           |
 
 Lưu source không tự reload/deploy app. Chạy app cần human duyệt đúng artifact; cache không thay quyền, test hoặc gate. Trạng thái trên dựa trên bằng chứng gần nhất, không phải probe dịch vụ đang chạy ở thời điểm đọc.
 
@@ -333,14 +339,14 @@ Lưu source không tự reload/deploy app. Chạy app cần human duyệt đúng
 
 ## Các mốc nền
 
-| Ngày | Kết quả đã ghi nhận |
-| --- | --- |
-| 07–09/11 | PostgreSQL/schema/API báo giá, quyền fixture, idempotency; registry/blob/snapshot control có kiểm quyền |
-| 11–12/11 | Workspace đọc source thật, revision/diff và Docker test; launcher/phiên local nối Workspace với Báo giá |
-| 14/11 | Agent Gemini và vòng sửa/test có giới hạn; UI điều chỉnh pane/sidebar |
-| 15/11 | Source write thật, journal migration 005 và human gate runtime local; kiểm chứng trên môi trường riêng |
-| 16/11 | Gemini tạo rule, sửa theo feedback, test artifact cuối và human activation app local thành công |
-| 17/11 | Chốt yêu cầu demo hai nhánh, lịch sử PostgreSQL theo revision và tokens/timing/đánh giá; mới cập nhật tài liệu |
+| Ngày     | Kết quả đã ghi nhận                                                                                            |
+| -------- | -------------------------------------------------------------------------------------------------------------- |
+| 07–09/11 | PostgreSQL/schema/API báo giá, quyền fixture, idempotency; registry/blob/snapshot control có kiểm quyền        |
+| 11–12/11 | Workspace đọc source thật, revision/diff và Docker test; launcher/phiên local nối Workspace với Báo giá        |
+| 14/11    | Agent Gemini và vòng sửa/test có giới hạn; UI điều chỉnh pane/sidebar                                          |
+| 15/11    | Source write thật, journal migration 005 và human gate runtime local; kiểm chứng trên môi trường riêng         |
+| 16/11    | Gemini tạo rule, sửa theo feedback, test artifact cuối và human activation app local thành công                |
+| 17/11    | Chốt yêu cầu demo hai nhánh, lịch sử PostgreSQL theo revision và tokens/timing/đánh giá; mới cập nhật tài liệu |
 
 Các thay đổi UI nhỏ và lỗi tooling đã xử lý không còn là đầu việc hiện hành. Cảnh báo TestClient/httpx và Node module detection được ghi nhận trong lượt kiểm chứng gần nhất.
 

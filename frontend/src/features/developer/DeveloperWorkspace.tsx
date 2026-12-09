@@ -23,47 +23,134 @@ export function DeveloperWorkspace() {
   const [comparison, setComparison] = useState(true);
   const workspace = useRef<RepositoryWorkspaceHandle>(null);
   const workbench = useRef<HTMLDivElement>(null);
-  const run = useComparison(comparison && selectedAgent === "api" ? repo.agent : null, repo.disconnect);
+  const run = useComparison(
+    comparison && selectedAgent === "api" ? repo.agent : null,
+    repo.disconnect,
+  );
   function openProposal(id: string) {
     setEditorOpen(true);
     workbench.current?.scrollIntoView({ block: "start", behavior: "instant" });
     workspace.current?.openProposal(id);
   }
-  return <>
-    <div className="developer-workspace" data-preview-only="false" data-agent-open={agentOpen} data-editor-open={editorOpen}>
-      <header className="dev-ide-toolbar">
-        <h1>Workspace</h1>
-        <div className="dev-toolbar-actions">
-          <select className="workspace-agent-select" aria-label="Loại Agent" value={selectedAgent}
-            onChange={event => setAgentKind(event.target.value as "codex" | "api")}>
-            <option value="codex">Codex</option><option value="api" disabled={!!repo.projectId}>Agent API · Gemini</option>
-          </select>
-          <Link href="/quotations" className="dev-quotation-link"><Icon name="file" />Báo giá</Link>
-          <Button variant="tertiary" id="workspace-editor-toggle" aria-pressed={editorOpen} aria-controls="workspace-editor"
-            onClick={() => { setEditorOpen(value => !value); setAgentOpen(true); }}>Mã nguồn</Button>
-          {editorOpen && <Button variant="tertiary" id="workspace-agent-toggle" aria-pressed={agentOpen}
-            onClick={() => setAgentOpen(value => !value)}><Icon name="spark" />Agent</Button>}
+  return (
+    <>
+      <div
+        className="developer-workspace"
+        data-preview-only="false"
+        data-agent-open={agentOpen}
+        data-editor-open={editorOpen}
+      >
+        <header className="dev-ide-toolbar">
+          <h1>Workspace</h1>
+          <div className="dev-toolbar-actions">
+            <select
+              className="workspace-agent-select"
+              aria-label="Loại Agent"
+              value={selectedAgent}
+              onChange={(event) =>
+                setAgentKind(event.target.value as "codex" | "api")
+              }
+            >
+              <option value="codex">Codex</option>
+              <option value="api" disabled={!!repo.projectId}>
+                Agent API · Gemini
+              </option>
+            </select>
+            <Link href="/quotations" className="dev-quotation-link">
+              <Icon name="file" />
+              Báo giá
+            </Link>
+            <Button
+              variant="tertiary"
+              id="workspace-editor-toggle"
+              aria-pressed={editorOpen}
+              aria-controls="workspace-editor"
+              onClick={() => {
+                setEditorOpen((value) => !value);
+                setAgentOpen(true);
+              }}
+            >
+              Mã nguồn
+            </Button>
+            {editorOpen && (
+              <Button
+                variant="tertiary"
+                id="workspace-agent-toggle"
+                aria-pressed={agentOpen}
+                onClick={() => setAgentOpen((value) => !value)}
+              >
+                <Icon name="spark" />
+                Agent
+              </Button>
+            )}
+          </div>
+        </header>
+        <div
+          ref={workbench}
+          className="dev-workbench"
+          style={{ "--agent-width": `${agentWidth}px` } as CSSProperties}
+        >
+          <section
+            id="workspace-editor"
+            className="dev-editor"
+            aria-label="Mã nguồn repository"
+            hidden={!editorOpen && !!repo.repository}
+          >
+            <RepositoryPanel repo={repo} ref={workspace} />
+          </section>
+          <PaneResizeHandle
+            key={`resize-${repo.snapshot?.snapshot_id ?? "disconnected"}`}
+            label="Độ rộng Agent"
+            controls="workspace-agent"
+            orientation="vertical"
+            defaultSize={360}
+            min={260}
+            max={600}
+            maxRatio={0.5}
+            resizePane="after"
+            onChange={setAgentWidth}
+            hidden={!agentOpen || !editorOpen}
+          />
+          {selectedAgent === "codex" ? (
+            <CodexAgentPanel
+              key={
+                repo.repository ? repo.snapshot?.snapshot_id : "disconnected"
+              }
+              snapshotId={repo.snapshot?.snapshot_id}
+              projectId={repo.projectId}
+              connected={!!repo.repository}
+              hidden={!agentOpen}
+              onOpenLocalChanges={(changes) =>
+                workspace.current?.openLocalChanges?.(changes)
+              }
+              onOpenProposal={(id) =>
+                workspace.current?.requestLeave(() => openProposal(id))
+              }
+            />
+          ) : (
+            <AgentPanel
+              key={repo.snapshot?.snapshot_id ?? "disconnected"}
+              repo={repo}
+              hidden={!agentOpen}
+              comparison={comparison}
+              onToggleComparison={() => setComparison((value) => !value)}
+              comparisonRun={run}
+              guardAction={(action) => workspace.current?.requestLeave(action)}
+              onOpenProposal={openProposal}
+            />
+          )}
         </div>
-      </header>
-      <div ref={workbench} className="dev-workbench" style={{ "--agent-width": `${agentWidth}px` } as CSSProperties}>
-        <section id="workspace-editor" className="dev-editor" aria-label="Mã nguồn repository" hidden={!editorOpen && !!repo.repository}>
-          <RepositoryPanel repo={repo} ref={workspace} />
-        </section>
-        <PaneResizeHandle key={`resize-${repo.snapshot?.snapshot_id ?? "disconnected"}`} label="Độ rộng Agent" controls="workspace-agent" orientation="vertical"
-          defaultSize={360} min={260} max={600} maxRatio={.5} resizePane="after"
-          onChange={setAgentWidth} hidden={!agentOpen || !editorOpen} />
-        {selectedAgent === "codex" ? <CodexAgentPanel key={repo.repository ? repo.snapshot?.snapshot_id : "disconnected"}
-          snapshotId={repo.snapshot?.snapshot_id} projectId={repo.projectId} connected={!!repo.repository} hidden={!agentOpen}
-          onOpenLocalChanges={changes => workspace.current?.openLocalChanges?.(changes)}
-          onOpenProposal={id => workspace.current?.requestLeave(() => openProposal(id))} /> : <AgentPanel key={repo.snapshot?.snapshot_id ?? "disconnected"} repo={repo} hidden={!agentOpen}
-          comparison={comparison} onToggleComparison={() => setComparison(value => !value)}
-          comparisonRun={run}
-          guardAction={action => workspace.current?.requestLeave(action)}
-          onOpenProposal={openProposal} />}
       </div>
-    </div>
-    {comparison && selectedAgent === "api" && <div className="workspace-comparison-results">
-      <ComparisonReview key={run.pair?.pair_id} comparison={run} onOpen={openProposal} api={repo.changes} />
-    </div>}
-  </>;
+      {comparison && selectedAgent === "api" && (
+        <div className="workspace-comparison-results">
+          <ComparisonReview
+            key={run.pair?.pair_id}
+            comparison={run}
+            onOpen={openProposal}
+            api={repo.changes}
+          />
+        </div>
+      )}
+    </>
+  );
 }

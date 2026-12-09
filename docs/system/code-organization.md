@@ -188,18 +188,18 @@ App `demo-projects/quotation/source/app/quotation_demo/` giữ các nhóm api/bu
 
 Test suite đi theo owner:
 
-| Nhóm | Vị trí test |
-| --- | --- |
-| API Agent và Codex | `backend/tests/agents/api_agent/`, `backend/tests/agents/codex/` |
-| Source/snapshot/repository HTTP/config | `backend/tests/projects/` |
-| Context comparison | `backend/tests/experiments/context_comparison/` |
-| Worker/Docker/source writer/runtime adapters | `backend/tests/execution/` |
-| Proposal/test workflow | `backend/tests/change_workflow/` |
-| Gate/recovery domain | `backend/tests/workspace_runtime/` |
-| Context Cache | `backend/tests/context_cache/` |
-| Authority/blob/shared/control | Các thư mục cùng owner trong `backend/tests/` |
-| App báo giá | `demo-projects/quotation/source/tests/` |
-| Recipe kiểm ngày đã ghim | `backend/tests/testing/` |
+| Nhóm                                         | Vị trí test                                                      |
+| -------------------------------------------- | ---------------------------------------------------------------- |
+| API Agent và Codex                           | `backend/tests/agents/api_agent/`, `backend/tests/agents/codex/` |
+| Source/snapshot/repository HTTP/config       | `backend/tests/projects/`                                        |
+| Context comparison                           | `backend/tests/experiments/context_comparison/`                  |
+| Worker/Docker/source writer/runtime adapters | `backend/tests/execution/`                                       |
+| Proposal/test workflow                       | `backend/tests/change_workflow/`                                 |
+| Gate/recovery domain                         | `backend/tests/workspace_runtime/`                               |
+| Context Cache                                | `backend/tests/context_cache/`                                   |
+| Authority/blob/shared/control                | Các thư mục cùng owner trong `backend/tests/`                    |
+| App báo giá                                  | `demo-projects/quotation/source/tests/`                          |
+| Recipe kiểm ngày đã ghim                     | `backend/tests/testing/`                                         |
 
 `backend/tests/conftest.py` cấp `temporary_database` và `control_database` dùng chung cho các feature; chỉ tạo/dọn DB tên ngẫu nhiên đã tạo thành công, không reset database từ URL nguồn. Test CLI entrypoints dùng doubles, không khởi động worker/Codex thật. Các manual Docker/browser checks đã cập nhật import/path, vẫn opt-in và không được chạy tự động trên app dev.
 
@@ -213,16 +213,16 @@ Test suite đi theo owner:
 
 React dùng components/ui; JS DOM độc lập dùng design-reference/templates/src. Hai implementation theo host, catalog/demo tách khỏi implementation.
 
-| Muốn sửa | Mở file dưới frontend/ |
-| --- | --- |
-| Select React | src/components/ui/forms/Select.tsx |
-| Ví dụ/options Select | src/features/ui-library/catalog/select.ts |
-| Preview tương tác Select | src/features/ui-library/previews/SelectPreview.tsx |
-| Select JS element/destroy | design-reference/templates/src/controls/select.js |
-| Lifecycle DOM | design-reference/templates/src/core/lifecycle.js |
-| Catalog JS | design-reference/catalog/data.js và page.js |
-| Shell/chat minh họa | design-reference/demo-shell.js |
-| Prototype cũ, không tải trong index | design-reference/legacy/extended-kit-prototype.js |
+| Muốn sửa                            | Mở file dưới frontend/                             |
+| ----------------------------------- | -------------------------------------------------- |
+| Select React                        | src/components/ui/forms/Select.tsx                 |
+| Ví dụ/options Select                | src/features/ui-library/catalog/select.ts          |
+| Preview tương tác Select            | src/features/ui-library/previews/SelectPreview.tsx |
+| Select JS element/destroy           | design-reference/templates/src/controls/select.js  |
+| Lifecycle DOM                       | design-reference/templates/src/core/lifecycle.js   |
+| Catalog JS                          | design-reference/catalog/data.js và page.js        |
+| Shell/chat minh họa                 | design-reference/demo-shell.js                     |
+| Prototype cũ, không tải trong index | design-reference/legacy/extended-kit-prototype.js  |
 
 manifest.json khai báo source từng template và thứ tự bundle. Sửa source rồi chạy npm run templates:build; templates:check phát hiện bundle lệch source. components.js là bundle sinh tự động để giữ script defer và API NoiUI v2.0.0, không sửa tay; app nhúng không cần TypeScript/catalog. CSS template được định dạng dễ đọc, giữ thứ tự cascade. Lỗi có sẵn $$let đã sửa trong demo-shell; browser smoke phục vụ file thật, không vá response.
 

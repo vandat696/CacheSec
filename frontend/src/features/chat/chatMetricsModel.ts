@@ -1,14 +1,25 @@
 import type { ChatBranch, ChatTurn } from "./chatState";
 
 export const chatMetricDefinitions = [
-  { key: "cacheStatus", label: "Cache Status", hint: "Hit / Miss / Rejected khi có kết quả cache thật" },
+  {
+    key: "cacheStatus",
+    label: "Cache Status",
+    hint: "Hit / Miss / Rejected khi có kết quả cache thật",
+  },
   { key: "responseTime", label: "Thời gian phản hồi" },
   { key: "llmCalls", label: "Lượt gọi LLM" },
   { key: "llmTokens", label: "Token LLM" },
-  { key: "permission", label: "Kiểm tra quyền", hint: "ALLOW / DENY từ backend" },
+  {
+    key: "permission",
+    label: "Kiểm tra quyền",
+    hint: "ALLOW / DENY từ backend",
+  },
 ] as const;
 
-type MetricValues = Record<(typeof chatMetricDefinitions)[number]["key"], string>;
+type MetricValues = Record<
+  (typeof chatMetricDefinitions)[number]["key"],
+  string
+>;
 
 // Presentation for the current demo only, not an API or authorization result.
 // The demo never calls an LLM; its delay is not real response-time telemetry.

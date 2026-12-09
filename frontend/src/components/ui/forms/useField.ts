@@ -1,7 +1,6 @@
 "use client";
 import { useId, useState } from "react";
-type Control =
-  HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 export function useField(id: string | undefined, error: string | undefined) {
   const generatedId = useId();
   const [invalid, setInvalid] = useState(false);

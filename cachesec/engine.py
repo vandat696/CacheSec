@@ -3,7 +3,7 @@
 The engine never executes tools. A candidate is not an authorized cache hit.
 """
 
-from cachesec.contracts import ActionKey, CacheDecision, ReadOpportunity, ToolAction
+from cachesec.contracts import ActionEntry, ActionKey, CacheDecision, ReadOpportunity
 from cachesec.matching.exact import ExactReadMatcher
 from cachesec.storage.action_decisions import ActionDecisionStore
 from cachesec.storage.read_decisions import ReadDecisionStore
@@ -39,8 +39,8 @@ class ExactActionCache:
     def __init__(self, store: ActionDecisionStore):
         self.store = store
 
-    def lookup(self, key: ActionKey) -> ToolAction | None:
+    def lookup(self, key: ActionKey) -> ActionEntry | None:
         return self.store.get(key)
 
-    def record(self, key: ActionKey, action: ToolAction) -> bool:
-        return self.store.put(key, action)
+    def record(self, key: ActionKey, entry: ActionEntry) -> bool:
+        return self.store.put(key, entry)

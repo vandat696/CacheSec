@@ -4,6 +4,14 @@ import { RuntimeSettings } from "@/features/runtime-settings/RuntimeSettings";
 
 export const metadata: Metadata = { title: "Thiết lập · CacheSec" };
 
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
-  return (await searchParams).view === "preview" ? <SetupWorkspace /> : <RuntimeSettings />;
+export default async function SetupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}) {
+  return (await searchParams).view === "preview" ? (
+    <SetupWorkspace />
+  ) : (
+    <RuntimeSettings />
+  );
 }

@@ -72,12 +72,16 @@ export function ChatMetrics({ conversation }: { conversation: Conversation }) {
             label="Câu hỏi đã gửi"
             value={selectedId}
             disabled={conversation.turns.length === 0}
-            options={conversation.turns.length
-              ? conversation.turns.map((item, index) => ({
-                  value: item.id,
-                  label: `${index + 1}. ${item.prompt.replace(/\s+/g, " ").slice(0, 100)}${item.prompt.length > 100 ? "…" : ""}`,
-                })).reverse()
-              : [{ value: "", label: "Chưa có câu hỏi đã gửi" }]}
+            options={
+              conversation.turns.length
+                ? conversation.turns
+                    .map((item, index) => ({
+                      value: item.id,
+                      label: `${index + 1}. ${item.prompt.replace(/\s+/g, " ").slice(0, 100)}${item.prompt.length > 100 ? "…" : ""}`,
+                    }))
+                    .reverse()
+                : [{ value: "", label: "Chưa có câu hỏi đã gửi" }]
+            }
             onChange={(event) => setSelectedId(event.target.value)}
           />
           {turn && <p className="chat-metrics-prompt">{turn.prompt}</p>}
@@ -86,10 +90,15 @@ export function ChatMetrics({ conversation }: { conversation: Conversation }) {
           {(["no-cache", "cache"] as const).map((branch: ChatBranch) => {
             const result = turn?.branches[branch];
             const values = getDemoMetricValues(turn, branch);
-            const status = !turn ? "Chưa có lượt gửi"
-              : !result ? "Không chạy ở lượt này"
-                : result.status === "pending" ? "Đang chờ phản hồi"
-                  : result.status === "error" ? "Lỗi phản hồi" : "Phản hồi mẫu";
+            const status = !turn
+              ? "Chưa có lượt gửi"
+              : !result
+                ? "Không chạy ở lượt này"
+                : result.status === "pending"
+                  ? "Đang chờ phản hồi"
+                  : result.status === "error"
+                    ? "Lỗi phản hồi"
+                    : "Phản hồi mẫu";
             return (
               <section
                 className="chat-metrics-column"
@@ -100,8 +109,12 @@ export function ChatMetrics({ conversation }: { conversation: Conversation }) {
               >
                 <div className="chat-metrics-column-heading">
                   <div>
-                    <h3 id={`${id}-${branch}`}>{branch === "cache" ? "Cache" : "Không cache"}</h3>
-                    <p className="chat-metrics-state" role="status"><Badge tone="neutral">{status}</Badge></p>
+                    <h3 id={`${id}-${branch}`}>
+                      {branch === "cache" ? "Cache" : "Không cache"}
+                    </h3>
+                    <p className="chat-metrics-state" role="status">
+                      <Badge tone="neutral">{status}</Badge>
+                    </p>
                   </div>
                 </div>
                 <dl>
@@ -111,8 +124,14 @@ export function ChatMetrics({ conversation }: { conversation: Conversation }) {
                         <span>{metric.label}</span>
                       </dt>
                       <dd
-                        className={values[metric.key] === "0" ? "chat-metric-number" : "chat-metric-placeholder"}
-                        data-unverified={values[metric.key] === "Chưa xác minh" || undefined}
+                        className={
+                          values[metric.key] === "0"
+                            ? "chat-metric-number"
+                            : "chat-metric-placeholder"
+                        }
+                        data-unverified={
+                          values[metric.key] === "Chưa xác minh" || undefined
+                        }
                       >
                         <span>{values[metric.key]}</span>
                       </dd>
@@ -120,7 +139,9 @@ export function ChatMetrics({ conversation }: { conversation: Conversation }) {
                   ))}
                 </dl>
                 {result?.error && (
-                  <p className="chat-metrics-error" role="alert">{result.error}</p>
+                  <p className="chat-metrics-error" role="alert">
+                    {result.error}
+                  </p>
                 )}
               </section>
             );

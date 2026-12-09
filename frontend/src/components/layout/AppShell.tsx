@@ -45,7 +45,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           "a[href], button:not(:disabled)",
         ) ?? []),
       ].filter(
-        (control) => control.getClientRects().length > 0 && !control.closest("[inert]"),
+        (control) =>
+          control.getClientRects().length > 0 && !control.closest("[inert]"),
       );
       if (!controls.length) return;
       const first = controls[0],
@@ -133,12 +134,20 @@ export function AppShell({ children }: { children: ReactNode }) {
               ),
             )}
           </nav>
-          <button type="button" id="sidebar-collapse-toggle" className="sidebar-collapse-toggle"
-            aria-label={sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}
+          <button
+            type="button"
+            id="sidebar-collapse-toggle"
+            className="sidebar-collapse-toggle"
+            aria-label={
+              sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"
+            }
             title={sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}
-            aria-controls="sidebar" aria-expanded={!sidebarCollapsed}
-            onClick={() => setSidebarCollapsed(value => !value)}>
-            <Icon name="chevron" /><span>Thu gọn</span>
+            aria-controls="sidebar"
+            aria-expanded={!sidebarCollapsed}
+            onClick={() => setSidebarCollapsed((value) => !value)}
+          >
+            <Icon name="chevron" />
+            <span>Thu gọn</span>
           </button>
         </aside>
         <div
@@ -159,10 +168,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Icon name="menu" />
               </Button>
               <span className="workspace-brand">CacheSec</span>
-              {pathname === "/" && <span className="quotation-note">Chat mô phỏng</span>}
+              {pathname === "/" && (
+                <span className="quotation-note">Chat mô phỏng</span>
+              )}
             </div>
             {pathname === "/" && (
-              <div className="chat-topbar-actions" role="group" aria-label="Công cụ chat">
+              <div
+                className="chat-topbar-actions"
+                role="group"
+                aria-label="Công cụ chat"
+              >
                 <ChatMetrics
                   key={`metrics-${chat.conversation.id}`}
                   conversation={chat.conversation}

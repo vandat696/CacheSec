@@ -6,9 +6,13 @@ import {
   initialChatState,
 } from "../src/features/chat/chatState.ts";
 import { createDemoReply } from "../src/features/chat/demoReply.ts";
-import { getDemoMetricValues, chatMetricDefinitions } from "../src/features/chat/chatMetricsModel.ts";
+import {
+  getDemoMetricValues,
+  chatMetricDefinitions,
+} from "../src/features/chat/chatMetricsModel.ts";
 
-const baselineChatState = () => chatReducer(initialChatState(), { type: "mode", mode: "no-cache" });
+const baselineChatState = () =>
+  chatReducer(initialChatState(), { type: "mode", mode: "no-cache" });
 
 const user = { id: "question", role: "user", text: "Một câu hỏi mẫu" };
 const reply = { id: "answer", role: "assistant", text: "Phản hồi mô phỏng" };
@@ -16,7 +20,8 @@ const send = (state) =>
   chatReducer(state, {
     type: "send",
     conversationId: state.activeId,
-    requestId: state.conversations.find((item) => item.id === state.activeId).turns.length
+    requestId: state.conversations.find((item) => item.id === state.activeId)
+      .turns.length
       ? `request-${state.conversations.find((item) => item.id === state.activeId).turns.length + 1}`
       : "request",
     message: user,
@@ -39,7 +44,10 @@ test("Không gửi rỗng hoặc gửi trùng trong khi đang chờ", () => {
 });
 
 test("Phản hồi thuộc hội thoại gốc dù đã chuyển sang hội thoại khác", () => {
-  let state = chatReducer(baselineChatState(), { type: "create", id: "second" });
+  let state = chatReducer(baselineChatState(), {
+    type: "create",
+    id: "second",
+  });
   state = send(state);
   state = chatReducer(state, { type: "select", id: "initial" });
   state = chatReducer(state, {
@@ -51,11 +59,15 @@ test("Phản hồi thuộc hội thoại gốc dù đã chuyển sang hội tho�
   });
   assert.equal(state.activeId, "initial");
   assert.equal(
-    state.conversations.find((item) => item.id === "initial").messages["no-cache"].length,
+    state.conversations.find((item) => item.id === "initial").messages[
+      "no-cache"
+    ].length,
     0,
   );
   assert.deepEqual(
-    state.conversations.find((item) => item.id === "second").messages["no-cache"],
+    state.conversations.find((item) => item.id === "second").messages[
+      "no-cache"
+    ],
     [user, reply],
   );
   assert.equal(state.pending, null);
@@ -148,8 +160,11 @@ test("Chỉ gửi đến nhánh đã chọn; đổi chế độ giữ lịch s�
   const initial = baselineChatState();
   let state = send(initial);
   state = chatReducer(state, {
-    type: "reply", conversationId: "initial", requestId: "request",
-    branch: "no-cache", message: reply,
+    type: "reply",
+    conversationId: "initial",
+    requestId: "request",
+    branch: "no-cache",
+    message: reply,
   });
   state = chatReducer(state, { type: "draft", text: "Bản nháp chung" });
   state = chatReducer(state, { type: "mode", mode: "cache" });
@@ -159,40 +174,66 @@ test("Chỉ gửi đến nhánh đã chọn; đổi chế độ giữ lịch s�
   const pending = send(state);
   assert.deepEqual(pending.pending.branches, ["cache"]);
   assert.deepEqual(pending.conversations[0].messages.cache, [user]);
-  assert.deepEqual(initial.conversations[0].messages, { "no-cache": [], cache: [] });
+  assert.deepEqual(initial.conversations[0].messages, {
+    "no-cache": [],
+    cache: [],
+  });
 });
 
 test("Chia đôi gửi cùng prompt đến hai nhánh và chờ đủ phản hồi", () => {
-  const initial = chatReducer(baselineChatState(), { type: "mode", mode: "compare" });
+  const initial = chatReducer(baselineChatState(), {
+    type: "mode",
+    mode: "compare",
+  });
   let state = send(initial);
   assert.deepEqual(state.pending.branches, ["no-cache", "cache"]);
-  assert.deepEqual(state.conversations[0].messages, { "no-cache": [user], cache: [user] });
+  assert.deepEqual(state.conversations[0].messages, {
+    "no-cache": [user],
+    cache: [user],
+  });
   state = chatReducer(state, {
-    type: "reply", conversationId: "initial", requestId: "request",
-    branch: "cache", message: reply,
+    type: "reply",
+    conversationId: "initial",
+    requestId: "request",
+    branch: "cache",
+    message: reply,
   });
   assert.deepEqual(state.pending.branches, ["no-cache"]);
   assert.deepEqual(state.conversations[0].messages.cache, [user, reply]);
   assert.deepEqual(state.conversations[0].messages["no-cache"], [user]);
   assert.equal(send(state), state);
   state = chatReducer(state, {
-    type: "reply", conversationId: "initial", requestId: "request",
-    branch: "no-cache", message: { ...reply, text: "Nhánh không cache" },
+    type: "reply",
+    conversationId: "initial",
+    requestId: "request",
+    branch: "no-cache",
+    message: { ...reply, text: "Nhánh không cache" },
   });
   assert.equal(state.pending, null);
-  assert.equal(state.conversations[0].messages["no-cache"][1].text, "Nhánh không cache");
+  assert.equal(
+    state.conversations[0].messages["no-cache"][1].text,
+    "Nhánh không cache",
+  );
 });
 
 test("Lỗi một nhánh không hủy hoặc ghi đè kết quả nhánh kia", () => {
-  let state = send(chatReducer(baselineChatState(), { type: "mode", mode: "compare" }));
+  let state = send(
+    chatReducer(baselineChatState(), { type: "mode", mode: "compare" }),
+  );
   state = chatReducer(state, {
-    type: "error", conversationId: "initial", requestId: "request",
-    branch: "cache", error: "Cache lỗi",
+    type: "error",
+    conversationId: "initial",
+    requestId: "request",
+    branch: "cache",
+    error: "Cache lỗi",
   });
   assert.deepEqual(state.pending.branches, ["no-cache"]);
   state = chatReducer(state, {
-    type: "reply", conversationId: "initial", requestId: "request",
-    branch: "no-cache", message: reply,
+    type: "reply",
+    conversationId: "initial",
+    requestId: "request",
+    branch: "no-cache",
+    message: reply,
   });
   assert.equal(state.pending, null);
   assert.equal(state.conversations[0].errors.cache, "Cache lỗi");
@@ -203,41 +244,84 @@ test("Lỗi một nhánh không hủy hoặc ghi đè kết quả nhánh kia", (
 
 test("Bỏ qua nhánh không được gửi, phản hồi trùng và phản hồi của lượt cũ", () => {
   let state = send(baselineChatState());
-  const action = { type: "reply", conversationId: "initial", requestId: "request", branch: "no-cache", message: reply };
+  const action = {
+    type: "reply",
+    conversationId: "initial",
+    requestId: "request",
+    branch: "no-cache",
+    message: reply,
+  };
   assert.equal(chatReducer(state, { ...action, branch: "cache" }), state);
-  assert.equal(chatReducer(state, { ...action, requestId: "old-request" }), state);
+  assert.equal(
+    chatReducer(state, { ...action, requestId: "old-request" }),
+    state,
+  );
   state = chatReducer(state, action);
-  const next = chatReducer(state, { type: "send", conversationId: "initial", requestId: "next-request", message: user });
+  const next = chatReducer(state, {
+    type: "send",
+    conversationId: "initial",
+    requestId: "next-request",
+    message: user,
+  });
   assert.equal(chatReducer(next, action), next);
-  let comparison = send(chatReducer(baselineChatState(), { type: "mode", mode: "compare" }));
+  let comparison = send(
+    chatReducer(baselineChatState(), { type: "mode", mode: "compare" }),
+  );
   comparison = chatReducer(comparison, action);
   assert.equal(chatReducer(comparison, action), comparison);
 });
 
 test("Chế độ thuộc từng hội thoại; chat mới kế thừa chế độ nhưng có lịch sử rỗng", () => {
-  let state = chatReducer(baselineChatState(), { type: "mode", mode: "compare" });
+  let state = chatReducer(baselineChatState(), {
+    type: "mode",
+    mode: "compare",
+  });
   state = chatReducer(state, { type: "create", id: "second" });
   assert.equal(state.conversations[0].mode, "compare");
-  assert.deepEqual(state.conversations[0].messages, { "no-cache": [], cache: [] });
+  assert.deepEqual(state.conversations[0].messages, {
+    "no-cache": [],
+    cache: [],
+  });
   state = chatReducer(state, { type: "mode", mode: "cache" });
   state = chatReducer(state, { type: "select", id: "initial" });
-  assert.equal(state.conversations.find((item) => item.id === state.activeId).mode, "compare");
+  assert.equal(
+    state.conversations.find((item) => item.id === state.activeId).mode,
+    "compare",
+  );
   const pending = send(state);
   assert.equal(chatReducer(pending, { type: "mode", mode: "cache" }), pending);
-  assert.equal(chatReducer(pending, { type: "create", id: "blocked" }), pending);
+  assert.equal(
+    chatReducer(pending, { type: "create", id: "blocked" }),
+    pending,
+  );
   assert.equal(chatReducer(state, { type: "mode", mode: "invalid" }), state);
 });
 
 test("Phản hồi chia đôi vẫn thuộc đúng hội thoại sau khi chuyển lịch sử", () => {
-  let state = chatReducer(baselineChatState(), { type: "create", id: "second" });
+  let state = chatReducer(baselineChatState(), {
+    type: "create",
+    id: "second",
+  });
   state = send(chatReducer(state, { type: "mode", mode: "compare" }));
   state = chatReducer(state, { type: "select", id: "initial" });
   for (const branch of ["cache", "no-cache"]) {
-    state = chatReducer(state, { type: "reply", conversationId: "second", requestId: "request", branch, message: reply });
+    state = chatReducer(state, {
+      type: "reply",
+      conversationId: "second",
+      requestId: "request",
+      branch,
+      message: reply,
+    });
   }
   assert.equal(state.activeId, "initial");
-  assert.deepEqual(state.conversations.find((item) => item.id === "initial").messages, { "no-cache": [], cache: [] });
-  assert.deepEqual(state.conversations.find((item) => item.id === "second").messages, { "no-cache": [user, reply], cache: [user, reply] });
+  assert.deepEqual(
+    state.conversations.find((item) => item.id === "initial").messages,
+    { "no-cache": [], cache: [] },
+  );
+  assert.deepEqual(
+    state.conversations.find((item) => item.id === "second").messages,
+    { "no-cache": [user, reply], cache: [user, reply] },
+  );
 });
 
 test("Hai chế độ chỉ trả lời mẫu và nói rõ cache chưa triển khai", async () => {
@@ -252,55 +336,134 @@ test("Hai chế độ chỉ trả lời mẫu và nói rõ cache chưa triển k
 });
 
 test("Mỗi lượt chia đôi chỉ ghi một prompt; câu trùng vẫn thành hai lượt riêng", () => {
-  const initial = chatReducer(baselineChatState(), { type: "mode", mode: "compare" });
+  const initial = chatReducer(baselineChatState(), {
+    type: "mode",
+    mode: "compare",
+  });
   let state = send(initial);
   assert.equal(state.conversations[0].turns.length, 1);
   assert.deepEqual(state.conversations[0].turns[0], {
-    id: "request", sequence: 1, prompt: user.text, mode: "compare",
-    branches: { "no-cache": { status: "pending" }, cache: { status: "pending" } },
+    id: "request",
+    sequence: 1,
+    prompt: user.text,
+    mode: "compare",
+    branches: {
+      "no-cache": { status: "pending" },
+      cache: { status: "pending" },
+    },
   });
   for (const branch of ["cache", "no-cache"]) {
-    state = chatReducer(state, { type: "reply", conversationId: "initial", requestId: "request", branch, message: reply });
+    state = chatReducer(state, {
+      type: "reply",
+      conversationId: "initial",
+      requestId: "request",
+      branch,
+      message: reply,
+    });
   }
   const previousTurn = state.conversations[0].turns[0];
-  const duplicate = { type: "send", conversationId: "initial", requestId: "request", message: user };
+  const duplicate = {
+    type: "send",
+    conversationId: "initial",
+    requestId: "request",
+    message: user,
+  };
   assert.equal(chatReducer(state, duplicate), state);
   state = send(state);
   assert.equal(state.conversations[0].turns.length, 2);
-  assert.notEqual(state.conversations[0].turns[0].id, state.conversations[0].turns[1].id);
+  assert.notEqual(
+    state.conversations[0].turns[0].id,
+    state.conversations[0].turns[1].id,
+  );
   assert.equal(state.conversations[0].turns[0], previousTurn);
   assert.deepEqual(initial.conversations[0].turns, []);
 });
 
 test("Lưu trạng thái từng nhánh đúng lượt, giữ snapshot chế độ và lỗi", () => {
-  let state = send(chatReducer(baselineChatState(), { type: "mode", mode: "compare" }));
+  let state = send(
+    chatReducer(baselineChatState(), { type: "mode", mode: "compare" }),
+  );
   const pendingTurn = state.conversations[0].turns[0];
-  state = chatReducer(state, { type: "error", conversationId: "initial", requestId: "request", branch: "cache", error: "Lỗi mẫu" });
-  assert.deepEqual(state.conversations[0].turns[0].branches.cache, { status: "error", error: "Lỗi mẫu" });
-  assert.equal(state.conversations[0].turns[0].branches["no-cache"].status, "pending");
+  state = chatReducer(state, {
+    type: "error",
+    conversationId: "initial",
+    requestId: "request",
+    branch: "cache",
+    error: "Lỗi mẫu",
+  });
+  assert.deepEqual(state.conversations[0].turns[0].branches.cache, {
+    status: "error",
+    error: "Lỗi mẫu",
+  });
+  assert.equal(
+    state.conversations[0].turns[0].branches["no-cache"].status,
+    "pending",
+  );
   assert.equal(pendingTurn.branches.cache.status, "pending");
-  state = chatReducer(state, { type: "reply", conversationId: "initial", requestId: "request", branch: "no-cache", message: reply });
+  state = chatReducer(state, {
+    type: "reply",
+    conversationId: "initial",
+    requestId: "request",
+    branch: "no-cache",
+    message: reply,
+  });
   state = chatReducer(state, { type: "mode", mode: "cache" });
   assert.equal(state.conversations[0].turns[0].mode, "compare");
-  assert.equal(state.conversations[0].turns[0].branches["no-cache"].status, "complete");
+  assert.equal(
+    state.conversations[0].turns[0].branches["no-cache"].status,
+    "complete",
+  );
   const previous = state.conversations[0].turns[0];
   state = send(state);
   assert.equal(state.conversations[0].turns[0], previous);
-  assert.deepEqual(Object.keys(state.conversations[0].turns[1].branches), ["cache"]);
-  assert.equal(chatReducer(state, { type: "reply", conversationId: "initial", requestId: "request", branch: "no-cache", message: reply }), state);
+  assert.deepEqual(Object.keys(state.conversations[0].turns[1].branches), [
+    "cache",
+  ]);
+  assert.equal(
+    chatReducer(state, {
+      type: "reply",
+      conversationId: "initial",
+      requestId: "request",
+      branch: "no-cache",
+      message: reply,
+    }),
+    state,
+  );
 });
 
 test("Lượt gửi tách theo hội thoại và không ghi bản nháp hay câu rỗng", () => {
-  let state = chatReducer(baselineChatState(), { type: "draft", text: "Bản nháp" });
+  let state = chatReducer(baselineChatState(), {
+    type: "draft",
+    text: "Bản nháp",
+  });
   assert.equal(state.conversations[0].turns.length, 0);
-  const empty = chatReducer(state, { type: "send", conversationId: "initial", requestId: "empty", message: { ...user, text: " " } });
+  const empty = chatReducer(state, {
+    type: "send",
+    conversationId: "initial",
+    requestId: "empty",
+    message: { ...user, text: " " },
+  });
   assert.equal(empty, state);
   state = chatReducer(state, { type: "create", id: "second" });
   state = send(state);
   state = chatReducer(state, { type: "select", id: "initial" });
-  state = chatReducer(state, { type: "reply", conversationId: "second", requestId: "request", branch: "no-cache", message: reply });
-  assert.equal(state.conversations.find((item) => item.id === "initial").turns.length, 0);
-  assert.equal(state.conversations.find((item) => item.id === "second").turns[0].branches["no-cache"].status, "complete");
+  state = chatReducer(state, {
+    type: "reply",
+    conversationId: "second",
+    requestId: "request",
+    branch: "no-cache",
+    message: reply,
+  });
+  assert.equal(
+    state.conversations.find((item) => item.id === "initial").turns.length,
+    0,
+  );
+  assert.equal(
+    state.conversations.find((item) => item.id === "second").turns[0].branches[
+      "no-cache"
+    ].status,
+    "complete",
+  );
 });
 
 test("Thông số demo không bịa hit/miss, quyền hoặc thời gian; nhánh không chạy không có số 0 giả", () => {
@@ -308,22 +471,46 @@ test("Thông số demo không bịa hit/miss, quyền hoặc thời gian; nhánh
   const turn = state.conversations[0].turns[0];
   assert.equal(chatMetricDefinitions.length, 5);
   assert.deepEqual(getDemoMetricValues(turn, "no-cache"), {
-    cacheStatus: "Không áp dụng", responseTime: "Chưa đo", llmCalls: "0", llmTokens: "0", permission: "Chưa xác minh",
+    cacheStatus: "Không áp dụng",
+    responseTime: "Chưa đo",
+    llmCalls: "0",
+    llmTokens: "0",
+    permission: "Chưa xác minh",
   });
-  assert.ok(Object.values(getDemoMetricValues(turn, "cache")).every((value) => value === "Không chạy"));
-  assert.ok(Object.values(getDemoMetricValues(undefined, "cache")).every((value) => value === "—"));
-  const compared = send(chatReducer(baselineChatState(), { type: "mode", mode: "compare" }));
-  assert.equal(getDemoMetricValues(compared.conversations[0].turns[0], "cache").cacheStatus, "Chưa xác định");
+  assert.ok(
+    Object.values(getDemoMetricValues(turn, "cache")).every(
+      (value) => value === "Không chạy",
+    ),
+  );
+  assert.ok(
+    Object.values(getDemoMetricValues(undefined, "cache")).every(
+      (value) => value === "—",
+    ),
+  );
+  const compared = send(
+    chatReducer(baselineChatState(), { type: "mode", mode: "compare" }),
+  );
+  assert.equal(
+    getDemoMetricValues(compared.conversations[0].turns[0], "cache")
+      .cacheStatus,
+    "Chưa xác định",
+  );
 });
 
 test("Chat mặc định Cả hai, gửi cùng prompt tới hai nhánh và giữ nhãn mới", () => {
   const initial = initialChatState();
   assert.equal(initial.conversations[0].mode, "compare");
-  assert.deepEqual(chatModes.map(({ label }) => label), ["Không cache", "Cache", "Cả hai"]);
+  assert.deepEqual(
+    chatModes.map(({ label }) => label),
+    ["Không cache", "Cache", "Cả hai"],
+  );
   const pending = send(initial);
   assert.deepEqual(pending.pending.branches, ["no-cache", "cache"]);
   assert.equal(pending.conversations[0].turns.length, 1);
-  assert.deepEqual(pending.conversations[0].messages, { "no-cache": [user], cache: [user] });
+  assert.deepEqual(pending.conversations[0].messages, {
+    "no-cache": [user],
+    cache: [user],
+  });
   const created = chatReducer(initial, { type: "create", id: "new" });
   assert.equal(created.conversations[0].mode, "compare");
   assert.equal(initialChatState().conversations[0].mode, "compare");

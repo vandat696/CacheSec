@@ -92,19 +92,19 @@ Hoàn thiện bộ chọn Project/Task từ catalog/registry được cấp quy�
 
 ## Route và trạng thái thực tế
 
-| Route | Giao diện | Giới hạn |
-| --- | --- | --- |
-| `/workspace` | Source/editor/revision/diff, Agent API hoặc Codex, Docker test và human gate | Một binding/profile báo giá; Action Cache exact read thử nghiệm; chưa runner đa repo |
-| `/quotations` | App mẫu: tạo/đọc/validate và trạng thái runtime từ Control | Realm riêng; không là bộ quản lý tất cả project |
-| `/setup` | Đọc cấu hình/quyền/model/target hiện tại qua API local | Chỉ đọc; không sửa cấu hình hoặc chạy benchmark |
-| `/documents` | Nguồn repo: metadata, tạo snapshot và xem file đã kiểm hash | Đúng profile được cấp; chưa chọn mọi folder trên máy |
-| `/metrics` | Lịch sử comparison Workspace thật và trace Codex | Không là benchmark/paper; số thiếu giữ unknown |
-| `/` | Chat mô phỏng, lịch sử và ba chế độ nhánh | Phản hồi mẫu, chưa AI/RAG/cache thật |
-| `/setup?view=preview` | Bản nháp thông số/kế hoạch thí nghiệm | Không áp vào runtime hoặc cấp quyền |
-| `/documents?view=preview` | Chọn/phân loại tệp trong phiên | Chưa đọc nội dung/upload/ingest |
-| `/metrics?source=sample`, `?source=session` | Fixture UI hoặc dữ liệu Chat mô phỏng | Tách khỏi Workspace đo thật |
-| `/ui/workspace-preview`, `/ui` | Workflow mô phỏng và thư viện component | Không thực thi source/test/approval |
-| `/chat`, `/settings`, `/experiments` | Redirect tới `/`, `/setup`, `/setup?view=preview` tương ứng | Tương thích liên kết cũ |
+| Route                                       | Giao diện                                                                    | Giới hạn                                                                             |
+| ------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `/workspace`                                | Source/editor/revision/diff, Agent API hoặc Codex, Docker test và human gate | Một binding/profile báo giá; Action Cache exact read thử nghiệm; chưa runner đa repo |
+| `/quotations`                               | App mẫu: tạo/đọc/validate và trạng thái runtime từ Control                   | Realm riêng; không là bộ quản lý tất cả project                                      |
+| `/setup`                                    | Đọc cấu hình/quyền/model/target hiện tại qua API local                       | Chỉ đọc; không sửa cấu hình hoặc chạy benchmark                                      |
+| `/documents`                                | Nguồn repo: metadata, tạo snapshot và xem file đã kiểm hash                  | Đúng profile được cấp; chưa chọn mọi folder trên máy                                 |
+| `/metrics`                                  | Lịch sử comparison Workspace thật và trace Codex                             | Không là benchmark/paper; số thiếu giữ unknown                                       |
+| `/`                                         | Chat mô phỏng, lịch sử và ba chế độ nhánh                                    | Phản hồi mẫu, chưa AI/RAG/cache thật                                                 |
+| `/setup?view=preview`                       | Bản nháp thông số/kế hoạch thí nghiệm                                        | Không áp vào runtime hoặc cấp quyền                                                  |
+| `/documents?view=preview`                   | Chọn/phân loại tệp trong phiên                                               | Chưa đọc nội dung/upload/ingest                                                      |
+| `/metrics?source=sample`, `?source=session` | Fixture UI hoặc dữ liệu Chat mô phỏng                                        | Tách khỏi Workspace đo thật                                                          |
+| `/ui/workspace-preview`, `/ui`              | Workflow mô phỏng và thư viện component                                      | Không thực thi source/test/approval                                                  |
+| `/chat`, `/settings`, `/experiments`        | Redirect tới `/`, `/setup`, `/setup?view=preview` tương ứng                  | Tương thích liên kết cũ                                                              |
 
 Sidebar ưu tiên Workspace → Báo giá → Số liệu → Nguồn repo → Thiết lập; Chat có nhãn mô phỏng. Nội dung/hành động ngắn, lỗi và dữ liệu mẫu phải nhận diện được. Các mục về Chat, thiết lập thí nghiệm và upload tệp dưới đây mô tả UI mô phỏng/preview; không phủ định năng lực API thật ở bảng trên.
 
@@ -114,17 +114,17 @@ Mục này ghi lại UI nháp hiện có để bảo toàn công việc trước
 
 Bản preview `/setup?view=preview` dùng hai cột **Thông số / Chức năng** trên desktop; mobile xếp tên, mô tả và điều khiển của từng nhóm theo chiều dọc. Tên thí nghiệm ở đầu; chín nhóm theo yêu cầu ngày 2026-10-29:
 
-| Thông số | Điều khiển |
-| --- | --- |
-| Experiment Mode | Chọn một hoặc nhiều No Cache / Local Cache / Server Cache; mặc định No Cache và Local Cache. Cache có TTL giây và dung lượng mục; scope dự kiến riêng người dùng, tách khỏi vị trí lưu. |
-| Dataset | Chọn bộ câu hỏi cơ bản/lặp lại và manifest tài liệu nội bộ giả lập v1 (Quy chế nhân sự, Hướng dẫn IT). Chưa phải corpus đã nạp hoặc tệp trong trang Tài liệu. |
-| Embedding Benchmark | Nhập 1–8 ID/alias model, mỗi dòng một giá trị khác nhau. embedding-a/b là alias nháp, chưa gắn provider/model/revision thật. |
-| Threshold Benchmark | Nhập 1–20 ngưỡng semantic từ 0 đến 1, dùng dấu chấm thập phân và dấu phẩy phân tách; không nhận giá trị rỗng/trùng. Mặc định 0.80, 0.85, 0.90 chưa hiệu chỉnh. |
-| Eviction Benchmark | Chọn FIFO / LRU / LFU, mặc định cả ba. Threshold và eviction không áp dụng khi chỉ chọn No Cache. |
-| Access Control Benchmark | Chọn RBAC / ABAC / RBAC + ABAC, mặc định cả ba; chỉ là cấu hình thử nghiệm, không cấp quyền hoặc bỏ xác minh backend. |
-| Local Training | Tắt / Fine-tuning cục bộ / FL mô phỏng, mặc định Tắt. Chỉ lưu ý định, chưa có pipeline hay model đích. |
-| Request Logging | Bật/tắt yêu cầu ghi duration_ms, llm_tokens, cache_status, authorization_decision; mặc định bật. Chưa ghi log thật; không ghi nội dung nhạy cảm hoặc tự sinh quyết định quyền. |
-| Export Results | Chọn JSON/CSV cho kết quả tương lai; nút Xuất kết quả khóa khi chưa có run. Xuất cấu hình JSON là hành động riêng sau khi lưu bản nháp. |
+| Thông số                 | Điều khiển                                                                                                                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Experiment Mode          | Chọn một hoặc nhiều No Cache / Local Cache / Server Cache; mặc định No Cache và Local Cache. Cache có TTL giây và dung lượng mục; scope dự kiến riêng người dùng, tách khỏi vị trí lưu. |
+| Dataset                  | Chọn bộ câu hỏi cơ bản/lặp lại và manifest tài liệu nội bộ giả lập v1 (Quy chế nhân sự, Hướng dẫn IT). Chưa phải corpus đã nạp hoặc tệp trong trang Tài liệu.                           |
+| Embedding Benchmark      | Nhập 1–8 ID/alias model, mỗi dòng một giá trị khác nhau. embedding-a/b là alias nháp, chưa gắn provider/model/revision thật.                                                            |
+| Threshold Benchmark      | Nhập 1–20 ngưỡng semantic từ 0 đến 1, dùng dấu chấm thập phân và dấu phẩy phân tách; không nhận giá trị rỗng/trùng. Mặc định 0.80, 0.85, 0.90 chưa hiệu chỉnh.                          |
+| Eviction Benchmark       | Chọn FIFO / LRU / LFU, mặc định cả ba. Threshold và eviction không áp dụng khi chỉ chọn No Cache.                                                                                       |
+| Access Control Benchmark | Chọn RBAC / ABAC / RBAC + ABAC, mặc định cả ba; chỉ là cấu hình thử nghiệm, không cấp quyền hoặc bỏ xác minh backend.                                                                   |
+| Local Training           | Tắt / Fine-tuning cục bộ / FL mô phỏng, mặc định Tắt. Chỉ lưu ý định, chưa có pipeline hay model đích.                                                                                  |
+| Request Logging          | Bật/tắt yêu cầu ghi duration_ms, llm_tokens, cache_status, authorization_decision; mặc định bật. Chưa ghi log thật; không ghi nội dung nhạy cảm hoặc tự sinh quyết định quyền.          |
+| Export Results           | Chọn JSON/CSV cho kết quả tương lai; nút Xuất kết quả khóa khi chưa có run. Xuất cấu hình JSON là hành động riêng sau khi lưu bản nháp.                                                 |
 
 Điều kiện chạy giữ số lần lặp và seed. Seed chỉ ghi ý định, chưa xáo trộn. TTL 3.600 giây và dung lượng 100 mục là nháp. UI này cấu hình semantic benchmark, không còn điều khiển exact/semantic của trang cũ; model profile nghiên cứu cũ vẫn giữ riêng.
 
@@ -164,13 +164,13 @@ Dropdown liệt kê các lượt gửi trong hội thoại đang mở, mới nh�
 
 Hai cột luôn có cùng năm trường, kể cả khi lượt đó chỉ chạy một nhánh:
 
-| Trường | Ý nghĩa khi có backend thật | Hiện tại với phản hồi mẫu |
-| --- | --- | --- |
-| Cache Status | Hit / Miss / Rejected | Nhánh không cache: Không áp dụng; nhánh có cache: Chưa xác định |
-| Thời gian phản hồi | Thời gian phản hồi của nhánh; cách đo end-to-end cần đặc tả khi nối backend | Chưa đo; không dùng độ trễ mô phỏng làm số đo AI/cache |
-| Lượt gọi LLM | Số lượt gọi LLM của nhánh | 0 vì demo không gọi model |
-| Token LLM | Token sử dụng bởi LLM; cần chốt hợp đồng usage | 0 vì demo không gọi model |
-| Kiểm tra quyền | ALLOW / DENY từ backend | Chưa xác minh; không suy ra quyền từ phản hồi mẫu hoặc lỗi |
+| Trường             | Ý nghĩa khi có backend thật                                                 | Hiện tại với phản hồi mẫu                                       |
+| ------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Cache Status       | Hit / Miss / Rejected                                                       | Nhánh không cache: Không áp dụng; nhánh có cache: Chưa xác định |
+| Thời gian phản hồi | Thời gian phản hồi của nhánh; cách đo end-to-end cần đặc tả khi nối backend | Chưa đo; không dùng độ trễ mô phỏng làm số đo AI/cache          |
+| Lượt gọi LLM       | Số lượt gọi LLM của nhánh                                                   | 0 vì demo không gọi model                                       |
+| Token LLM          | Token sử dụng bởi LLM; cần chốt hợp đồng usage                              | 0 vì demo không gọi model                                       |
+| Kiểm tra quyền     | ALLOW / DENY từ backend                                                     | Chưa xác minh; không suy ra quyền từ phản hồi mẫu hoặc lỗi      |
 
 Nhánh không được chạy ở lượt đó ghi **Không chạy** cho cả năm trường, không gán số 0 hay trạng thái cache/quyền. Trạng thái chờ/hoàn tất/lỗi của từng nhánh được lưu theo lượt để xem khi đang chạy và cập nhật đúng lượt khi phản hồi về. Lỗi nhánh hiển thị riêng, không biến thành DENY hoặc Rejected. Đây là màn thông số frontend mô phỏng, chưa phải schema API hoặc kết quả benchmark; khi có backend phải dùng telemetry và quyết định quyền đáng tin cậy theo [thiết kế đánh giá](../evaluation/design.md) và [phân quyền](../system/authorization.md).
 

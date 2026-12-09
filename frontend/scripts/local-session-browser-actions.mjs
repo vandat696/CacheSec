@@ -1,7 +1,8 @@
 // Browser harness only: fixture credentials stay out of product forms/storage.
 // Routes to disposable test APIs (or an explicitly selected isolated demo).
-export async function installLocalSessionTransport({cdp, evaluate}, options) {
-  const injection = await cdp("Page.addScriptToEvaluateOnNewDocument", {source: `(() => {
+export async function installLocalSessionTransport({ cdp, evaluate }, options) {
+  const injection = await cdp("Page.addScriptToEvaluateOnNewDocument", {
+    source: `(() => {
     const original = window.fetch.bind(window);
     const config = ${JSON.stringify(options)};
     const state = window.__localSessionTest = {connected: true, control: config.controlToken, quotation: config.quotationToken};
@@ -23,11 +24,16 @@ export async function installLocalSessionTransport({cdp, evaluate}, options) {
       return original((quotation ? config.quotationUrl ?? 'http://127.0.0.1:8001' : config.controlUrl ?? 'http://127.0.0.1:8000') + path + url.search,
         {...init, headers: Object.fromEntries(headers), credentials: 'omit'});
     };
-  })()`});
+  })()`,
+  });
   return {
     injection,
-    setControl: value => evaluate(`window.__localSessionTest.control = ${JSON.stringify(value)}`),
-    setQuotation: value => evaluate(`window.__localSessionTest.quotation = ${JSON.stringify(value)}`),
+    setControl: (value) =>
+      evaluate(`window.__localSessionTest.control = ${JSON.stringify(value)}`),
+    setQuotation: (value) =>
+      evaluate(
+        `window.__localSessionTest.quotation = ${JSON.stringify(value)}`,
+      ),
   };
 }
 

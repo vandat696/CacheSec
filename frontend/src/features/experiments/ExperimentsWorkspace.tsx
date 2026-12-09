@@ -9,7 +9,11 @@ import { TextInput } from "@/components/ui/forms/TextInput";
 import { Tabs } from "@/components/ui/navigation/Tabs";
 import { useToast } from "@/components/ui/feedback/ToastProvider";
 import { useExperimentConfig } from "@/features/experiment-config/ExperimentConfigProvider";
-import { createExperimentPlan, workloads, type ExperimentPlan } from "@/features/experiment-config/experimentPlanModel";
+import {
+  createExperimentPlan,
+  workloads,
+  type ExperimentPlan,
+} from "@/features/experiment-config/experimentPlanModel";
 
 function PlanForm() {
   const { profiles, addPlan } = useExperimentConfig();
@@ -171,9 +175,7 @@ function PlansAndResults() {
               >
                 <span>
                   <strong>{plan.name}</strong>
-                  <small>
-                    {plan.plannedQueries} lượt
-                  </small>
+                  <small>{plan.plannedQueries} lượt</small>
                 </span>
                 <span className="subtle-tag">Chưa chạy</span>
               </button>

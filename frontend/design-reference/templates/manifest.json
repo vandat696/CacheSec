@@ -3,29 +3,16 @@
   "version": "2.0.0",
   "runtime": "browser",
   "namespace": "NoiUI",
-  "styles": [
-    "tokens.css",
-    "components.css"
-  ],
+  "styles": ["tokens.css", "components.css"],
   "script": "components.js",
   "documentation": "README.md",
-  "returnContract": [
-    "element",
-    "destroy()"
-  ],
+  "returnContract": ["element", "destroy()"],
   "components": [
     {
       "name": "Button",
       "group": "controls",
-      "options": [
-        "label",
-        "variant",
-        "disabled",
-        "onClick"
-      ],
-      "methods": [
-        "setLoading(boolean)"
-      ],
+      "options": ["label", "variant", "disabled", "onClick"],
+      "methods": ["setLoading(boolean)"],
       "source": "src/controls/button.js"
     },
     {
@@ -43,11 +30,7 @@
         "validate",
         "onChange"
       ],
-      "methods": [
-        "getValue()",
-        "setValue(value)",
-        "validate()"
-      ],
+      "methods": ["getValue()", "setValue(value)", "validate()"],
       "source": "src/controls/text-input.js"
     },
     {
@@ -63,11 +46,7 @@
         "validate",
         "onChange"
       ],
-      "methods": [
-        "getValue()",
-        "setValue(value)",
-        "validate()"
-      ],
+      "methods": ["getValue()", "setValue(value)", "validate()"],
       "source": "src/controls/textarea.js"
     },
     {
@@ -82,75 +61,41 @@
         "help",
         "onChange"
       ],
-      "methods": [
-        "getValue()",
-        "setValue(value)",
-        "validate()"
-      ],
+      "methods": ["getValue()", "setValue(value)", "validate()"],
       "source": "src/controls/select.js"
     },
     {
       "name": "Checkbox",
       "group": "controls",
-      "options": [
-        "label",
-        "checked",
-        "disabled",
-        "onChange"
-      ],
-      "methods": [
-        "getValue()",
-        "setValue(boolean)"
-      ],
+      "options": ["label", "checked", "disabled", "onChange"],
+      "methods": ["getValue()", "setValue(boolean)"],
       "source": "src/controls/checkbox.js"
     },
     {
       "name": "Switch",
       "group": "controls",
-      "options": [
-        "label",
-        "checked",
-        "disabled",
-        "onChange"
-      ],
-      "methods": [
-        "getValue()",
-        "setValue(boolean)"
-      ],
+      "options": ["label", "checked", "disabled", "onChange"],
+      "methods": ["getValue()", "setValue(boolean)"],
       "source": "src/controls/switch.js"
     },
     {
       "name": "Tabs",
       "group": "navigation",
-      "options": [
-        "label",
-        "items",
-        "selectedIndex",
-        "onChange"
-      ],
-      "methods": [
-        "select(index)"
-      ],
+      "options": ["label", "items", "selectedIndex", "onChange"],
+      "methods": ["select(index)"],
       "source": "src/navigation/tabs.js"
     },
     {
       "name": "Badge",
       "group": "feedback",
-      "options": [
-        "label",
-        "tone"
-      ],
+      "options": ["label", "tone"],
       "methods": [],
       "source": "src/feedback/badge.js"
     },
     {
       "name": "Alert",
       "group": "feedback",
-      "options": [
-        "title",
-        "description",
-        "tone"
-      ],
+      "options": ["title", "description", "tone"],
       "methods": [],
       "source": "src/feedback/alert.js"
     },
@@ -165,36 +110,21 @@
         "onConfirm",
         "onClose"
       ],
-      "methods": [
-        "open()",
-        "close()"
-      ],
+      "methods": ["open()", "close()"],
       "source": "src/feedback/dialog.js"
     },
     {
       "name": "Dropdown",
       "group": "navigation",
-      "options": [
-        "label",
-        "items",
-        "onSelect"
-      ],
-      "methods": [
-        "open()",
-        "close()"
-      ],
+      "options": ["label", "items", "onSelect"],
+      "methods": ["open()", "close()"],
       "source": "src/navigation/dropdown.js"
     },
     {
       "name": "Toast",
       "group": "feedback",
-      "options": [
-        "message",
-        "duration"
-      ],
-      "methods": [
-        "show(message)"
-      ],
+      "options": ["message", "duration"],
+      "methods": ["show(message)"],
       "source": "src/feedback/toast.js"
     },
     {
@@ -213,11 +143,7 @@
         "validate",
         "onChange"
       ],
-      "methods": [
-        "getValue()",
-        "setValue(value)",
-        "validate()"
-      ],
+      "methods": ["getValue()", "setValue(value)", "validate()"],
       "source": "src/controls/number-input.js"
     },
     {
@@ -233,101 +159,56 @@
         "help",
         "onChange"
       ],
-      "methods": [
-        "getValue()",
-        "setValue(value)",
-        "validate()"
-      ],
+      "methods": ["getValue()", "setValue(value)", "validate()"],
       "source": "src/controls/slider.js"
     },
     {
       "name": "StatCard",
       "group": "data",
-      "options": [
-        "label",
-        "value",
-        "description"
-      ],
+      "options": ["label", "value", "description"],
       "methods": [],
       "source": "src/data/stat-card.js"
     },
     {
       "name": "ProgressBar",
       "group": "data",
-      "options": [
-        "label",
-        "value",
-        "max",
-        "unit"
-      ],
-      "methods": [
-        "setValue(value,max)"
-      ],
+      "options": ["label", "value", "max", "unit"],
+      "methods": ["setValue(value,max)"],
       "source": "src/data/progress-bar.js"
     },
     {
       "name": "DataTable",
       "group": "data",
-      "options": [
-        "caption",
-        "columns",
-        "rows"
-      ],
-      "methods": [
-        "setData(rows)"
-      ],
+      "options": ["caption", "columns", "rows"],
+      "methods": ["setData(rows)"],
       "source": "src/data/data-table.js"
     },
     {
       "name": "LineChart",
       "group": "charts",
-      "options": [
-        "title",
-        "unit",
-        "data"
-      ],
-      "methods": [
-        "setData(data)"
-      ],
+      "options": ["title", "unit", "data"],
+      "methods": ["setData(data)"],
       "source": "src/charts/line-chart.js"
     },
     {
       "name": "BarChart",
       "group": "charts",
-      "options": [
-        "title",
-        "unit",
-        "data"
-      ],
-      "methods": [
-        "setData(data)"
-      ],
+      "options": ["title", "unit", "data"],
+      "methods": ["setData(data)"],
       "source": "src/charts/bar-chart.js"
     },
     {
       "name": "DonutChart",
       "group": "charts",
-      "options": [
-        "title",
-        "unit",
-        "data"
-      ],
-      "methods": [
-        "setData(data)"
-      ],
+      "options": ["title", "unit", "data"],
+      "methods": ["setData(data)"],
       "source": "src/charts/donut-chart.js"
     },
     {
       "name": "FlowDiagram",
       "group": "diagrams",
-      "options": [
-        "nodes",
-        "selectedId",
-        "onSelect"
-      ],
-      "methods": [
-        "select(id)"
-      ],
+      "options": ["nodes", "selectedId", "onSelect"],
+      "methods": ["select(id)"],
       "source": "src/diagrams/flow-diagram.js"
     }
   ],
@@ -359,8 +240,6 @@
     "src/charts/donut-chart.js",
     "src/diagrams/flow-diagram.js"
   ],
-  "generated": [
-    "components.js"
-  ],
+  "generated": ["components.js"],
   "build": "node scripts/build-ui-templates.mjs"
 }

@@ -69,25 +69,31 @@ export function ChatPanel({
           </div>
         )}
         {messages.map((message) => (
-            <article
-              className={`message ${message.role}`}
-              key={message.id}
-              aria-label={message.role === "user" ? "Bạn" : "Trợ lý"}
-            >
-              <div className="avatar" aria-hidden="true">
-                {message.role === "user" ? "B" : "C"}
-              </div>
-              <div className="message-body">
-                <p>{message.text}</p>
-                {message.role === "assistant" && <CopyButton text={message.text} />}
-              </div>
-            </article>
+          <article
+            className={`message ${message.role}`}
+            key={message.id}
+            aria-label={message.role === "user" ? "Bạn" : "Trợ lý"}
+          >
+            <div className="avatar" aria-hidden="true">
+              {message.role === "user" ? "B" : "C"}
+            </div>
+            <div className="message-body">
+              <p>{message.text}</p>
+              {message.role === "assistant" && (
+                <CopyButton text={message.text} />
+              )}
+            </div>
+          </article>
         ))}
         {pending && (
-          <p className="small muted" role="status">Đang chuẩn bị phản hồi mẫu…</p>
+          <p className="small muted" role="status">
+            Đang chuẩn bị phản hồi mẫu…
+          </p>
         )}
         {error && (
-          <Alert title="Chưa có phản hồi" tone="danger">{error}</Alert>
+          <Alert title="Chưa có phản hồi" tone="danger">
+            {error}
+          </Alert>
         )}
       </div>
     </section>

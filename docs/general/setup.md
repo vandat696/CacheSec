@@ -92,19 +92,19 @@ backend/.local/
   reports/
 ```
 
-| Nhóm | Nội dung và vòng đời |
-| --- | --- |
-| `config/agents/` | Key Gemini/OpenAI; chỉ điền provider cần dùng, không đưa vào Git hoặc gửi Agent |
-| `config/control/` | Env chạy Control, token truy cập và metadata principal/scope; giữ tách token human với worker/app |
-| `config/repository/` | Binding source trên host và trong Docker; cùng scope/profile, root khác nhau |
-| `config/worker/` | Worker config/credential và test profile; `workspace_root` trỏ kho runtime bên ngoài config |
-| `config/quotation/` | Env runtime báo giá, credential cho proxy local và image bootstrap đã ghim |
-| `control-store/`, `test-workspaces/` | Artifact, snapshot, receipt và working directory; có source đang được container đã duyệt mount, không xóa hoặc chuyển chỉ vì container đã dừng |
-| `comparison-demo-20261118/` | Môi trường demo riêng đã có binding/container; giữ đường dẫn hiện tại |
-| `codex-agent/`, `action-cache/` | Trace Agent và kinh nghiệm shadow; là dữ liệu quan sát, không tự coi là benchmark. `codex-agent/host-*` là login/profile tạm, chỉ dọn khi chắc process sở hữu đã kết thúc |
-| `workspace-sessions/` | Capability mở Workspace và phiên local; giữ phiên còn hạn và claim chống dùng lại. Hết hạn không có nghĩa mọi file sẽ được tự dọn |
-| `launcher/` | Log, lock và trạng thái khởi chạy gần nhất |
-| `reports/` | Báo cáo kiểm kỹ thuật, profile/fixture lịch sử; không là cấu hình active hoặc database thứ hai |
+| Nhóm                                 | Nội dung và vòng đời                                                                                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config/agents/`                     | Key Gemini/OpenAI; chỉ điền provider cần dùng, không đưa vào Git hoặc gửi Agent                                                                                           |
+| `config/control/`                    | Env chạy Control, token truy cập và metadata principal/scope; giữ tách token human với worker/app                                                                         |
+| `config/repository/`                 | Binding source trên host và trong Docker; cùng scope/profile, root khác nhau                                                                                              |
+| `config/worker/`                     | Worker config/credential và test profile; `workspace_root` trỏ kho runtime bên ngoài config                                                                               |
+| `config/quotation/`                  | Env runtime báo giá, credential cho proxy local và image bootstrap đã ghim                                                                                                |
+| `control-store/`, `test-workspaces/` | Artifact, snapshot, receipt và working directory; có source đang được container đã duyệt mount, không xóa hoặc chuyển chỉ vì container đã dừng                            |
+| `comparison-demo-20261118/`          | Môi trường demo riêng đã có binding/container; giữ đường dẫn hiện tại                                                                                                     |
+| `codex-agent/`, `action-cache/`      | Trace Agent và kinh nghiệm shadow; là dữ liệu quan sát, không tự coi là benchmark. `codex-agent/host-*` là login/profile tạm, chỉ dọn khi chắc process sở hữu đã kết thúc |
+| `workspace-sessions/`                | Capability mở Workspace và phiên local; giữ phiên còn hạn và claim chống dùng lại. Hết hạn không có nghĩa mọi file sẽ được tự dọn                                         |
+| `launcher/`                          | Log, lock và trạng thái khởi chạy gần nhất                                                                                                                                |
+| `reports/`                           | Báo cáo kiểm kỹ thuật, profile/fixture lịch sử; không là cấu hình active hoặc database thứ hai                                                                            |
 
 Báo cáo kiểm thủ công mới đặt dưới `reports/`; `CACHESEC_DEPLOYED_RULE_REPORT` vẫn nhận tên file JSON đơn và helper đọc trong thư mục này. Fixture/runtime checks lưu trong `reports/` chỉ giữ bằng chứng lịch sử, không chạy lại trực tiếp vì đường dẫn private cũ không được migrate. Schema protocol sinh tự động, script thăm dò dùng một lần và cache pytest của những lần kiểm cũ đã được dọn. Không dọn kho artifact, receipt hoặc snapshot theo tuổi khi chưa đối chiếu authority/container và retention. Việc dọn ngày 2026-12-03 là thao tác một lần, chưa có job tự xóa lịch sử Agent hoặc dữ liệu runtime.
 

@@ -12,10 +12,12 @@ export type ChatTurn = {
   sequence: number;
   prompt: string;
   mode: ChatMode;
-  branches: Partial<Record<
-    ChatBranch,
-    { status: "pending" | "complete" | "error"; error?: string }
-  >>;
+  branches: Partial<
+    Record<
+      ChatBranch,
+      { status: "pending" | "complete" | "error"; error?: string }
+    >
+  >;
 };
 export type Conversation = {
   id: string;
@@ -40,7 +42,12 @@ export type ChatAction =
   | { type: "select"; id: string }
   | { type: "mode"; mode: ChatMode }
   | { type: "draft"; text: string }
-  | { type: "send"; conversationId: string; requestId: string; message: Message }
+  | {
+      type: "send";
+      conversationId: string;
+      requestId: string;
+      message: Message;
+    }
   | {
       type: "reply";
       conversationId: string;
@@ -93,7 +100,10 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       )!.mode;
       return {
         ...state,
-        conversations: [emptyConversation(action.id, mode), ...state.conversations],
+        conversations: [
+          emptyConversation(action.id, mode),
+          ...state.conversations,
+        ],
         activeId: action.id,
       };
     }
@@ -102,7 +112,10 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
         ? { ...state, activeId: action.id }
         : state;
     case "mode":
-      if (state.pending || !chatModes.some((mode) => mode.value === action.mode))
+      if (
+        state.pending ||
+        !chatModes.some((mode) => mode.value === action.mode)
+      )
         return state;
       return {
         ...state,
@@ -122,7 +135,9 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
         (item) => item.id === action.conversationId,
       );
       if (
-        state.pending || !conversation || !action.message.text.trim() ||
+        state.pending ||
+        !conversation ||
+        !action.message.text.trim() ||
         conversation.turns.some((turn) => turn.id === action.requestId)
       )
         return state;
@@ -131,7 +146,11 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       const errors = { ...conversation.errors };
       const turn: ChatTurn = {
         id: action.requestId,
-        sequence: state.conversations.reduce((total, item) => total + item.turns.length, 0) + 1,
+        sequence:
+          state.conversations.reduce(
+            (total, item) => total + item.turns.length,
+            0,
+          ) + 1,
         prompt: action.message.text,
         mode: conversation.mode,
         branches: {},
@@ -194,9 +213,10 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
                   ...turn,
                   branches: {
                     ...turn.branches,
-                    [action.branch]: action.type === "reply"
-                      ? { status: "complete" as const }
-                      : { status: "error" as const, error: action.error },
+                    [action.branch]:
+                      action.type === "reply"
+                        ? { status: "complete" as const }
+                        : { status: "error" as const, error: action.error },
                   },
                 },
           );
@@ -206,7 +226,10 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
                 turns,
                 messages: {
                   ...item.messages,
-                  [action.branch]: [...item.messages[action.branch], action.message],
+                  [action.branch]: [
+                    ...item.messages[action.branch],
+                    action.message,
+                  ],
                 },
               }
             : {

@@ -6,6 +6,10 @@ import { localWorkspace } from "@/features/local-workspace/localWorkspaceRuntime
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export const POST = (request: Request) => handleCodexDemo(request,
-  process.env.CACHESEC_CODEX_DEMO === "1", req => localWorkspace.authorizeLocalAgent(req),
-  key => runCodexFixture(resolve(process.cwd(), ".."), key));
+export const POST = (request: Request) =>
+  handleCodexDemo(
+    request,
+    process.env.CACHESEC_CODEX_DEMO === "1",
+    (req) => localWorkspace.authorizeLocalAgent(req),
+    (key) => runCodexFixture(resolve(process.cwd(), ".."), key),
+  );

@@ -16,7 +16,10 @@ export type BranchSummary = {
   llmTokens: number | null;
 };
 
-export function selectBranchRows(rows: readonly MetricsRow[], branch: ChatBranch): MetricsRow[] {
+export function selectBranchRows(
+  rows: readonly MetricsRow[],
+  branch: ChatBranch,
+): MetricsRow[] {
   return rows.filter(({ turn }) => turn.branches[branch] !== undefined);
 }
 
@@ -28,19 +31,26 @@ export function selectMetricsRows(
   selection: TurnSelection,
 ): MetricsRow[] {
   return conversations
-    .filter((conversation) => conversationId === "all" || conversation.id === conversationId)
-    .flatMap((conversation) => conversation.turns.map((turn, index) => ({
-      conversationId: conversation.id,
-      conversationTitle: conversation.title,
-      ordinal: index + 1,
-      turn,
-    })))
+    .filter(
+      (conversation) =>
+        conversationId === "all" || conversation.id === conversationId,
+    )
+    .flatMap((conversation) =>
+      conversation.turns.map((turn, index) => ({
+        conversationId: conversation.id,
+        conversationTitle: conversation.title,
+        ordinal: index + 1,
+        turn,
+      })),
+    )
     .filter(({ turn }) => selection === "all" || turn.mode === "compare");
 }
 
 export function summarizeDemoMetrics(rows: readonly MetricsRow[]) {
   function summarize(branch: ChatBranch): BranchSummary {
-    const results = rows.flatMap(({ turn }) => turn.branches[branch] ? [turn.branches[branch]] : []);
+    const results = rows.flatMap(({ turn }) =>
+      turn.branches[branch] ? [turn.branches[branch]] : [],
+    );
     return {
       total: results.length,
       complete: results.filter((result) => result.status === "complete").length,
@@ -53,7 +63,9 @@ export function summarizeDemoMetrics(rows: readonly MetricsRow[]) {
   }
   return {
     turns: rows.length,
-    paired: rows.filter(({ turn }) => !!turn.branches["no-cache"] && !!turn.branches.cache).length,
+    paired: rows.filter(
+      ({ turn }) => !!turn.branches["no-cache"] && !!turn.branches.cache,
+    ).length,
     branches: { "no-cache": summarize("no-cache"), cache: summarize("cache") },
   };
 }

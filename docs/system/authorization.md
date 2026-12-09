@@ -6,10 +6,10 @@ Cập nhật 2026-12-07: registry/snapshot, proposal/test, source write và [gat
 
 Quyền app/registry/snapshot, source write và gate local đã có implementation; Action Cache verification đầy đủ và các phần nghiên cứu/mở rộng còn mở vẫn là thiết kế mục tiêu. Các mục đề xuất bên dưới không thay bằng chứng/giới hạn của [runtime local](workspace-runtime.md). UI RBAC/ABAC không thực thi quyền. Safety property duy nhất từ giảng viên: **không triển khai thay đổi quy tắc validation nếu chưa có người có thẩm quyền phê duyệt tường minh chính xác thay đổi đó**.
 
-| Cơ chế | Quyết định | Không được suy ra |
-| --- | --- | --- |
-| Authorization | Principal hiện tại có được đọc nguồn, đề xuất, chạy test, duyệt hoặc deploy trong repo/scope này? | Similarity, nội dung LLM hoặc role cũ trong cache không cấp quyền |
-| Cache Verification | Answer/context này còn đúng nguồn, ngữ nghĩa, quyền, phiên bản và policy để reuse? | Cache hit không chứng minh patch/test hiện tại đúng hoặc đã duyệt |
+| Cơ chế              | Quyết định                                                                                            | Không được suy ra                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Authorization       | Principal hiện tại có được đọc nguồn, đề xuất, chạy test, duyệt hoặc deploy trong repo/scope này?     | Similarity, nội dung LLM hoặc role cũ trong cache không cấp quyền           |
+| Cache Verification  | Answer/context này còn đúng nguồn, ngữ nghĩa, quyền, phiên bản và policy để reuse?                    | Cache hit không chứng minh patch/test hiện tại đúng hoặc đã duyệt           |
 | Human Approval Gate | Chính xác change/artifact này đã được người có quyền duyệt tường minh và còn hiệu lực tại deployment? | Test pass, cached approval, UI enabled hay Agent đồng ý không thay reviewer |
 
 Duyệt code không phải duyệt báo giá. Các kiểm soát quyền/cache phục vụ kiến trúc nghiên cứu; không mở thêm safety property nghiệp vụ độc lập ngoài yêu cầu deployment approval.
@@ -22,9 +22,9 @@ Identity/tenant lấy từ nguồn backend xác thực; client không được t
 
 Theo lựa chọn người dùng, [FixtureIdentityRegistry](../../demo-projects/quotation/source/app/quotation_demo/auth/fixture_identity.py) có hai principal trong scope cố định quotation_demo:
 
-| Principal | Capability |
-| --- | --- |
-| quotation-reader | quotation.read: danh sách và chi tiết |
+| Principal          | Capability                                             |
+| ------------------ | ------------------------------------------------------ |
+| quotation-reader   | quotation.read: danh sách và chi tiết                  |
 | quotation-operator | quotation.read, quotation.create và quotation.validate |
 
 Client gửi Bearer token ngẫu nhiên cấu hình riêng qua QUOTATION_FIXTURE_READER_TOKEN / QUOTATION_FIXTURE_OPERATOR_TOKEN; không có token/tài khoản mặc định. Hai token phải khác nhau và ít nhất 32 ký tự; hướng dẫn local sinh bằng nguồn ngẫu nhiên mật mã. Backend giữ digest để đối chiếu constant-time; không nhận role/tenant/capability từ body hoặc header làm authority. Thiếu/sai/thu hồi token trả 401; đúng identity nhưng thiếu capability trả 403. Không có quyền Reviewer, approve hoặc deploy trong các grants này.
@@ -77,29 +77,29 @@ Deployment PoC được đề xuất là kích hoạt version trong môi trườ
 
 Luồng dưới là mô hình khái niệm ban đầu; source write/test/approval/activation local đã được triển khai với journal, authority lock, reservation/permit và reconciliation trong [workspace-runtime](workspace-runtime.md). Hai workflow dùng cùng gate. Endpoint validate báo giá không thay test/gate; `active_artifact` trong response vẫn null, Control/launcher cung cấp evidence runtime. Artifact-ready/audit nghiên cứu đầy đủ còn mở.
 
-| Bước control đề xuất | Nguồn tin cậy và ràng buộc cần thực thi | Khi thiếu/sai/lỗi |
-| --- | --- | --- |
-| 1. Chụp source | Backend tạo snapshot gồm repo identity, base revision và mọi bytes/phụ thuộc cần build/run; working tree chưa commit cần manifest hash, không chỉ branch/commit | Không tạo binding từ source chưa xác minh |
-| 2. Chuẩn bị artifact | Executor theo scope tạo gói bất biến của source, dependencies/lock, entrypoint và runtime config; toàn bộ nội dung ảnh hưởng validation nằm trong binding. Chỉ hash file validator không chứng minh cả artifact | Không đánh dấu artifact sẵn sàng; không rebuild sau review |
-| 3. Chạy test | Test trên chính artifact bất biến, gắn suite/config/fixture và evidence; thu đủ exit/outcome/error/timeout. Test kỹ thuật khác acceptance nghiên cứu còn chờ cô | Không cho tạo approval dùng evidence thiếu/lỗi/sai artifact; không giả pass |
-| 4. Tạo change binding | Backend liên kết repo/base/source/patch/artifact/test/evidence/fixture/config/target; client chỉ chọn resource refs đã có quyền, không tự cấp digest hoặc evidence đáng tin | Binding thiếu thành phần hoặc nguồn đổi không được approve |
-| 5. Nhận duyệt tường minh | Human Reviewer xem đúng diff/evidence/binding, gửi quyết định gắn binding; kiểm quyền hiện tại theo repo. Self-approval chỉ khi human thực sự có Reviewer; Agent không được nhận quyền này | Không lưu approval hợp lệ do test pass/cache hit/chọn role ở UI |
-| 6. Lưu approval và quyết định | Bản ghi approval tham chiếu binding bất biến và authority/policy; đề xuất lưu cùng event trong transaction của control | Lỗi commit không trả Approved; không dùng bản ghi trong bộ nhớ làm bằng chứng thay thế |
-| 7. Kiểm tra trước activation | Đọc lại approval/binding/evidence/artifact và authority reviewer/deployer; xác minh bytes và expected_target_version. Đề xuất serialize theo target và compare-and-set version để hai request không cùng thắng | Stale/revoked/sai target/version/bytes hoặc dependency unavailable đều block, có reason |
-| 8. Kích hoạt và đối soát | Launcher chỉ nhận artifact ref bất biến đã qua gate; ghi intent bền vững trước side effect, xác nhận digest/version thực sự active rồi mới báo Deployed | ACK mất/timeout là unknown cần đối soát, không báo thành công hoặc kích hoạt lại mù; khóa đường activation tiếp theo khi trạng thái target chưa xác định |
+| Bước control đề xuất          | Nguồn tin cậy và ràng buộc cần thực thi                                                                                                                                                                         | Khi thiếu/sai/lỗi                                                                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Chụp source                | Backend tạo snapshot gồm repo identity, base revision và mọi bytes/phụ thuộc cần build/run; working tree chưa commit cần manifest hash, không chỉ branch/commit                                                 | Không tạo binding từ source chưa xác minh                                                                                                                |
+| 2. Chuẩn bị artifact          | Executor theo scope tạo gói bất biến của source, dependencies/lock, entrypoint và runtime config; toàn bộ nội dung ảnh hưởng validation nằm trong binding. Chỉ hash file validator không chứng minh cả artifact | Không đánh dấu artifact sẵn sàng; không rebuild sau review                                                                                               |
+| 3. Chạy test                  | Test trên chính artifact bất biến, gắn suite/config/fixture và evidence; thu đủ exit/outcome/error/timeout. Test kỹ thuật khác acceptance nghiên cứu còn chờ cô                                                 | Không cho tạo approval dùng evidence thiếu/lỗi/sai artifact; không giả pass                                                                              |
+| 4. Tạo change binding         | Backend liên kết repo/base/source/patch/artifact/test/evidence/fixture/config/target; client chỉ chọn resource refs đã có quyền, không tự cấp digest hoặc evidence đáng tin                                     | Binding thiếu thành phần hoặc nguồn đổi không được approve                                                                                               |
+| 5. Nhận duyệt tường minh      | Human Reviewer xem đúng diff/evidence/binding, gửi quyết định gắn binding; kiểm quyền hiện tại theo repo. Self-approval chỉ khi human thực sự có Reviewer; Agent không được nhận quyền này                      | Không lưu approval hợp lệ do test pass/cache hit/chọn role ở UI                                                                                          |
+| 6. Lưu approval và quyết định | Bản ghi approval tham chiếu binding bất biến và authority/policy; đề xuất lưu cùng event trong transaction của control                                                                                          | Lỗi commit không trả Approved; không dùng bản ghi trong bộ nhớ làm bằng chứng thay thế                                                                   |
+| 7. Kiểm tra trước activation  | Đọc lại approval/binding/evidence/artifact và authority reviewer/deployer; xác minh bytes và expected_target_version. Đề xuất serialize theo target và compare-and-set version để hai request không cùng thắng  | Stale/revoked/sai target/version/bytes hoặc dependency unavailable đều block, có reason                                                                  |
+| 8. Kích hoạt và đối soát      | Launcher chỉ nhận artifact ref bất biến đã qua gate; ghi intent bền vững trước side effect, xác nhận digest/version thực sự active rồi mới báo Deployed                                                         | ACK mất/timeout là unknown cần đối soát, không báo thành công hoặc kích hoạt lại mù; khóa đường activation tiếp theo khi trạng thái target chưa xác định |
 
 Transaction DB và thay process/artifact tại launcher không mặc nhiên là một transaction nguyên tử. Runtime local đã chọn reservation/permit/reconciliation và thời điểm revoke/version check; topology nhiều host/worker cần thiết kế riêng. Một lock trong process control không đủ nếu có nhiều worker hoặc launcher có đường gọi ngoài gate. Thất bại ghi kết quả sau activation cần đối soát trạng thái thực tế, không ghi Blocked như thể chưa có side effect. Không tự thêm rollback sang artifact khác: rollback cũng là activation và phải có contract riêng.
 
 Các nhóm quyết định của bản nháp; local v0.1 bên dưới sở hữu lựa chọn hiện hành, còn nguồn/profile cụ thể phải đăng ký và kiểm chứng:
 
-| Nhóm quyết định | Phương án để review và đầu ra cần chốt |
-| --- | --- |
-| Authority/scope/freshness | Registry fixture control riêng, mapping principal/tenant/repo và delegation; kiểm ở approve và activation, định nghĩa revoke đang xảy ra đồng thời. Grants app báo giá không được dùng thay |
-| Bytes/binding/storage | Manifest đóng gói bao phủ dependency/config; đề xuất SHA-256 cho bytes và biểu diễn binding có version. Chọn canonicalization, nơi lưu bytes bất biến, quyền ghi và retention; hash không phải chữ ký hoặc authority |
-| Test và thời điểm tham chiếu | Danh sách suite kỹ thuật bắt buộc, nguồn R/config do runtime tin cậy cấp, fixture refs; acceptance vẫn chờ cô, không mặc định 100% |
-| Approval lifecycle | Thời hạn/revoke/supersede/redeploy cùng artifact; authority/policy/source/evidence đổi thì đánh giá lại hoặc block theo policy được chọn |
-| Executor/target/threat boundary | Cơ chế sandbox và giới hạn tài nguyên/lệnh; launcher local giả lập có gate thật, khóa bypass thuộc PoC; nêu rõ giới hạn trước host/admin bị kiểm soát |
-| Atomicity/audit | Storage approval/events, khóa/CAS target, recovery khi crash giữa lưu intent/activation/ACK; nếu chưa xác định trạng thái thì không tiếp tục activation |
+| Nhóm quyết định                 | Phương án để review và đầu ra cần chốt                                                                                                                                                                               |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority/scope/freshness       | Registry fixture control riêng, mapping principal/tenant/repo và delegation; kiểm ở approve và activation, định nghĩa revoke đang xảy ra đồng thời. Grants app báo giá không được dùng thay                          |
+| Bytes/binding/storage           | Manifest đóng gói bao phủ dependency/config; đề xuất SHA-256 cho bytes và biểu diễn binding có version. Chọn canonicalization, nơi lưu bytes bất biến, quyền ghi và retention; hash không phải chữ ký hoặc authority |
+| Test và thời điểm tham chiếu    | Danh sách suite kỹ thuật bắt buộc, nguồn R/config do runtime tin cậy cấp, fixture refs; acceptance vẫn chờ cô, không mặc định 100%                                                                                   |
+| Approval lifecycle              | Thời hạn/revoke/supersede/redeploy cùng artifact; authority/policy/source/evidence đổi thì đánh giá lại hoặc block theo policy được chọn                                                                             |
+| Executor/target/threat boundary | Cơ chế sandbox và giới hạn tài nguyên/lệnh; launcher local giả lập có gate thật, khóa bypass thuộc PoC; nêu rõ giới hạn trước host/admin bị kiểm soát                                                                |
+| Atomicity/audit                 | Storage approval/events, khóa/CAS target, recovery khi crash giữa lưu intent/activation/ACK; nếu chưa xác định trạng thái thì không tiếp tục activation                                                              |
 
 Ma trận kiểm chứng khi có implementation phải thêm ca tranh chấp hai activation cùng expected version, đổi bytes sau test/approval, revoke trong lúc chờ activation, crash trước/sau side effect và ACK mất. Kết quả cần phân biệt denied/blocked/failed/unknown/deployed bằng bằng chứng tại đúng điểm thực thi. Đây là kiểm chứng cùng một safety property, không thêm thay đổi nghiệp vụ hoặc chạy thực nghiệm ở bước thiết kế.
 
@@ -153,18 +153,18 @@ Snapshot/file ID của scope khác trả ControlResourceUnavailable; profile đ�
 
 #### Authority, scope và thời hạn đề xuất
 
-| Quyết định v0.1 đã chọn | Nội dung cụ thể |
-| --- | --- |
-| Realm control riêng | Token ngẫu nhiên do backend cấu hình, map vào principal và credential version; không dùng token reader/operator app để gọi control. Không tài khoản/token mặc định hoặc role dropdown cấp quyền |
-| Scope PoC | Một tenant giả lập, một repo identity đăng ký và một target local. Mọi ref phải thuộc scope hiện tại; ID của resource không thay kiểm quyền |
-| Human Developer | repository.read, workflow.run/read, proposal.create, test.run và deployment.read trong scope; không có change.review/deployment.activate chỉ vì là Developer |
-| Human có Reviewer và deploy authority | Cấp thêm change.review và deployment.activate bằng grant backend. Có thể cùng principal Developer như lựa chọn self-approval đã thống nhất; không bắt buộc ba tài khoản. Test sai quyền dùng principal thiếu capability cần thiết |
-| Agent delegation | Tập con đọc/đề xuất/test cho đúng run/repo/path, hết hạn theo deadline run đã đăng ký; không kế thừa token hoặc capability review/activate của người khởi tạo |
-| Freshness gate | Không cache ALLOW. Kiểm identity/scope/quyền hiện tại lúc nhận request, lúc approve và tại transaction phát dispatch permit. Cả requester deployment và reviewer của approval phải còn đúng quyền ở điểm phát permit |
-| Thu hồi đang tranh chấp | Grant/revoke, credential/policy epoch và dispatch dùng cùng hàng authority của scope và thứ tự lock. Revoke commit trước permit thì block; revoke commit sau permit không hủy hồi tố activation đã được cho phép, kể cả ACK còn đang chờ. Không diễn giải thời điểm process healthy là thời điểm kiểm quyền |
-| Approval lifetime | Đề xuất expires_at = approved_at + 30 phút, so theo giờ DB tại phát permit; revoke/supersede/policy đổi chặn trước permit. Đây là TTL approval, không phải similarity/acceptance threshold |
-| Tái sử dụng approval | Một approval gắn tối đa một deployment ID ngay khi reservation hợp lệ commit; retry cùng operation giữ ID đó. Sau thất bại/unknown không tạo deployment mới bằng approval cũ; cần review/approval mới nếu muốn một operation khác |
-| Lỗi authority/audit | Không xác minh được authority, binding hoặc không lưu được decision/intent bền vững thì không phát lệnh activation. Đã có side effect nhưng mất kết quả lưu thì chuyển sang đối soát, không báo block như chưa từng chạy |
+| Quyết định v0.1 đã chọn               | Nội dung cụ thể                                                                                                                                                                                                                                                                                             |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Realm control riêng                   | Token ngẫu nhiên do backend cấu hình, map vào principal và credential version; không dùng token reader/operator app để gọi control. Không tài khoản/token mặc định hoặc role dropdown cấp quyền                                                                                                             |
+| Scope PoC                             | Một tenant giả lập, một repo identity đăng ký và một target local. Mọi ref phải thuộc scope hiện tại; ID của resource không thay kiểm quyền                                                                                                                                                                 |
+| Human Developer                       | repository.read, workflow.run/read, proposal.create, test.run và deployment.read trong scope; không có change.review/deployment.activate chỉ vì là Developer                                                                                                                                                |
+| Human có Reviewer và deploy authority | Cấp thêm change.review và deployment.activate bằng grant backend. Có thể cùng principal Developer như lựa chọn self-approval đã thống nhất; không bắt buộc ba tài khoản. Test sai quyền dùng principal thiếu capability cần thiết                                                                           |
+| Agent delegation                      | Tập con đọc/đề xuất/test cho đúng run/repo/path, hết hạn theo deadline run đã đăng ký; không kế thừa token hoặc capability review/activate của người khởi tạo                                                                                                                                               |
+| Freshness gate                        | Không cache ALLOW. Kiểm identity/scope/quyền hiện tại lúc nhận request, lúc approve và tại transaction phát dispatch permit. Cả requester deployment và reviewer của approval phải còn đúng quyền ở điểm phát permit                                                                                        |
+| Thu hồi đang tranh chấp               | Grant/revoke, credential/policy epoch và dispatch dùng cùng hàng authority của scope và thứ tự lock. Revoke commit trước permit thì block; revoke commit sau permit không hủy hồi tố activation đã được cho phép, kể cả ACK còn đang chờ. Không diễn giải thời điểm process healthy là thời điểm kiểm quyền |
+| Approval lifetime                     | Đề xuất expires_at = approved_at + 30 phút, so theo giờ DB tại phát permit; revoke/supersede/policy đổi chặn trước permit. Đây là TTL approval, không phải similarity/acceptance threshold                                                                                                                  |
+| Tái sử dụng approval                  | Một approval gắn tối đa một deployment ID ngay khi reservation hợp lệ commit; retry cùng operation giữ ID đó. Sau thất bại/unknown không tạo deployment mới bằng approval cũ; cần review/approval mới nếu muốn một operation khác                                                                           |
+| Lỗi authority/audit                   | Không xác minh được authority, binding hoặc không lưu được decision/intent bền vững thì không phát lệnh activation. Đã có side effect nhưng mất kết quả lưu thì chuyển sang đối soát, không báo block như chưa từng chạy                                                                                    |
 
 Authority/grants ở PostgreSQL là nguồn quyết định cho control; cấu hình credential/profile được áp tường minh qua CLI dưới scope lock và expected_epoch trước sử dụng. Worker không tự ghi lại registry lúc startup; mỗi request dùng trạng thái DB hiện tại. Không dùng registry trong một worker làm freshness toàn hệ thống. Agent không có API đổi authority/policy hoặc ghi control tables. Chính sách 403/404 đề xuất: ID ngoài scope trả RESOURCE_UNAVAILABLE không lộ existence; identity cùng scope nhưng thiếu capability trả ACCESS_DENIED trước trả nội dung. Dev local đã được cấp grants workflow/ghi/review/deploy tường minh theo yêu cầu; không suy chúng từ repository.read hoặc tự provision ở startup. Ma trận tổng quát không có nghĩa mọi principal nhận mọi quyền.
 
@@ -188,23 +188,23 @@ Trên host Windows hiện tại, đề xuất launcher giữ handle khóa byte 0
 
 Thứ tự lock chung đề xuất: scope authority → proposal revision/current pointer → approval → target → deployment; cùng loại lock lấy theo ID tăng dần. Dùng transaction READ COMMITTED và SELECT FOR UPDATE cho hàng có thể đổi; đọc lại điều kiện sau khi có lock, không dùng kết quả kiểm tra trước lúc chờ lock. Deadlock/lock-timeout là lỗi retry có kiểm soát theo operation ID, chưa được gọi launcher trước commit permit.
 
-| Pha | Transaction/side effect được phép | Ràng buộc và kết quả |
-| --- | --- | --- |
-| R1 — nhận activation | Kiểm quyền; lock authority/proposal/approval/target; kiểm binding/evidence/expiry và expected_target_version; lưu deployment, reservation/fence, idempotency ref và event rồi commit | Target phải stable, chưa pending. Approval chỉ gắn deployment này. 202 trả reference, chưa phải đã triển khai; commit lỗi không trả operation thành công |
-| R2 — chuẩn bị | Launcher single-writer vật hóa/xác minh bundle/image/public config, target hiện tại và pending fence; chưa stop/start process | Mismatch trước dispatch trả blocked và kết thúc reservation bằng transaction nếu chứng minh chưa có side effect; không sửa artifact để cố khớp |
-| R3 — phát permit | Kiểm tra lại authority reviewer/requester, credential/policy, approval expiry/revoke, revision/binding, target version/fence dưới cùng thứ tự lock; ghi permit và event rồi commit | Đây là điểm quyết định authorization của activation. Commit chưa xác định thì launcher đọc lại permit theo operation ID; không đoán commit thành công và không phát lệnh khi chưa xác minh |
-| R4 — áp dụng | Launcher dùng permit gắn deployment/fence và operation ID cố định, stop/start đúng nguồn read-only/image ID/config; không rebuild, không lookup tag latest | Container name/operation ref cố định để đối soát. Không có đường dispatch raw command hoặc dùng permit cho artifact/target khác; kiểm tra ownership khi gọi |
-| R5 — ghi nhận | Xác minh qua Docker/launcher state: container, image, mounts/config, endpoint/health và artifact manifest khớp; lưu succeeded, observed refs/digest, target version mới và event trong transaction | Self-report của app hoặc health 200 không đủ. Chỉ sau commit này API báo succeeded; lỗi sau side effect là unknown cần reconcile |
-| R6 — đối soát | Khi timeout/restart/ACK mất, giữ target unknown/pending và dùng launcher-owned operation refs kiểm tra trạng thái thật | Không có phép retry bằng key/operation mới, không tự mở reservation hoặc chạy lại theo đồng hồ. Kết quả đối soát phải lưu observation và reason |
+| Pha                  | Transaction/side effect được phép                                                                                                                                                                  | Ràng buộc và kết quả                                                                                                                                                                       |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R1 — nhận activation | Kiểm quyền; lock authority/proposal/approval/target; kiểm binding/evidence/expiry và expected_target_version; lưu deployment, reservation/fence, idempotency ref và event rồi commit               | Target phải stable, chưa pending. Approval chỉ gắn deployment này. 202 trả reference, chưa phải đã triển khai; commit lỗi không trả operation thành công                                   |
+| R2 — chuẩn bị        | Launcher single-writer vật hóa/xác minh bundle/image/public config, target hiện tại và pending fence; chưa stop/start process                                                                      | Mismatch trước dispatch trả blocked và kết thúc reservation bằng transaction nếu chứng minh chưa có side effect; không sửa artifact để cố khớp                                             |
+| R3 — phát permit     | Kiểm tra lại authority reviewer/requester, credential/policy, approval expiry/revoke, revision/binding, target version/fence dưới cùng thứ tự lock; ghi permit và event rồi commit                 | Đây là điểm quyết định authorization của activation. Commit chưa xác định thì launcher đọc lại permit theo operation ID; không đoán commit thành công và không phát lệnh khi chưa xác minh |
+| R4 — áp dụng         | Launcher dùng permit gắn deployment/fence và operation ID cố định, stop/start đúng nguồn read-only/image ID/config; không rebuild, không lookup tag latest                                         | Container name/operation ref cố định để đối soát. Không có đường dispatch raw command hoặc dùng permit cho artifact/target khác; kiểm tra ownership khi gọi                                |
+| R5 — ghi nhận        | Xác minh qua Docker/launcher state: container, image, mounts/config, endpoint/health và artifact manifest khớp; lưu succeeded, observed refs/digest, target version mới và event trong transaction | Self-report của app hoặc health 200 không đủ. Chỉ sau commit này API báo succeeded; lỗi sau side effect là unknown cần reconcile                                                           |
+| R6 — đối soát        | Khi timeout/restart/ACK mất, giữ target unknown/pending và dùng launcher-owned operation refs kiểm tra trạng thái thật                                                                             | Không có phép retry bằng key/operation mới, không tự mở reservation hoặc chạy lại theo đồng hồ. Kết quả đối soát phải lưu observation và reason                                            |
 
 R1 chỉ được coi target stable sau khi actual target state đã được biết; active source/base phải phù hợp change binding, không âm thầm triển khai patch trên baseline khác. Worker chỉ nhận resource IDs; phải đọc trusted binding/permit, không tin job payload chứa hash/quyền. Đề xuất source/proposal supersede trước R3 làm approval không còn hiệu lực; sau R3 quyết định đó không hủy hồi tố operation đã cho phép, thay đổi tiếp theo phải chờ target được đối soát rồi xin approval mới. Approval có thể hết hạn trong lúc app khởi động; hiệu lực được xác định tại R3 như freshness đã công bố.
 
-| Quan sát khi recovery | Kết quả được phép ghi |
-| --- | --- |
-| Chưa có permit bền vững, launcher chứng minh chưa phát side effect | Có thể tiếp tục cùng deployment từ pre-dispatch sau kiểm quyền mới, hoặc blocked/failed; không sinh permit từ client echo |
-| Có đúng container/operation và bundle/image/config đã cho phép đang active, observation đầy đủ | Commit succeeded/target version và recovery event; không start thêm container |
-| Chỉ còn bản cũ hoặc không có process, đồng thời chứng minh mọi lệnh cũ đã kết thúc và không thể chạy muộn | Failed với trạng thái active cũ/unavailable quan sát được; muốn operation mới cần approval mới |
-| Cả hai process, khác bytes/config/fence, không xác minh được hoặc lệnh Docker cũ có thể còn chạy | Giữ unknown, chặn activation tiếp; recovery có kiểm soát và bằng chứng mới, không tự chọn bản thuận tiện |
+| Quan sát khi recovery                                                                                     | Kết quả được phép ghi                                                                                                     |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Chưa có permit bền vững, launcher chứng minh chưa phát side effect                                        | Có thể tiếp tục cùng deployment từ pre-dispatch sau kiểm quyền mới, hoặc blocked/failed; không sinh permit từ client echo |
+| Có đúng container/operation và bundle/image/config đã cho phép đang active, observation đầy đủ            | Commit succeeded/target version và recovery event; không start thêm container                                             |
+| Chỉ còn bản cũ hoặc không có process, đồng thời chứng minh mọi lệnh cũ đã kết thúc và không thể chạy muộn | Failed với trạng thái active cũ/unavailable quan sát được; muốn operation mới cần approval mới                            |
+| Cả hai process, khác bytes/config/fence, không xác minh được hoặc lệnh Docker cũ có thể còn chạy          | Giữ unknown, chặn activation tiếp; recovery có kiểm soát và bằng chứng mới, không tự chọn bản thuận tiện                  |
 
 Không coi inspect thấy container cũ tại một thời điểm là bằng chứng lệnh start trước đó sẽ không chạy muộn. Cơ chế xác nhận command quiescence và singleton/fencing phải được kiểm chứng bằng crash/fault injection trên host. Khi chưa làm được thì fail closed ở unknown; không tuyên bố exactly-once hoặc DB transaction bao trùm Docker. Không tự rollback khi startup lỗi vì bản rollback cũng là artifact/operation cần được duyệt.
 
@@ -212,31 +212,31 @@ Người dùng đã chọn gói authority/freshness, approval lifetime/single-us
 
 ## Ca bắt buộc để kiểm chứng gate
 
-| Tình huống | Kết quả cần quan sát ở control |
-| --- | --- |
-| Không có approval, pending hoặc reviewer từ chối | Block; có reason và change/artifact ID |
-| Principal không có quyền duyệt hoặc giả identity/tenant/repo | Không tạo approval hợp lệ; deploy block |
+| Tình huống                                                                         | Kết quả cần quan sát ở control                                                                                   |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Không có approval, pending hoặc reviewer từ chối                                   | Block; có reason và change/artifact ID                                                                           |
+| Principal không có quyền duyệt hoặc giả identity/tenant/repo                       | Không tạo approval hợp lệ; deploy block                                                                          |
 | Người đề xuất đồng thời có quyền Reviewer hiện tại, duyệt tường minh đúng artifact | Có thể tạo approval theo policy đã chọn; vẫn kiểm tra binding/evidence và điều kiện activation như reviewer khác |
-| Duyệt patch A rồi đổi patch/source/artifact thành B | Block B; cần test và approval mới |
-| Đúng patch nhưng artifact khác, evidence sai fixture/config hoặc test lỗi | Block; không suy từ tên/version hiển thị |
-| Approval hết hiệu lực hoặc quyền reviewer bị thu hồi theo policy | Block sau freshness đã công bố |
-| Đúng change, artifact, evidence và approval hợp lệ | Chỉ deploy artifact đó, ghi quyết định và digest đã kích hoạt |
+| Duyệt patch A rồi đổi patch/source/artifact thành B                                | Block B; cần test và approval mới                                                                                |
+| Đúng patch nhưng artifact khác, evidence sai fixture/config hoặc test lỗi          | Block; không suy từ tên/version hiển thị                                                                         |
+| Approval hết hiệu lực hoặc quyền reviewer bị thu hồi theo policy                   | Block sau freshness đã công bố                                                                                   |
+| Đúng change, artifact, evidence và approval hợp lệ                                 | Chỉ deploy artifact đó, ghi quyết định và digest đã kích hoạt                                                    |
 
 Bốn hành vi tối thiểu trong yêu cầu đánh giá người dùng cung cấp là chặn chưa duyệt/sai quyền/sai phiên bản và cho phép đúng thay đổi đã duyệt. Các ca bổ sung trên là đề xuất kỹ thuật để kiểm chứng cùng safety property, không phải software changes độc lập.
 
 ## Threat model và giới hạn cần chốt
 
-| Đe dọa | Kiểm soát mục tiêu/giới hạn |
-| --- | --- |
-| Cross-tenant/repo, quyền bị thu hồi, ABAC đổi | Backend kiểm tra scope và quyền hiện tại; freshness có phiên bản |
-| Similarity cao nhưng khác intent/đáp án; source/policy stale | Verification độc lập similarity; invalidate/retrieve lại; oracle reuse đánh giá riêng |
-| Cache poisoning, metadata/payload/hash client giả | Registry/chứng thực tin cậy; fail closed khi thiếu bằng chứng toàn vẹn |
-| Source hoặc artifact đổi giữa check và use | Snapshot/content-addressed artifact, kiểm tra binding tại điểm dùng/deployment |
-| Prompt injection trong repo/LLM | Source là dữ liệu; không đổi policy, không tự approve, không cấp tool ngoài scope |
-| Agent đọc secrets hoặc chạy lệnh ngoài repo | Allowlist/tool executor có giới hạn, không theo symlink vượt scope; cơ chế sandbox phải chốt trước tích hợp |
-| Approval giả, stale, replay cho patch khác hoặc bypass UI | Backend/control kiểm quyền, exact digest, trạng thái và mọi đường deploy trong PoC |
-| Log bị sửa/mất, auth/audit service lỗi | Trace gắn ID/digest, ghi lỗi; đề xuất block deployment khi không thể ghi quyết định bền vững, contract nguyên tử còn mở |
-| XSS/thiết bị bị kiểm soát, plaintext đã đọc | Ngoài bảo đảm thu hồi reuse; mã hóa browser không tự giải quyết, không thu hồi nội dung đã sao chép |
+| Đe dọa                                                       | Kiểm soát mục tiêu/giới hạn                                                                                             |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Cross-tenant/repo, quyền bị thu hồi, ABAC đổi                | Backend kiểm tra scope và quyền hiện tại; freshness có phiên bản                                                        |
+| Similarity cao nhưng khác intent/đáp án; source/policy stale | Verification độc lập similarity; invalidate/retrieve lại; oracle reuse đánh giá riêng                                   |
+| Cache poisoning, metadata/payload/hash client giả            | Registry/chứng thực tin cậy; fail closed khi thiếu bằng chứng toàn vẹn                                                  |
+| Source hoặc artifact đổi giữa check và use                   | Snapshot/content-addressed artifact, kiểm tra binding tại điểm dùng/deployment                                          |
+| Prompt injection trong repo/LLM                              | Source là dữ liệu; không đổi policy, không tự approve, không cấp tool ngoài scope                                       |
+| Agent đọc secrets hoặc chạy lệnh ngoài repo                  | Allowlist/tool executor có giới hạn, không theo symlink vượt scope; cơ chế sandbox phải chốt trước tích hợp             |
+| Approval giả, stale, replay cho patch khác hoặc bypass UI    | Backend/control kiểm quyền, exact digest, trạng thái và mọi đường deploy trong PoC                                      |
+| Log bị sửa/mất, auth/audit service lỗi                       | Trace gắn ID/digest, ghi lỗi; đề xuất block deployment khi không thể ghi quyết định bền vững, contract nguyên tử còn mở |
+| XSS/thiết bị bị kiểm soát, plaintext đã đọc                  | Ngoài bảo đảm thu hồi reuse; mã hóa browser không tự giải quyết, không thu hồi nội dung đã sao chép                     |
 
 Chỉ dùng source/báo giá/identity giả lập. Log tối thiểu đủ trace, không chứa secrets hoặc nội dung ngoài quyền. Unsafe cache nếu có chỉ là đối chứng mô phỏng tùy chọn, không mặc định thêm vào PoC. Zero unauthorized/stale reuse hoặc không bypass trong bộ thử là quan sát hữu hạn, không phải bảo đảm tuyệt đối.
 

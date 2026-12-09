@@ -6,13 +6,13 @@ Cập nhật 2026-12-07. [Overview](../general/overview.md) sở hữu yêu cầ
 
 CacheSec là lõi cache kinh nghiệm thực thi của Coding Agent. Sản phẩm cần quan sát Agent/tool, đối chứng Có cache/Không cache, danh mục nhiều project/repo và số liệu có nguồn. Báo giá là một project mẫu, được chọn cho nghiên cứu giảng viên; giới hạn một repo/fixture/gate/threshold của nghiên cứu đó không là giới hạn danh mục sản phẩm.
 
-| Thành phần | Trách nhiệm | Hiện có và phần còn thiếu |
-| --- | --- | --- |
-| `cachesec/` | Contracts, matching, verification, storage và engine độc lập host/nghiệp vụ | Wheel prototype `0.1.0.dev0`, exact/shadow, candidate/miss/rejected; chưa semantic/TTL đầy đủ; có candidate port cho adapter Codex exact read |
-| `backend/` | Host Agent, registry/snapshot, executor, comparison, quyền và control | API Agent/Codex, Context comparison, source write, test và gate báo giá; còn một binding/profile, chưa runner chung đa repo |
-| `frontend/` | Giao việc, xem source/diff/test/trace và số liệu | Workspace có paired Codex và bảng Action Cache theo pha; bộ chọn/chạy mọi project/task và báo cáo tổng hợp còn là mục tiêu |
-| `demo-projects/` | Các app độc lập và task của từng app | Báo giá đã sở hữu descriptor/source/tests/task; loader catalog v1 chỉ đọc |
-| `research/` | Protocol/dataset refs, phân tích và bản xuất kết quả | Protocol báo giá draft, reader trace offline; chưa pipeline hoặc kết quả thực nghiệm Action Cache |
+| Thành phần       | Trách nhiệm                                                                 | Hiện có và phần còn thiếu                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cachesec/`      | Contracts, matching, verification, storage và engine độc lập host/nghiệp vụ | Wheel prototype `0.1.0.dev0`, exact/shadow, candidate/miss/rejected; chưa semantic/TTL đầy đủ; có candidate port cho adapter Codex exact read |
+| `backend/`       | Host Agent, registry/snapshot, executor, comparison, quyền và control       | API Agent/Codex, Context comparison, source write, test và gate báo giá; còn một binding/profile, chưa runner chung đa repo                   |
+| `frontend/`      | Giao việc, xem source/diff/test/trace và số liệu                            | Workspace có paired Codex và bảng Action Cache theo pha; bộ chọn/chạy mọi project/task và báo cáo tổng hợp còn là mục tiêu                    |
+| `demo-projects/` | Các app độc lập và task của từng app                                        | Báo giá đã sở hữu descriptor/source/tests/task; loader catalog v1 chỉ đọc                                                                     |
+| `research/`      | Protocol/dataset refs, phân tích và bản xuất kết quả                        | Protocol báo giá draft, reader trace offline; chưa pipeline hoặc kết quả thực nghiệm Action Cache                                             |
 
 ### Quy tắc độc lập giữa ứng dụng, Agent/IDE và cache
 
@@ -69,14 +69,14 @@ Lát cắt ngày 2026-11-07 có [models](../../demo-projects/quotation/source/ap
 
 Schema quotation_demo có bảng quotations với **đúng sáu cột**:
 
-| Cột | PostgreSQL | Ràng buộc/lưu giữ |
-| --- | --- | --- |
-| id | uuid PRIMARY KEY | App sinh UUID4 khi tạo; input tạo không được mang id |
-| supplier_name | text NOT NULL | Giữ nguyên chuỗi, chưa áp danh mục hoặc giới hạn nghiệp vụ |
-| description | text NOT NULL | Giữ nguyên chuỗi; SQL dùng parameters |
-| total_amount | text NOT NULL + decimal syntax CHECK | Giữ lexeme thập phân, dấu/zero đầu/cuối và precision, không dùng float hoặc tự làm tròn |
-| currency | text NOT NULL | Chưa áp danh sách currency, quy đổi hoặc precision theo currency |
-| expires_on | json, nullable | SQL NULL = thiếu field; JSON null = null tường minh; không date parsing hoặc CHECK ngày |
+| Cột           | PostgreSQL                           | Ràng buộc/lưu giữ                                                                       |
+| ------------- | ------------------------------------ | --------------------------------------------------------------------------------------- |
+| id            | uuid PRIMARY KEY                     | App sinh UUID4 khi tạo; input tạo không được mang id                                    |
+| supplier_name | text NOT NULL                        | Giữ nguyên chuỗi, chưa áp danh mục hoặc giới hạn nghiệp vụ                              |
+| description   | text NOT NULL                        | Giữ nguyên chuỗi; SQL dùng parameters                                                   |
+| total_amount  | text NOT NULL + decimal syntax CHECK | Giữ lexeme thập phân, dấu/zero đầu/cuối và precision, không dùng float hoặc tự làm tròn |
+| currency      | text NOT NULL                        | Chưa áp danh sách currency, quy đổi hoặc precision theo currency                        |
+| expires_on    | json, nullable                       | SQL NULL = thiếu field; JSON null = null tường minh; không date parsing hoặc CHECK ngày |
 
 DecimalString nhận dạng `[+-]?[0-9]+(\.[0-9]+)?` trên toàn chuỗi; không nhận exponent/whitespace/NaN/Infinity hoặc ép JSON number thành string. Đây là kiểm tra biểu diễn, chưa thêm quy tắc tiền dương/min/max hoặc currency. expires_on nhận giá trị JSON hữu hạn, kể cả chuỗi ngày sai/rỗng, boolean, số, array/object. Dùng JSON thay vì JSONB vì không cần truy vấn/index ngày và cần giữ đầu vào; không chuyển ngày sai thành null. Model dùng model_fields_set để nhớ missing; khi xuất wire phải dùng exclude_unset=True để không biến missing thành null. Các giới hạn JSON/encoding của storage vẫn áp dụng; không coi lỗi lưu trữ là ngày đã được validate.
 
@@ -96,12 +96,12 @@ API/storage báo giá là trách nhiệm của project. Proposal/test/approval/d
 
 Theo gói local v0.1 đã chọn, bước đầu triển khai **storage bytes và index nội bộ**; registry quyền được bổ sung riêng bên dưới. Migration control 001_artifact_blobs.sql tạo:
 
-| Bảng/cột | Vai trò đã chạy |
-| --- | --- |
-| control.schema_migrations | History/checksum/transaction lock riêng, độc lập quotation_demo |
-| control.artifact_blobs.digest | PK, sha256: + 64 chữ hex thường, CHECK chiều dài và biểu diễn |
-| byte_size | bigint từ 0 đến 1.048.576 byte; không lưu payload trong SQL |
-| created_at | Thời điểm index row được ghi, không phải thời điểm artifact được test/duyệt |
+| Bảng/cột                      | Vai trò đã chạy                                                             |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| control.schema_migrations     | History/checksum/transaction lock riêng, độc lập quotation_demo             |
+| control.artifact_blobs.digest | PK, sha256: + 64 chữ hex thường, CHECK chiều dài và biểu diễn               |
+| byte_size                     | bigint từ 0 đến 1.048.576 byte; không lưu payload trong SQL                 |
+| created_at                    | Thời điểm index row được ghi, không phải thời điểm artifact được test/duyệt |
 
 [ArtifactBlobStorage](../../backend/app/artifacts/blob_storage_service.py) nhận port nhỏ cho bytes và metadata transaction; [FileSystemBlobStore](../../backend/app/artifacts/filesystem_blob_store.py) và [PostgresBlobMetadataTransactions](../../backend/app/artifacts/postgres_blob_metadata.py) là adapter. Control factory lắp ghép từ DATABASE_URL và CONTROL_ARTIFACT_ROOT tường minh; không fallback sang DSN app báo giá hoặc tự chọn thư mục. Không khởi tạo kho khi import API, gọi health hoặc ready; readiness vẫn chỉ probe PostgreSQL, không chứng minh control storage/gate sẵn sàng.
 
@@ -117,12 +117,12 @@ Migration mechanics được dùng chung ở [postgres_migrations.py](../../back
 
 Migration 002_control_authority.sql bổ sung bốn bảng cho use case đọc thông tin repository có kiểm quyền nội bộ:
 
-| Bảng | Nội dung và ràng buộc |
-| --- | --- |
-| control.repositories | PK (tenant_id, repo_id) UUID; identity ổn định, UNIQUE trong tenant; chưa chứa host path hoặc allowlist file |
-| control.scope_authorities | Một epoch dương cho mỗi tenant/repo, FK ghép đến repository; hàng này là lock chung cho đọc quyền và thay cấu hình |
-| control.principals | Identity fixture human theo tenant/repo, principal UUID, credential_version, token_digest 32 bytes UNIQUE toàn registry, active; FK ghép đến authority |
-| control.principal_grants | Capability tường minh; PK/FK ghép tenant/repo/principal, không suy quyền theo role hoặc từ app báo giá |
+| Bảng                      | Nội dung và ràng buộc                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| control.repositories      | PK (tenant_id, repo_id) UUID; identity ổn định, UNIQUE trong tenant; chưa chứa host path hoặc allowlist file                                           |
+| control.scope_authorities | Một epoch dương cho mỗi tenant/repo, FK ghép đến repository; hàng này là lock chung cho đọc quyền và thay cấu hình                                     |
+| control.principals        | Identity fixture human theo tenant/repo, principal UUID, credential_version, token_digest 32 bytes UNIQUE toàn registry, active; FK ghép đến authority |
+| control.principal_grants  | Capability tường minh; PK/FK ghép tenant/repo/principal, không suy quyền theo role hoặc từ app báo giá                                                 |
 
 [RepositoryAccessService](../../backend/app/identity/control_authority.py) nhận transaction port nhỏ, xác thực và yêu cầu repository.read trước trả identity/epoch; chỉ trả sau commit. Domain không nhập FastAPI/Psycopg/app báo giá. Adapter PostgreSQL và backend administration ở app/identity; authorizer nhận repository port của transaction do use case mở để sau này kiểm quyền cùng transaction binding/approval/permit. Không được thay bằng connection authority riêng ở các critical section đó.
 
@@ -134,16 +134,16 @@ Profile đọc dev cho phép ba file business báo giá; [setup](../general/setu
 
 [RepositorySnapshotService](../../backend/app/projects/repository_snapshots.py) có capture/get/read_file và adapter HTTP chỉ đọc source tại /api/v1/repository; Workspace dùng cùng service qua HTTP. Backend cấu hình RepositorySourceBinding gồm root tuyệt đối và SourceProfile cho đúng tenant/repo/registry identity. Profile chỉ gồm file cụ thể, không glob/walk hoặc path client chọn. Không có profile mặc định cho repo thật, không tự capture hoặc seed principal khi mở API. Profile đọc chưa phải profile cho phép Agent sửa/chạy code.
 
-Profile v1 dùng path ASCII tương đối với dấu /, sắp theo path; chặn traversal, đường dẫn tuyệt đối/drive/ADS, backslash, dotfile (gồm .env/.git), đoạn rỗng/dấu chấm cuối, tên Windows reserved/short alias, path trùng theo case và file đồng thời là thư mục. Chặn thêm node_modules, __pycache__, test-results, các tên secrets/credentials và đuôi key/certificate đã quy định trong [source_profiles.py](../../backend/app/projects/source_profiles.py). Đây là kiểm path và allowlist tin cậy, **không phải bộ phát hiện secret trong nội dung**; người cấu hình vẫn phải review từng file. Caps chỉ được hạ: 256 file, 1 MiB/file, 20 MiB tổng; profile/manifest canonical tối đa 64 KiB. Root riêng của host không nằm trong metadata xuất ra.
+Profile v1 dùng path ASCII tương đối với dấu /, sắp theo path; chặn traversal, đường dẫn tuyệt đối/drive/ADS, backslash, dotfile (gồm .env/.git), đoạn rỗng/dấu chấm cuối, tên Windows reserved/short alias, path trùng theo case và file đồng thời là thư mục. Chặn thêm node_modules, **pycache**, test-results, các tên secrets/credentials và đuôi key/certificate đã quy định trong [source_profiles.py](../../backend/app/projects/source_profiles.py). Đây là kiểm path và allowlist tin cậy, **không phải bộ phát hiện secret trong nội dung**; người cấu hình vẫn phải review từng file. Caps chỉ được hạ: 256 file, 1 MiB/file, 20 MiB tổng; profile/manifest canonical tối đa 64 KiB. Root riêng của host không nằm trong metadata xuất ra.
 
 Migration control 003_repository_snapshots.sql bổ sung:
 
-| Bảng/ràng buộc | Vai trò |
-| --- | --- |
-| repository_source_profiles | Active profile digest theo tenant/repo, FK ghép đến scope_authorities; chỉ backend administration đổi |
-| snapshots | PK tenant/repo/snapshot UUID; registry identity, actor/authority epoch, profile/manifest digest và size, created_at; actor FK trong cùng scope |
-| snapshot_files | File UUID/path/blob digest/size; FK ghép đến snapshot, UNIQUE path không phân biệt case trong cùng snapshot |
-| artifact_blob_digest_size | UNIQUE digest/size trên index cũ; FK metadata snapshot chặn ref đúng digest nhưng sai size |
+| Bảng/ràng buộc             | Vai trò                                                                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository_source_profiles | Active profile digest theo tenant/repo, FK ghép đến scope_authorities; chỉ backend administration đổi                                          |
+| snapshots                  | PK tenant/repo/snapshot UUID; registry identity, actor/authority epoch, profile/manifest digest và size, created_at; actor FK trong cùng scope |
+| snapshot_files             | File UUID/path/blob digest/size; FK ghép đến snapshot, UNIQUE path không phân biệt case trong cùng snapshot                                    |
+| artifact_blob_digest_size  | UNIQUE digest/size trên index cũ; FK metadata snapshot chặn ref đúng digest nhưng sai size                                                     |
 
 PostgresSourceProfileAdministration.set_profile khóa hàng authority, kiểm expected_epoch và identity trước đổi active digest/tăng epoch trong transaction caller. Không tự áp profile của worker lúc startup. Capture và mọi read đều so digest profile trong cấu hình worker với active digest từ DB dưới cùng lock; worker giữ profile cũ bị chặn. Profile đổi cũng chặn đọc snapshot cũ qua service này. Đây là policy đọc source hiện tại; chưa phải policy engine/cache policy chung.
 

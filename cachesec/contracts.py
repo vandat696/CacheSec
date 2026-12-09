@@ -27,6 +27,18 @@ class ToolAction:
 
 
 @dataclass(frozen=True)
+class ActionEntry:
+    """Versioned evidence for one decision; current authority is always checked by the host."""
+
+    action: ToolAction
+    dependency_digest: str
+    evidence_id: str
+    created_at: float
+    expires_at: float
+    schema_version: int = 1
+
+
+@dataclass(frozen=True)
 class DecisionState:
     scope: str
     repository: str

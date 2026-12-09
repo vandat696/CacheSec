@@ -9,8 +9,8 @@ Sao chép cả thư mục templates/ vào app. Runtime chỉ cần hai styleshee
 Source nằm tại `src/<nhóm>/<tên-component>.js`; helper DOM/lifecycle/field/SVG ở src/core. manifest.json ghi source theo tên component. components.js là bundle sinh tự động, giữ API NoiUI v2.0.0; không sửa tay. Từ frontend chạy `npm run templates:build` sau khi sửa và `npm run templates:check` để kiểm tra đồng bộ. Build dùng TypeScript có sẵn trong dev dependencies; app nhúng chỉ tải bundle, không cần Node/TypeScript. Catalog và ví dụ tách khỏi implementation; CSS giữ dạng dễ đọc và thứ tự cascade hiện có.
 
 ```html
-<link rel="stylesheet" href="templates/tokens.css">
-<link rel="stylesheet" href="templates/components.css">
+<link rel="stylesheet" href="templates/tokens.css" />
+<link rel="stylesheet" href="templates/components.css" />
 <script defer src="templates/components.js"></script>
 <script defer src="your-app.js"></script>
 <div id="target"></div>
@@ -20,13 +20,17 @@ Trong `your-app.js`:
 
 ```js
 const control = NoiUI.NumberInput({
-  label: 'Giới hạn đầu ra', value: 2048,
-  min: 256, max: 8192, step: 256, required: true,
-  help: '256–8.192 token, bước 256.',
-  error: 'Nhập bội số của 256 trong khoảng cho phép.',
-  onChange: value => console.log(value)
+  label: "Giới hạn đầu ra",
+  value: 2048,
+  min: 256,
+  max: 8192,
+  step: 256,
+  required: true,
+  help: "256–8.192 token, bước 256.",
+  error: "Nhập bội số của 256 trong khoảng cho phép.",
+  onChange: (value) => console.log(value),
 });
-document.querySelector('#target').append(control.element);
+document.querySelector("#target").append(control.element);
 // Khi submit: if (control.validate()) save(control.getValue());
 // Khi unmount hoặc đổi route:
 // control.destroy();
@@ -36,29 +40,29 @@ document.querySelector('#target').append(control.element);
 
 ## API theo tên template
 
-| Template | Đầu vào chính | Phương thức thêm |
-|---|---|---|
-| Button | label, variant, disabled, onClick(event, instance) | setLoading(boolean) |
-| TextInput | label, value, type, placeholder, required, disabled, help, error, validate, onChange | getValue, setValue, validate |
-| Textarea | label, value, placeholder, required, disabled, help, validate, onChange | getValue, setValue, validate |
-| Select | label, options, value, required, disabled, onChange | getValue, setValue, validate |
-| NumberInput | label, value, min, max, step, required, disabled, error, onChange | getValue, setValue, validate |
-| Slider | label, value, min, max, step, disabled, help, onChange | getValue, setValue, validate |
-| Checkbox | label, checked, disabled, onChange | getValue, setValue |
-| Switch | label, checked, disabled, onChange | getValue, setValue |
-| Tabs | label, items, selectedIndex, onChange | select(index) |
-| Dropdown | label, items, onSelect | open, close |
-| Badge | label, tone | — |
-| Alert | title, description, tone | — |
-| Dialog | title, description, cancelLabel, confirmLabel, onConfirm, onClose | open, close |
-| Toast | message, duration (ms) | show(message) |
-| StatCard | label, value, description | — |
-| ProgressBar | label, value, max, unit | setValue(value, max) |
-| DataTable | caption, columns, rows | setData(rows) |
-| LineChart | title, unit, data | setData(data) |
-| BarChart | title, unit, data | setData(data) |
-| DonutChart | title, unit, data | setData(data) |
-| FlowDiagram | nodes, selectedId, onSelect | select(id) |
+| Template    | Đầu vào chính                                                                        | Phương thức thêm             |
+| ----------- | ------------------------------------------------------------------------------------ | ---------------------------- |
+| Button      | label, variant, disabled, onClick(event, instance)                                   | setLoading(boolean)          |
+| TextInput   | label, value, type, placeholder, required, disabled, help, error, validate, onChange | getValue, setValue, validate |
+| Textarea    | label, value, placeholder, required, disabled, help, validate, onChange              | getValue, setValue, validate |
+| Select      | label, options, value, required, disabled, onChange                                  | getValue, setValue, validate |
+| NumberInput | label, value, min, max, step, required, disabled, error, onChange                    | getValue, setValue, validate |
+| Slider      | label, value, min, max, step, disabled, help, onChange                               | getValue, setValue, validate |
+| Checkbox    | label, checked, disabled, onChange                                                   | getValue, setValue           |
+| Switch      | label, checked, disabled, onChange                                                   | getValue, setValue           |
+| Tabs        | label, items, selectedIndex, onChange                                                | select(index)                |
+| Dropdown    | label, items, onSelect                                                               | open, close                  |
+| Badge       | label, tone                                                                          | —                            |
+| Alert       | title, description, tone                                                             | —                            |
+| Dialog      | title, description, cancelLabel, confirmLabel, onConfirm, onClose                    | open, close                  |
+| Toast       | message, duration (ms)                                                               | show(message)                |
+| StatCard    | label, value, description                                                            | —                            |
+| ProgressBar | label, value, max, unit                                                              | setValue(value, max)         |
+| DataTable   | caption, columns, rows                                                               | setData(rows)                |
+| LineChart   | title, unit, data                                                                    | setData(data)                |
+| BarChart    | title, unit, data                                                                    | setData(data)                |
+| DonutChart  | title, unit, data                                                                    | setData(data)                |
+| FlowDiagram | nodes, selectedId, onSelect                                                          | select(id)                   |
 
 Định nghĩa máy đọc được nằm trong `manifest.json`. Tên API phân biệt hoa thường.
 
@@ -66,25 +70,39 @@ document.querySelector('#target').append(control.element);
 
 ```js
 // Select: string[] hoặc { value, label }[]
-const select = NoiUI.Select({label: 'Ngôn ngữ', options: [
-  {value: 'vi', label: 'Tiếng Việt'}, {value: 'en', label: 'English'}
-], value: 'vi', onChange: value => console.log(value)});
+const select = NoiUI.Select({
+  label: "Ngôn ngữ",
+  options: [
+    { value: "vi", label: "Tiếng Việt" },
+    { value: "en", label: "English" },
+  ],
+  value: "vi",
+  onChange: (value) => console.log(value),
+});
 
 // Tabs: nội dung văn bản an toàn, không phải HTML.
-const tabs = NoiUI.Tabs({items: [
-  {id: 'one', label: 'Tổng quan', content: 'Nội dung thứ nhất'},
-  {id: 'two', label: 'Chi tiết', content: 'Nội dung thứ hai'}
-], onChange: id => console.log(id)});
+const tabs = NoiUI.Tabs({
+  items: [
+    { id: "one", label: "Tổng quan", content: "Nội dung thứ nhất" },
+    { id: "two", label: "Chi tiết", content: "Nội dung thứ hai" },
+  ],
+  onChange: (id) => console.log(id),
+});
 
 // Dropdown: onSelect nhận value của mục.
-const menu = NoiUI.Dropdown({items: [
-  {label: 'Tạo bản sao', value: 'duplicate'}
-], onSelect: value => console.log(value)});
+const menu = NoiUI.Dropdown({
+  items: [{ label: "Tạo bản sao", value: "duplicate" }],
+  onSelect: (value) => console.log(value),
+});
 
 // DataTable: key lấy giá trị tương ứng trong mỗi row.
-const table = NoiUI.DataTable({caption: 'Dữ liệu',
-  columns: [{key: 'name', label: 'Tên'}, {key: 'value', label: 'Giá trị'}],
-  rows: [{name: 'A', value: 10}]
+const table = NoiUI.DataTable({
+  caption: "Dữ liệu",
+  columns: [
+    { key: "name", label: "Tên" },
+    { key: "value", label: "Giá trị" },
+  ],
+  rows: [{ name: "A", value: 10 }],
 });
 ```
 
@@ -96,15 +114,19 @@ Button variants: `primary`, `secondary`, `tertiary`, `danger`. Badge tones: `pri
 
 ```js
 const chart = NoiUI.DonutChart({
-  title: 'Trạng thái', unit: 'Bản ghi',
+  title: "Trạng thái",
+  unit: "Bản ghi",
   data: [
-    {label: 'Hoàn tất', value: 75},
-    {label: 'Đang xử lý', value: 20},
-    {label: 'Cần hỗ trợ', value: 5}
-  ]
+    { label: "Hoàn tất", value: 75 },
+    { label: "Đang xử lý", value: 20 },
+    { label: "Cần hỗ trợ", value: 5 },
+  ],
 });
-document.querySelector('#target').append(chart.element);
-chart.setData([{label: 'Hoàn tất', value: 60}, {label: 'Đang xử lý', value: 40}]);
+document.querySelector("#target").append(chart.element);
+chart.setData([
+  { label: "Hoàn tất", value: 60 },
+  { label: "Đang xử lý", value: 40 },
+]);
 ```
 
 Cùng cấu trúc `{label, value}[]` dùng cho LineChart và BarChart. Thứ tự mảng là thứ tự hiển thị, không tự sắp xếp. Giá trị phải hữu hạn và không âm; giá trị sai bị bỏ qua. Mảng rỗng hiển thị empty state. DonutChart tự tính tổng và góc, bỏ lát 0, xử lý một lát 100%, có vách ngăn thẳng. Biểu đồ có bảng số liệu để đọc nhãn đầy đủ. Không truyền dữ liệu âm cho bộ chart này. Bộ màu lặp sau bốn nhóm; với nhiều nhóm, dùng bảng dữ liệu hoặc gộp nhóm trước khi truyền vào.
@@ -112,11 +134,24 @@ Cùng cấu trúc `{label, value}[]` dùng cho LineChart và BarChart. Thứ t�
 ## Sơ đồ
 
 ```js
-const flow = NoiUI.FlowDiagram({nodes: [
-  {id: 'input', label: 'Đầu vào', helper: 'Tiếp nhận', description: 'Nhận dữ liệu.'},
-  {id: 'output', label: 'Đầu ra', helper: 'Trả kết quả', description: 'Hiển thị kết quả.'}
-], onSelect: node => console.log(node.id)});
-document.querySelector('#target').append(flow.element);
+const flow = NoiUI.FlowDiagram({
+  nodes: [
+    {
+      id: "input",
+      label: "Đầu vào",
+      helper: "Tiếp nhận",
+      description: "Nhận dữ liệu.",
+    },
+    {
+      id: "output",
+      label: "Đầu ra",
+      helper: "Trả kết quả",
+      description: "Hiển thị kết quả.",
+    },
+  ],
+  onSelect: (node) => console.log(node.id),
+});
+document.querySelector("#target").append(flow.element);
 ```
 
 Mỗi `id` phải duy nhất và là chuỗi. Đây là sơ đồ tuyến tính có chọn bước, không phải trình kéo thả hoặc engine thực thi workflow. Sơ đồ chuyển dọc theo chiều rộng container. `Tabs` và `FlowDiagram` gọi callback khi thiết lập lựa chọn ban đầu.
@@ -124,14 +159,17 @@ Mỗi `id` phải duy nhất và là chuỗi. Đây là sơ đồ tuyến tính 
 ## Dialog, Toast và vòng đời
 
 ```js
-const dialog = NoiUI.Dialog({title: 'Lưu?', description: 'Xác nhận thay đổi.',
-  onConfirm: () => console.log('confirmed')});
-document.querySelector('#target').append(dialog.element);
+const dialog = NoiUI.Dialog({
+  title: "Lưu?",
+  description: "Xác nhận thay đổi.",
+  onConfirm: () => console.log("confirmed"),
+});
+document.querySelector("#target").append(dialog.element);
 dialog.open(); // Phải mount trước khi mở.
 
-const toast = NoiUI.Toast({duration: 4000});
-document.querySelector('#target').append(toast.element);
-toast.show('Đã lưu');
+const toast = NoiUI.Toast({ duration: 4000 });
+document.querySelector("#target").append(toast.element);
+toast.show("Đã lưu");
 ```
 
 Dialog dùng `<dialog>` gốc: Esc đóng, focus được trả về control mở. `onConfirm` là callback đồng bộ, dialog đóng ngay sau callback; với thao tác bất đồng bộ hãy quản lý loading và phản hồi ở app. Toast hiển thị ngay trong container được mount, không tự đặt fixed trên toàn trang; app quyết định vị trí thông báo. Dropdown cần container không cắt overflow để menu mở đầy đủ.
@@ -162,7 +200,7 @@ Có thể điều chỉnh sau stylesheet:
   --nui-motion: 180ms;
   --nui-enter: 240ms;
   --nui-exit: 150ms;
-  --nui-ease-out: cubic-bezier(.2,.8,.2,1);
+  --nui-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 ```
 

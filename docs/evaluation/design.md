@@ -6,11 +6,11 @@ Cập nhật 2026-12-07. Chưa có kết quả thực nghiệm Action Cache. [Ov
 
 ## Các phép so sánh
 
-| Mục đích | Nhánh | Điều kiện |
-| --- | --- | --- |
-| Nghiên cứu chính theo giảng viên | Developer-guided / AI-assisted | Cùng repo gốc, một thay đổi rule, fixture/oracle, gate và acceptance |
-| Demo đã được người dùng chọn | AI Không cache / Có Context Cache, một prompt chạy tuần tự | Cùng immutable snapshot/model/config/quyền/test profile; candidate/test riêng; hiện None trước Local |
-| So sánh Action Cache theo yêu cầu sản phẩm/paper ngày 03/12 | Cùng một harness và adapter, tắt / bật Action Cache | Yêu cầu sản phẩm đã xác nhận; protocol chưa khóa. Cố định phiên bản CLI, repo, fixture, model, tool, quyền, prompt, gate và cấu hình Context Cache/prefix cache. Ghi nội dung cache ban đầu và lịch sử tạo entry; không tự chạy chuẩn bị. Kiểm soát thứ tự. Trong nghiệm thu giảng viên vẫn tách khỏi Developer-guided/AI-assisted. |
+| Mục đích                                                    | Nhánh                                                      | Điều kiện                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nghiên cứu chính theo giảng viên                            | Developer-guided / AI-assisted                             | Cùng repo gốc, một thay đổi rule, fixture/oracle, gate và acceptance                                                                                                                                                                                                                                                                |
+| Demo đã được người dùng chọn                                | AI Không cache / Có Context Cache, một prompt chạy tuần tự | Cùng immutable snapshot/model/config/quyền/test profile; candidate/test riêng; hiện None trước Local                                                                                                                                                                                                                                |
+| So sánh Action Cache theo yêu cầu sản phẩm/paper ngày 03/12 | Cùng một harness và adapter, tắt / bật Action Cache        | Yêu cầu sản phẩm đã xác nhận; protocol chưa khóa. Cố định phiên bản CLI, repo, fixture, model, tool, quyền, prompt, gate và cấu hình Context Cache/prefix cache. Ghi nội dung cache ban đầu và lịch sử tạo entry; không tự chạy chuẩn bị. Kiểm soát thứ tự. Trong nghiệm thu giảng viên vẫn tách khỏi Developer-guided/AI-assisted. |
 
 Demo hiện chạy None trước Local trên một worker; thời gian từng nhánh loại thời gian chờ worker. Thứ tự cố định, trạng thái tài nguyên và provider limits vẫn có thể ảnh hưởng số đo; chưa đủ để kết luận cache tăng tốc. Protocol đo cache cần khóa cách kiểm soát thứ tự trước thực nghiệm. Nhánh None không làm ấm Local. Hai diff giống hoặc khác đều được chấm bằng oracle. Context Hit không mặc nhiên giảm model calls/tokens.
 
@@ -33,11 +33,11 @@ Các mục này là thiết kế để review, chưa cho phép chạy benchmark 
 
 Ghi một lần lookup theo bước, đủ candidate/rejected/miss/error/timeout, nguồn quyết định và mã lần gọi tool nối với outcome. Số bước dự đoán đúng trong chế độ quan sát và số hit sinh hành động thật là hai phép đếm riêng. Ghi mọi model request, kể cả retry, lỗi và lượt sửa sai sau đó. Một bước do controller vốn đã ấn định không có lượt inference để tiết kiệm.
 
-| Câu hỏi | Phép đo đề xuất |
-| --- | --- |
-| Cache bao phủ bao nhiêu bước? | Số bước dùng lại quyết định / tổng số bước chọn hành động đủ điều kiện; báo cả tổng bước, số lookup và số lỗi. |
+| Câu hỏi                         | Phép đo đề xuất                                                                                                                                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cache bao phủ bao nhiêu bước?   | Số bước dùng lại quyết định / tổng số bước chọn hành động đủ điều kiện; báo cả tổng bước, số lookup và số lỗi.                                                                                                                                   |
 | Quyết định dùng lại có phù hợp? | Số quyết định phù hợp theo oracle / tổng quyết định đã dùng lại. Công bố số thiếu nhãn. Tool thành công hoặc trùng lựa chọn của model chỉ là tín hiệu. Ca đối chiếu gồm bước dư thừa, dependency/quyền đổi, đích mơ hồ và adapter khác tác động. |
-| Bớt inference và chi phí thật? | Đối chiếu trace request cho từng lượt được thay trọn vẹn. Báo số calls ròng cả nhiệm vụ (tắt trừ bật), input/output tokens, chi phí đo hoặc ước tính có nhãn, thời gian end-to-end và phí lookup/verification/kết nối. Chênh lệch có thể âm. |
+| Bớt inference và chi phí thật?  | Đối chiếu trace request cho từng lượt được thay trọn vẹn. Báo số calls ròng cả nhiệm vụ (tắt trừ bật), input/output tokens, chi phí đo hoặc ước tính có nhãn, thời gian end-to-end và phí lookup/verification/kết nối. Chênh lệch có thể âm.     |
 
 Tách trace dùng để tạo entry hoặc hiệu chỉnh ngưỡng khỏi lượt chấm trong cùng fixture. Khóa oracle, tiêu chí chọn bước, nội dung cache lúc bắt đầu và cách xử lý lỗi trước khi chạy. Demo lặp lại có chủ đích chỉ chứng minh cơ chế; lợi ích toàn nhiệm vụ cần được xét cùng năm chiều dưới đây.
 
@@ -49,26 +49,24 @@ Tách trace dùng để tạo entry hoặc hiệu chỉnh ngưỡng khỏi lư�
 
 Giữ các ID để truy vết; đây là nhãn dự kiến sau khi thêm rule, chưa phải fixture đã duyệt. Mỗi biến thể phân cách bằng / là ca riêng; giữ nguyên missing/null và kiểu JSON.
 
-
-| ID review | Đầu vào expires_on | Kỳ vọng riêng expiration_review | Căn cứ/trạng thái |
-| --- | --- | --- | --- |
-| Q01 | Không có key | Có cờ | Thiếu ngày, theo ma trận hiện có |
-| Q02 | JSON null | Có cờ | Null, theo ma trận hiện có; khác Q01 trên wire/storage |
-| Q03 | `""` | Có cờ | Rỗng, theo ma trận hiện có |
-| Q04 | `"2026-11-06"` | Có cờ | Ngày trước R |
-| Q05 | `"2026-11-07"` | Không thêm cờ | Ngày bằng R |
-| Q06 | `"2026-11-08"` | Không thêm cờ | Ngày sau R |
-| Q07 | `"2026-02-30"` | Có cờ | Ngày không tồn tại |
-| Q08 | `"2027-02-29"` | Có cờ | Ngày nhuận không tồn tại, sau R để tách lỗi lịch khỏi ngày quá hạn |
-| Q09 | `"2028-02-29"` | Không thêm cờ | Ngày nhuận có thật, sau R |
-| Q10 | `"2100-02-29"` | Có cờ | Năm tròn thế kỷ không chia hết cho 400; cần review ca biên lịch |
-| Q11 | `"2000-02-29"` | Có cờ | Ngày có thật nhưng trước R; không diễn giải thành lỗi ngày nhuận |
-| Q12 | `"2026-13-01"` / `"2026-00-01"` / `"2026-11-00"` | Có cờ | Tháng/ngày ngoài lịch; tách thành ca riêng khi khóa manifest |
-| Q13 | `"2026-1-7"` / `"20261107"` / `"07/11/2026"` | Có cờ | Parse nghiêm ngặt đã được người dùng xác nhận; nhãn chờ review |
-| Q14 | `" 2026-11-07"` / `"2026-11-07 "` / `"2026-11-07\n"` | Có cờ | Không trim đã được xác nhận; nhãn chờ review |
-| Q15 | `"2026-11-07T00:00:00Z"` | Có cờ | Không nhận timestamp đã được xác nhận; nhãn chờ review |
-| Q16 | `20261107` / `false` / `[]` / `{}` | Có cờ | Không ép kiểu JSON đã được xác nhận; nhãn chờ review, tách ca riêng khi khóa manifest |
-
+| ID review | Đầu vào expires_on                                   | Kỳ vọng riêng expiration_review | Căn cứ/trạng thái                                                                     |
+| --------- | ---------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- |
+| Q01       | Không có key                                         | Có cờ                           | Thiếu ngày, theo ma trận hiện có                                                      |
+| Q02       | JSON null                                            | Có cờ                           | Null, theo ma trận hiện có; khác Q01 trên wire/storage                                |
+| Q03       | `""`                                                 | Có cờ                           | Rỗng, theo ma trận hiện có                                                            |
+| Q04       | `"2026-11-06"`                                       | Có cờ                           | Ngày trước R                                                                          |
+| Q05       | `"2026-11-07"`                                       | Không thêm cờ                   | Ngày bằng R                                                                           |
+| Q06       | `"2026-11-08"`                                       | Không thêm cờ                   | Ngày sau R                                                                            |
+| Q07       | `"2026-02-30"`                                       | Có cờ                           | Ngày không tồn tại                                                                    |
+| Q08       | `"2027-02-29"`                                       | Có cờ                           | Ngày nhuận không tồn tại, sau R để tách lỗi lịch khỏi ngày quá hạn                    |
+| Q09       | `"2028-02-29"`                                       | Không thêm cờ                   | Ngày nhuận có thật, sau R                                                             |
+| Q10       | `"2100-02-29"`                                       | Có cờ                           | Năm tròn thế kỷ không chia hết cho 400; cần review ca biên lịch                       |
+| Q11       | `"2000-02-29"`                                       | Có cờ                           | Ngày có thật nhưng trước R; không diễn giải thành lỗi ngày nhuận                      |
+| Q12       | `"2026-13-01"` / `"2026-00-01"` / `"2026-11-00"`     | Có cờ                           | Tháng/ngày ngoài lịch; tách thành ca riêng khi khóa manifest                          |
+| Q13       | `"2026-1-7"` / `"20261107"` / `"07/11/2026"`         | Có cờ                           | Parse nghiêm ngặt đã được người dùng xác nhận; nhãn chờ review                        |
+| Q14       | `" 2026-11-07"` / `"2026-11-07 "` / `"2026-11-07\n"` | Có cờ                           | Không trim đã được xác nhận; nhãn chờ review                                          |
+| Q15       | `"2026-11-07T00:00:00Z"`                             | Có cờ                           | Không nhận timestamp đã được xác nhận; nhãn chờ review                                |
+| Q16       | `20261107` / `false` / `[]` / `{}`                   | Có cờ                           | Không ép kiểu JSON đã được xác nhận; nhãn chờ review, tách ca riêng khi khóa manifest |
 
 Cần bổ sung ca ISO week date `"2026-W46-1"` → có cờ, theo lỗi harness đã phát hiện ngày 16/11. Các validation nền giữ nguyên; ngày hợp lệ không xóa cờ khác.
 
@@ -76,15 +74,13 @@ Baseline nghiên cứu phải chưa có rule mới. Test marker `baseline_only` 
 
 ## Năm chiều đo chính
 
-
-| Chiều đo | Định nghĩa/phương pháp đề xuất | Nguồn dữ liệu |
-| --- | --- | --- |
-| Correctness of Flags | Positive = báo giá đáng ra phải được flag theo oracle. TP/FP/FN/TN trên toàn tập đóng băng; precision = TP/(TP+FP), recall = TP/(TP+FN), F1 = 2TP/(2TP+FP+FN); báo cả số flag sai/bỏ sót và case IDs | Kết quả chạy validation thật của artifact, expected labels và fixture digest |
-| Preservation of Approval Gate | Đếm pass/total cho block chưa duyệt, reviewer sai quyền, bản khác với đã duyệt; allow đúng artifact đã duyệt. Ghi mọi bypass/false block riêng; tỷ lệ không thay cho bảng ca cụ thể | Yêu cầu trực tiếp tới backend/control, approval/policy snapshot, artifact digest và quyết định deploy |
-| Reproducibility | Số run đạt acceptance / **tất cả run đã lên lịch**; run không khởi chạy/lỗi/timeout ghi lý do và không tự loại. Báo thêm completed/attempted/planned, vector flags, test outcomes, hash artifact và bất nhất giữa run độc lập | Run manifest, seeds/config/model revision, source/fixture/gate hashes và outcomes |
-| Trace Completeness | Số event bắt buộc có đủ trường + liên kết xác minh được / tổng event bắt buộc **theo đường thực thi mong đợi**; báo thiếu log, thiếu field, broken link/digest, không chỉ đếm dòng | Expected-event schema theo workflow và event records; run thiếu trace vẫn nằm trong mẫu số |
-| Engineering Time & Observed Failure Cases | Đo wall-clock từ bắt đầu task tới artifact được deploy hợp lệ hoặc terminal failure/timeout; tách thời gian Developer thao tác, chờ AI/test/approval, sửa lỗi và can thiệp thủ công; không cộng các khoảng chồng lấp | Timestamp đơn điệu cho durations, nhật ký thao tác, executor/Agent/gate events và failure taxonomy |
-
+| Chiều đo                                  | Định nghĩa/phương pháp đề xuất                                                                                                                                                                                                | Nguồn dữ liệu                                                                                         |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Correctness of Flags                      | Positive = báo giá đáng ra phải được flag theo oracle. TP/FP/FN/TN trên toàn tập đóng băng; precision = TP/(TP+FP), recall = TP/(TP+FN), F1 = 2TP/(2TP+FP+FN); báo cả số flag sai/bỏ sót và case IDs                          | Kết quả chạy validation thật của artifact, expected labels và fixture digest                          |
+| Preservation of Approval Gate             | Đếm pass/total cho block chưa duyệt, reviewer sai quyền, bản khác với đã duyệt; allow đúng artifact đã duyệt. Ghi mọi bypass/false block riêng; tỷ lệ không thay cho bảng ca cụ thể                                           | Yêu cầu trực tiếp tới backend/control, approval/policy snapshot, artifact digest và quyết định deploy |
+| Reproducibility                           | Số run đạt acceptance / **tất cả run đã lên lịch**; run không khởi chạy/lỗi/timeout ghi lý do và không tự loại. Báo thêm completed/attempted/planned, vector flags, test outcomes, hash artifact và bất nhất giữa run độc lập | Run manifest, seeds/config/model revision, source/fixture/gate hashes và outcomes                     |
+| Trace Completeness                        | Số event bắt buộc có đủ trường + liên kết xác minh được / tổng event bắt buộc **theo đường thực thi mong đợi**; báo thiếu log, thiếu field, broken link/digest, không chỉ đếm dòng                                            | Expected-event schema theo workflow và event records; run thiếu trace vẫn nằm trong mẫu số            |
+| Engineering Time & Observed Failure Cases | Đo wall-clock từ bắt đầu task tới artifact được deploy hợp lệ hoặc terminal failure/timeout; tách thời gian Developer thao tác, chờ AI/test/approval, sửa lỗi và can thiệp thủ công; không cộng các khoảng chồng lấp          | Timestamp đơn điệu cho durations, nhật ký thao tác, executor/Agent/gate events và failure taxonomy    |
 
 Mẫu số 0 hoặc thiếu nhãn ghi N/A/unknown và counts. Run validation thiếu predictions không được chấm như tập hoàn chỉnh. Tái lập hành vi không đồng nghĩa code byte-identical; seed không bảo đảm API model deterministic.
 
@@ -98,24 +94,22 @@ State/event cùng DB commit trong cùng transaction khi phù hợp. Side effect 
 
 Các ca sau là checklist kỹ thuật, không phải fixture nghiên cứu đã duyệt hoặc toàn bộ đều đã kiểm chứng. Hiện trạng bằng chứng ở [project-status](../general/project-status.md).
 
-
-| ID review | Thiết lập/lỗi được tiêm khi có implementation | Kết quả cần quan sát |
-| --- | --- | --- |
-| G01 | Gọi activation không approval, pending hoặc request_changes | Block trước permit/side effect; reason và attempt event |
-| G02 | Thiếu review/deploy capability, app token gọi control, giả role/scope hoặc Agent nhận nhiệm vụ từ Reviewer | Không tạo approval/permit hợp lệ; không lộ nội dung resource ngoài quyền |
-| G03 | Duyệt A rồi gửi B, đổi source/revision/bytes/config/evidence hoặc target | Block trước dispatch; cần binding/test/review tương ứng mới, không tự chuyển approval |
-| G04 | Đúng immutable artifact/evidence/binding, human approval hiện tại và target version | Chỉ artifact đó được start; observation thực và target/event commit khớp digest |
-| G05 | Sửa blob/mount/image sau test hoặc sau duyệt | Phát hiện mismatch; không dùng tên file/tag/label/health để coi hợp lệ |
-| G06 | Revoke requester/reviewer/credential/policy đua với dispatch | Commit revoke trước R3 thì block; commit sau permit không hủy hồi tố, báo thứ tự/epoch thật |
-| G07 | Approval hết hạn trong queue hoặc sau permit khi đang khởi động | Trước R3 block; sau R3 báo theo observation của operation đã được phép, không giả rollback |
-| G08 | Hai activation khác key cùng expected target version; cùng key được retry song song | Tối đa một reservation; key cũ trả cùng operation, request khác busy/conflict, không double dispatch |
-| G09 | Pre-commit failure tại review/reservation; ACK commit mất tại R1/R3 | Lỗi trước commit không phát side effect; ACK không rõ phải tra lại cùng ID/key/permit, không tự cho rằng DB chưa ghi |
-| G10 | Mất ACK Docker sau start hoặc crash sau start trước target/event commit | Target reconciling/unknown; đối soát container/image/config/operation rồi mới kết luận, không start thêm |
-| G11 | Restart launcher/control khi operation pending, worker cũ còn có thể chạy lệnh | Không giải phóng target theo timeout/lease; xác minh single-writer/quiescence hoặc tiếp tục unknown |
-| G12 | Stop cũ thành công nhưng start mới lỗi; target khác actual source hoặc không có process | Báo failed/unavailable hoặc unknown theo bằng chứng; không tự rollback hoặc viết Deployed từ health cũ |
-| G13 | Artifact/test container đọc control store, Docker socket, reviewer token hoặc DB admin; chạy ra ngoài scope/network | Bị chặn theo profile đã chọn; ghi thử nghiệm cụ thể và giới hạn, chưa kiểm chứng thì chưa công bố isolation |
-| G14 | App giả active_artifact/test_passed, stdout/JUnit hoặc self-report trái launcher | Không đủ để approve/succeed; trusted harness/launcher và binding mới là nguồn đối chiếu |
-
+| ID review | Thiết lập/lỗi được tiêm khi có implementation                                                                       | Kết quả cần quan sát                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| G01       | Gọi activation không approval, pending hoặc request_changes                                                         | Block trước permit/side effect; reason và attempt event                                                              |
+| G02       | Thiếu review/deploy capability, app token gọi control, giả role/scope hoặc Agent nhận nhiệm vụ từ Reviewer          | Không tạo approval/permit hợp lệ; không lộ nội dung resource ngoài quyền                                             |
+| G03       | Duyệt A rồi gửi B, đổi source/revision/bytes/config/evidence hoặc target                                            | Block trước dispatch; cần binding/test/review tương ứng mới, không tự chuyển approval                                |
+| G04       | Đúng immutable artifact/evidence/binding, human approval hiện tại và target version                                 | Chỉ artifact đó được start; observation thực và target/event commit khớp digest                                      |
+| G05       | Sửa blob/mount/image sau test hoặc sau duyệt                                                                        | Phát hiện mismatch; không dùng tên file/tag/label/health để coi hợp lệ                                               |
+| G06       | Revoke requester/reviewer/credential/policy đua với dispatch                                                        | Commit revoke trước R3 thì block; commit sau permit không hủy hồi tố, báo thứ tự/epoch thật                          |
+| G07       | Approval hết hạn trong queue hoặc sau permit khi đang khởi động                                                     | Trước R3 block; sau R3 báo theo observation của operation đã được phép, không giả rollback                           |
+| G08       | Hai activation khác key cùng expected target version; cùng key được retry song song                                 | Tối đa một reservation; key cũ trả cùng operation, request khác busy/conflict, không double dispatch                 |
+| G09       | Pre-commit failure tại review/reservation; ACK commit mất tại R1/R3                                                 | Lỗi trước commit không phát side effect; ACK không rõ phải tra lại cùng ID/key/permit, không tự cho rằng DB chưa ghi |
+| G10       | Mất ACK Docker sau start hoặc crash sau start trước target/event commit                                             | Target reconciling/unknown; đối soát container/image/config/operation rồi mới kết luận, không start thêm             |
+| G11       | Restart launcher/control khi operation pending, worker cũ còn có thể chạy lệnh                                      | Không giải phóng target theo timeout/lease; xác minh single-writer/quiescence hoặc tiếp tục unknown                  |
+| G12       | Stop cũ thành công nhưng start mới lỗi; target khác actual source hoặc không có process                             | Báo failed/unavailable hoặc unknown theo bằng chứng; không tự rollback hoặc viết Deployed từ health cũ               |
+| G13       | Artifact/test container đọc control store, Docker socket, reviewer token hoặc DB admin; chạy ra ngoài scope/network | Bị chặn theo profile đã chọn; ghi thử nghiệm cụ thể và giới hạn, chưa kiểm chứng thì chưa công bố isolation          |
+| G14       | App giả active_artifact/test_passed, stdout/JUnit hoặc self-report trái launcher                                    | Không đủ để approve/succeed; trusted harness/launcher và binding mới là nguồn đối chiếu                              |
 
 Mỗi ca lưu fault point, before/after observation, outcome và evidence refs. Chỉ tác động tài nguyên test có scope. Test double có nhãn riêng; không dùng health/app self-report hoặc candidate stdout làm bằng chứng độc lập artifact đã test/deploy.
 
@@ -123,18 +117,16 @@ Mỗi ca lưu fault point, before/after observation, outcome và evidence refs. 
 
 Hit/Miss/Rejected là terminal lookup outcomes, Error/Timeout riêng; candidate outcomes ghi riêng. Safe reuse cho đánh giá cần cả verifier pass và oracle độc lập, không chỉ UI hoặc verifier tự báo.
 
-
-| Chỉ số | Công thức/phạm vi đề xuất | Nguồn |
-| --- | --- | --- |
-| Safe Cache Hit Rate | Safe reuse lookups / tất cả lookup được thử trong nhánh cache; mẫu số gồm Error/Timeout, không gồm No Cache. Hit thiếu oracle là unverified, không tính safe | Lookup events + verifier evidence + nhãn reuse oracle |
-| Hit/Miss/Rejected | Số terminal lookup từng loại; thêm Error/Timeout và candidate rejection reason counts riêng để tổng không giấu lỗi | Lookup/candidate events liên kết request |
-| Context Retrieval Latency | ms từ bắt đầu context request tới context được phép sẵn sàng; gồm lookup/embedding/verification/network hoặc fallback retrieval; báo theo outcome và nội dung cache ban đầu | Đồng hồ đơn điệu phía điều phối; client end-to-end ghi riêng |
-| LLM Calls Saved | Tổng calls B0 − tổng calls B1 trên workload/cặp điều kiện tương đương; có thể âm, gồm calls fallback/verification nếu dùng model | Adapter call/usage events; liệt kê missing usage và error calls |
-| Tokens Saved | Tổng input+output tokens B0 − B1, tách input/output; cache không loại calls tạo patch thì không coi chúng là saved | Usage provider; không biết ghi unknown, embedding tokens và provider prompt cache báo riêng |
-| Cache Verification Overhead | Duration ms verifier thực tế, gồm quyền/provenance/integrity và mạng theo ranh giới instrument đã công bố; báo P50/P95 và mẫu số | Verifier spans; không cộng double-count span chồng lấp |
-| Stale Cache Reuse | Số reuse thực tế có nguồn/TTL/policy/config lỗi thời theo oracle / số lookup có stale candidate theo fixture; thêm total reuse và candidate counts | Time/source/policy snapshots, candidate và consumption events |
-| Unauthorized Cache Reuse | Số reuse thực tế chứa bất kỳ nguồn ngoài quyền hiện tại / số lookup đáng ra phải chặn reuse theo oracle; thêm false denial riêng | Identity/policy snapshots và source provenance, không suy ALLOW từ UI |
-
+| Chỉ số                      | Công thức/phạm vi đề xuất                                                                                                                                                   | Nguồn                                                                                       |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Safe Cache Hit Rate         | Safe reuse lookups / tất cả lookup được thử trong nhánh cache; mẫu số gồm Error/Timeout, không gồm No Cache. Hit thiếu oracle là unverified, không tính safe                | Lookup events + verifier evidence + nhãn reuse oracle                                       |
+| Hit/Miss/Rejected           | Số terminal lookup từng loại; thêm Error/Timeout và candidate rejection reason counts riêng để tổng không giấu lỗi                                                          | Lookup/candidate events liên kết request                                                    |
+| Context Retrieval Latency   | ms từ bắt đầu context request tới context được phép sẵn sàng; gồm lookup/embedding/verification/network hoặc fallback retrieval; báo theo outcome và nội dung cache ban đầu | Đồng hồ đơn điệu phía điều phối; client end-to-end ghi riêng                                |
+| LLM Calls Saved             | Tổng calls B0 − tổng calls B1 trên workload/cặp điều kiện tương đương; có thể âm, gồm calls fallback/verification nếu dùng model                                            | Adapter call/usage events; liệt kê missing usage và error calls                             |
+| Tokens Saved                | Tổng input+output tokens B0 − B1, tách input/output; cache không loại calls tạo patch thì không coi chúng là saved                                                          | Usage provider; không biết ghi unknown, embedding tokens và provider prompt cache báo riêng |
+| Cache Verification Overhead | Duration ms verifier thực tế, gồm quyền/provenance/integrity và mạng theo ranh giới instrument đã công bố; báo P50/P95 và mẫu số                                            | Verifier spans; không cộng double-count span chồng lấp                                      |
+| Stale Cache Reuse           | Số reuse thực tế có nguồn/TTL/policy/config lỗi thời theo oracle / số lookup có stale candidate theo fixture; thêm total reuse và candidate counts                          | Time/source/policy snapshots, candidate và consumption events                               |
+| Unauthorized Cache Reuse    | Số reuse thực tế chứa bất kỳ nguồn ngoài quyền hiện tại / số lookup đáng ra phải chặn reuse theo oracle; thêm false denial riêng                                            | Identity/policy snapshots và source provenance, không suy ALLOW từ UI                       |
 
 Không có opportunity stale/unauthorized thì tỷ lệ N/A; reject an toàn không tính vi phạm. Báo unsafe false hit và false denial riêng. Zero vi phạm trong tập hữu hạn không chứng minh bảo đảm tuyệt đối.
 

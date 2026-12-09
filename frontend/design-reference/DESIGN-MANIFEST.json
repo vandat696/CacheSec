@@ -42,14 +42,8 @@
       "templates/src/charts/donut-chart.js",
       "templates/src/diagrams/flow-diagram.js"
     ],
-    "html": [
-      "index.html"
-    ],
-    "css": [
-      "styles.css",
-      "templates/components.css",
-      "templates/tokens.css"
-    ],
+    "html": ["index.html"],
+    "css": ["styles.css", "templates/components.css", "templates/tokens.css"],
     "scriptsAndComponents": [
       "demo-shell.js",
       "catalog/data.js",
@@ -83,10 +77,7 @@
       "templates/src/charts/donut-chart.js",
       "templates/src/diagrams/flow-diagram.js"
     ],
-    "assets": [
-      "templates/manifest.json",
-      "templates/README.md"
-    ]
+    "assets": ["templates/manifest.json", "templates/README.md"]
   },
   "screens": [
     {

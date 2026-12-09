@@ -4,5 +4,10 @@ import { localProjects } from "@/features/repositories/localProjectRuntime";
 import { handleLocalProjectRequest } from "@/features/repositories/localProjectRequest";
 
 export const runtime = "nodejs";
-export const POST = (request: Request) => handleLocalProjectRequest(request,
-  req => localWorkspace.projectSession(req), localProjects, owner => codexStore.stopOwner(owner));
+export const POST = (request: Request) =>
+  handleLocalProjectRequest(
+    request,
+    (req) => localWorkspace.projectSession(req),
+    localProjects,
+    (owner) => codexStore.stopOwner(owner),
+  );

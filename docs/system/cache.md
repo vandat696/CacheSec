@@ -6,7 +6,7 @@ Cập nhật 2026-12-07. Action Cache là hướng hiện tại; Context Cache l
 
 `cachesec/` đã có contracts, CacheEngine, exact matching, verification điều kiện đọc và storage port/SQLite; wheel `0.1.0.dev0` tách backend/research/demo. Engine trả **candidate/miss/rejected**, kiểm quan sát do host truyền (unique match, scope khai báo, chưa đọc), không tự xác thực caller hoặc thực thi tool. Host tin cậy vẫn phải xác minh identity, quyền và nguồn hiện tại. Candidate chưa là Safe Hit/reuse đã được cấp phép.
 
-Demo CLI cũ dùng CacheEngine/read opportunity ở chế độ quan sát. Codex Workspace đã có ExactActionCache và [adapter model boundary](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) cho off/verified, chỉ exact read và bộ nhớ theo phiên, tích lũy qua các prompt. ActionKey/ToolAction và port store độc lập host; host sở hữu admission, fingerprint normalization, kiểm quyền/source và tool dispatch. Đã kiểm bypass/resume bằng Codex thật với model giả và smoke model thật/source authority mô phỏng trước thay đổi vòng đời; không suy thành semantic/SDK đa host hoặc kết quả nghiên cứu. LiveToolShadow/ToolPredictor vẫn chỉ quan sát, tách khỏi cache thực thi.
+Demo CLI cũ dùng CacheEngine/read opportunity ở chế độ quan sát. Codex Workspace đã có ExactActionCache và [adapter model boundary](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) cho off/verified, chỉ exact read và bộ nhớ theo phiên, tích lũy qua các prompt. ActionKey/ToolAction và port store độc lập host; host sở hữu admission, fingerprint normalization, kiểm quyền/source và tool dispatch. Đã kiểm bypass/resume bằng Codex thật với model giả và [smoke model thật vòng đời hiện tại](../evaluation/codex-cache-review-2026-12-08.md) trên source tạm/authority mô phỏng; không suy thành semantic/SDK đa host, tăng tốc hoặc kết quả nghiên cứu. LiveToolShadow/ToolPredictor vẫn chỉ quan sát, tách khỏi cache thực thi.
 
 ## Action Cache — đối tượng nghiên cứu từ 30/11/2026
 
@@ -16,12 +16,12 @@ CacheSec lưu **kinh nghiệm thực thi** ở cấp một quyết định. Mụ
 
 Trace ghi các sự kiện theo phiên. Một entry chỉ giữ phần cần thiết để tra cứu và kiểm tra, cùng tham chiếu về bằng chứng.
 
-| Dữ liệu | Ý nghĩa |
-| --- | --- |
-| Trạng thái trước quyết định | Mục tiêu và phạm vi người dùng cho phép, giai đoạn nhiệm vụ, quan sát còn hiệu lực và thông tin còn thiếu. Chỉ dùng dữ kiện đã có trước lượt chọn hành động. |
-| Hành động | Thao tác chuẩn hóa có phiên bản, tham số cố định hoặc cách lấy giá trị từ quan sát hiện tại. Tên tool gốc, phiên bản harness và adapter phục vụ truy vết. |
-| Phụ thuộc và điều kiện | Repo, nguồn và revision/hash liên quan, quyền hiện tại, phạm vi tác động, cấu hình/policy và điều kiện khiến bước này còn cần thiết. |
-| Kết quả và chi phí | Liên kết yêu cầu tool với kết quả thực thi, lỗi hoặc trạng thái chưa biết; thời gian, lượt model/token nếu quan sát được và kết quả nhiệm vụ. Đây là bằng chứng sau bước chạy. Tool thành công riêng lẻ chưa đủ để nhận entry vào cache. |
+| Dữ liệu                     | Ý nghĩa                                                                                                                                                                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trạng thái trước quyết định | Mục tiêu và phạm vi người dùng cho phép, giai đoạn nhiệm vụ, quan sát còn hiệu lực và thông tin còn thiếu. Chỉ dùng dữ kiện đã có trước lượt chọn hành động.                                                                             |
+| Hành động                   | Thao tác chuẩn hóa có phiên bản, tham số cố định hoặc cách lấy giá trị từ quan sát hiện tại. Tên tool gốc, phiên bản harness và adapter phục vụ truy vết.                                                                                |
+| Phụ thuộc và điều kiện      | Repo, nguồn và revision/hash liên quan, quyền hiện tại, phạm vi tác động, cấu hình/policy và điều kiện khiến bước này còn cần thiết.                                                                                                     |
+| Kết quả và chi phí          | Liên kết yêu cầu tool với kết quả thực thi, lỗi hoặc trạng thái chưa biết; thời gian, lượt model/token nếu quan sát được và kết quả nhiệm vụ. Đây là bằng chứng sau bước chạy. Tool thành công riêng lẻ chưa đủ để nhận entry vào cache. |
 
 Ví dụ, Agent tìm được đúng một hàm validation nhưng chưa đọc nó trên revision đang xét. Kinh nghiệm là **đọc định nghĩa từ kết quả tìm kiếm hiện tại**. Adapter gắn vị trí đọc với kết quả mới, thay vì phát lại số dòng của phiên trước. Nếu Agent vừa đọc đúng phiên bản đó, hoặc có hai định nghĩa chưa phân biệt được, để harness chọn bước tiếp. Khi file đổi, nội dung đọc cũ hết hiệu lực; hành động đọc lại vẫn có thể phù hợp nếu mọi điều kiện được xác minh lại.
 
@@ -48,10 +48,10 @@ Lõi cache phải tuân thủ [quy tắc độc lập ứng dụng/Agent/IDE/cac
 
 ## Answer Cache và Repository Context Cache
 
-| Loại | Nội dung | Hiệu quả có thể đo | Trạng thái thiết kế |
-| --- | --- | --- | --- |
-| Answer Cache | Câu hỏi, answer hoàn chỉnh, nguồn hỗ trợ và context/intent đủ xác minh | Safe Hit có thể tránh LLM sinh lại answer; vẫn tốn lookup/embedding/verification/mạng | Giữ để mở rộng; không phải lát cắt PoC đầu tiên đã chọn |
-| Repository Context Cache | Kết quả truy xuất/phân tích, source excerpts/symbol map/context gắn snapshot và dependency manifest | Giảm retrieval/chuẩn bị ngữ cảnh lặp; LLM vẫn xử lý yêu cầu/tạo patch | Người dùng chọn cho PoC đầu tiên ngày 2026-11-07; lưu trong trình duyệt cho web Workspace trước |
+| Loại                     | Nội dung                                                                                            | Hiệu quả có thể đo                                                                    | Trạng thái thiết kế                                                                             |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Answer Cache             | Câu hỏi, answer hoàn chỉnh, nguồn hỗ trợ và context/intent đủ xác minh                              | Safe Hit có thể tránh LLM sinh lại answer; vẫn tốn lookup/embedding/verification/mạng | Giữ để mở rộng; không phải lát cắt PoC đầu tiên đã chọn                                         |
+| Repository Context Cache | Kết quả truy xuất/phân tích, source excerpts/symbol map/context gắn snapshot và dependency manifest | Giảm retrieval/chuẩn bị ngữ cảnh lặp; LLM vẫn xử lý yêu cầu/tạo patch                 | Người dùng chọn cho PoC đầu tiên ngày 2026-11-07; lưu trong trình duyệt cho web Workspace trước |
 
 Lựa chọn Context Cache thay đề xuất Answer Cache đầu tiên; đây là quyết định thiết kế của người dùng, **chưa phải giảng viên xác nhận phương pháp**. Hai yêu cầu tìm vị trí validation tương đương có thể dùng chung context nếu intent/scope/dependencies/quyền phù hợp. Yêu cầu tìm riêng quy tắc hết hạn có thể cần context khác dù câu chữ gần nghĩa; score không đủ quyết định reuse.
 
@@ -80,14 +80,14 @@ Phân loại terminal của một lookup là Hit/Miss/Rejected; **Error/Timeout*
 
 Chưa phải schema/API chốt:
 
-| Nhóm | Metadata cần thiết |
-| --- | --- |
-| Identity và scope | Entry ID/type, tenant, principal/scope chia sẻ, repo ID, path/symbol/context scope; không lưu token/credential |
-| Semantics | Query/intent/context fingerprint, answer/context payload hash, loại candidate, score/threshold/metric |
-| Nguồn | Snapshot/base revision, dependency manifest với path/source ID và content hash/version, provenance của nguồn hỗ trợ |
-| Cấu hình | Embedding provider/model/revision/dimension/normalization, prompt/LLM/RAG/config version và namespace |
-| Policy và thời gian | Admission/reuse policy version, sensitivity, created/verified/expires timestamps, TTL và freshness |
-| Toàn vẹn | Backend registry reference hoặc chứng thực payload/provenance; thuật toán/kho khóa còn mở, hash client đơn thuần không đủ |
+| Nhóm                | Metadata cần thiết                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Identity và scope   | Entry ID/type, tenant, principal/scope chia sẻ, repo ID, path/symbol/context scope; không lưu token/credential            |
+| Semantics           | Query/intent/context fingerprint, answer/context payload hash, loại candidate, score/threshold/metric                     |
+| Nguồn               | Snapshot/base revision, dependency manifest với path/source ID và content hash/version, provenance của nguồn hỗ trợ       |
+| Cấu hình            | Embedding provider/model/revision/dimension/normalization, prompt/LLM/RAG/config version và namespace                     |
+| Policy và thời gian | Admission/reuse policy version, sensitivity, created/verified/expires timestamps, TTL và freshness                        |
+| Toàn vẹn            | Backend registry reference hoặc chứng thực payload/provenance; thuật toán/kho khóa còn mở, hash client đơn thuần không đủ |
 
 Namespace tối thiểu phân biệt tenant/repo/scope, source snapshot và cấu hình vector/reuse liên quan. Đổi embedding phải re-embed hoặc tách namespace; không so vector thuộc không gian khác. Exact key normalization không được bỏ phủ định, thời gian, thực thể hoặc context làm đổi đáp án.
 

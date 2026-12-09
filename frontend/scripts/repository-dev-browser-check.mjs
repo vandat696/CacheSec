@@ -1,41 +1,108 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { readEditorText } from "./editor-browser-actions.mjs";
-import {closeBrowserLocalSession} from "./local-session-browser-actions.mjs";
+import { closeBrowserLocalSession } from "./local-session-browser-actions.mjs";
 
-export async function checkRepositoryDev({ cdp, navigate, evaluate, waitFor, click, fill, screenshot }) {
+export async function checkRepositoryDev({
+  cdp,
+  navigate,
+  evaluate,
+  waitFor,
+  click,
+  fill,
+  screenshot,
+}) {
   const token = process.env.CONTROL_REPOSITORY_READ_TOKEN;
-  assert.ok(token, "Load the private config/control/access.env before running the dev smoke.");
-  const expectedPaths = ["quotation_models.py", "quotation_service.py", "quotation_validation.py"]
-    .map(name => `backend/app/quotation_demo/business/${name}`);
-  const validation = (await readFile(new URL("../../demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py", import.meta.url), "utf8"))
-    .replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-  const connected = "document.querySelector('.repository-panel')?.dataset.connected === 'true'";
-  async function connect() {await waitFor(connected);}
+  assert.ok(
+    token,
+    "Load the private config/control/access.env before running the dev smoke.",
+  );
+  const expectedPaths = [
+    "quotation_models.py",
+    "quotation_service.py",
+    "quotation_validation.py",
+  ].map((name) => `backend/app/quotation_demo/business/${name}`);
+  const validation = (
+    await readFile(
+      new URL(
+        "../../demo-projects/quotation/source/app/quotation_demo/business/quotation_validation.py",
+        import.meta.url,
+      ),
+      "utf8",
+    )
+  )
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n");
+  const connected =
+    "document.querySelector('.repository-panel')?.dataset.connected === 'true'";
+  async function connect() {
+    await waitFor(connected);
+  }
   await navigate("/workspace");
-  await connect(); await waitFor(connected);
+  await connect();
+  await waitFor(connected);
   await waitFor("!!document.querySelector('.cm-content')");
-  assert.deepEqual(await evaluate("[...document.querySelectorAll('.repository-explorer button')].map(button => button.dataset.path)"), expectedPaths);
-  assert.equal((await readEditorText({ evaluate })).replace(/^\uFEFF/, ""), validation);
+  assert.deepEqual(
+    await evaluate(
+      "[...document.querySelectorAll('.repository-explorer button')].map(button => button.dataset.path)",
+    ),
+    expectedPaths,
+  );
+  assert.equal(
+    (await readEditorText({ evaluate })).replace(/^\uFEFF/, ""),
+    validation,
+  );
   await click(".repository-reference summary");
-  const snapshotId = await evaluate("document.querySelector('.repository-reference dd').textContent");
+  const snapshotId = await evaluate(
+    "document.querySelector('.repository-reference dd').textContent",
+  );
   assert.match(snapshotId, /^[0-9a-f-]{36}$/);
-  assert.equal(await evaluate("localStorage.length + sessionStorage.length"), 0);
-  assert.equal(await evaluate("document.querySelector('#preview-open-approval')"), null);
-  for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
-    await cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 768 });
+  assert.equal(
+    await evaluate("localStorage.length + sessionStorage.length"),
+    0,
+  );
+  assert.equal(
+    await evaluate("document.querySelector('#preview-open-approval')"),
+    null,
+  );
+  for (const [width, height] of [
+    [390, 844],
+    [820, 1180],
+    [1440, 900],
+  ]) {
+    await cdp("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: width < 768,
+    });
     await navigate("/workspace");
-    await connect(); await waitFor(connected);
+    await connect();
+    await waitFor(connected);
     await click(".repository-open summary");
     await fill("#repository-snapshot-id", snapshotId);
     await click('.repository-open button[type="submit"]');
     await waitFor("!!document.querySelector('.cm-content')");
-    assert.equal((await readEditorText({ evaluate })).replace(/^\uFEFF/, ""), validation);
-    assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
+    assert.equal(
+      (await readEditorText({ evaluate })).replace(/^\uFEFF/, ""),
+      validation,
+    );
+    assert.equal(
+      await evaluate("document.documentElement.scrollWidth <= innerWidth"),
+      true,
+    );
     await screenshot(`repository-ide-${width}.png`);
     await closeBrowserLocalSession(evaluate);
     await waitFor("!!document.querySelector('.repository-connection')");
-    assert.equal(await evaluate("!!document.querySelector('.cm-content')"), false);
+    assert.equal(
+      await evaluate("!!document.querySelector('.cm-content')"),
+      false,
+    );
   }
-  await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await cdp("Emulation.setDeviceMetricsOverride", {
+    width: 1440,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
 }

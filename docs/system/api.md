@@ -10,13 +10,13 @@ HTTP hiện có dùng contract v0.2 và identity fixture. Source hiện tại c�
 
 HTTP thực thi tại `/api/v1/changes/workspace`, envelope v0.2, body tối đa 64 KiB; mutation cần Idempotency-Key. Tất cả refs được kiểm trong tenant/repo của credential, không nhận path/command/image/role từ client.
 
-| Route | Request | Quyền ngoài repository.read |
-| --- | --- | --- |
-| GET /config | Không body/query | Không; trả capability hiện tại. Target version/artifact/pending chỉ cho deployment.read |
-| POST /source | proposal_id, revision, artifact_digest, expected_snapshot_id | repository.write |
-| POST /approvals | proposal_id, revision, artifact_digest, job_id | change.review, deployment.read |
-| POST /activations | approval_id, expected_version | deployment.activate, deployment.read |
-| GET /operations/{UUID} | Không body | Write thuộc requester; approval/activation cần deployment.read |
+| Route                  | Request                                                      | Quyền ngoài repository.read                                                             |
+| ---------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| GET /config            | Không body/query                                             | Không; trả capability hiện tại. Target version/artifact/pending chỉ cho deployment.read |
+| POST /source           | proposal_id, revision, artifact_digest, expected_snapshot_id | repository.write                                                                        |
+| POST /approvals        | proposal_id, revision, artifact_digest, job_id               | change.review, deployment.read                                                          |
+| POST /activations      | approval_id, expected_version                                | deployment.activate, deployment.read                                                    |
+| GET /operations/{UUID} | Không body                                                   | Write thuộc requester; approval/activation cần deployment.read                          |
 
 Source và activation trả 202 với operation ID/status; không coi 202 là đã ghi file hoặc app đã chạy. Approval trả 201/approved, chưa activation. Operation có kind/status, proposal/revision/artifact/profile, source_digest hoặc job/evidence, reason và container/target refs khi có; không trả credential/ticket. Pending queued/preparing/running, terminal succeeded/failed/blocked/unknown; approval có trạng thái riêng approved. Unknown không tự retry side effect.
 
@@ -58,24 +58,24 @@ Luồng revision/test kỹ thuật mới dùng `/api/v1/changes` và private wor
 
 Hai endpoint vận hành dùng path trực tiếp, không thuộc /api/v1 và chưa dùng envelope của workflow:
 
-| Method/path | Response | Giới hạn |
-| --- | --- | --- |
-| GET /health | 200 với {"status":"ok"} | Chỉ process liveness, không mở kết nối DB |
-| GET /ready | 200 với {"status":"ready","database":"ready"}; 503 với status = not_ready và database = not_configured/unavailable | Thực hiện PostgreSQL probe mỗi request; không trả DSN, exception hoặc credentials |
+| Method/path | Response                                                                                                           | Giới hạn                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| GET /health | 200 với {"status":"ok"}                                                                                            | Chỉ process liveness, không mở kết nối DB                                         |
+| GET /ready  | 200 với {"status":"ready","database":"ready"}; 503 với status = not_ready và database = not_configured/unavailable | Thực hiện PostgreSQL probe mỗi request; không trả DSN, exception hoặc credentials |
 
 /ready hiện chỉ kiểm tra kết nối/truy vấn PostgreSQL, không chứng minh schema, quyền, model, cache hoặc workflow sẵn sàng. Thiếu extension vector không tự làm probe thất bại vì chưa có năng lực runtime cần extension đó. Adapter probe đọc version/extension để kiểm chứng qua test; endpoint không lộ metadata này. Cấu hình timeout và cách chạy ở [setup](../general/setup.md#2-backend).
 
 ## Kiểu và quy ước chung
 
-| Kiểu | Định nghĩa dùng trong contract |
-| --- | --- |
-| Id | Chuỗi opaque do backend cấp; client không phân tích ID thành path/role/quyền |
-| Revision | Số nguyên dương tăng khi tạo bản source/patch mới; không cho client ghi đè bản cũ |
-| Digest | Chuỗi có tên thuật toán và giá trị digest; blob/control metadata local v0.1 dùng SHA-256 và encoder đã chọn bên dưới; integrity/keys của Context Cache vẫn thuộc T04 và chưa được lựa chọn này chốt thay |
+| Kiểu          | Định nghĩa dùng trong contract                                                                                                                                                                                    |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Id            | Chuỗi opaque do backend cấp; client không phân tích ID thành path/role/quyền                                                                                                                                      |
+| Revision      | Số nguyên dương tăng khi tạo bản source/patch mới; không cho client ghi đè bản cũ                                                                                                                                 |
+| Digest        | Chuỗi có tên thuật toán và giá trị digest; blob/control metadata local v0.1 dùng SHA-256 và encoder đã chọn bên dưới; integrity/keys của Context Cache vẫn thuộc T04 và chưa được lựa chọn này chốt thay          |
 | DecimalString | Chuỗi khớp toàn bộ `[+-]?[0-9]+(\.[0-9]+)?`, không exponent/whitespace/JSON number/NaN/Infinity; giữ nguyên precision và không làm tròn. Không áp min/max/currency theo lựa chọn giữ contract nền ngày 2026-11-09 |
-| JsonValue | Giá trị JSON bất kỳ: null, boolean, number, string, array hoặc object; JSON lỗi cú pháp vẫn là request lỗi |
-| Timestamp | Thời điểm có offset, đề xuất biểu diễn UTC; tách khỏi ngày nghiệp vụ YYYY-MM-DD. Duration đo bằng đồng hồ đơn điệu, không suy từ hiệu hai máy |
-| ConfigRef | ID/version của cấu hình đã đăng ký ở backend, không chứa API key, lệnh shell, raw policy hoặc endpoint provider do client tùy ý nhập |
+| JsonValue     | Giá trị JSON bất kỳ: null, boolean, number, string, array hoặc object; JSON lỗi cú pháp vẫn là request lỗi                                                                                                        |
+| Timestamp     | Thời điểm có offset, đề xuất biểu diễn UTC; tách khỏi ngày nghiệp vụ YYYY-MM-DD. Duration đo bằng đồng hồ đơn điệu, không suy từ hiệu hai máy                                                                     |
+| ConfigRef     | ID/version của cấu hình đã đăng ký ở backend, không chứa API key, lệnh shell, raw policy hoặc endpoint provider do client tùy ý nhập                                                                              |
 
 Request không mang tenant/role/capability/approval state làm authority. API báo giá dùng Bearer fixture và grants tại [authorization](authorization.md#quyền-api-báo-giá-đã-triển-khai); principal/scope do backend gán. Mapping/freshness control và Context Cache đã có theo registry/contracts hiện hành; sharing/delegation mở rộng còn mở. GET /session bên dưới còn là thiết kế mô tả identity, không phải endpoint đã triển khai hoặc cách cấp quyền.
 
@@ -87,12 +87,12 @@ Response thành công dùng data và meta; meta có contract_version, request_id
 
 Entrypoint app.quotation_demo.quotation_api:create_app chạy bằng --factory, độc lập app.control.control_api/control; [cách chạy](../general/setup.md#2b-api-báo-giá-độc-lập). Các thao tác sau kiểm tra token/quyền ở đầu thao tác, trước mở transaction, kể cả replay:
 
-| Method/path | Quyền | Thành công |
-| --- | --- | --- |
-| POST /api/v1/quotations | quotation.create | 201, data = QuotationRecord; bắt buộc Idempotency-Key |
-| GET /api/v1/quotations?limit=50&after=UUID | quotation.read | 200, data = {items, next_cursor}; hết trang next_cursor = null |
-| GET /api/v1/quotations/{UUID} | quotation.read | 200, data = QuotationRecord; không thấy trả 404 |
-| POST /api/v1/quotations/{UUID}/validate | quotation.read và quotation.validate | 200, data = QuotationValidation nền; không thấy trả 404 sau kiểm quyền |
+| Method/path                                | Quyền                                | Thành công                                                             |
+| ------------------------------------------ | ------------------------------------ | ---------------------------------------------------------------------- |
+| POST /api/v1/quotations                    | quotation.create                     | 201, data = QuotationRecord; bắt buộc Idempotency-Key                  |
+| GET /api/v1/quotations?limit=50&after=UUID | quotation.read                       | 200, data = {items, next_cursor}; hết trang next_cursor = null         |
+| GET /api/v1/quotations/{UUID}              | quotation.read                       | 200, data = QuotationRecord; không thấy trả 404                        |
+| POST /api/v1/quotations/{UUID}/validate    | quotation.read và quotation.validate | 200, data = QuotationValidation nền; không thấy trả 404 sau kiểm quyền |
 
 Response có meta = {contract_version: "v0.2", request_id, identity_mode: "fixture"}. X-Request-ID do backend sinh khớp meta; Cache-Control: no-store. Identity chỉ được kiểm tra cho dữ liệu báo giá; /docs và /openapi.json mở để xem contract, không chứa token/dữ liệu báo giá. Giao diện /quotations đã dùng bốn thao tác này. App bật CORS theo allowlist QUOTATION_CORS_ORIGINS, chỉ GET/POST, nhận Authorization/Content-Type/Idempotency-Key và expose X-Request-ID, không dùng cookie credentials. CORS bọc cả response lỗi; origin được phép vẫn cần Bearer token/quyền.
 
@@ -102,29 +102,29 @@ Idempotency được lưu tại creation_requests, ràng buộc **principal + sc
 
 Lỗi của các thao tác dùng error = {code, message} và meta như trên, không echo input/exception/secrets:
 
-| HTTP | Mã/trường hợp |
-| --- | --- |
-| 400 | INVALID_REQUEST: JSON/schema, UUID/cursor/page/key không hợp lệ hoặc thiếu key |
-| 401 | IDENTITY_REQUIRED: thiếu/sai/thu hồi token, kèm WWW-Authenticate: Bearer |
-| 403 | ACCESS_DENIED: identity hợp lệ nhưng thiếu capability |
-| 404 | QUOTATION_NOT_FOUND: quyền đọc hợp lệ nhưng record không tồn tại |
-| 409 | IDEMPOTENCY_CONFLICT: key cũ với payload khác |
-| 413 | PAYLOAD_TOO_LARGE: body vượt cap |
-| 503 | STORAGE_UNAVAILABLE hoặc AUTHORITY_UNAVAILABLE: dependency không xác minh/thực hiện được |
-| 500 | INTERNAL_ERROR: lỗi lập trình không được giả thành lỗi storage hoặc thành công |
+| HTTP | Mã/trường hợp                                                                            |
+| ---- | ---------------------------------------------------------------------------------------- |
+| 400  | INVALID_REQUEST: JSON/schema, UUID/cursor/page/key không hợp lệ hoặc thiếu key           |
+| 401  | IDENTITY_REQUIRED: thiếu/sai/thu hồi token, kèm WWW-Authenticate: Bearer                 |
+| 403  | ACCESS_DENIED: identity hợp lệ nhưng thiếu capability                                    |
+| 404  | QUOTATION_NOT_FOUND: quyền đọc hợp lệ nhưng record không tồn tại                         |
+| 409  | IDEMPOTENCY_CONFLICT: key cũ với payload khác                                            |
+| 413  | PAYLOAD_TOO_LARGE: body vượt cap                                                         |
+| 503  | STORAGE_UNAVAILABLE hoặc AUTHORITY_UNAVAILABLE: dependency không xác minh/thực hiện được |
+| 500  | INTERNAL_ERROR: lỗi lập trình không được giả thành lỗi storage hoặc thành công           |
 
 Không triển khai update/delete hoặc expiration_review trong lát cắt này. POST tạo hoặc validate thành công không xác nhận ngày hợp lệ, chưa tạo approval hay artifact.
 
 ### QuotationCreate và QuotationRecord
 
-| Trường | QuotationCreate | QuotationRecord |
-| --- | --- | --- |
-| id | Không nhận từ client | Id do app cấp |
-| supplier_name | string | string |
-| description | string | string |
-| total_amount | DecimalString | DecimalString |
-| currency | string | string |
-| expires_on | JsonValue, có thể thiếu trường | Giữ nguyên thiếu trường/null/giá trị JSON thô |
+| Trường        | QuotationCreate                | QuotationRecord                               |
+| ------------- | ------------------------------ | --------------------------------------------- |
+| id            | Không nhận từ client           | Id do app cấp                                 |
+| supplier_name | string                         | string                                        |
+| description   | string                         | string                                        |
+| total_amount  | DecimalString                  | DecimalString                                 |
+| currency      | string                         | string                                        |
+| expires_on    | JsonValue, có thể thiếu trường | Giữ nguyên thiếu trường/null/giá trị JSON thô |
 
 Năm trường nghiệp vụ được nhận khi tạo; id sinh phía server, nên record có đúng sáu trường đã chọn. Các trường ngoài contract như flags, approved, role hoặc artifact_digest không được nhận để thay kết quả/backend state. Ngày 2026-11-09 người dùng xác nhận **giữ validation nền hiện tại**: supplier_name/description/currency bắt buộc có kiểu chuỗi, có thể rỗng hoặc chỉ chứa khoảng trắng; total_amount bắt buộc theo DecimalString, không ép JSON number thành string. Không thêm tiền dương/min/max, giới hạn nội dung, danh sách hoặc định dạng currency. Body/page/key vẫn chịu các cap đã chọn. Thiếu/sai kiểu hoặc sai cú pháp DecimalString trả 400 INVALID_REQUEST trước mở transaction; đầu vào hợp lệ giữ nguyên nội dung/precision.
 
@@ -180,11 +180,20 @@ Ví dụ **mục tiêu tương lai** có metadata artifact trong response; khôn
 ```json
 {
   "quotation_id": "quotation-demo-01",
-  "flags": [{"code": "expiration_review", "field": "expires_on", "message": "Cần xem xét ngày hết hạn"}],
+  "flags": [
+    {
+      "code": "expiration_review",
+      "field": "expires_on",
+      "message": "Cần xem xét ngày hết hạn"
+    }
+  ],
   "evaluated_rules": ["expiration_review"],
   "reference_date": "2026-11-07",
   "validation_config_ref": "validation-demo-v1",
-  "active_artifact": {"id": "artifact-demo-02", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  "active_artifact": {
+    "id": "artifact-demo-02",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
 }
 ```
 
@@ -196,12 +205,12 @@ Registry identity/repository và snapshot đã nối HTTP/Workspace; scope lấy
 
 Control dùng Bearer riêng, không nhận token reader/operator của app báo giá. Mỗi thao tác lấy scope từ principal hiện tại qua RepositoryAccessService.describe_current, rồi service snapshot xác thực/kiểm repository.read lại trong transaction snapshot. Không có scope, root, path, role, profile hoặc digest do browser cấp. Các route không nhận query/body; UUID trên path chỉ là selector tài nguyên.
 
-| Method/path | Thành công và data |
-| --- | --- |
-| GET /api/v1/repository | 200: tenant_id, repo_id, repository_identity, authority_epoch từ registry hiện tại |
-| POST /api/v1/repository/snapshots | 201: snapshot_id, repository_identity, source_profile_digest, manifest_digest, files |
-| GET /api/v1/repository/snapshots/{snapshot_id} | 200: metadata snapshot; files gồm file_id, path tương đối, digest, byte_size |
-| GET /api/v1/repository/snapshots/{snapshot_id}/files/{file_id} | 200: snapshot_id, file_id, encoding = base64, content giữ đúng bytes đã lưu |
+| Method/path                                                    | Thành công và data                                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| GET /api/v1/repository                                         | 200: tenant_id, repo_id, repository_identity, authority_epoch từ registry hiện tại   |
+| POST /api/v1/repository/snapshots                              | 201: snapshot_id, repository_identity, source_profile_digest, manifest_digest, files |
+| GET /api/v1/repository/snapshots/{snapshot_id}                 | 200: metadata snapshot; files gồm file_id, path tương đối, digest, byte_size         |
+| GET /api/v1/repository/snapshots/{snapshot_id}/files/{file_id} | 200: snapshot_id, file_id, encoding = base64, content giữ đúng bytes đã lưu          |
 
 Response có data/meta v0.2 với identity_mode = fixture và request_id UUID do backend sinh; X-Request-ID khớp meta, Cache-Control: no-store và X-Content-Type-Options: nosniff. OpenAPI có schema response. CORS allowlist CORS_ORIGINS cho GET/POST và Authorization/Content-Type, expose X-Request-ID; không cookie credentials. Capture chưa idempotent: mất response hoặc hủy request không có nghĩa DB rollback; tạo lại có thể thêm snapshot cùng manifest, không tự retry.
 
@@ -217,22 +226,22 @@ SourceProfile canonical có kind = repository-source-profile/schema_version = 1,
 
 Get kiểm profile và manifest blob với metadata; read_file kiểm thêm hash/size payload của file. Snapshot được lưu vẫn giữ bytes cũ khi working tree sửa; không tự nhận diện source hiện tại còn khớp để cho phép patch. Chưa có latest pointer/list/pagination, capture idempotency, Git base revision hoặc HTTP routes.
 
-| Resource | Trường chính dự kiến | Ràng buộc |
-| --- | --- | --- |
-| Session | principal_id, tenant_id, capability_refs, policy_ref, identity_mode = fixture | Chỉ backend xác định; capabilities phải còn hiệu lực ở mỗi thao tác |
-| RepositorySnapshot | repo_id, snapshot_id, source_digest, file references, config_ref | Backend đọc nguồn được phép; snapshot của working tree phải có digest, không chỉ commit/branch label |
-| ContextRequest | id, repo_id, snapshot_id, intent_ref, namespace_ref, query_fingerprint, cache_mode, embedding descriptor/vector khi cần, status, bound_run/turn refs | Gắn principal/scope/config/prompt và request; không tái dùng như quyền vô thời hạn |
-| ContextBundle | context_id, payload, dependency manifest, payload_digest, namespace/config/embedding refs, thời gian và integrity/admission reference | Browser lưu candidate; backend xác minh toàn bộ trước dùng, mọi content GET kiểm tra quyền hiện tại |
-| WorkflowRun | id, task_kind = inspect/change, context_request_id, source/config refs, status, phase, proposal references, context_resolution/lookup outcomes, usage/errors | Một tác vụ có thể có nhiều turn/lookup/model calls; không tính chúng như các workflow độc lập khi đánh giá |
-| AgentTurn | id, run_id, prompt, context_request_id, expected_proposal_revision nếu đã có, status/result/error, attempt refs | Không đổi repo hoặc tự mở rộng scope của run; follow-up tạo revision mới qua executor khi cần |
-| ProposalRevision | revision_id, proposal_id, revision, base_snapshot_id, source_digest, patch_digest, diff/source refs, artifact/test/binding refs khi sẵn sàng | Source/diff bất biến theo revision; artifact/evidence chưa có được ghi null, không giả Tested |
-| TestRun | id, proposal/revision, artifact/fixture/suite/config refs, status, evidence_digest, results/timeout/error | Không nhận raw command; kết quả thuộc đúng artifact được thực thi |
-| ChangeBinding | binding_id/digest; repo, proposal/revision, base/source/patch, artifact, test/evidence, fixture/suite/config và target refs | Server tạo từ records đáng tin cậy; approve/activate cần binding đầy đủ, không null |
-| ReviewDecision | id, decision = approve/request_changes, actor, proposal/revision, binding ref nếu approve, acknowledged digest, reason, approval_id (null khi không approve) | Approve là hành động người có quyền; proposer và reviewer có thể cùng principal |
-| Approval | id, decision_id, binding_id, effective_status = active/revoked/expired/superseded/unverifiable và policy reference | Bản ghi riêng của control; hiệu lực phải được kiểm tra hiện tại, không phải cache entry hoặc credential do client gửi |
-| Deployment | id, binding_id, approval_id, target_id, expected_target_version, status, activated_artifact_digest, reason | Gate kiểm tra lại cùng bytes/digest khi kích hoạt; không rebuild hoặc suy từ branch name |
-| TargetState | id, repo_id, version, active_artifact reference/digest và activation_status | Version từ control/launcher đáng tin cậy; cho phép client gửi expected_target_version, không tự ghi trạng thái target |
-| Event | event_id/cursor, request/run/resource refs, actor, type, timestamp, outcome/reason, spans/usage khi có | Chỉ phát sinh cho hành động đã thực thi; code/log nội dung bị giới hạn theo quyền và retention |
+| Resource           | Trường chính dự kiến                                                                                                                                         | Ràng buộc                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Session            | principal_id, tenant_id, capability_refs, policy_ref, identity_mode = fixture                                                                                | Chỉ backend xác định; capabilities phải còn hiệu lực ở mỗi thao tác                                                   |
+| RepositorySnapshot | repo_id, snapshot_id, source_digest, file references, config_ref                                                                                             | Backend đọc nguồn được phép; snapshot của working tree phải có digest, không chỉ commit/branch label                  |
+| ContextRequest     | id, repo_id, snapshot_id, intent_ref, namespace_ref, query_fingerprint, cache_mode, embedding descriptor/vector khi cần, status, bound_run/turn refs         | Gắn principal/scope/config/prompt và request; không tái dùng như quyền vô thời hạn                                    |
+| ContextBundle      | context_id, payload, dependency manifest, payload_digest, namespace/config/embedding refs, thời gian và integrity/admission reference                        | Browser lưu candidate; backend xác minh toàn bộ trước dùng, mọi content GET kiểm tra quyền hiện tại                   |
+| WorkflowRun        | id, task_kind = inspect/change, context_request_id, source/config refs, status, phase, proposal references, context_resolution/lookup outcomes, usage/errors | Một tác vụ có thể có nhiều turn/lookup/model calls; không tính chúng như các workflow độc lập khi đánh giá            |
+| AgentTurn          | id, run_id, prompt, context_request_id, expected_proposal_revision nếu đã có, status/result/error, attempt refs                                              | Không đổi repo hoặc tự mở rộng scope của run; follow-up tạo revision mới qua executor khi cần                         |
+| ProposalRevision   | revision_id, proposal_id, revision, base_snapshot_id, source_digest, patch_digest, diff/source refs, artifact/test/binding refs khi sẵn sàng                 | Source/diff bất biến theo revision; artifact/evidence chưa có được ghi null, không giả Tested                         |
+| TestRun            | id, proposal/revision, artifact/fixture/suite/config refs, status, evidence_digest, results/timeout/error                                                    | Không nhận raw command; kết quả thuộc đúng artifact được thực thi                                                     |
+| ChangeBinding      | binding_id/digest; repo, proposal/revision, base/source/patch, artifact, test/evidence, fixture/suite/config và target refs                                  | Server tạo từ records đáng tin cậy; approve/activate cần binding đầy đủ, không null                                   |
+| ReviewDecision     | id, decision = approve/request_changes, actor, proposal/revision, binding ref nếu approve, acknowledged digest, reason, approval_id (null khi không approve) | Approve là hành động người có quyền; proposer và reviewer có thể cùng principal                                       |
+| Approval           | id, decision_id, binding_id, effective_status = active/revoked/expired/superseded/unverifiable và policy reference                                           | Bản ghi riêng của control; hiệu lực phải được kiểm tra hiện tại, không phải cache entry hoặc credential do client gửi |
+| Deployment         | id, binding_id, approval_id, target_id, expected_target_version, status, activated_artifact_digest, reason                                                   | Gate kiểm tra lại cùng bytes/digest khi kích hoạt; không rebuild hoặc suy từ branch name                              |
+| TargetState        | id, repo_id, version, active_artifact reference/digest và activation_status                                                                                  | Version từ control/launcher đáng tin cậy; cho phép client gửi expected_target_version, không tự ghi trạng thái target |
+| Event              | event_id/cursor, request/run/resource refs, actor, type, timestamp, outcome/reason, spans/usage khi có                                                       | Chỉ phát sinh cho hành động đã thực thi; code/log nội dung bị giới hạn theo quyền và retention                        |
 
 ChangeBinding và digest phải ánh xạ tới dữ liệu backend thực, không được dựng bằng cách hash các metadata client tự khai. Thuật toán tạo binding, tính bất biến và kiểm tra nguyên tử tại activation thuộc T04. Hồ sơ DB/quan hệ và nơi giữ artifact bytes thuộc T03; các bảng ở đây là kiểu resource, không phải SQL schema.
 
@@ -270,7 +279,7 @@ Ví dụ tạo request chuẩn bị context; đây không phải lời gọi đ�
 ```json
 {
   "repo_id": "repository-demo-01",
-  "source_ref": {"kind": "snapshot", "id": "snapshot-demo-01"},
+  "source_ref": { "kind": "snapshot", "id": "snapshot-demo-01" },
   "purpose": "change",
   "prompt": "Bổ sung quy tắc đánh dấu báo giá thiếu ngày hết hạn hợp lệ.",
   "cache_mode": "local",
@@ -310,23 +319,23 @@ sequenceDiagram
 
 Các path dưới đây nằm sau /api/v1 trên base URL tương ứng. Mọi ID phải được kiểm tra access; không chỉ kiểm tra lúc tạo resource. Danh sách/events dùng cursor giới hạn theo scope và sau khi lọc quyền; cursor không cấp quyền đọc. Giới hạn trang/payload và deadline phải có trong config được khóa ở T04, chưa tự ấn định số.
 
-| Base | Method/path | Request | Response thành công |
-| --- | --- | --- | --- |
-| App | POST /quotations | QuotationCreate | 201 QuotationRecord |
-| App | GET /quotations; GET /quotations/{id} | Cursor hoặc Id | 200 danh sách có next_cursor hoặc QuotationRecord |
-| App | POST /quotations/{id}/validate | Nền: không body/JSON null; profile runtime tin cậy còn là thiết kế | 200 QuotationValidation; baseline có active_artifact/reference_date null |
-| Control | GET /session | Không nhận role/tenant trong body | 200 Session |
-| Control | GET /repositories/{id}/snapshot | Source reference được phép | 200 RepositorySnapshot |
-| Control | GET /repositories/{id}/snapshots/{snapshot_id}/files/{file_id} | Opaque file reference do backend cấp | 200 nội dung/path tương đối/digest được phép; không nhận absolute path tùy ý |
-| Control | POST /context-requests; GET /context-requests/{id} | Repo/source, prompt/purpose, cache_mode = local/none, ConfigRef; hoặc Id | 202 resource khi tạo, 200 status/result khi đọc |
-| Control | POST /runs; GET /runs/{id} | RunCreate (task kind từ ContextRequest ready); hoặc Id | 202 WorkflowRun khi tạo, 200 khi đọc |
-| Control | POST /runs/{id}/turns | AgentTurnCreate; prompt lấy từ ContextRequest ready | 202 AgentTurn; việc sinh proposal do backend/executor quản lý |
-| Control | GET /runs/{id}/events; GET /runs/{id}/context | Cursor hoặc context reference thuộc run | 200 events hoặc ContextBundle đã được phép trả; không trả plaintext khi đã mất quyền |
-| Control | GET /proposals/{id}; GET /proposals/{id}/diff | Revision reference cụ thể | 200 ProposalRevision hoặc diff cùng source/revision/digests |
-| Control | POST /proposals/{id}/tests; GET /test-runs/{id} | StartTestRequest hoặc Id | 202 TestRun khi tạo, 200 evidence/outcome khi đọc |
-| Control | POST /proposals/{id}/decisions | ApproveRequest hoặc RequestChangesRequest bên dưới | 201 ReviewDecision, approval reference chỉ khi được approve hợp lệ |
-| Control | POST /deployments; GET /deployments/{id} | ActivationRequest hoặc Id | 202 Deployment khi đủ điều kiện nhận việc; 200 trạng thái/outcome khi đọc |
-| Control | GET /deployment-targets/{id} | Target reference được phép | 200 TargetState, active artifact/version thực tế do control theo dõi |
+| Base    | Method/path                                                    | Request                                                                  | Response thành công                                                                  |
+| ------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| App     | POST /quotations                                               | QuotationCreate                                                          | 201 QuotationRecord                                                                  |
+| App     | GET /quotations; GET /quotations/{id}                          | Cursor hoặc Id                                                           | 200 danh sách có next_cursor hoặc QuotationRecord                                    |
+| App     | POST /quotations/{id}/validate                                 | Nền: không body/JSON null; profile runtime tin cậy còn là thiết kế       | 200 QuotationValidation; baseline có active_artifact/reference_date null             |
+| Control | GET /session                                                   | Không nhận role/tenant trong body                                        | 200 Session                                                                          |
+| Control | GET /repositories/{id}/snapshot                                | Source reference được phép                                               | 200 RepositorySnapshot                                                               |
+| Control | GET /repositories/{id}/snapshots/{snapshot_id}/files/{file_id} | Opaque file reference do backend cấp                                     | 200 nội dung/path tương đối/digest được phép; không nhận absolute path tùy ý         |
+| Control | POST /context-requests; GET /context-requests/{id}             | Repo/source, prompt/purpose, cache_mode = local/none, ConfigRef; hoặc Id | 202 resource khi tạo, 200 status/result khi đọc                                      |
+| Control | POST /runs; GET /runs/{id}                                     | RunCreate (task kind từ ContextRequest ready); hoặc Id                   | 202 WorkflowRun khi tạo, 200 khi đọc                                                 |
+| Control | POST /runs/{id}/turns                                          | AgentTurnCreate; prompt lấy từ ContextRequest ready                      | 202 AgentTurn; việc sinh proposal do backend/executor quản lý                        |
+| Control | GET /runs/{id}/events; GET /runs/{id}/context                  | Cursor hoặc context reference thuộc run                                  | 200 events hoặc ContextBundle đã được phép trả; không trả plaintext khi đã mất quyền |
+| Control | GET /proposals/{id}; GET /proposals/{id}/diff                  | Revision reference cụ thể                                                | 200 ProposalRevision hoặc diff cùng source/revision/digests                          |
+| Control | POST /proposals/{id}/tests; GET /test-runs/{id}                | StartTestRequest hoặc Id                                                 | 202 TestRun khi tạo, 200 evidence/outcome khi đọc                                    |
+| Control | POST /proposals/{id}/decisions                                 | ApproveRequest hoặc RequestChangesRequest bên dưới                       | 201 ReviewDecision, approval reference chỉ khi được approve hợp lệ                   |
+| Control | POST /deployments; GET /deployments/{id}                       | ActivationRequest hoặc Id                                                | 202 Deployment khi đủ điều kiện nhận việc; 200 trạng thái/outcome khi đọc            |
+| Control | GET /deployment-targets/{id}                                   | Target reference được phép                                               | 200 TargetState, active artifact/version thực tế do control theo dõi                 |
 
 Không có endpoint để client ghi Approved, test_passed hoặc deployed; không nhận shell command, OS path hay raw artifact bytes để chạy trực tiếp từ UI. Trường cấu hình do request tham chiếu phải nằm trong registry/scope được phép; không cho request thay policy của run đã khóa. CORS/methods/credential transport sẽ cấu hình khi triển khai, không giả định GET-only hiện tại đã hỗ trợ các route này.
 
@@ -377,9 +386,9 @@ Patch identity đề xuất dùng manifest kind = patch-manifest, schema_version
 
 Vectors encoder dưới đây đã tính bằng Python cho tài liệu; không phải artifact/fixture digest hoặc bằng chứng nghiên cứu. Bytes ở cột đầu không có newline cuối; đảo thứ tự object keys phải cho cùng bytes/digest, đổi thứ tự array thì khác trừ khi schema quy định sort trước encode.
 
-| Bytes encoder kiểm chứng | SHA-256 |
-| --- | --- |
-| `{"ids":[],"kind":"encoder-check","schema_version":1}` | `c4711975fa2e10dbb0f3f03789b6b9d292aa6441fef0c653c3af9e483dddede8` |
+| Bytes encoder kiểm chứng                                      | SHA-256                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `{"ids":[],"kind":"encoder-check","schema_version":1}`        | `c4711975fa2e10dbb0f3f03789b6b9d292aa6441fef0c653c3af9e483dddede8` |
 | `{"ids":["a","b"],"kind":"encoder-check","schema_version":1}` | `f7f26fcfb7e7e7ec36c7b2aee9c79f08b106ed9b7bd5100446312f87bbbf9d2a` |
 
 #### Nội dung binding và request
@@ -388,21 +397,21 @@ Binding v0.1 đề xuất có kind/schema_version; tenant_id/repo_id; proposal_i
 
 Shape ApproveRequest và ActivationRequest ở trên giữ nguyên. Acknowledged digest phải bằng binding server đã hiển thị; các resource phải thuộc cùng scope và còn đúng proposal revision. Server không tự lấy revision mới nhất để sửa request cũ. expected_target_version là token opaque do GET target trả, kiểm dưới lock, không suy từ timestamp hoặc client counter. Mỗi lần target được đối soát ổn định sau operation có side effect phải có version mới kể cả quay về cùng artifact, để tránh ABA; binding và approval không được tự chuyển sang một target khác.
 
-| Resource bổ sung trong đề xuất | Trường cần có và ngữ nghĩa |
-| --- | --- |
-| Approval effectiveness | approved_at/expires_at, revoked/superseded refs, policy/authority refs và reserved_deployment_id; GET tính hiệu lực hiện tại, không sửa decision lịch sử hoặc lặp lại chữ Approved như quyền còn hiệu lực |
-| Deployment | status queued/preparing/dispatching/reconciling/succeeded/blocked/failed/unknown; phase, reason_code, binding/approval/target/expected version, attempt refs và observed target state |
-| Dispatch permit nội bộ | deployment/attempt/target/fence, binding/artifact/config digests, authority epoch/policy và issued_at; chỉ control/launcher dùng, không trả như bearer credential hoặc nhận từ client |
-| Target observation | launcher operation/container ref, image/mount/config/artifact refs, observed endpoint/health và observation ID/time; control xác minh, không lấy duy nhất self-report của app |
+| Resource bổ sung trong đề xuất | Trường cần có và ngữ nghĩa                                                                                                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Approval effectiveness         | approved_at/expires_at, revoked/superseded refs, policy/authority refs và reserved_deployment_id; GET tính hiệu lực hiện tại, không sửa decision lịch sử hoặc lặp lại chữ Approved như quyền còn hiệu lực |
+| Deployment                     | status queued/preparing/dispatching/reconciling/succeeded/blocked/failed/unknown; phase, reason_code, binding/approval/target/expected version, attempt refs và observed target state                     |
+| Dispatch permit nội bộ         | deployment/attempt/target/fence, binding/artifact/config digests, authority epoch/policy và issued_at; chỉ control/launcher dùng, không trả như bearer credential hoặc nhận từ client                     |
+| Target observation             | launcher operation/container ref, image/mount/config/artifact refs, observed endpoint/health và observation ID/time; control xác minh, không lấy duy nhất self-report của app                             |
 
 UNKNOWN là trạng thái nghiệp vụ khi không xác định side effect, không được map thành failed-no-effect hoặc rollback. GET deployment/target trả 200 với state đã biết và reason phù hợp; HTTP 200 không có nghĩa deployed. queued/preparing/dispatching chỉ thành succeeded khi có observation đúng artifact và commit target/event; timeout sau dispatch chuyển reconciling/unknown. Workflow đang deploying khi đó giữ waiting + phase reconciling_deployment; chỉ kết luận terminal sau đối soát hoặc ghi terminal unresolved theo protocol đã khóa, không báo code mới chưa chạy hay đã chạy khi thiếu bằng chứng.
 
-| Lỗi bổ sung đề xuất | HTTP/outcome và phản ứng |
-| --- | --- |
-| APPROVAL_REQUIRED / APPROVAL_INEFFECTIVE / EVIDENCE_NOT_READY | 409 khi cùng scope nhưng chưa đủ điều kiện; thiếu capability vẫn 403, authority unavailable 503; không đưa vào queue để worker tự duyệt |
-| TARGET_BUSY / TARGET_STATE_UNKNOWN / TARGET_VERSION_CONFLICT | 409, đọc status được phép; không đổi target hoặc key để vượt reservation |
-| ARTIFACT_MISMATCH / CONFIG_MISMATCH / BINDING_MISMATCH | 409 trước side effect; nếu phát hiện sau dispatch thì resource unknown/failed theo observation, không tự gán chưa chạy |
-| ACK_UNKNOWN / COMMIT_UNKNOWN | Resource reconciling/unknown khi đã có operation ID; nếu response nhận operation cũng mất thì client tra lại cùng Idempotency-Key. Không cấp key/approval mới để gọi lại mù |
+| Lỗi bổ sung đề xuất                                           | HTTP/outcome và phản ứng                                                                                                                                                    |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| APPROVAL_REQUIRED / APPROVAL_INEFFECTIVE / EVIDENCE_NOT_READY | 409 khi cùng scope nhưng chưa đủ điều kiện; thiếu capability vẫn 403, authority unavailable 503; không đưa vào queue để worker tự duyệt                                     |
+| TARGET_BUSY / TARGET_STATE_UNKNOWN / TARGET_VERSION_CONFLICT  | 409, đọc status được phép; không đổi target hoặc key để vượt reservation                                                                                                    |
+| ARTIFACT_MISMATCH / CONFIG_MISMATCH / BINDING_MISMATCH        | 409 trước side effect; nếu phát hiện sau dispatch thì resource unknown/failed theo observation, không tự gán chưa chạy                                                      |
+| ACK_UNKNOWN / COMMIT_UNKNOWN                                  | Resource reconciling/unknown khi đã có operation ID; nếu response nhận operation cũng mất thì client tra lại cùng Idempotency-Key. Không cấp key/approval mới để gọi lại mù |
 
 Idempotency replay luôn kiểm current identity/scope, trả cùng deployment hiện tại, không phát permit mới hoặc làm approval hết hiệu lực sống lại. Key được giữ cùng retention metadata; key trùng nội dung khác conflict. Một approval có thể đang reserved/expired trong GET khi operation đã được cấp permit trước đó; trạng thái operation phải báo theo observation thật, không ghi ngược rằng activation lúc đó chưa được duyệt. Thời điểm kiểm quyền/expiry và ảnh hưởng revoke được định nghĩa tại R3 của authorization.
 
@@ -412,16 +421,16 @@ Idempotency replay luôn kiểm current identity/scope, trả cùng deployment h
 
 App dùng adapter quyền theo contract identity/scope của chính entrypoint đó; không import code workflow/control/cache để chạy validation. Việc chia sẻ khai báo fixture/config không đồng nghĩa chia sẻ model nghiệp vụ hay bỏ kiểm tra quyền. Cách phân phối/bind identity giữa hai entrypoint cần đối chiếu tại T04, chưa chọn một gateway hoặc phương thức đăng nhập mới.
 
-| Nhóm thao tác | Capability cần được cấp trên scope tương ứng | Agent được ủy quyền? |
-| --- | --- | --- |
-| Đọc/tạo/validate báo giá | quotation.read / quotation.create / quotation.validate | Không tự thêm vào tools của Agent sửa code |
-| Đọc repo/snapshot/file/context | repository.read; mọi dependency phải được phép | Có, trong repo/path/task scope |
-| Chuẩn bị context, tạo run/turn | repository.read + workflow.run; khi change cần proposal.create | Có, trong delegation đã được cấp |
-| Đọc run/proposal/test/events | workflow.read, cùng quyền hiện tại với dữ liệu/source chứa trong response | Có, nếu nằm trong delegated scope; IDs không thay quyền |
+| Nhóm thao tác                                      | Capability cần được cấp trên scope tương ứng                                                                  | Agent được ủy quyền?                                                   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Đọc/tạo/validate báo giá                           | quotation.read / quotation.create / quotation.validate                                                        | Không tự thêm vào tools của Agent sửa code                             |
+| Đọc repo/snapshot/file/context                     | repository.read; mọi dependency phải được phép                                                                | Có, trong repo/path/task scope                                         |
+| Chuẩn bị context, tạo run/turn                     | repository.read + workflow.run; khi change cần proposal.create                                                | Có, trong delegation đã được cấp                                       |
+| Đọc run/proposal/test/events                       | workflow.read, cùng quyền hiện tại với dữ liệu/source chứa trong response                                     | Có, nếu nằm trong delegated scope; IDs không thay quyền                |
 | Đọc ContextRequest/ContextBundle/deployment status | workflow.read và repository.read cho context; deployment.read cho target status, luôn kiểm tra scope nội dung | Chỉ khi được ủy quyền đọc; không suy quyền activate từ việc xem status |
-| Đề xuất bản sửa, chạy test | proposal.create + test.run trong đúng source/suite | Có, qua executor có scope; không nhận arbitrary commands |
-| Duyệt/yêu cầu sửa | change.review trên repo/change hiện tại | Không; human decision, kể cả principal khởi tạo Agent cũng có Reviewer |
-| Kích hoạt | deployment.activate trên target, kèm approval/binding hợp lệ | Không; control thực thi sau request có authority phù hợp |
+| Đề xuất bản sửa, chạy test                         | proposal.create + test.run trong đúng source/suite                                                            | Có, qua executor có scope; không nhận arbitrary commands               |
+| Duyệt/yêu cầu sửa                                  | change.review trên repo/change hiện tại                                                                       | Không; human decision, kể cả principal khởi tạo Agent cũng có Reviewer |
+| Kích hoạt                                          | deployment.activate trên target, kèm approval/binding hợp lệ                                                  | Không; control thực thi sau request có authority phù hợp               |
 
 Một operation cần nhiều capability phải đủ tất cả, không kiểm tra chỉ một nhãn role. Mọi GET/status/event/context cũng re-authorize nội dung; quyền hết hiệu lực không tiếp tục stream/poll plaintext theo session/quyền cũ. Chi tiết freshness và cách kết thúc phiên đọc dài thuộc T04; không tuyên bố thu hồi plaintext đã được đọc.
 
@@ -429,23 +438,23 @@ Một operation cần nhiều capability phải đủ tất cả, không kiểm 
 
 WorkflowRun dùng status = queued/running/waiting/completed/blocked/failed/timed_out/cancelled cùng phase bên dưới; backend là nguồn state. TestRun, AgentTurn và Deployment có status/outcome riêng, không đồng nhất một request HTTP lỗi với terminal outcome của cả workflow.
 
-| Phase hiện tại | Sự kiện hợp lệ | Phase/status tiếp theo |
-| --- | --- | --- |
-| queued | ContextRequest/current scope hợp lệ | resolving_context / running |
-| resolving_context | Verify/retrieval hợp lệ | generating / running |
-| resolving_context hoặc generating | Authority unavailable, source conflict hoặc upstream lỗi chưa xử lý được | blocked/failed/timed_out theo reason; không tạo proposal giả |
-| generating, task inspect | Answer hoàn tất | completed; không sinh test/approval/deploy events |
-| generating, task change | ProposalRevision thật được tạo | awaiting_tests / waiting |
-| awaiting_tests hoặc awaiting_revision | Nhận lệnh chạy test hoặc turn sửa đúng revision/scope | testing hoặc generating / running |
-| awaiting_approval hoặc awaiting_deployment | Nhận turn yêu cầu sửa đúng revision/scope | generating / running; không dùng approval cũ cho bản sửa mới |
-| testing | Test/build thành công theo suite bắt buộc, evidence đúng artifact | awaiting_approval / waiting; không tự approve |
-| testing | Test fail/timeout/error | awaiting_revision / waiting với TestRun outcome thật; không coi là pass |
-| awaiting_approval | Reviewer approve đúng binding | awaiting_deployment / waiting |
-| awaiting_tests, awaiting_revision hoặc awaiting_approval | Reviewer request_changes đúng revision | awaiting_revision / waiting; không tạo approval, không yêu cầu có artifact/test chỉ để từ chối |
-| awaiting_deployment | Nhận activation có đủ quyền/binding | deploying / running; worker còn phải kiểm tra lại |
-| deploying | Xác nhận đúng artifact đã được kích hoạt | completed; lưu Deployment succeeded và digest thực tế |
-| deploying | Activation bị block/lỗi, chứng minh chưa có side effect | blocked/failed/timed_out theo reason; không hiển thị code mới như đã chạy |
-| deploying | ACK/side effect chưa rõ | waiting + reconciling_deployment theo đề xuất local v0.1; lưu Deployment reconciling/unknown, không giả outcome terminal |
+| Phase hiện tại                                           | Sự kiện hợp lệ                                                           | Phase/status tiếp theo                                                                                                   |
+| -------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| queued                                                   | ContextRequest/current scope hợp lệ                                      | resolving_context / running                                                                                              |
+| resolving_context                                        | Verify/retrieval hợp lệ                                                  | generating / running                                                                                                     |
+| resolving_context hoặc generating                        | Authority unavailable, source conflict hoặc upstream lỗi chưa xử lý được | blocked/failed/timed_out theo reason; không tạo proposal giả                                                             |
+| generating, task inspect                                 | Answer hoàn tất                                                          | completed; không sinh test/approval/deploy events                                                                        |
+| generating, task change                                  | ProposalRevision thật được tạo                                           | awaiting_tests / waiting                                                                                                 |
+| awaiting_tests hoặc awaiting_revision                    | Nhận lệnh chạy test hoặc turn sửa đúng revision/scope                    | testing hoặc generating / running                                                                                        |
+| awaiting_approval hoặc awaiting_deployment               | Nhận turn yêu cầu sửa đúng revision/scope                                | generating / running; không dùng approval cũ cho bản sửa mới                                                             |
+| testing                                                  | Test/build thành công theo suite bắt buộc, evidence đúng artifact        | awaiting_approval / waiting; không tự approve                                                                            |
+| testing                                                  | Test fail/timeout/error                                                  | awaiting_revision / waiting với TestRun outcome thật; không coi là pass                                                  |
+| awaiting_approval                                        | Reviewer approve đúng binding                                            | awaiting_deployment / waiting                                                                                            |
+| awaiting_tests, awaiting_revision hoặc awaiting_approval | Reviewer request_changes đúng revision                                   | awaiting_revision / waiting; không tạo approval, không yêu cầu có artifact/test chỉ để từ chối                           |
+| awaiting_deployment                                      | Nhận activation có đủ quyền/binding                                      | deploying / running; worker còn phải kiểm tra lại                                                                        |
+| deploying                                                | Xác nhận đúng artifact đã được kích hoạt                                 | completed; lưu Deployment succeeded và digest thực tế                                                                    |
+| deploying                                                | Activation bị block/lỗi, chứng minh chưa có side effect                  | blocked/failed/timed_out theo reason; không hiển thị code mới như đã chạy                                                |
+| deploying                                                | ACK/side effect chưa rõ                                                  | waiting + reconciling_deployment theo đề xuất local v0.1; lưu Deployment reconciling/unknown, không giả outcome terminal |
 
 Source/patch/artifact/evidence liên quan thay đổi tạo binding/revision thích hợp mới, không sửa bytes/evidence trong approval cũ. Các quyết định hoặc test từ revision cũ không chuyển state bản mới. Một run có nhiều turn vẫn là cùng task; retry/turn failures và thời gian sửa phải giữ trong báo cáo workflow, không biến thành các mẫu độc lập.
 
@@ -461,17 +470,17 @@ Idempotency ở HTTP không tự bảo đảm external model call hoặc worker 
 
 Các thao tác trên proposal và deployment target phải có expected revision/version; stale request trả conflict và tham chiếu dữ liệu mới chỉ khi caller có quyền đọc. Không tự chuyển approval của tab cũ sang artifact mới. Activation và kiểm tra binding phải gắn cùng artifact bất biến; transaction DB đơn thuần không chứng minh process đang chạy đúng bytes, chi tiết activation protocol thuộc T04.
 
-| HTTP/outcome dự kiến | Code/ý nghĩa | Cách client xử lý |
-| --- | --- | --- |
-| 400 | INVALID_REQUEST: JSON/body/type/unknown field không đúng contract | Sửa input; sai expires_on dạng JsonValue vẫn là dữ liệu domain, không bị parse thành lỗi HTTP trước rule |
-| 401 | IDENTITY_REQUIRED: không có ngữ cảnh identity hợp lệ | Thiết lập lại identity qua cơ chế fixture đã chốt, không tự chọn role |
-| 403 hoặc 404 theo T04 | ACCESS_DENIED / RESOURCE_UNAVAILABLE | Không trả source hoặc tiết lộ existence ngoài policy; không thử lại bằng scope rộng hơn |
-| 409 | STALE_SNAPSHOT, STALE_REVISION, BINDING_MISMATCH, INVALID_TRANSITION, IDEMPOTENCY_CONFLICT | Đọc lại resource được phép và yêu cầu mới khi cần; không tự approve/deploy bản khác |
-| 409 | CONTEXT_REQUEST_EXPIRED, CONTEXT_REQUEST_MISMATCH, CONTEXT_REQUEST_ALREADY_BOUND | Chuẩn bị ContextRequest mới đúng prompt/source/run; không dùng proof cũ cho operation khác |
-| 413 | PAYLOAD_TOO_LARGE theo giới hạn được chốt | Giảm request; không ghi payload bị từ chối vào logs |
-| 502/503 | UPSTREAM_UNAVAILABLE, AUTHORITY_UNAVAILABLE hoặc storage/executor service lỗi | Báo lỗi thật; authority lỗi không dùng cached payload. Retry/fallback chỉ theo policy và giới hạn đã chốt |
-| 504 hoặc resource timed_out | TIMEOUT của thao tác đồng bộ hoặc job | Đọc status theo resource/idempotency key trước retry, không tự suy side effect chưa xảy ra |
-| 200 với cache decision | Candidate bị Rejected hoặc không có candidate nhưng authorized resolution hoàn tất | Xem decision/reason và nguồn fallback; không coi Rejected là HTTP lỗi hoặc tất cả lỗi là Miss |
+| HTTP/outcome dự kiến        | Code/ý nghĩa                                                                               | Cách client xử lý                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| 400                         | INVALID_REQUEST: JSON/body/type/unknown field không đúng contract                          | Sửa input; sai expires_on dạng JsonValue vẫn là dữ liệu domain, không bị parse thành lỗi HTTP trước rule  |
+| 401                         | IDENTITY_REQUIRED: không có ngữ cảnh identity hợp lệ                                       | Thiết lập lại identity qua cơ chế fixture đã chốt, không tự chọn role                                     |
+| 403 hoặc 404 theo T04       | ACCESS_DENIED / RESOURCE_UNAVAILABLE                                                       | Không trả source hoặc tiết lộ existence ngoài policy; không thử lại bằng scope rộng hơn                   |
+| 409                         | STALE_SNAPSHOT, STALE_REVISION, BINDING_MISMATCH, INVALID_TRANSITION, IDEMPOTENCY_CONFLICT | Đọc lại resource được phép và yêu cầu mới khi cần; không tự approve/deploy bản khác                       |
+| 409                         | CONTEXT_REQUEST_EXPIRED, CONTEXT_REQUEST_MISMATCH, CONTEXT_REQUEST_ALREADY_BOUND           | Chuẩn bị ContextRequest mới đúng prompt/source/run; không dùng proof cũ cho operation khác                |
+| 413                         | PAYLOAD_TOO_LARGE theo giới hạn được chốt                                                  | Giảm request; không ghi payload bị từ chối vào logs                                                       |
+| 502/503                     | UPSTREAM_UNAVAILABLE, AUTHORITY_UNAVAILABLE hoặc storage/executor service lỗi              | Báo lỗi thật; authority lỗi không dùng cached payload. Retry/fallback chỉ theo policy và giới hạn đã chốt |
+| 504 hoặc resource timed_out | TIMEOUT của thao tác đồng bộ hoặc job                                                      | Đọc status theo resource/idempotency key trước retry, không tự suy side effect chưa xảy ra                |
+| 200 với cache decision      | Candidate bị Rejected hoặc không có candidate nhưng authorized resolution hoàn tất         | Xem decision/reason và nguồn fallback; không coi Rejected là HTTP lỗi hoặc tất cả lỗi là Miss             |
 
 POST nhận job trả 202 và resource reference; GET resource trả 200 ngay cả khi job status failed/timed_out, kèm error/outcome của job. HTTP 200 khi đọc trạng thái không có nghĩa test pass/deploy thành công. Không retry tự động decision/activation bằng key mới khi kết quả chưa rõ. Provider retry nếu có phải instrument từng call, không giấu token/lỗi.
 
@@ -482,22 +491,22 @@ Ví dụ lỗi, không có code/source bí mật trong details:
   "error": {
     "code": "STALE_REVISION",
     "message": "Bản thay đổi đã có revision mới.",
-    "details": {"expected_revision": 1}
+    "details": { "expected_revision": 1 }
   },
-  "meta": {"contract_version": "v0.2", "request_id": "request-demo-03"}
+  "meta": { "contract_version": "v0.2", "request_id": "request-demo-03" }
 }
 ```
 
 ## Điều kiện đối chiếu trước triển khai
 
-| Mục cần kiểm tra trong T03–T04/T05 trở đi | Kỳ vọng contract |
-| --- | --- |
-| Ngày missing/null/raw và ngày trước/bằng/sau mốc | HTTP/storage không cài trước rule; artifact có rule mới trả đúng flags, profile/mốc có version |
-| Client giả tenant/role/score/hash hoặc sửa payload local | Không cấp quyền/Hit từ metadata client; trusted verifier kiểm tra tất cả dependencies trước dùng |
-| ID run/context/proposal/test/approval của scope khác | Không đọc hoặc mutate qua ID trực tiếp, status/event/context cũng kiểm tra quyền |
-| Cùng request/key được gửi lại; key trùng payload khác | Một operation được nhận, conflict khi nội dung khác; replay không bypass quyền hiện tại; các worker/provider attempt thực tế vẫn được ghi và reconcile |
-| Revision/artifact/source/evidence/target đổi sau review | Quyết định cũ không phê duyệt bản mới; activation kiểm tra đúng artifact bytes |
-| Developer có/không có Reviewer; Agent do Reviewer khởi tạo | Chỉ human có Reviewer được duyệt tường minh; Agent không được ủy quyền review/deploy |
-| Test/model/cache/verifier/activation lỗi hoặc timeout | Không giả pass/Hit/deployed; có linked error/outcome/usage coverage, kiểm tra side effects trước retry |
+| Mục cần kiểm tra trong T03–T04/T05 trở đi                  | Kỳ vọng contract                                                                                                                                       |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ngày missing/null/raw và ngày trước/bằng/sau mốc           | HTTP/storage không cài trước rule; artifact có rule mới trả đúng flags, profile/mốc có version                                                         |
+| Client giả tenant/role/score/hash hoặc sửa payload local   | Không cấp quyền/Hit từ metadata client; trusted verifier kiểm tra tất cả dependencies trước dùng                                                       |
+| ID run/context/proposal/test/approval của scope khác       | Không đọc hoặc mutate qua ID trực tiếp, status/event/context cũng kiểm tra quyền                                                                       |
+| Cùng request/key được gửi lại; key trùng payload khác      | Một operation được nhận, conflict khi nội dung khác; replay không bypass quyền hiện tại; các worker/provider attempt thực tế vẫn được ghi và reconcile |
+| Revision/artifact/source/evidence/target đổi sau review    | Quyết định cũ không phê duyệt bản mới; activation kiểm tra đúng artifact bytes                                                                         |
+| Developer có/không có Reviewer; Agent do Reviewer khởi tạo | Chỉ human có Reviewer được duyệt tường minh; Agent không được ủy quyền review/deploy                                                                   |
+| Test/model/cache/verifier/activation lỗi hoặc timeout      | Không giả pass/Hit/deployed; có linked error/outcome/usage coverage, kiểm tra side effects trước retry                                                 |
 
 Đầu ra thiết kế T02 v0.2 có types, quyền, state transitions, retry/lỗi và bảng ca đối chiếu. Sau bước thiết kế, đã triển khai OpenAPI/Pydantic/SQL và kiểm thử bốn thao tác báo giá như phần đầu tài liệu; mapping/freshness/limits của app đã chốt riêng. Mapping/grants, integrity, storage và sandbox/activation/deadline/cancellation cho control/cache vẫn cần T03–T04, có thể yêu cầu version contract mới. Chưa có SDK, workflow endpoints hoặc fixture nghiên cứu; không chọn thay quyết định bảo mật/nghiệm thu còn mở.

@@ -6,11 +6,11 @@ Workspace dùng chung editor/diff/test/gate với luồng Agent API cũ. Chọn 
 
 Workspace có lựa chọn **Cả hai / Không cache / Có Action Cache**. Chọn chế độ trước **Phiên mới**, rồi gửi prompt. Thay lựa chọn chưa đổi cấu hình phiên đã mở; UI yêu cầu mở phiên mới. Trong cặp so sánh không nhận steering giữa chừng; Dừng yêu cầu kết thúc nhánh hiện tại và không chạy nhánh tiếp theo. Hai chế độ đơn lẻ giữ hội thoại/steering, không là một cặp đối chứng.
 
-| Chế độ | Thực thi |
-| --- | --- |
-| Cả hai | Codex không cache → thread mới Codex có cache, cùng prompt/snapshot/model |
-| Không cache | Codex gọi model bình thường, không tra cứu hoặc ghi cache |
-| Có Action Cache | Codex tra cứu và kiểm chứng trước request; học sau tool đọc thành công |
+| Chế độ          | Thực thi                                                                  |
+| --------------- | ------------------------------------------------------------------------- |
+| Cả hai          | Codex không cache → thread mới Codex có cache, cùng prompt/snapshot/model |
+| Không cache     | Codex gọi model bình thường, không tra cứu hoặc ghi cache                 |
+| Có Action Cache | Codex tra cứu và kiểm chứng trước request; học sau tool đọc thành công    |
 
 Cache bắt đầu rỗng khi mở phiên, tích lũy những quyết định đọc hợp lệ qua các prompt trong cùng phiên. Không tự chạy trước nhiệm vụ, đọc toàn repo hoặc xóa cache sau mỗi prompt. Nhánh không cache không lookup/admit; chỉ nhánh có cache được học sau tool thật thành công và kiểm lại quyền/source. Khi so sánh, mỗi nhánh có thread và trạng thái proposal/test riêng; cache của phiên vẫn được giữ cho lượt sau. Cache ở bộ nhớ host, tối đa 100 entry, gắn repo/quyền/source/configuration; đóng hoặc mở phiên mới thì bắt đầu rỗng. Chưa lưu bền qua restart hoặc chia sẻ cache giữa các phiên/repo.
 
@@ -34,7 +34,7 @@ Admission chỉ nhận response completed có đúng một quyết định đọ
 
 Trace có phase, model_request (source model/cache, outcome, HTTP status, duration, digest), decision_source trên tool, branch_summary và comparison_summary. Bảng trên Workspace giữ request model thực đã dispatch, lượt không dispatch upstream do cache, thời gian toàn pha, usage được Codex báo hoặc unknown và test status riêng. Usage zero của response cache là accounting không gọi model, không ước lượng token tiết kiệm; token_savings vẫn null. Test chưa chạy không thành pass, pha failed/interrupted/missing không thành kết quả hoàn chỉnh. Raw trace vẫn private theo owner, mở lại không chạy model.
 
-Đây là **adapter exact read thử nghiệm**, chưa semantic Action Cache, SDK tổng quát hoặc runner đa repo. Kiểm offline bằng Codex thật/model/API key giả bao phủ tích lũy qua các prompt và cả direct function/code-mode: cặp đầu có 2 request mỗi nhánh, cặp tiếp theo có 2 request không cache / 1 request có cache, tool đọc vẫn chạy thật. Smoke model thật trước thay đổi vòng đời đã chứng minh bypass/resume, dùng source/authority mô phỏng; chi tiết và giới hạn lịch sử ở [project-status](../general/project-status.md). Chưa chạy lại provider thật hoặc kiểm toàn stack cho vòng đời mới. Thứ tự off trước verified còn cố định; prefix cache/provider/OS/test state chưa reset được toàn bộ, không kết luận tăng tốc hoặc chất lượng nghiên cứu từ bảng demo. Fixture/oracle/acceptance/protocol vẫn phải khóa riêng.
+Đây là **adapter exact read thử nghiệm**, chưa semantic Action Cache, SDK tổng quát hoặc runner đa repo. Kiểm offline bằng Codex thật/model/API key giả bao phủ tích lũy qua các prompt và cả direct function/code-mode: cặp đầu có 2 request mỗi nhánh, cặp tiếp theo có 2 request không cache / 1 request có cache, tool đọc vẫn chạy thật. [Smoke model thật ngày 08/12](../evaluation/codex-cache-review-2026-12-08.md) đã kiểm vòng đời hiện tại trên source tạm/authority mô phỏng: đọc/sửa draft và bypass list_files khi lặp prompt, 15 request thực. Chưa kiểm toàn stack web/Control/Docker với model thật cho folder mới. Thứ tự off trước verified còn cố định; prefix cache/provider/OS/test state chưa reset được toàn bộ. Smoke có ít request hơn nhưng chậm hơn, không kết luận tăng tốc hoặc chất lượng nghiên cứu từ bảng demo. Fixture/oracle/acceptance/protocol vẫn phải khóa riêng.
 
 Kiểm chứng offline opt-in từ root:
 
@@ -57,13 +57,13 @@ Lệnh dùng Codex đã cài với model loopback và API key giả, không tài
 
 Khi dùng **File → Mở folder/repo…**, host nhận binding do server tạo cho folder đã chọn. Codex có list/search/read và `write_file` để sửa/tạo trong buffer riêng; phải đọc file cũ trước sửa. List/read/search thấy buffer đã sửa, nhưng source gốc không đổi cho đến khi owner mở bản sửa và lưu từ editor. Hai nhánh có buffer riêng, không reuse write từ cache hoặc dùng instruction/path báo giá cho folder khác. Chưa có test/deploy cho folder chưa cấu hình. Source ngoài thay đổi hoặc quyền Agent bị thu hồi thì chặn; lưu source tạo snapshot mới và đóng host cũ. Route phiên nhận `projectId`, xác minh snapshot thuộc browser owner; client không gửi binding/root làm authority. [Contract source và save](project-catalog.md#mở-folder-trong-workspace).
 
-| Tool | Hành vi |
-| --- | --- |
-| `list_files` | Metadata snapshot trong scope được cấp |
-| `search_source` | Tìm chuỗi trong source đã kiểm hash, tối đa 100 dòng |
-| `read_file` | Đọc file thuộc snapshot; bản validation đã đề xuất được hiển thị thay cho base |
-| `propose_change` | Tạo proposal/revision riêng cho file validation qua Control |
-| `run_tests` | Queue và theo dõi Docker test của revision mới nhất |
+| Tool             | Hành vi                                                                        |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `list_files`     | Metadata snapshot trong scope được cấp                                         |
+| `search_source`  | Tìm chuỗi trong source đã kiểm hash, tối đa 100 dòng                           |
+| `read_file`      | Đọc file thuộc snapshot; bản validation đã đề xuất được hiển thị thay cho base |
+| `propose_change` | Tạo proposal/revision riêng cho file validation qua Control                    |
+| `run_tests`      | Queue và theo dõi Docker test của revision mới nhất                            |
 
 Trước/sau tool, adapter kiểm authority epoch, quyền chạy Agent và manifest nguồn hiện tại. Nội dung file được đối chiếu size/SHA-256. Backend vẫn kiểm quyền proposal/test và freshness ở endpoint sở hữu. Thay đổi source trong lúc tool chạy khiến kết quả không được trả làm đầu vào tiếp theo. Không tuyên bố loại bỏ mọi race của host; source/deployment giữ các kiểm tra riêng của [workspace runtime](workspace-runtime.md).
 

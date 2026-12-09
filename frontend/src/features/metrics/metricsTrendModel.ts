@@ -17,7 +17,10 @@ export type TrendValue = { query: number; value: number };
 
 // Query order is independent of conversation creation order. Failed/pending
 // turns remain on the x axis; missing measurements are not converted to zero.
-export function getDemoQueryTrend(rows: readonly MetricsRow[], metric: TrendMetric): QueryTrendPoint[] {
+export function getDemoQueryTrend(
+  rows: readonly MetricsRow[],
+  metric: TrendMetric,
+): QueryTrendPoint[] {
   return [...rows]
     .sort((left, right) => left.turn.sequence - right.turn.sequence)
     .map(({ turn }, index) => ({
@@ -25,13 +28,17 @@ export function getDemoQueryTrend(rows: readonly MetricsRow[], metric: TrendMetr
       turnId: turn.id,
       branches: turn.branches,
       values: {
-        "no-cache": turn.branches["no-cache"] && metric !== "response" ? 0 : null,
+        "no-cache":
+          turn.branches["no-cache"] && metric !== "response" ? 0 : null,
         cache: turn.branches.cache && metric !== "response" ? 0 : null,
       },
     }));
 }
 
-export function getTrendSegments(points: readonly QueryTrendPoint[], branch: ChatBranch): TrendValue[][] {
+export function getTrendSegments(
+  points: readonly QueryTrendPoint[],
+  branch: ChatBranch,
+): TrendValue[][] {
   const segments: TrendValue[][] = [];
   let current: TrendValue[] = [];
   for (const point of points) {

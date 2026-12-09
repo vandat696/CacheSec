@@ -8,9 +8,7 @@ import {
   useCallback,
   useContext,
 } from "react";
-const ToastContext = createContext<((message: string) => void) | null>(
-  null,
-);
+const ToastContext = createContext<((message: string) => void) | null>(null);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

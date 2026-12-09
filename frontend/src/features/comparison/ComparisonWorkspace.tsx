@@ -4,7 +4,11 @@ import { useState } from "react";
 import { PageHeading } from "@/components/layout/PageHeading";
 import { Button } from "@/components/ui/Button";
 import { useExperimentConfig } from "@/features/experiment-config/ExperimentConfigProvider";
-import { createComparisonPreview, sampleQuestions, type ComparisonPreview } from "@/features/experiment-config/comparisonPreviewModel";
+import {
+  createComparisonPreview,
+  sampleQuestions,
+  type ComparisonPreview,
+} from "@/features/experiment-config/comparisonPreviewModel";
 import { ComparisonPanel } from "./ComparisonPanel";
 
 const suggestionLabels = ["Nghỉ phép", "Thiết bị", "Gần nghĩa"];

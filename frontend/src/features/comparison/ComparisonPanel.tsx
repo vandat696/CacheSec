@@ -3,7 +3,10 @@
 import { useId } from "react";
 import { Select } from "@/components/ui/forms/Select";
 import { CopyButton } from "@/components/ui/CopyButton";
-import { cacheLabels, type ProfileDraft } from "@/features/experiment-config/cacheProfileModel";
+import {
+  cacheLabels,
+  type ProfileDraft,
+} from "@/features/experiment-config/cacheProfileModel";
 import { type ComparisonPreview } from "@/features/experiment-config/comparisonPreviewModel";
 
 export function ComparisonPanel({
