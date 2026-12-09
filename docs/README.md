@@ -12,6 +12,7 @@
 | [Đánh giá Workspace/cache 09/12](evaluation/codex-workspace-review-2026-12-09.md) | Hai tab, kiểm chứng cache, giới hạn và mức đáp ứng bốn yêu cầu/paper |
 | [Kế hoạch paper](evaluation/paper-plan.md)                                | Câu hỏi/đóng góp ứng viên, related work ban đầu, workload và các cổng trước thực nghiệm/paper |
 | [Cài đặt](general/setup.md)                                               | Lệnh chạy, môi trường và xử lý lỗi local                                                      |
+| [Demo repo trống: 7 prompt](general/demo-empty-repo-prompts.md)             | Bảy prompt ngắn xây app quản lý công việc từ repo trống                                    |
 | [Kiến trúc](system/architecture.md)                                       | Ranh giới module, storage và runtime                                                          |
 | [Project/task catalog](system/project-catalog.md)                         | Descriptor v1, loader chỉ đọc và binding chuyển tiếp tới source project                       |
 | [API](system/api.md)                                                      | Contract, quyền, retry và trạng thái                                                          |

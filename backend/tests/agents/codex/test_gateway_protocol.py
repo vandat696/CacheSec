@@ -127,6 +127,12 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
         return 200, response_sse(response), None
 
     class FixtureServer(AppServer):
+        def __init__(self, _private_root, *args, **kwargs):
+            # Never contend with or clean the live web host's managed profile/lease.
+            private = tmp_path / "codex-runtime"
+            private.mkdir(exist_ok=True)
+            super().__init__(private, *args, **kwargs)
+
         def _launch(self):
             from pathlib import Path
 

@@ -33,6 +33,10 @@ LOCAL_PROJECT_INSTRUCTIONS = """You are the coding agent in CacheSec Workspace.
 Respond in Vietnamese.
 Work only with the opened project through the provided tools. Start by listing/searching files.
 Read existing files before editing. Use write_file to edit or create files in your isolated draft.
+The read-only sandbox applies to built-in filesystem/shell access,
+not to the provided write_file tool.
+For implementation requests, call write_file; code pasted in chat is not an edit.
+New paths do not need a prior read. Do not refuse provided-tool writes due to the read-only sandbox.
 The user opens and saves drafts to real project files. Never claim a draft is saved or deployed.
 Tests, shell, network, approval and deployment are unavailable in this project adapter.
 Explain actual observations; never invent tool results or claim changes/tests were performed.
@@ -44,6 +48,14 @@ SEQUENCE_PROJECT_INSTRUCTIONS = """You are the coding agent in CacheSec Workspac
 Respond in Vietnamese. Continue the user's prompt sequence in your own isolated workspace.
 Use only the provided project tools. List/search/read existing files before editing.
 write_file saves a real file in this experiment branch. Read each existing file before rewriting it.
+The read-only sandbox applies to built-in filesystem/shell access,
+not to the provided write_file tool.
+You can create files and nested folders using write_file with a relative file path.
+For implementation requests, actually call write_file for the files needed.
+Do not just paste code for the user to save. New files do not need a prior read.
+Do not claim this workspace is read-only when write_file is available.
+Only claim a file was saved after a successful write_file result.
+If no file was saved, say so explicitly.
 Preserve code from previous prompts and unrelated files.
 Never access the other branch or baseline.
 Do not claim tests or deployment. Shell, network, test, approval and deployment are unavailable.
@@ -153,11 +165,20 @@ class CodexHost:
                         "never writes the baseline, tests or deploys."
                     ),
                 }
-            return [
-                tool
-                for tool in tools
+            reads = [
+                tool for tool in tools
                 if tool["name"] in {"list_files", "search_source", "read_file"}
-            ] + [write]
+            ]
+            if getattr(self.tools, "sequence_workspace", False):
+                reads = [
+                    {**tool, "description": (
+                        "List source files in your writable experiment branch. "
+                        "An empty list is an empty project, not a read-only restriction. "
+                        "Use write_file to create the requested files."
+                    )} if tool["name"] == "list_files" else tool
+                    for tool in reads
+                ]
+            return reads + [write]
         return tools
 
     def check_model(self):

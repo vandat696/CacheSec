@@ -2,6 +2,16 @@
 
 Cập nhật 2026-12-09. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-09 — Sửa nhầm sandbox chỉ đọc với tool ghi file
+
+Kiểm trace phiên kichban_1 `76b8ae1f…`: hai nhánh chỉ gọi list_files, trả code trong chat, không write_file/workspace_saved; hai thư mục no-cache/cache tồn tại nhưng đều 0 file. Đây là chưa thực thi ghi, không phải Explorer bỏ sót ACK. Làm rõ instructions/dynamic tool description: sandbox built-in vẫn chỉ đọc, write_file do host cung cấp vẫn tạo/sửa file trong nhánh. List nhánh trả write_tool/write_mode; yêu cầu triển khai phải dùng tool, chỉ báo lưu sau ACK. Không tự trích code trả lời để ghi hoặc mở rộng quyền shell. Namespace cache đổi theo instructions/specs như contract hiện có. Kết quả chuỗi không có ACK ghi hiển thị Chưa ghi tệp.
+
+**26 test host/sequence/source đạt**, gồm ca repo trống tạo đường dẫn lồng trong hai nhánh, giữ baseline và sandbox; **2 ca Codex CLI thật/model giả loopback/key giả** đạt, không gọi provider. Fixture protocol được cô lập profile/lease vào thư mục tạm sau khi phát hiện va chạm lease host web; không dừng host thật để chạy test. Ruff phần đổi, ESLint, build/TypeScript và browser sequence/history fixtures đạt; cập nhật contract/quickstart, kiểm diff/link và nạp frontend 3000 sau khi xác minh lượt người dùng đã hoàn tất. Chưa chạy lại model thật với contract mới; không sửa source, quyền thư mục hoặc file kết quả kichban_1. Người dùng cần Phiên mới rồi gửi lại prompt để host nhận hướng dẫn mới; trace/code trả lời cũ được giữ.
+
+## 2026-12-09 — Kịch bản 7 prompt từ repo trống
+
+Thêm [kịch bản CLI quản lý công việc](demo-empty-repo-prompts.md), đã rút gọn theo yêu cầu thành 7 prompt giao việc tự nhiên, bỏ đặc tả và hướng dẫn dài. Đây chỉ là tài liệu; chưa tạo app, gọi model hoặc chạy kịch bản. Kiểm nội dung, số prompt, link và diff.
+
 ## 2026-12-09 — Đưa lịch sử về thanh chat Codex
 
 Theo yêu cầu người dùng, gỡ trang/sidebar lịch sử riêng và các component/CSS của trang đó; `/history` cũ chuyển về Workspace. Ô Lịch sử phiên trong chat lấy archive theo repo, tải thêm/tải lại, không lọc snapshot hiện tại. Chọn phiên cũ xem timeline/tab nhánh và kết quả phía dưới; Số liệu phiên mở dashboard đã lọc. Phiên hiện tại/nháp/editor/host được giữ riêng, quay lại không start/close/resume. Archive chặn gửi và mở/áp bản sửa cũ ở cả chat/bảng kết quả; trace đang xem vẫn kiểm quyền mỗi 5 giây. Backend archive và log cũ giữ nguyên.

@@ -18,6 +18,7 @@ export function CodexComparisonBranch({ run, branch, onOpenProposal, onOpenLocal
   const savedPaths = [...new Set(events
     .filter(event => event.kind === "workspace_saved")
     .map(event => String(event.data.path)))];
+  const persistent = run?.events.some(event => event.kind === "comparison_start" && event.data.comparison_kind === "prompt-sequence");
   return (
     <section className="codex-comparison-branch" data-branch={branch}
       aria-label={`Kết quả ${codexBranchLabels[branch]}`}>
@@ -30,6 +31,7 @@ export function CodexComparisonBranch({ run, branch, onOpenProposal, onOpenLocal
           ? <p className="codex-comparison-answer">{String(answer.data.text)}</p>
           : <p className="codex-comparison-empty">{status === "Đang chạy" ? "Đang chờ phản hồi…" : "Chưa có phản hồi."}</p>}
       </div>
+      {persistent && run?.summary && !savedPaths.length && <p className="codex-comparison-empty">Chưa ghi tệp.</p>}
       {(!!savedPaths.length || !!changes.length || proposal) && <footer className="codex-comparison-files">
         {!!savedPaths.length && <details><summary>Đã lưu · {savedPaths.length} tệp</summary>
           <ul>{savedPaths.map(path => <li key={path}><code>{path}</code></li>)}</ul>

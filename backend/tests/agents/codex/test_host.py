@@ -4,10 +4,10 @@ import threading
 from types import SimpleNamespace
 
 import pytest
+from cachesec.live_tool_shadow import LiveToolShadow
 
 from app.agents.codex.control_tools import ToolFailure
 from app.agents.codex.host import CodexHost
-from cachesec.live_tool_shadow import LiveToolShadow
 
 
 def host_fixture():
@@ -128,3 +128,39 @@ def test_shadow_predictions_are_not_sent_to_model_or_used_to_dispatch():
     assert records[-1]["result"]["contentItems"][0]["text"] == '{"ok": true}'
     assert events[-1][1]["predicted"] == 1
     assert events[-1][1]["matched"] == 0
+
+
+@pytest.mark.parametrize("sequence", [False, True])
+def test_local_thread_exposes_write_tool_while_builtin_sandbox_stays_readonly(sequence):
+    instance, _, _, events = host_fixture()
+    records = []
+    instance.model = "fixture-model"
+    instance.gateway = SimpleNamespace(mode="off")
+    instance.tools.local_project = True
+    instance.tools.sequence_workspace = sequence
+    instance.tools.snapshot_id = "snapshot-fixture"
+    instance.tools.snapshot = {"manifest_digest": "sha256:fixture", "files": []}
+
+    def call(method, params):
+        records.append((method, params))
+        return {"thread": {"id": "new-thread"}, "model": instance.model}
+
+    instance.server = SimpleNamespace(cwd="isolated-profile", call=call)
+    instance.start_thread()
+    method, params = records[0]
+    assert method == "thread/start"
+    assert params["sandbox"] == "read-only"
+    assert params["approvalPolicy"] == "never"
+    assert params["runtimeWorkspaceRoots"] == []
+    assert {tool["name"] for tool in params["dynamicTools"]} == {
+        "list_files", "search_source", "read_file", "write_file"
+    }
+    assert "not to the provided write_file tool" in params["developerInstructions"]
+    assert "call write_file" in params["developerInstructions"]
+    write = next(tool for tool in params["dynamicTools"] if tool["name"] == "write_file")
+    assert set(write["inputSchema"]["properties"]) == {"path", "content"}
+    if sequence:
+        assert "persistent workspace" in write["description"]
+    else:
+        assert "isolated draft" in write["description"]
+    assert events[-1][0] == "ready"

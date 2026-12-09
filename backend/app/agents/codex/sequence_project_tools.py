@@ -17,6 +17,12 @@ class SequenceProjectTools(LocalProjectTools):
         self.config["sequence_workspace"] = True
 
     def _execute(self, name, args):
+        if name == "list_files":
+            return {
+                **super()._execute(name, args),
+                "write_tool": "write_file",
+                "write_mode": "persistent-branch",
+            }
         if name != "write_file":
             return super()._execute(name, args)
         if not isinstance(args, dict) or set(args) != {"path", "content"}:

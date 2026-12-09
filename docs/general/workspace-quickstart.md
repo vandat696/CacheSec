@@ -22,6 +22,8 @@ Bạn có thể sửa file và **Ctrl+S** để lưu vào folder thật. **File 
 
 Codex **Cả hai** tự lưu file thật vào `demo-projects/<repo>/.cachesec/experiments/<phiên>/no-cache/` và `cache/`. Chọn tab chat để xem Explorer/mã của nhánh đó; file vừa sửa/tạo tự hiện, không cần bấm Lưu. Prompt tiếp theo tiếp tục code và hội thoại riêng của mỗi nhánh. Mã gốc giữ nguyên; repo trống bắt đầu hai nhánh trống, không cần tạo `source/`. Trong chuỗi, editor nhánh chỉ đọc. Chế độ đơn vẫn cần **Mở bản sửa → Lưu/Lưu tất cả**. Sửa/lưu không tự test hoặc triển khai. [Phạm vi và giới hạn](../system/project-catalog.md#chuỗi-prompt-hai-workspace).
 
+Nếu Codex chỉ trả code trong chat và kết quả ghi **Chưa ghi tệp**, chưa có file mới để Explorer hiển thị; phải có tool `write_file` thành công. Sau bản sửa contract 09/12, mở **Phiên mới** rồi gửi lại yêu cầu để host dùng hướng dẫn mới. Không cần sửa prompt tự nhiên thành đặc tả dài; app không tự lấy code từ câu trả lời cũ để lưu thay cho tool.
+
 ## So sánh Action Cache với Codex
 
 Chọn repo xong nhập yêu cầu ở ô **Nhắn cho Codex** bên phải rồi bấm **Gửi**. App mở phiên nếu cần, chờ sẵn sàng rồi gửi. **Phiên mới** dùng khi muốn bắt đầu hội thoại khác. Trong lúc chờ vẫn soạn tiếp được; lỗi giữ bản nháp và không tự gửi lại. Đổi repo hủy lượt đang chờ mở phiên.

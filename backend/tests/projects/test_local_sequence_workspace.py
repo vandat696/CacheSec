@@ -78,6 +78,27 @@ def test_two_steps_keep_own_files_and_publish_ack_before_reading_metadata(sequen
             off.execute("write_file", {"path": path, "content": "escape"})
 
 
+def test_empty_listing_exposes_real_branch_write_without_widening_scope(sequence):
+    source, baseline, workspace = sequence
+    for branch, directory in (("off", "no-cache"), ("verified", "cache")):
+        events = []
+        tools = SequenceProjectTools(
+            "fixture", workspace, branch, lambda *event: events.append(event), threading.Event()
+        )
+        listing = tools.execute("list_files", {})
+        assert listing["files"] == []
+        assert listing["write_mode"] == "persistent-branch"
+        assert listing["write_tool"] == "write_file"
+        result = tools.execute(
+            listing["write_tool"], {"path": "taskboard/cli.py", "content": "print('tasks')\n"}
+        )
+        assert result["status"] == "saved"
+        assert (workspace.root / directory / "taskboard/cli.py").read_text() == "print('tasks')\n"
+        assert events[-1][0] == "workspace_saved"
+        assert tools.execute("list_files", {})["files"][0]["path"] == "taskboard/cli.py"
+    assert source.verify("example", baseline) == {}
+
+
 def test_metadata_is_owner_scoped_and_a_new_sequence_preserves_old_files(sequence):
     source, baseline, workspace = sequence
     tool = SequenceProjectTools("fixture", workspace, "off", lambda *_: None, threading.Event())
