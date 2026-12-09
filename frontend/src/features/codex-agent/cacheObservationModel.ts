@@ -6,6 +6,7 @@ const reasons: Record<string, string> = {
   dependencies_changed: "Dependency hoặc draft đã đổi", invalid_candidate: "Entry không hợp lệ",
   storage_unavailable: "Không đọc được cache", request_rejected: "Request bị chặn",
   model_unavailable: "Model không sẵn sàng", interrupted: "Đã dừng",
+  model_http_error: "Request model lỗi", unknown: "Chưa xác định",
   verification_unavailable: "Không xác minh được quyền/nguồn",
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ComponentProps } from "react";
+import { useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Select } from "@/components/ui/forms/Select";
 import { Icon } from "@/components/ui/Icon";
@@ -30,7 +30,8 @@ import {
   previewConversations,
   type MetricsPreview,
 } from "./metricsPreview";
-import { WorkspaceMetrics } from "./WorkspaceMetrics";
+import { CodexMetrics } from "./codex/CodexMetrics";
+import { MetricsKpi as MetricCard } from "./MetricsKpi";
 import { CodexTraceView } from "../action-cache/CodexTraceView";
 
 const plotMetrics = [
@@ -63,29 +64,6 @@ const qualityMetrics = [
 ] as const;
 type Summaries = Record<ChatBranch, BranchSummary>;
 const count = (value: number | null) => (value === null ? "—" : String(value));
-
-function MetricCard({
-  label,
-  value,
-  detail,
-  icon,
-}: {
-  label: string;
-  value: string;
-  detail: string;
-  icon: ComponentProps<typeof Icon>["name"];
-}) {
-  return (
-    <article className="metrics-kpi">
-      <div>
-        <span>{label}</span>
-        <Icon name={icon} />
-      </div>
-      <strong title={value === "—" ? "Chưa đo" : undefined}>{value}</strong>
-      <p>{detail}</p>
-    </article>
-  );
-}
 
 function PerformancePanel({
   summaries,
@@ -464,7 +442,7 @@ function MetricsWorkspaceView({ showPreview }: { showPreview: boolean }) {
 export function MetricsWorkspace() {
   const source = useSearchParams().get("source");
   if (source === "codex") return <CodexTraceView />;
-  if (source !== "sample" && source !== "session") return <WorkspaceMetrics />;
+  if (source !== "sample" && source !== "session") return <CodexMetrics />;
   const showPreview = source === "sample";
   return (
     <MetricsWorkspaceView

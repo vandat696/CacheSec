@@ -11,15 +11,17 @@ export const branches = ["no-cache", "cache"] as const;
 
 export function BranchLegend({
   visibleBranches = branches,
+  measured = false,
 }: {
   visibleBranches?: readonly ChatBranch[];
+  measured?: boolean;
 }) {
   return (
     <div className="metrics-legend" aria-label="Chú giải hai nhánh">
       {visibleBranches.map((branch) => (
         <span key={branch}>
           <i className={`metrics-key ${branch}`} />
-          {branchLabels[branch]}
+          {measured && branch === "cache" ? "Có cache" : branchLabels[branch]}
         </span>
       ))}
     </div>
@@ -31,11 +33,13 @@ export function ComparisonPlot({
   unit,
   visibleBranches = branches,
   sample = false,
+  measured = false,
 }: {
   values: Record<(typeof branches)[number], number | null>;
   unit: string;
   visibleBranches?: readonly ChatBranch[];
   sample?: boolean;
+  measured?: boolean;
 }) {
   const id = useId();
   const known = visibleBranches.filter((branch) => values[branch] !== null);
@@ -50,7 +54,7 @@ export function ComparisonPlot({
       >
         <title id={`${id}-title`}>{title}</title>
         <desc id={`${id}-desc`}>
-          {`${visibleBranches.map((branch) => `${branchLabels[branch]}: ${values[branch] ?? "chưa có dữ liệu"}`).join(". ")}. ${sample ? "Dữ liệu giả để xem giao diện." : "Giá trị 0 là demo không gọi LLM, không thể hiện mức tiết kiệm."}`}
+          {`${visibleBranches.map((branch) => `${branchLabels[branch]}: ${values[branch] ?? "chưa có dữ liệu"}`).join(". ")}. ${measured ? "Số đo từ trace Codex; không suy chất lượng từ số request." : sample ? "Dữ liệu giả để xem giao diện." : "Giá trị 0 là demo không gọi LLM, không thể hiện mức tiết kiệm."}`}
         </desc>
         {[48, 180, 312, 444, 576].map((x) => (
           <line
@@ -65,7 +69,7 @@ export function ComparisonPlot({
         {visibleBranches.map((branch, index) => (
           <g key={branch} className={`metrics-series ${branch}`}>
             <text x="48" y={43 + index * 76} className="metrics-series-label">
-              {branchLabels[branch]}
+              {measured && branch === "cache" ? "Có cache" : branchLabels[branch]}
             </text>
             <rect
               x="48"
@@ -104,7 +108,7 @@ export function ComparisonPlot({
         </text>
       </svg>
       <figcaption>
-        {sample
+        {measured ? "Số đo từ trace Codex." : sample
           ? "Dữ liệu mẫu"
           : known.length
             ? "Demo không gọi LLM."
@@ -163,7 +167,7 @@ export function ResponseOutcomes({
   );
 }
 
-export function CacheOutcomes({ counts }: { counts?: CacheCounts }) {
+export function CacheOutcomes({ counts, measured = false }: { counts?: CacheCounts; measured?: boolean }) {
   const total = counts ? counts.hit + counts.miss + counts.rejected : 0;
   const hitPercent = counts && total ? (counts.hit / total) * 100 : 0;
   const missEnd =
@@ -182,7 +186,7 @@ export function CacheOutcomes({ counts }: { counts?: CacheCounts }) {
         }
         aria-label={
           counts
-            ? `Dữ liệu mẫu: ${counts.hit} Hit, ${counts.miss} Miss, ${counts.rejected} Rejected trên ${total} lượt tra cache`
+            ? `${measured ? "Trace Codex" : "Dữ liệu mẫu"}: ${counts.hit} Hit, ${counts.miss} Miss, ${counts.rejected} chặn/lỗi trên ${total} request`
             : "Tỷ lệ cache chưa đo; chưa có kết quả Hit, Miss hoặc Rejected"
         }
       >
@@ -191,7 +195,7 @@ export function CacheOutcomes({ counts }: { counts?: CacheCounts }) {
             ? `${hitPercent.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`
             : "—"}
         </strong>
-        <span>Hit hợp lệ</span>
+        <span>{measured ? "Request được thay" : "Hit hợp lệ"}</span>
       </div>
       <dl>
         <div>
@@ -211,13 +215,13 @@ export function CacheOutcomes({ counts }: { counts?: CacheCounts }) {
         <div>
           <dt>
             <i className="metrics-cache-key rejected" />
-            Rejected
+            {measured ? "Chặn / lỗi" : "Rejected"}
           </dt>
           <dd>{counts?.rejected ?? "—"}</dd>
         </div>
       </dl>
       <p className="metrics-footnote">
-        {counts
+        {measured ? "Mẫu số gồm hit, miss và request bị chặn/lỗi. Bypass không đồng nghĩa tool thành công." : counts
           ? "Rejected: bỏ cache không hợp lệ và sinh lại câu trả lời trong kịch bản mẫu."
           : "Chưa có lượt được xác minh cache. Chỉ tính hit sau khi kiểm tra quyền và tính hợp lệ."}
       </p>

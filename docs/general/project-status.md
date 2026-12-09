@@ -2,6 +2,14 @@
 
 Cập nhật 2026-12-09. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-09 — Dashboard số liệu Codex nối trace thật
+
+`/metrics` mặc định đọc numeric projection của trace Codex Cả hai theo owner, tối đa 30 phiên gần nhất; API readonly mới kiểm quyền trước/sau, lọc metadata trước parse event, không trả prompt/source/tool payload hoặc renew lease/model dispatch. Lọc repo/phiên/model; dùng lại KPI, ba tab, biểu đồ/trend và bảng mẫu để xem request, bypass/rate, thời gian nhánh/toàn bước/trung bình, token/provider prefix, cache outcomes/admission, tool và ACK file. Có từng bước, timing/reason/entry/hash/snapshot/CLI, JSON/CSV theo bộ lọc. Missing có độ phủ n/m, fail/chưa chạy giữ nguyên; chênh Không−Có chỉ khi toàn bộ cohort hoàn tất và điều kiện khớp, không là kết luận hiệu quả/chất lượng. [Contract](../system/codex-workspace.md#dashboard-số-liệu-codex).
+
+Workspace–Metrics dùng chung layout giữ editor chưa lưu, nháp prompt và host Codex qua chuyển route; reload không resume thread. Dashboard tự cập nhật 5 giây; lỗi/thu hồi quyền xóa dữ liệu, không fallback sang mẫu. UI mẫu và shadow cũ vẫn tách bằng query. Chưa có cost/oracle/scoring, thống kê nghiên cứu hoặc chia sẻ trace qua owner/phiên đăng nhập khác.
+
+**180 test frontend**, gồm **12 ca metrics** về projection, missing/fail/delta, quyền/revocation, JSONL→store→handler→client sau restart, giới hạn/owner/lease và export; TypeScript/ESLint phần đổi và build đạt. Bốn browser API fixtures (codex-dashboard, codex-sequence, workspace-start, codex-cache-metrics) đạt: filter/ba tab, số đo và export, lỗi/rỗng, desktop/mobile, chuyển Workspace–Metrics không đóng Agent/mất draft. Đã nạp frontend 3000; cập nhật README, quickstart/setup, UI/API/Codex/code-organization/evaluation docs; link/diff đạt. Không gọi provider thật, chạy thực nghiệm, thay DB/Docker hoặc sửa dữ liệu repo. Dashboard là quan sát kỹ thuật; chưa có kết luận benchmark/paper.
+
 ## 2026-12-09 — Gỡ Workflow và trang Báo giá khỏi host web
 
 Gỡ lựa chọn Workflow báo giá/Mở project Control, link sidebar/toolbar, trang/form/hook/CSS Báo giá và khối triển khai báo giá trong Thiết lập. Workbench chỉ mount Workspace; URL `/quotations` chuyển về bộ chọn repo. `quotation` mở qua danh sách folder chung. Source/data demo, API và approval gate backend giữ nguyên; proposal/comparison lịch sử còn kiểm quyền. Client settings không fetch cấu hình deployment nữa. Smoke UI workflow cũ được đánh dấu ngừng, kiểm hiện tại dùng bốn cờ local/repo/Codex; không xóa bằng chứng cũ.

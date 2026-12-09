@@ -8,6 +8,7 @@ export const trendMetrics = [
 ] as const;
 export type TrendMetric = (typeof trendMetrics)[number]["value"];
 export type QueryTrendPoint = {
+  group?: string;
   query: number;
   turnId: string;
   branches: ChatTurn["branches"];
@@ -41,7 +42,9 @@ export function getTrendSegments(
 ): TrendValue[][] {
   const segments: TrendValue[][] = [];
   let current: TrendValue[] = [];
+  let group: string | undefined;
   for (const point of points) {
+    if (point.group !== group) { current = []; group = point.group; }
     const value = point.values[branch];
     if (value === null || !Number.isFinite(value) || value < 0) {
       current = [];

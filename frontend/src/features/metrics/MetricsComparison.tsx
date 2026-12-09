@@ -10,16 +10,18 @@ import type { BranchSummary } from "./metricsModel";
 
 export function MetricsComparisonTable({
   rows,
+  measured = false,
 }: {
   rows: readonly ComparisonRow[];
+  measured?: boolean;
 }) {
   return (
     <table className="metrics-comparison-table">
       <caption className="sr-only">
-        Không cache bên trái, tiêu chí ở giữa, Cache bên phải. Hai bên dùng cùng
+        {measured ? "Số đo Codex: Không cache bên trái, Có cache bên phải; không xếp hạng chất lượng hoặc kết luận tăng tốc." : <>Không cache bên trái, tiêu chí ở giữa, Cache bên phải. Hai bên dùng cùng
         đơn vị trong mỗi hàng. Giá trị tốt hơn in đậm, màu xanh dương cho Không
         cache và nâu cam cho Cache; bằng nhau hoặc chưa đủ dữ liệu giữ trung
-        tính.
+        tính.</>}
       </caption>
       <colgroup>
         <col />
@@ -33,7 +35,7 @@ export function MetricsComparisonTable({
           </th>
           <th scope="col">Tiêu chí</th>
           <th scope="col" data-comparison-branch="cache">
-            Cache
+            {measured ? "Có cache" : "Cache"}
           </th>
         </tr>
       </thead>

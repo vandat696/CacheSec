@@ -159,7 +159,7 @@ export function LocalProjectWorkspace({
       if (
         url.origin !== location.origin ||
         url.pathname === location.pathname ||
-        url.pathname === "/workspace"
+        ["/workspace", "/metrics"].includes(url.pathname)
       )
         return;
       event.preventDefault();

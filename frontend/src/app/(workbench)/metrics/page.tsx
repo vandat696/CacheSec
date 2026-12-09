@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MetricsWorkspace } from "@/features/metrics/MetricsWorkspace";
 
-export const metadata: Metadata = { title: "Số liệu · CacheSec" };
+export const metadata: Metadata = { title: "Số liệu Codex · CacheSec" };
 
 export default function MetricsPage() {
   return (

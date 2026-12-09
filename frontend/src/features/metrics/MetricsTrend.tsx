@@ -33,11 +33,13 @@ export function MetricsTrendPlot({
   unit,
   selectedQuery,
   onSelect,
+  queryLabel = "truy vấn",
 }: {
   points: readonly QueryTrendPoint[];
   unit: string;
   selectedQuery: number;
   onSelect?: (query: number) => void;
+  queryLabel?: string;
 }) {
   const id = useId();
   const container = useRef<HTMLDivElement>(null);
@@ -120,7 +122,7 @@ export function MetricsTrendPlot({
       >
         <title
           id={`${id}-title`}
-        >{`Hiệu suất theo ${count} truy vấn · ${unit}`}</title>
+        >{`Hiệu suất theo ${count} ${queryLabel} · ${unit}`}</title>
         <desc id={`${id}-description`}>
           Hai nhánh Không cache và Cache vẽ nét liền; đoạn trùng xen kẽ hai màu.
           Khoảng thiếu dữ liệu không được nối thành đường. Dùng thanh chọn truy
@@ -189,7 +191,7 @@ export function MetricsTrendPlot({
           </text>
         ))}
         <text x={left} y="15" className="metrics-axis-label">
-          {unit} / truy vấn
+          {unit} / {queryLabel}
         </text>
         <text
           x={(left + right) / 2}
@@ -197,7 +199,7 @@ export function MetricsTrendPlot({
           textAnchor="middle"
           className="metrics-axis-label"
         >
-          Số truy vấn
+          Số {queryLabel}
         </text>
         {cursorQuery > 0 && (
           <line
@@ -265,7 +267,7 @@ export function MetricsTrendPlot({
             textAnchor="middle"
             className="metrics-trend-empty"
           >
-            {count ? "Chưa có số đo" : "Chưa có truy vấn"}
+            {count ? "Chưa có số đo" : `Chưa có ${queryLabel}`}
           </text>
         )}
       </svg>
@@ -277,7 +279,7 @@ export function MetricsTrendPlot({
             left: Math.max(4, Math.min(width - 224, x(activePoint.query) + 12)),
           }}
         >
-          <span>Truy vấn {activePoint.query}</span>
+          <span>{queryLabel === "bước" ? "Bước" : "Truy vấn"} {activePoint.query}</span>
           {branches.map((branch) => (
             <div key={branch}>
               <i className={`metrics-key ${branch}`} />

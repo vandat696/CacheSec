@@ -18,6 +18,7 @@ import { checkLocalSessionAuto } from "./local-session-auto-browser-check.mjs";
 import { checkWorkspaceStart } from "./workspace-start-browser-check.mjs";
 import {checkCodexCacheMetrics} from "./codex-cache-browser-check.mjs";
 import {checkCodexSequence} from "./codex-sequence-browser-check.mjs";
+import {checkCodexDashboard} from "./codex-dashboard-browser-check.mjs";
 import { checkAgent, checkAgentLive } from "./agent-browser-check.mjs";
 import { checkAgentRuns } from "./agent-run-browser-check.mjs";
 import { checkAgentRunLive } from "./agent-run-live-browser-check.mjs";
@@ -70,6 +71,7 @@ const codexShadow = process.argv.includes("--codex-shadow");
 const codexAgent = process.argv.includes("--codex-agent") || codexShadow;
 const codexCacheMetrics = process.argv.includes("--codex-cache-metrics");
 const codexSequence = process.argv.includes("--codex-sequence");
+const codexDashboard = process.argv.includes("--codex-dashboard");
 const repositoryOnly =
   process.argv.includes("--repository-only") ||
   repositoryDev ||
@@ -91,6 +93,7 @@ const repositoryOnly =
   codexTrace ||
   codexCacheMetrics ||
   codexSequence ||
+  codexDashboard ||
   codexAgent;
 if (repositoryDev) {
   // This private file contains only the dedicated read credential, never the backend DSN.
@@ -396,6 +399,7 @@ try {
       !codexAgent &&
       !codexCacheMetrics &&
       !codexSequence &&
+      !codexDashboard &&
       !workspaceStart &&
       !codexTrace
     ) {
@@ -411,6 +415,7 @@ try {
       !codexAgent &&
       !codexCacheMetrics &&
       !codexSequence &&
+      !codexDashboard &&
       !workspaceStart &&
       !codexTrace &&
       !comparisons &&
@@ -595,6 +600,8 @@ try {
     await checkWorkspaceStart({cdp, navigate, evaluate, waitFor, click, fill, screenshot});
   if (codexSequence)
     await checkCodexSequence({cdp, navigate, evaluate, waitFor, click, fill, screenshot});
+  if (codexDashboard)
+    await checkCodexDashboard({cdp, navigate, evaluate, waitFor, click, screenshot});
   if (agentOnly) {
     await checkAgent({
       cdp,
@@ -2519,7 +2526,8 @@ try {
   }
   assert.deepEqual(errors, [], "Lỗi runtime/React trên trình duyệt");
   console.log(
-    codexSequence ? "Đạt: chuỗi prompt, hai workspace và số liệu tổng, API fixtures, desktop/mobile."
+    codexDashboard ? "Đạt: dashboard số liệu Codex và export, API fixtures, desktop/mobile."
+    : codexSequence ? "Đạt: chuỗi prompt, hai workspace và số liệu tổng, API fixtures, desktop/mobile."
     : codexCacheMetrics ? "Đạt: số liệu cache và kết quả tool, API fixtures, desktop/mobile."
     : codexShadow
       ? "Đạt: shadow trên Codex thật; chưa thay inference."

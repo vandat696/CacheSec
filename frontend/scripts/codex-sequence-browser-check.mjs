@@ -26,6 +26,7 @@ export async function checkCodexSequence({cdp,navigate,evaluate,waitFor,click,fi
       if(!path.startsWith('/api/local-control/'))return original(input,init);
       const body=init.body?JSON.parse(init.body):{};state.calls.push({path,...body});
       if(path.endsWith('/session'))return Response.json({connected:true});
+      if(path.endsWith('/codex-metrics'))return Response.json({version:1,limit:30,sessions:[]});
       if(path.endsWith('/projects')){
         if(body.action==='list')return Response.json(envelope([{id:'empty',name:'Empty'}]));
         if(body.action==='open')return Response.json(envelope({project_id:'empty',repository,snapshot:baseline}));
@@ -70,6 +71,13 @@ export async function checkCodexSequence({cdp,navigate,evaluate,waitFor,click,fi
     await evaluate("[...document.querySelectorAll('.repository-workspace-toolbar button')].find(b=>b.textContent==='Tệp mới').click()");
     await fill('dialog[open] input[aria-label="Đường dẫn tệp mới"]','unsaved.py');
     await click('dialog[open] button[type=submit]');
+    // Moving to Metrics keeps the same mounted editor and its unsaved buffer.
+    await click('.sidebar a[href="/metrics"]');
+    await waitFor("location.pathname==='/metrics' && !!document.querySelector('.codex-metrics-empty')");
+    assert.equal(await evaluate("!!document.querySelector('dialog[open] #unsaved-title')"),false);
+    await click('.sidebar a[href="/workspace"]');
+    await waitFor("location.pathname==='/workspace' && document.querySelector('.repository-save-status')?.textContent.includes('chưa lưu')");
+    assert.equal(await evaluate("window.__sequence.calls.some(c=>c.action==='write')"),false);
     await fill('.codex-agent textarea','P1: tạo file');
     await click('.codex-agent button[type=submit]');
     await waitFor("!!document.querySelector('dialog[open] #unsaved-title')");
@@ -111,6 +119,16 @@ export async function checkCodexSequence({cdp,navigate,evaluate,waitFor,click,fi
       await evaluate("document.querySelector('.sequence-workspace').scrollIntoView({block:'start'})");
       await screenshot(`codex-sequence-${width}.png`);
     }
+    await cdp('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+    await fill('.codex-agent textarea','P3 draft chưa gửi');
+    const closedBefore=await evaluate("window.__sequence.calls.filter(c=>c.action==='close').length");
+    await click('.sidebar a[href="/metrics"]');
+    await waitFor("location.pathname==='/metrics' && !!document.querySelector('.codex-metrics-empty')");
+    assert.equal(await evaluate("window.__sequence.calls.filter(c=>c.action==='close').length"),closedBefore);
+    await click('.sidebar a[href="/workspace"]');
+    await waitFor("location.pathname==='/workspace' && document.querySelector('.sequence-workspace .cm-content')?.textContent.includes('off P2')");
+    assert.equal(await evaluate("document.querySelector('.codex-agent textarea').value"),'P3 draft chưa gửi');
+    assert.equal(await evaluate("window.__sequence.calls.filter(c=>c.action==='start').length"),1);
     console.log('Đạt: repo trống, một phiên/hai prompt, file mới tự hiện, đổi nhánh đúng source, readonly và tổng cả chuỗi; API fixtures.');
   } finally {await cdp('Page.removeScriptToEvaluateOnNewDocument',{identifier:script.identifier});}
 }

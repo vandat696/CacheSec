@@ -57,6 +57,26 @@ backend/.venv/Scripts/python.exe -m pytest backend/tests/agents/codex cachesec/t
 
 Lệnh dùng Codex đã cài với model loopback và API key giả, không tài khoản/provider thật, DB hoặc Docker. Test cache tích lũy qua các prompt, nguồn/quyền đổi, input mismatch, admission và off không lookup/admit nằm cùng feature.
 
+## Dashboard số liệu Codex
+
+`/metrics` mặc định đọc trace Codex Cả hai qua `POST /api/local-control/codex-metrics` với đúng body `{"action":"list"}`. Host kiểm same-origin/cookie và quyền Agent hiện tại bằng `codexSession` trước đọc và trước trả. Không nhận owner, root, path, command hoặc binding từ browser. Response `version:1`, `limit:30`, `sessions` là projection số đo của tối đa 30 phiên Cả hai gần nhất thuộc browser owner; không gửi prompt, source, answer, tool arguments/results hoặc credential. Header metadata được đọc có giới hạn để lọc owner/mode và chọn phiên trước khi parse payload. Log hỏng của owner báo lỗi, không âm thầm giả thành dataset hoàn chỉnh.
+
+Đây là đọc lịch sử số đo, không đọc source hiện tại: không phụ thuộc snapshot cache trong bộ nhớ Next hoặc yêu cầu baseline cũ vẫn còn freshness. Cookie/credential/quyền hiện tại vẫn phải hợp lệ; quyền đọc projection không cho đọc lại raw source/trace từ API khác. Không start/resume/steer/stop Agent hoặc renew lease qua endpoint metrics. Chuyển Workspace–Metrics dùng chung layout, giữ editor/Codex poll đang mở; reload không resume thread. Poll dashboard 5 giây, lỗi/thu hồi quyền xóa số liệu đang hiển thị và dừng poll tới lần Tải lại.
+
+| Chỉ số | Nguồn / ngữ nghĩa |
+| --- | --- |
+| Request model thực | `branch_summary.model_requests`; thiếu thì chỉ đếm raw `model_request.model_dispatched` khi tất cả flag có mặt, bao gồm dispatch lỗi |
+| Inference được thay / tỷ lệ | `inference_bypassed` hoặc raw hit; mẫu số là request qua gateway nhánh verified, gồm miss và chặn/lỗi; thiếu mẫu số giữ unknown |
+| Token | `usage` từng branch summary; sequence host đã chuyển total thread thành delta mỗi bước; provider cached-input được giữ riêng, không trừ hoặc coi là Action Cache |
+| Thời gian | `duration_ms` nhánh; `step_duration_ms` toàn bước khi được ghi, gồm điều phối/hai nhánh. Trung bình chia số bước có số đo, giữ cả bước lỗi |
+| Cache | Raw outcome hit/miss/rejected của verified; rejected gồm lỗi provider/verification, không là số vụ rò rỉ. Admission, entry đầu bước và timing đọc từ branch summary |
+| Tool / file | `tool_end` theo call ID trong từng run/branch; `cached_tools_succeeded/failed` riêng. `workspace_saved` đếm ACK tự lưu, không suy là test pass |
+| Provenance | Session/run/step/project, model, CLI/snapshot, baseline match, code đầu bước và manifest đầu/cuối khi trace ghi; hash không phải approval |
+
+Tổng chỉ cộng giá trị đã biết và ghi n/m bước có số đo; nhánh lỗi/chưa chạy và field cũ thiếu không biến thành zero. Biểu đồ ngắt ở khoảng thiếu hoặc khác phiên. Chênh Không − Có chỉ tính khi toàn bộ bộ lọc hoàn tất ở cả hai nhánh, cùng repo/model/loại phép chạy và baseline đầu chuỗi/cặp đã xác minh; không tự loại fail rồi báo tiết kiệm. Không tô bên thắng hoặc suy ý nghĩa thống kê/chất lượng từ chênh này; thứ tự cố định và trạng thái sau can thiệp vẫn là giới hạn.
+
+JSON/CSV export đúng bộ lọc, giữ định danh và missing, không source/prompt; CSV neutralize công thức trong string. Một hàng CSV là một run/branch: trường wall time của run lặp trên hai hàng nên group theo run khi tính toàn bước, không cộng đôi. Chưa có cost accounting, oracle/scoring hoặc đánh giá phân quyền để thay các mục mẫu bằng số thật; dashboard không hiển thị Safe Cache Hit Rate, Tokens Saved hay Security Violations giả. UI mẫu/Chat ở `?source=sample|session` và shadow cũ `?source=codex` vẫn là nguồn riêng.
+
 ## Thành phần và contract
 
 - Next route `POST /api/local-control/codex-agent` chỉ nhận phiên local cùng origin còn quyền chạy Agent. Các action cố định: `list`, `start`, `read`, `send`, `stop`, `close`; client không truyền command, cwd, token, provider URL hoặc quyền. Start chỉ nhận cacheMode off/verified/compare ngoài id/snapshotId, gắn mode vào idempotency binding; không nhận cacheState hoặc yêu cầu chạy chuẩn bị. Send dùng key riêng gắn hash prompt. Không tự gửi lại thao tác khi mất ACK.

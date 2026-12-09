@@ -1,5 +1,9 @@
 # Thiết kế frontend
 
+`/metrics` mặc định là **Số liệu Codex**: dùng lại KPI, Tabs, biểu đồ so sánh/trend và bảng ba cột từ giao diện mẫu, nối numeric trace qua API riêng. Lọc repo/phiên/model; sáu KPI tổng quan, biểu đồ theo bước, outcome cache/trạng thái, bảng tổng và chi tiết bước/provenance. Ba tab Chung/Không cache/Có cache, export JSON/CSV theo bộ lọc. Thiếu giữ dấu gạch/độ phủ n/m; không lẫn Chat mẫu/Gemini hoặc suy chất lượng/chi phí từ cache hit. Bản mẫu vẫn ở query source=sample/session, shadow ở source=codex. [Contract số liệu](../system/codex-workspace.md#dashboard-số-liệu-codex).
+
+Workspace và Metrics dùng chung workbench layout, chuyển route giữ repo, file chưa lưu, nháp prompt và host Codex; metric request không chạy model hoặc gia hạn lease. Dashboard cập nhật 5 giây, lỗi xóa dữ liệu, trạng thái rỗng không có số 0 giả. Đây là trạng thái mới thay mô tả mặc định Workspace/Gemini trong các mục lịch sử bên dưới.
+
 Ngày 09/12, gỡ Workflow báo giá/Mở project Control, mục Báo giá ở sidebar/toolbar, trang/form và hook/CSS Báo giá, phần triển khai báo giá ở Thiết lập cùng các link liên quan. Workbench chỉ mount Workspace; không mount UI báo giá ẩn hoặc tự fetch danh sách báo giá. `/quotations` cũ chuyển về `/workspace` với bộ chọn repo. `quotation` vẫn là repo mẫu mở như mọi folder khác. API/model client phục vụ tương thích/kiểm thử và backend/gate/data được giữ. Các phần có ngày về trang Báo giá bên dưới là lịch sử, không phải giao diện hiện tại.
 
 So sánh Codex có hai cột bằng nhau: Không cache trái, Có cache phải. Mỗi khung tách tiêu đề/trạng thái, phản hồi và footer file/bản sửa; prompt chung ở trên, bảng số liệu ở dưới. Màn hẹp xếp dọc theo cùng thứ tự. Toàn chuỗi giữ phản hồi lượt mới nhất kèm nhãn Prompt gần nhất và tổng số liệu riêng; chưa chạy vẫn có hai khung rỗng, không hiện dữ liệu giả.

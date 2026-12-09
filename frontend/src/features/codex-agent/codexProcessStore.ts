@@ -3,9 +3,13 @@ import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
 import {
   appendFileSync,
+  closeSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
+  readSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -198,14 +202,15 @@ export class CodexProcessStore {
     );
     return view;
   }
-  read(owner: Owner, id: string): CodexSession {
+  read(owner: Owner, id: string, renewLease = true): CodexSession {
     const path = this.path(id);
     if (this.active?.view.id === id) {
       if (this.active.owner !== owner.owner)
         throw Object.assign(new Error("NOT_FOUND"), { status: 404 });
-      this.active.lease = Date.now();
+      if (renewLease) this.active.lease = Date.now();
       return this.active.view;
     }
+    if (statSync(path).size > 8_100_000) throw new Error("CODEX_TRACE_LIMIT");
     const lines = readFileSync(path, "utf8").trim().split("\n");
     const saved = JSON.parse(lines[0]) as { owner: string; view: CodexSession };
     if (saved.owner !== owner.owner)
@@ -215,6 +220,35 @@ export class CodexProcessStore {
       status: "closed",
       events: lines.slice(1).map((line) => JSON.parse(line)),
     };
+  }
+  /** Read-only observations: no process start/resume, commands or lease renewal. */
+  observations(owner: Owner): CodexSession[] {
+    let files: string[];
+    try { files = readdirSync(this.root); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return []; throw error; }
+    // Select from bounded metadata first; never parse another owner's event payload.
+    return files.filter(name => name.endsWith(".jsonl") && uuid.test(name.slice(0, -6)))
+      .flatMap(name => {
+        try {
+          const id = name.slice(0,-6);
+          const descriptor = openSync(this.path(id),"r");
+          let header: {owner:string;view:CodexSession};
+          try {
+            const buffer=Buffer.alloc(4096);
+            const size=readSync(descriptor,buffer,0,buffer.length,0);
+            const end=buffer.subarray(0,size).indexOf(10);
+            if(end<0)throw new Error("CODEX_TRACE_HEADER_LIMIT");
+            header=JSON.parse(buffer.subarray(0,end).toString("utf8"));
+          } finally {closeSync(descriptor);}
+          if(header.owner !== owner.owner || header.view.cacheMode !== "compare")return [];
+          if(header.view.id !== id || !Number.isFinite(header.view.createdAt))throw new Error("CODEX_TRACE_INVALID");
+          return [{id,createdAt:header.view.createdAt}];
+        } catch (error) {
+          if ((error as Error).message === "NOT_FOUND" || (error as NodeJS.ErrnoException).code === "ENOENT") return [];
+          throw error;
+        }
+      }).sort((a, b) => b.createdAt - a.createdAt).slice(0, 30)
+      .map(item => this.read(owner,item.id,false));
   }
   list(owner: Owner) {
     mkdirSync(this.root, { recursive: true, mode: 0o700 });

@@ -43,6 +43,8 @@ Tách trace dùng để tạo entry hoặc hiệu chỉnh ngưỡng khỏi lư�
 
 ### Chuỗi prompt local — phạm vi demo ngày 09/12
 
+Dashboard `/metrics` xuất numeric trace theo repo/phiên/model, giữ lỗi/missing và provenance, không prompt/source. Đây là dữ liệu kỹ thuật để kiểm cơ chế: không tự tạo nhãn oracle, cost hoặc security-violation count. Tỷ lệ request được thay dùng mẫu số gateway verified; không phải Safe Cache Hit Rate/chất lượng nhiệm vụ. Chênh quan sát chỉ trên toàn bộ tập lọc hoàn tất với điều kiện khớp, không tự lọc fail; các thống kê/CI và protocol nghiên cứu vẫn phải khóa riêng. [Định nghĩa số đo](../system/codex-workspace.md#dashboard-số-liệu-codex).
+
 Web Cả hai đã dùng hai working copy/thread giữ qua P1→P2→P3 từ cùng baseline. Cùng dãy prompt không có nghĩa cùng code/hội thoại ở đầu mọi bước: khác biệt sau can thiệp được giữ và ghi trong trace. Đơn vị đối chiếu của chế độ này là cả chuỗi/quỹ đạo phát triển, không xem từng tool hoặc từng bước là một cặp cùng trạng thái độc lập. Báo source digest đầu/cuối bước, kết quả/lỗi hai nhánh và chi phí toàn chuỗi; thiếu nhánh/mốc token không đổi thành zero. Tách khỏi đối chiếu cùng immutable snapshot của workflow Control cũ và so sánh chính Developer-guided/AI-assisted. Đây là contract demo, chưa khóa protocol hoặc chấp thuận chạy nghiên cứu.
 
 ## Fixture và oracle

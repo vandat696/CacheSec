@@ -30,6 +30,16 @@ Chọn repo xong nhập yêu cầu ở ô **Nhắn cho Codex** bên phải rồi
 
 Giữ **Cả hai**, gửi P1, chờ hai nhánh xong rồi gửi P2/P3. **Phiên mới** tạo chuỗi khác từ mã gốc và giữ folder kết quả cũ; chuỗi lỗi/hủy cần mở phiên mới. Chưa khôi phục thread để tiếp tục sau restart. Hai nhánh chỉ bảo đảm cùng baseline đầu chuỗi; kết quả phát triển có thể khác nhau ở các bước sau. **So sánh Codex → Toàn chuỗi** cộng số liệu các bước. Cache của repo chưa có entry bắt đầu rỗng, học qua prompt; không tự chạy chuẩn bị. Matching exact, lịch sử/prompt/source đổi có thể miss. Đây chưa là benchmark nghiên cứu; [contract và trạng thái kiểm chứng](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
+## Xem số liệu Codex
+
+Mở **Số liệu** trên sidebar hoặc `/metrics`. Trang đọc trace các phiên **Cả hai** đã lưu, tự cập nhật 5 giây; không chạy lại model. Chuyển giữa Workspace và Số liệu trong app giữ editor, nháp prompt và host Codex đang mở. Reload vẫn có giới hạn khôi phục hội thoại đã nêu trên.
+
+Lọc **Repo → Phiên/chuỗi prompt → Model**, xem ba tab **Chung / Không cache / Có cache**. Có request model thực, inference được thay, token vào/ra/provider cache, thời gian nhánh/toàn bước, hit/miss/chặn hoặc lỗi, tool và tự lưu file. Biểu đồ theo bước giữ khoảng thiếu; bấm **Bước** trong bảng để xem timing, entry ban đầu, trạng thái test và hash nguồn nếu trace có ghi.
+
+**Xuất JSON / CSV** xuất đúng bộ lọc với ID phiên/lượt/nhánh, snapshot/CLI và số đo. JSON giữ null, CSV để trống ô thiếu; không kèm prompt/source/answer/tool arguments. Tối đa 30 phiên Cả hai gần nhất thuộc cookie local hiện tại, không gom trace của phiên đăng nhập khác. Không có trace thì hiện rỗng, không dùng dữ liệu mẫu thay thế. Các URL `?source=sample` và `?source=session` giữ UI mẫu riêng.
+
+Chênh lệch quan sát Không − Có chỉ hiện khi mọi bước được chọn hoàn tất, cùng repo/model/loại phép chạy và baseline đầu chuỗi/cặp khớp. Ngoặc n/m ghi độ phủ số đo. Bypass không phải chất lượng đạt; chi phí và oracle/chất lượng chưa có số đo thì không suy ra từ hit hoặc tool thành công. [Nguồn và cách tính](../system/codex-workspace.md#dashboard-số-liệu-codex).
+
 ## Demo Context Cache với Gemini
 
 **Lịch sử PoC:** các mục từ đây mô tả giao diện báo giá trước 09/12, đã gỡ khỏi host hiện tại. Không còn các nút workflow/trang Báo giá hoặc smoke UI cũ. Dùng luồng Codex/repo phía trên cho demo hiện tại; [Context comparison](../system/context-comparison.md) giữ thiết kế và bằng chứng cũ.

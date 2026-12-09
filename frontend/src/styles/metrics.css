@@ -6,6 +6,39 @@
   --metrics-miss: #2563eb;
   --metrics-rejected: #e11d48;
 }
+.codex-metrics h1 { margin: 0; font-size: 24px; }
+.codex-metrics-actions, .codex-metrics-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.codex-metrics-differences { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.codex-metrics-differences > div { border: 1px solid var(--nui-border); padding: 12px; border-radius: 8px; }
+.codex-metrics-differences dt { color: var(--nui-muted); font-size: 12px; }
+.codex-metrics-differences dd { margin: 8px 0 0; font-size: 20px; font-variant-numeric: tabular-nums; }
+.codex-metrics-filters { margin: 16px 0 12px; }
+.codex-metrics .metrics-kpis-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.codex-metrics .metrics-kpi > strong { font-size: clamp(18px, 2vw, 28px); overflow-wrap: anywhere; }
+.codex-metrics-table { overflow-x: auto; }
+.codex-metrics-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.codex-metrics-table th, .codex-metrics-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--nui-border); font-variant-numeric: tabular-nums; }
+.codex-metrics-table small { display: block; margin-top: 4px; color: var(--nui-muted); }
+.codex-run-table { margin-bottom: 20px; }
+.codex-run-table table { min-width: 760px; }
+.codex-run-table button { border: 0; background: transparent; color: var(--nui-primary); cursor: pointer; white-space: nowrap; padding: 6px 0; }
+.codex-run-table tr[data-selected="true"] { background: var(--nui-tint); }
+.codex-metrics-pagination { justify-content: flex-end; margin-top: 12px; }
+.codex-run-details > details { margin-top: 16px; }
+.codex-run-details summary { cursor: pointer; font-size: 13px; }
+.codex-run-provenance { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr); gap: 10px; font-size: 13px; }
+.codex-run-provenance dd { margin: 0; overflow-wrap: anywhere; }
+.codex-status-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; margin: 20px 0 12px; font-size: 13px; }
+.codex-status-counts > div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--nui-border); }
+.codex-status-counts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.codex-metrics-error { color: var(--nui-danger); }
+.codex-metrics-empty { padding: 16px; border: 1px solid var(--nui-border); border-radius: 8px; }
+@media (max-width: 1100px) { .codex-metrics .metrics-kpis-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .codex-metrics .metrics-kpis-overview, .codex-metrics .metrics-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .codex-metrics > header { align-items: start; flex-direction: column; }
+  .codex-run-provenance { grid-template-columns: minmax(0, 1fr); }
+}
 .metrics-session-label {
   font-size: 12px;
   color: var(--nui-muted);
