@@ -24,6 +24,7 @@ export function DeveloperWorkspace() {
   const [editorOpen, setEditorOpen] = useState(true);
   const [comparison, setComparison] = useState(true);
   const [codexSession, setCodexSession] = useState<CodexSession | null>(null);
+  const [codexHistory, setCodexHistory] = useState<CodexSession | null>(null);
   const [codexBranch, setCodexBranch] = useState<CodexBranch>("off");
   const [codexDraft, setCodexDraft] = useState({scope: "", text: ""});
   const draftScope = repo.projectId ?? repo.repository?.repository_identity ?? "";
@@ -36,6 +37,8 @@ export function DeveloperWorkspace() {
   }
   const currentCodexSession = codexSession?.snapshotId === repo.snapshot?.snapshot_id &&
     codexSession?.projectId === repo.projectId ? codexSession : null;
+  const historySession = codexHistory?.projectId === repo.projectId ? codexHistory : null;
+  const reviewSession = historySession ?? currentCodexSession;
   const saved = currentCodexSession?.events.findLast(event =>
     event.kind === "workspace_saved" && event.data.branch === codexBranch);
   const sequence = repo.projectId && currentCodexSession?.sequenceId &&
@@ -147,6 +150,7 @@ export function DeveloperWorkspace() {
               connected={!!repo.repository}
               hidden={!agentOpen}
               onSessionChange={setCodexSession}
+              onHistoryChange={setCodexHistory}
               selectedBranch={codexBranch}
               onBranchChange={setCodexBranch}
               draft={codexDraft.scope === draftScope ? codexDraft.text : ""}
@@ -174,9 +178,9 @@ export function DeveloperWorkspace() {
         </div>
       </div>
       {selectedAgent === "codex" && repo.repository &&
-        (!currentCodexSession || currentCodexSession.cacheMode === "compare") && (
+        (!reviewSession || reviewSession.cacheMode === "compare") && (
         <div className="workspace-comparison-results">
-          <CodexComparisonReview key={currentCodexSession?.id ?? "empty"} session={currentCodexSession}
+          <CodexComparisonReview key={reviewSession?.id ?? "empty"} session={reviewSession} readOnly={!!historySession}
             onOpenLocalChanges={(changes) => workspace.current?.openLocalChanges?.(changes)}
             onOpenProposal={(id) => workspace.current?.requestLeave(() => openProposal(id))} />
         </div>

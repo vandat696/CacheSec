@@ -29,7 +29,7 @@ Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn repo → ch�
 
 ## Trạng thái thực tế
 
-**Lịch sử Codex** tại `/history` cho lọc repo/chế độ, mở lại hội thoại/tool và số liệu của các phiên đã lưu qua đăng nhập lại cùng danh tính local. Phiên cũ chỉ xem; không tự resume Agent hoặc áp patch. [Cách xem lịch sử/số liệu](docs/general/workspace-quickstart.md#xem-số-liệu-codex).
+**Lịch sử phiên** nằm ngay trong thanh chat Codex, theo repo đang mở, vẫn xem được qua đăng nhập lại cùng danh tính local. Chọn phiên cũ để xem hội thoại/tool và số liệu; **Phiên hiện tại** quay về phiên/nháp đang làm. Phiên cũ chỉ xem; không tự resume Agent hoặc áp patch. [Cách xem lịch sử/số liệu](docs/general/workspace-quickstart.md#xem-số-liệu-codex).
 
 Host web đã bỏ Workflow/trang Báo giá riêng; `quotation` mở như các repo khác. Workspace tập trung vào repo và Codex, với hai working copy tự lưu file qua chuỗi prompt. `/quotations` cũ chuyển về Workspace; source, dữ liệu và approval gate backend vẫn giữ.
 

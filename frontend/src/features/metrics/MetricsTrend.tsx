@@ -124,7 +124,7 @@ export function MetricsTrendPlot({
           id={`${id}-title`}
         >{`Hiệu suất theo ${count} ${queryLabel} · ${unit}`}</title>
         <desc id={`${id}-description`}>
-          Hai nhánh Không cache và Cache vẽ nét liền; đoạn trùng xen kẽ hai màu.
+          Hai nhánh Không cache và Cache vẽ nét liền; đoạn trùng có nét xanh mảnh trên nét nâu cam.
           Khoảng thiếu dữ liệu không được nối thành đường. Dùng thanh chọn truy
           vấn phía dưới để đọc giá trị.
         </desc>

@@ -44,6 +44,7 @@ export async function checkCodexCacheMetrics({cdp, navigate, evaluate, waitFor, 
       const path=new URL(typeof input==='string'?input:input.url,location.href).pathname;
       if(!path.startsWith('/api/local-control/'))return original(input,init);
       if(path.endsWith('/session'))return Response.json({connected:true});
+      if(path.endsWith('/codex-history'))return Response.json({items:[],projects:[],total:0,offset:0,limit:30});
       if(path.endsWith('/projects')){
         const body=JSON.parse(init.body);
         if(body.action==='list')return Response.json(envelope([{id:'fixture-repo',name:'Fixture repo'}]));

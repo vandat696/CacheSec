@@ -32,9 +32,9 @@ Giữ **Cả hai**, gửi P1, chờ hai nhánh xong rồi gửi P2/P3. **Phiên 
 
 ## Xem số liệu Codex
 
-Mở **Lịch sử Codex** trên sidebar hoặc `/history` để xem các phiên đã lưu, lọc repo/chế độ và chuyển trang. Bấm một phiên để xem hội thoại/tool theo prompt và tab **Số liệu**; **Mở số liệu** đưa phiên đó sang dashboard. Không cần mở lại repo; đăng nhập lại bằng cùng danh tính local vẫn xem được lịch sử có thể xác minh. Phiên cũ chỉ xem, không tự tiếp tục Codex hoặc áp bản sửa vào source.
+Chọn repo rồi dùng ô **Lịch sử phiên** ngay trong thanh chat Codex. Chọn phiên cũ để xem hội thoại/tool của repo đó; **Tải thêm phiên…** lấy các phiên cũ hơn, nút tải lại làm mới danh sách. **Phiên hiện tại** quay về phiên/nháp đang làm; **Số liệu phiên** mở dashboard đã lọc đúng phiên đang xem. Đăng nhập lại cùng danh tính local vẫn xem được lịch sử có thể xác minh, không cần snapshot cũ. Phiên cũ chỉ xem, không tự tiếp tục Codex hoặc áp bản sửa vào source. Không có trang lịch sử riêng; `/history` cũ chuyển về Workspace.
 
-Mở **Số liệu** trên sidebar hoặc `/metrics`. Trang đọc trace mọi chế độ đã lưu, tự cập nhật 5 giây; không chạy lại model. Chuyển giữa Workspace, Lịch sử và Số liệu trong app giữ editor, nháp prompt và host Codex đang mở. Reload vẫn có giới hạn khôi phục hội thoại đã nêu trên.
+Mở **Số liệu** trên sidebar hoặc `/metrics`. Trang đọc trace mọi chế độ đã lưu, tự cập nhật 5 giây; không chạy lại model. Chuyển giữa Workspace và Số liệu trong app giữ editor, nháp prompt, lựa chọn lịch sử và host Codex đang mở. Reload vẫn có giới hạn khôi phục hội thoại đã nêu trên.
 
 Lọc **Repo → Phiên/chuỗi prompt → Model**, xem ba tab **Chung / Không cache / Có cache**. Có request model thực, inference được thay, token vào/ra/provider cache, thời gian nhánh/toàn bước, hit/miss/chặn hoặc lỗi, tool và tự lưu file. Biểu đồ theo bước giữ khoảng thiếu; bấm **Bước** trong bảng để xem timing, entry ban đầu, trạng thái test và hash nguồn nếu trace có ghi.
 

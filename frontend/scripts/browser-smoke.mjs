@@ -609,7 +609,7 @@ try {
   if (codexDashboard)
     await checkCodexDashboard({cdp, navigate, evaluate, waitFor, click, screenshot});
   if (codexHistory)
-    await checkCodexHistory({cdp, navigate, evaluate, waitFor, click, screenshot,live:codexHistoryLive});
+    await checkCodexHistory({cdp, navigate, evaluate, waitFor, click, fill, screenshot,live:codexHistoryLive});
   if (agentOnly) {
     await checkAgent({
       cdp,
@@ -2534,7 +2534,7 @@ try {
   }
   assert.deepEqual(errors, [], "Lỗi runtime/React trên trình duyệt");
   console.log(
-    codexHistory ? "Đạt: trang lịch sử Codex, chỉ đọc, desktop/mobile."
+    codexHistory ? "Đạt: lịch sử Codex trong thanh chat, chỉ đọc, desktop/mobile."
     : codexDashboard ? "Đạt: dashboard số liệu Codex và export, API fixtures, desktop/mobile."
     : codexSequence ? "Đạt: chuỗi prompt, hai workspace và số liệu tổng, API fixtures, desktop/mobile."
     : codexCacheMetrics ? "Đạt: số liệu cache và kết quả tool, API fixtures, desktop/mobile."

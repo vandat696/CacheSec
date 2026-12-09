@@ -135,7 +135,7 @@ export function RepositoryWorkspace({
       )
         return;
       // These routes share the mounted workbench, so switching views keeps the draft and undo history.
-      if (["/workspace", "/metrics", "/history"].includes(destination.pathname)) return;
+      if (["/workspace", "/metrics"].includes(destination.pathname)) return;
       event.preventDefault();
       event.stopPropagation();
       setPendingAction(

@@ -23,6 +23,7 @@ export async function checkWorkspaceStart({cdp, navigate, evaluate, waitFor, cli
       const body=init.body?JSON.parse(init.body):{};
       state.calls.push({path,...body});
       if(path.endsWith('/session'))return Response.json({connected:true});
+      if(path.endsWith('/codex-history'))return Response.json({items:[],projects:[],total:0,offset:0,limit:30});
       if(path.endsWith('/projects')){
         if(body.action==='list')return state.denied?Response.json({error:'denied'},{status:403}):
           Response.json(envelope(state.empty?[]:state.folders));

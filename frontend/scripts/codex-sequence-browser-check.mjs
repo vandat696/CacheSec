@@ -126,9 +126,6 @@ export async function checkCodexSequence({cdp,navigate,evaluate,waitFor,click,fi
     await click('.sidebar a[href="/metrics"]');
     await waitFor("location.pathname==='/metrics' && !!document.querySelector('.codex-metrics-empty')");
     assert.equal(await evaluate("window.__sequence.calls.filter(c=>c.action==='close').length"),closedBefore);
-    await click('.sidebar a[href="/history"]');
-    await waitFor("location.pathname==='/history' && !!document.querySelector('.codex-history-list')");
-    assert.equal(await evaluate("window.__sequence.calls.filter(c=>c.action==='close').length"),closedBefore);
     await click('.sidebar a[href="/workspace"]');
     await waitFor("location.pathname==='/workspace' && document.querySelector('.sequence-workspace .cm-content')?.textContent.includes('off P2')");
     assert.equal(await evaluate("document.querySelector('.codex-agent textarea').value"),'P3 draft chưa gửi');

@@ -36,7 +36,6 @@ export function useCodexAgent(
   projectId?: string,
 ) {
   const [session, setSession] = useState<CodexSession | null>(null);
-  const [history, setHistory] = useState<History[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const alive = useRef(true);
@@ -58,7 +57,6 @@ export function useCodexAgent(
     request({ action: "list" }, controller.signal)
       .then((items: History[]) => {
         if (controller.signal.aborted || version !== interaction.current) return;
-        setHistory(items.filter((item) => item.snapshotId === snapshotId));
         const latest = items.find((item) => item.snapshotId === snapshotId);
         if (latest)
           return request(
@@ -146,7 +144,6 @@ export function useCodexAgent(
     }, signal);
     if (alive.current && !signal?.aborted) {
       setSession(value);
-      setHistory((items) => [{id: value.id, snapshotId: value.snapshotId, createdAt: value.createdAt}, ...items.filter((item) => item.id !== value.id)]);
     }
     return value;
   }
@@ -205,11 +202,5 @@ export function useCodexAgent(
       if (session)
         setSession(await request({ action: "stop", id: session.id }));
     });
-  const open = (identifier: string) =>
-    perform(async () => {
-      if (session && active && session.id !== identifier)
-        await request({ action: "close", id: session.id });
-      setSession(await request({ action: "read", id: identifier }));
-    });
-  return { session, history, error, busy, create, send, stop, open };
+  return { session, error, busy, create, send, stop };
 }

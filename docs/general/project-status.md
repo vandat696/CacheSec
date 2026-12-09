@@ -2,6 +2,16 @@
 
 Cập nhật 2026-12-09. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-09 — Đưa lịch sử về thanh chat Codex
+
+Theo yêu cầu người dùng, gỡ trang/sidebar lịch sử riêng và các component/CSS của trang đó; `/history` cũ chuyển về Workspace. Ô Lịch sử phiên trong chat lấy archive theo repo, tải thêm/tải lại, không lọc snapshot hiện tại. Chọn phiên cũ xem timeline/tab nhánh và kết quả phía dưới; Số liệu phiên mở dashboard đã lọc. Phiên hiện tại/nháp/editor/host được giữ riêng, quay lại không start/close/resume. Archive chặn gửi và mở/áp bản sửa cũ ở cả chat/bảng kết quả; trace đang xem vẫn kiểm quyền mỗi 5 giây. Backend archive và log cũ giữ nguyên.
+
+**186 test frontend**, build/TypeScript, ESLint phần đổi, diff/link docs đạt. Browser API fixtures kiểm tải thêm/refresh giữ phiên cũ, đổi nhánh, giữ phiên/nháp, chặn patch và quyền, số liệu, desktop/mobile; hồi quy mở repo/chuỗi/cache/dashboard đạt. Browser local thật xem **3 phiên quotation** trong chat và mở số liệu, không gửi prompt/gọi model hoặc sửa source. URL cũ trả 307 về Workspace; frontend 3000 đã nạp bản cuối. Cập nhật README, quickstart, UI, contract và tổ chức source. Phiên cũ vẫn chỉ xem, chưa resume sau restart.
+
+## 2026-12-09 — Nét liền tại đoạn biểu đồ chồng nhau
+
+Bỏ nét đứt đan màu tại phần trend chồng nhau theo yêu cầu; thay bằng nét xanh mảnh trên nét nâu cam liền, giữ dấu điểm/tooltip và tọa độ/số đo. Bỏ thêm viền trắng 2 px quanh chấm vì che đường nối. Không đổi quy tắc dữ liệu thiếu hoặc ranh giới phiên. ESLint phần TSX, build/TypeScript, browser dashboard fixtures desktop/mobile và diff đạt; cập nhật thiết kế frontend và nạp lại frontend 3000 sau cả hai thay đổi.
+
 ## 2026-12-09 — Lịch sử Codex qua các lần mở ứng dụng
 
 Thêm `/history` và API chỉ đọc riêng: danh sách mọi chế độ, lọc repo/chế độ, phân trang, deep link phiên, xem hội thoại/tool theo prompt và hai cột; tab số liệu dùng chung projection với dashboard. Sidebar, Codex và Số liệu có lối vào. Phạm vi lưu trữ theo origin/credential local đã xác thực, độc lập cookie ngắn hạn; trace legacy chỉ nhận khi session record host chứng minh cùng danh tính. Kiểm quyền trước/sau, không kế thừa quyền chạy/ghi, không cần snapshot trong RAM. Trace mới ghi archive key; không viết lại hoặc xóa log cũ. Credential đổi và log không chứng minh owner vẫn bị ẩn.

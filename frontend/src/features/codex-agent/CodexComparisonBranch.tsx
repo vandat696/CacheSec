@@ -2,11 +2,12 @@ import { Button } from "@/components/ui/Button";
 import type { LocalFileChange } from "../repositories/localProjectChange";
 import { codexBranchEvents, codexBranchLabels, codexBranchStatus, type CodexBranch, type CodexComparisonRun } from "./codexComparisonModel";
 
-export function CodexComparisonBranch({ run, branch, onOpenProposal, onOpenLocalChanges }: {
+export function CodexComparisonBranch({ run, branch, onOpenProposal, onOpenLocalChanges, readOnly = false }: {
   run?: CodexComparisonRun;
   branch: CodexBranch;
   onOpenProposal: (id: string) => void;
   onOpenLocalChanges?: (changes: LocalFileChange[]) => void;
+  readOnly?: boolean;
 }) {
   const events = codexBranchEvents(run?.events ?? [], branch);
   const status = codexBranchStatus(run, branch);
@@ -36,8 +37,8 @@ export function CodexComparisonBranch({ run, branch, onOpenProposal, onOpenLocal
         {changes.map((change) => (
           <details key={change.path}><summary>{change.path}</summary><pre>{change.content}</pre></details>
         ))}
-        {!!changes.length && <Button variant="secondary" onClick={() => onOpenLocalChanges?.(changes)}>Mở bản sửa · {changes.length} tệp</Button>}
-        {proposal && <Button variant="secondary" onClick={() => onOpenProposal(String(proposal.data.proposal_id))}>Mở bản sửa · revision {String(proposal.data.revision)}</Button>}
+        {!readOnly && !!changes.length && <Button variant="secondary" onClick={() => onOpenLocalChanges?.(changes)}>Mở bản sửa · {changes.length} tệp</Button>}
+        {!readOnly && proposal && <Button variant="secondary" onClick={() => onOpenProposal(String(proposal.data.proposal_id))}>Mở bản sửa · revision {String(proposal.data.revision)}</Button>}
       </footer>}
     </section>
   );

@@ -6,10 +6,11 @@ import { CodexCacheSummary } from "./CodexCacheSummary";
 import { CodexComparisonBranch } from "./CodexComparisonBranch";
 import { sequenceTotals } from "./sequenceMetrics";
 
-export function CodexComparisonReview({ session, onOpenProposal, onOpenLocalChanges }: {
+export function CodexComparisonReview({ session, onOpenProposal, onOpenLocalChanges, readOnly = false }: {
   session: CodexSession | null;
   onOpenProposal: (id: string) => void;
   onOpenLocalChanges?: (changes: LocalFileChange[]) => void;
+  readOnly?: boolean;
 }) {
   const title = useId();
   const [selected, setSelected] = useState<string>();
@@ -35,7 +36,7 @@ export function CodexComparisonReview({ session, onOpenProposal, onOpenLocalChan
       </div>}
       <div className="codex-comparison-grid">
         {(["off", "verified"] as const).map((branch) => <CodexComparisonBranch key={branch}
-          run={run} branch={branch} onOpenProposal={onOpenProposal} onOpenLocalChanges={onOpenLocalChanges} />)}
+          run={run} branch={branch} readOnly={readOnly} onOpenProposal={onOpenProposal} onOpenLocalChanges={onOpenLocalChanges} />)}
       </div>
       {showTotal ? <CodexCacheSummary data={total} />
         : run?.summary ? <CodexCacheSummary data={run.summary} />

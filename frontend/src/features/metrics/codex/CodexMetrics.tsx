@@ -30,7 +30,6 @@ export function CodexMetrics() {
   return <div className="content-page metrics-workspace codex-metrics" data-metrics-source="codex-agent">
     <header className="metrics-panel-heading"><h1>Số liệu Codex</h1>
       <div className="codex-metrics-actions">
-        <Link href="/history">Lịch sử phiên</Link>
         {requestedSession && <Link href="/metrics">Tất cả phiên</Link>}
         <Button variant="secondary" disabled={loading} onClick={reload}>Tải lại</Button>
         <Button variant="tertiary" disabled={!rows.length} onClick={() => data && exportCodexMetrics("json",rows,data,projectValue,sessionValue,modelValue)}>Xuất JSON</Button>

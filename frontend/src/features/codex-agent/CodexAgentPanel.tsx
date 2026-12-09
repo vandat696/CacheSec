@@ -10,6 +10,8 @@ import type { CodexCacheMode, CodexSession } from "./codexModel";
 import type { LocalFileChange } from "../repositories/localProjectChange";
 import { CodexBranchTabs } from "./CodexBranchTabs";
 import { codexBranchEvents, codexBranchLabels, codexBranchStatus, codexComparisonRuns, type CodexBranch } from "./codexComparisonModel";
+import { useCodexHistory } from "../codex-history/useCodexHistory";
+import { CodexHistorySelect } from "../codex-history/CodexHistorySelect";
 
 export function CodexAgentPanel({
   snapshotId,
@@ -19,6 +21,7 @@ export function CodexAgentPanel({
   onOpenProposal,
   onOpenLocalChanges,
   onSessionChange,
+  onHistoryChange,
   selectedBranch,
   onBranchChange,
   draft: controlledDraft,
@@ -32,6 +35,7 @@ export function CodexAgentPanel({
   onOpenProposal: (id: string) => void;
   onOpenLocalChanges?: (changes: LocalFileChange[]) => void;
   onSessionChange?: (session: CodexSession | null) => void;
+  onHistoryChange?: (session: CodexSession | null) => void;
   selectedBranch?: CodexBranch;
   onBranchChange?: (branch: CodexBranch) => void;
   draft?: string;
@@ -39,42 +43,46 @@ export function CodexAgentPanel({
   guardAction?: (action: () => void) => void;
 }) {
   const agent = useCodexAgent(snapshotId, connected, projectId);
+  const history = useCodexHistory(connected,projectId);
   const [localDraft, setLocalDraft] = useState("");
   const draft = controlledDraft ?? localDraft;
   const setDraft = onDraftChange ?? setLocalDraft;
   const [cacheMode, setCacheMode] = useState<CodexCacheMode>("compare");
   const [localBranch, setLocalBranch] = useState<CodexBranch>("off");
-  const branch = selectedBranch ?? localBranch;
+  const branch = history.session ? localBranch : selectedBranch ?? localBranch;
   function setBranch(value: CodexBranch) {
     setLocalBranch(value);
-    onBranchChange?.(value);
+    if (!history.session) onBranchChange?.(value);
   }
   const tabsId = useId();
   const log = useRef<HTMLDivElement>(null);
-  const session = agent.session;
+  const archived = !!history.session;
+  const session = history.session ?? agent.session;
   const paired = (session?.cacheMode ?? cacheMode) === "compare";
   const events = session?.events ?? [];
   const activeRun = paired ? codexComparisonRuns(events).at(-1) : undefined;
   const visibleEvents = paired ? codexBranchEvents(events, branch) : events;
   const canCompose = connected && !!snapshotId;
-  const running = session?.status === "running";
-  const changed = !!session && (session.cacheMode ?? "off") !== cacheMode;
+  const running = agent.session?.status === "running";
+  const changed = !archived && !!session && (session.cacheMode ?? "off") !== cacheMode;
   const lastSummary = events.findLast((event) => event.kind === "comparison_summary");
-  const sequenceStopped = !!session?.sequenceId && (
+  const sequenceStopped = !archived && !!session?.sequenceId && (
     ["closed", "error"].includes(session.status) ||
     (lastSummary?.data.comparison_kind === "prompt-sequence" && lastSummary.data.status !== "completed")
   );
   const canSend =
-    canCompose && !sequenceStopped && !(running && (session?.cacheMode === "compare" || changed));
+    canCompose && !archived && !history.busy && !sequenceStopped && !(running && (session?.cacheMode === "compare" || changed));
   const metadata = session?.events.find(
     (event) => event.kind === "ready",
   )?.data;
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
-  }, [session?.events.length, branch]);
+  }, [session?.id, session?.events.length, branch]);
   useEffect(() => {
-    onSessionChange?.(session);
-  }, [session, onSessionChange]);
+    onSessionChange?.(agent.session);
+  }, [agent.session, onSessionChange]);
+  useEffect(() => {onHistoryChange?.(history.session);},[history.session,onHistoryChange]);
+  useEffect(() => () => {onHistoryChange?.(null);},[onHistoryChange]);
   return (
     <section
       id="workspace-agent"
@@ -84,9 +92,8 @@ export function CodexAgentPanel({
     >
       <header className="dev-agent-navbar">
         <h2>Codex</h2>
-        <Link href="/history">Lịch sử</Link>
         <span className="codex-state" role="status">
-          {session ?
+          {archived ? "Chỉ xem" : session ?
             {
               starting: "Đang kết nối",
               ready: "Sẵn sàng",
@@ -99,7 +106,7 @@ export function CodexAgentPanel({
           variant="tertiary"
           disabled={!connected || !snapshotId || agent.busy || running}
           onClick={() => {
-            const action = () => { void agent.create(cacheMode); };
+            const action = () => { void agent.create(cacheMode).then(created => {if(created)history.back();}); };
             if (guardAction) guardAction(action); else action();
           }}
         >
@@ -119,29 +126,16 @@ export function CodexAgentPanel({
           <option value="off">Không cache</option>
           <option value="verified">Có Action Cache</option>
         </select>
-        <select
-          aria-label="Lịch sử Codex"
-          value={session?.id ?? ""}
-          disabled={agent.busy || running}
-          onChange={(event) => {
-            void agent.open(event.target.value);
-          }}
-        >
-          <option value="" disabled>
-            Lịch sử phiên
-          </option>
-          {agent.history.map((item) => (
-            <option key={item.id} value={item.id}>
-              {new Date(item.createdAt).toLocaleString("vi-VN")}
-            </option>
-          ))}
-        </select>
+        <CodexHistorySelect history={history} current={agent.session} disabled={!connected || agent.busy || running} />
+        {archived && <Button variant="tertiary" onClick={history.back}>Phiên hiện tại</Button>}
+        {session && <Link href={`/metrics?session=${session.id}`}>Số liệu phiên</Link>}
         {metadata && (
           <small>
             {String(metadata.model)} · {String(metadata.cli_version)}
           </small>
         )}
       </div>
+      {history.busy && <p role="status" className="agent-information-note">Đang đọc lịch sử…</p>}
       {changed && (
         <p className="agent-information-note">
           Lượt gửi tiếp sẽ mở phiên với chế độ đã chọn.
@@ -167,6 +161,7 @@ export function CodexAgentPanel({
           events={visibleEvents}
           onOpenProposal={onOpenProposal}
           onOpenLocalChanges={onOpenLocalChanges}
+          readOnly={archived}
         />
         {session && paired && !visibleEvents.length && <p className="agent-empty">
           {activeRun ? `${codexBranchLabels[branch]} · ${codexBranchStatus(activeRun, branch)}` : "Chưa có hoạt động."}
@@ -182,6 +177,7 @@ export function CodexAgentPanel({
           {agent.error}
         </p>
       )}
+      {history.error && <p role="alert" className="agent-error">{history.error}</p>}
       <form
         className="dev-composer"
         onSubmit={(event) => {
@@ -214,7 +210,7 @@ export function CodexAgentPanel({
             rows={3}
             maxLength={4000}
             value={draft}
-            disabled={!canCompose}
+            disabled={!canCompose || archived || history.busy}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (

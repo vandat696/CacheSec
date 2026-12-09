@@ -1,8 +1,5 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import { CodexHistory } from "@/features/codex-history/CodexHistory";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {title:"Lịch sử Codex · CacheSec"};
 export default function HistoryPage() {
-  return <Suspense><CodexHistory /></Suspense>;
+  redirect("/workspace");
 }
