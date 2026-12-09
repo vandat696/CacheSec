@@ -14,7 +14,8 @@ export async function checkWorkspaceStart({cdp, navigate, evaluate, waitFor, cli
     const original=window.fetch.bind(window), id=${JSON.stringify(id)};
     const repository=${JSON.stringify(repository)}, snapshot=${JSON.stringify(snapshot)};
     const state=window.__workspaceStart={calls:[], denied:new URLSearchParams(location.search).has('denied'), empty:false,
-      codex:null, ready:false, failStart:false, failReady:false, failSend:false};
+      codex:null, ready:false, failStart:false, failReady:false, failSend:false,
+      folders:[{id:'alpha',name:'Alpha'},{id:'beta',name:'Beta'},{id:'quotation',name:'Quotation'}]};
     const envelope=data=>({data,meta:{contract_version:'v0.2',identity_mode:'fixture',request_id:id}});
     window.fetch=async(input,init={})=>{
       const url=new URL(typeof input==='string'?input:input.url,location.href), path=url.pathname;
@@ -24,9 +25,15 @@ export async function checkWorkspaceStart({cdp, navigate, evaluate, waitFor, cli
       if(path.endsWith('/session'))return Response.json({connected:true});
       if(path.endsWith('/projects')){
         if(body.action==='list')return state.denied?Response.json({error:'denied'},{status:403}):
-          Response.json(envelope(state.empty?[]:[{id:'alpha',name:'Alpha'},{id:'beta',name:'Beta'},{id:'quotation',name:'Quotation'}]));
+          Response.json(envelope(state.empty?[]:state.folders));
+        if(body.action==='create'){
+          if(state.folders.some(folder=>folder.id.toLowerCase()===body.projectId.toLowerCase()))return Response.json({error:'PROJECT_ALREADY_EXISTS'},{status:409});
+          const folder={id:body.projectId,name:body.projectId};state.folders.push(folder);
+          return Response.json(envelope(folder));
+        }
         if(body.action==='open')return Response.json(envelope({project_id:body.projectId,repository,
-          snapshot:{...snapshot,snapshot_id:body.projectId==='beta'?'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb':id}}));
+          snapshot:{...snapshot,snapshot_id:body.projectId==='beta'?'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb':id,
+          files:['alpha','beta','quotation'].includes(body.projectId)?snapshot.files:[]}}));
         if(body.action==='read')return Response.json(envelope({snapshot_id:body.snapshotId,file_id:id,encoding:'base64',content:${JSON.stringify(Buffer.from(content).toString('base64'))}}));
         throw Error('Unexpected project mutation');
       }
@@ -67,6 +74,23 @@ export async function checkWorkspaceStart({cdp, navigate, evaluate, waitFor, cli
     await navigate("/workspace");
     await waitFor(chooser);
     await assertUnselected();
+    await click('.repository-start [data-action=create-project]');
+    await fill('.repository-start input[aria-label="Tên repo mới"]','../outside');
+    await evaluate("document.querySelector('.repository-start .repository-create-form').requestSubmit()");
+    await waitFor("!!document.querySelector('.repository-create-form [role=alert]')");
+    assert.equal((await calls()).filter(call=>call.action==='create').length,0);
+    await fill('.repository-start input[aria-label="Tên repo mới"]','Alpha');
+    await evaluate("document.querySelector('.repository-start .repository-create-form').requestSubmit()");
+    await waitFor("document.querySelector('.repository-create-form [role=alert]')?.textContent.includes('đã tồn tại')");
+    assert.equal(await evaluate(selected),false);
+    for(const [width,height] of [[1440,900],[390,844]]) {
+      await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<768});
+      await evaluate("document.querySelector('.repository-create-form').scrollIntoView({block:'center'})");
+      assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+      await screenshot(`create-repo-${width}.png`);
+    }
+    await cdp('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+    await click('.repository-create-form button[type=button]');
     for(const [width,height] of [[1440,900],[390,844]]) {
       await cdp("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<768});
       assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"),true);
@@ -174,7 +198,7 @@ export async function checkWorkspaceStart({cdp, navigate, evaluate, waitFor, cli
     await waitFor("!!document.querySelector('.repository-start [role=alert]')");
     await assertUnselected();
     await evaluate('window.__workspaceStart.denied=false; window.__workspaceStart.empty=true');
-    await click('.repository-start .repository-folder-list button');
+    await click('.repository-start [data-action=retry-projects]');
     await waitFor("document.querySelector('.repository-start').textContent.includes('Chưa có repo.')");
     await assertUnselected();
 
@@ -188,6 +212,29 @@ export async function checkWorkspaceStart({cdp, navigate, evaluate, waitFor, cli
     await click('dialog[open] .repository-picker-list button');
     await waitFor(selected);
     assert.deepEqual((await calls()).filter(call=>call.action==='open').map(call=>call.projectId),['beta']);
+
+    // Create and open an empty repo from the landing screen, with one dispatch on double submit.
+    await navigate('/workspace');
+    await waitFor(chooser);
+    await click('.repository-start [data-action=create-project]');
+    await fill('.repository-create-form input','new-web-repo');
+    await evaluate("document.querySelector('.repository-create-form').requestSubmit();document.querySelector('.repository-create-form').requestSubmit()");
+    await waitFor("document.querySelector('.repository-project-menu strong')?.textContent==='new-web-repo'");
+    assert.equal((await calls()).filter(call=>call.action==='create').length,1);
+    assert.equal((await calls()).filter(call=>call.action==='read').length,0);
+    assert.equal(await evaluate("document.querySelector('.codex-agent textarea').disabled"),false);
+    assert.ok((await calls()).every(call=>!['start','send','write'].includes(call.action)));
+
+    // The same create action is also available in File/Open folder.
+    await click('.repository-file-menu > summary');
+    await click('.repository-project-options button');
+    await waitFor("!!document.querySelector('dialog[open] [data-action=create-project]')");
+    await click('dialog[open] [data-action=create-project]');
+    await fill('dialog[open] .repository-create-form input','another-web-repo');
+    await evaluate("document.querySelector('dialog[open] .repository-create-form').requestSubmit()");
+    await waitFor("document.querySelector('.repository-project-menu strong')?.textContent==='another-web-repo'");
+    assert.equal(await evaluate("!!document.querySelector('dialog[open]')"),false);
+    console.log('Đạt: tạo repo ở màn chọn/menu File, chặn tên/path/trùng, double submit chỉ tạo một lần, mở repo rỗng và không tự gọi model; API fixture.');
   } finally {
     await cdp('Page.removeScriptToEvaluateOnNewDocument',{identifier:script.identifier});
   }

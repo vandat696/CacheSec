@@ -4,15 +4,23 @@ import os
 import stat
 import tempfile
 from pathlib import Path
+from typing import Protocol
 
 from app.artifacts.blob_models import content_digest
 from app.execution.worker_lock import WorkerLock
-from app.projects.local_project_source import LocalProjectSource
 from app.projects.snapshot_models import SourceChanged, SourceLimitExceeded
 
 
 class ProjectWriteUnknown(Exception):
     pass
+
+
+class WritableProjectSource(Protocol):
+    def folder(self, project_id: str) -> Path: ...
+    def write_path(self, project_id: str, path: str) -> Path: ...
+    def verify(self, project_id: str, expected: dict) -> dict[str, bytes]: ...
+    def capture(self, project_id: str) -> tuple[dict, dict[str, bytes]]: ...
+    def read(self, expected: dict, file_id: str) -> dict: ...
 
 
 def editor_bytes(text: str, previous: bytes | None = None) -> bytes:
@@ -38,7 +46,7 @@ def editor_bytes(text: str, previous: bytes | None = None) -> bytes:
 
 
 class LocalProjectWriter:
-    def __init__(self, source: LocalProjectSource, lock_root: Path | None = None):
+    def __init__(self, source: WritableProjectSource, lock_root: Path | None = None):
         self.source = source
         self.lock_root = lock_root or Path(__file__).resolve().parents[2] / ".local/project-locks"
 

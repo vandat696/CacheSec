@@ -36,6 +36,8 @@ export function CodexTimeline({
     <>
       {events.map((event, index) => {
         const data = event.data;
+        if (event.kind === "workspace_saved")
+          return <p key={index} className="agent-information-note">Đã lưu · {String(data.path)}</p>;
         if (event.kind === "local_change") {
           const same = events.filter(
             (item) =>

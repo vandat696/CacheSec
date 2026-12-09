@@ -40,6 +40,17 @@ For a tool decision, return one tool call without accompanying prose. Read tools
 Do not delegate.
 """
 
+SEQUENCE_PROJECT_INSTRUCTIONS = """You are the coding agent in CacheSec Workspace.
+Respond in Vietnamese. Continue the user's prompt sequence in your own isolated workspace.
+Use only the provided project tools. List/search/read existing files before editing.
+write_file saves a real file in this experiment branch. Read each existing file before rewriting it.
+Preserve code from previous prompts and unrelated files.
+Never access the other branch or baseline.
+Do not claim tests or deployment. Shell, network, test, approval and deployment are unavailable.
+For a tool decision return one tool call without prose. Read tools still execute live.
+Do not delegate.
+"""
+
 
 def create_action_store(setup, root):
     if setup.get("local_project") and setup.get("cache_mode") != "off":
@@ -48,9 +59,10 @@ def create_action_store(setup, root):
 
 
 class CodexHost:
-    def __init__(self, setup, *, emit=None, experiment_stop=None):
+    def __init__(self, setup, *, emit=None, experiment_stop=None, tools_factory=None):
         self.event_sink = emit
         self.setup = setup
+        self.tools_factory = tools_factory
         self.experiment_stop = experiment_stop
         self.cancelled = threading.Event()
         self.closed = False
@@ -105,6 +117,8 @@ class CodexHost:
         )
 
     def create_tools(self):
+        if getattr(self, "tools_factory", None):
+            return self.tools_factory(self.emit, self.cancelled)
         if self.setup.get("local_project"):
             from app.agents.codex.local_project_tools import LocalProjectTools
 
@@ -116,6 +130,8 @@ class CodexHost:
         )
 
     def instructions(self):
+        if getattr(self.tools, "sequence_workspace", False):
+            return SEQUENCE_PROJECT_INSTRUCTIONS
         return (
             LOCAL_PROJECT_INSTRUCTIONS
             if getattr(self.tools, "local_project", False)
@@ -127,17 +143,30 @@ class CodexHost:
         if getattr(self.tools, "local_project", False):
             from app.agents.codex.local_project_tools import write_specification
 
+            write = write_specification()
+            if getattr(self.tools, "sequence_workspace", False):
+                write = {
+                    **write,
+                    "description": (
+                        "Create or edit a UTF-8 file in this branch's persistent workspace. "
+                        "Read an existing file before editing. Saves the branch file; "
+                        "never writes the baseline, tests or deploys."
+                    ),
+                }
             return [
                 tool
                 for tool in tools
                 if tool["name"] in {"list_files", "search_source", "read_file"}
-            ] + [write_specification()]
+            ] + [write]
         return tools
 
     def check_model(self):
         if self.experiment_stop and self.experiment_stop.is_set():
             raise ToolFailure("INTERRUPTED")
         self.tools.check()
+        if getattr(self.tools, "sequence_workspace", False):
+            self.gateway.namespace = self.cache_namespace()
+            self.gateway.permitted = frozenset(f["path"] for f in self.tools.snapshot["files"])
 
     def verify_model_request(self, request):
         if request.get("client_metadata", {}).get("thread_id") != self.thread:
@@ -403,7 +432,15 @@ def main():
     host = None
     try:
         setup = json.loads(sys.stdin.readline())
-        if setup.get("cache_mode", "off") == "compare":
+        if (
+            setup.get("cache_mode") == "compare"
+            and setup.get("sequence_id")
+            and setup.get("local_project")
+        ):
+            from app.agents.codex.sequence_host import CodexSequenceHost
+
+            host = CodexSequenceHost(setup)
+        elif setup.get("cache_mode", "off") == "compare":
             from app.agents.codex.comparison_host import CodexComparisonHost
 
             host = CodexComparisonHost(setup)

@@ -4,6 +4,8 @@ Source app báo giá hiện thuộc `demo-projects/quotation/`. Từ root, dùng
 
 ## Mở folder như IDE
 
+Có thể tạo ngay trên web: **Tạo repo → tên repo → Tạo và mở** ở màn chọn hoặc File → Mở folder/repo. Chỉ tạo folder trống trong root đã cấu hình, không cần JSON/env theo project; sau đó tạo file hoặc nhờ Codex tạo draft. [Contract tạo repo](../system/project-catalog.md#mở-folder-trong-workspace) ghi giới hạn và hành vi khi lỗi.
+
 Workspace tự kết nối local rồi hiện **Chọn repo**; chọn folder con của `demo-projects/` để tải source. Không tự mở báo giá hoặc repo gần nhất. **File → Mở folder/repo…** đổi repo; **Mở tệp…** tìm file trong snapshot đang mở. Folder thường không cần descriptor; project có `project.json` thì dùng đúng thư mục source đã khai báo. Editor sửa/tạo file và Ctrl+S/Lưu tất cả ghi source thật. Codex tạo buffer sửa/thêm riêng; Mở bản sửa rồi lưu để áp dụng. Không tự áp dụng test/gate báo giá cho folder khác hoặc tự deploy khi lưu.
 
 Để đổi root, đặt `CACHESEC_PROJECTS_ROOT` thành đường dẫn tuyệt đối trong môi trường tiến trình frontend rồi mở lại frontend. Root là cấu hình của host, không nhận từ browser. Không cần thêm JSON/env file theo từng project. Vẫn cần phiên Workspace local và Control đang xác minh quyền. Chọn **File → Mở project Control** để quay lại workflow đã cấu hình. [Contract và giới hạn](../system/project-catalog.md#mở-folder-trong-workspace).
@@ -416,6 +418,8 @@ Tài liệu tham khảo: [Next.js installation](https://nextjs.org/docs/app/gett
 - Browser Context Cache dùng Dexie; Action Cache có SQLite/wheel prototype. Server cache storage, runner đa repo và protocol nghiên cứu còn mở.
 
 ## So sánh Codex có và không Action Cache
+
+Folder local ở **Cả hai** tự tạo hai working copy, lưu file thật và giữ hai hội thoại qua chuỗi prompt; tab chat đổi cả source đang xem. Xem [hướng dẫn chuỗi](workspace-quickstart.md#so-sánh-action-cache-với-codex) và [vị trí kết quả/giới hạn](../system/project-catalog.md#chuỗi-prompt-hai-workspace). Kiểm UI offline bằng `node --experimental-strip-types scripts/browser-smoke.mjs --codex-sequence` từ frontend với `APP_URL` trỏ frontend đang chạy; toàn bộ API/source/trace được fixture, không gọi model. Test protocol Codex opt-in trong contract dùng CLI thật/model loopback/key giả, khác smoke provider thật.
 
 Chọn Codex trong Workspace, Có Action Cache / Không cache / Cả hai rồi Phiên mới. Folder local giữ cache qua hội thoại/host mới khi cùng nguồn/quyền/config; không tự chạy chuẩn bị. Default prototype local là 100 entry LRU, TTL tuyệt đối 24 giờ; source đổi tách namespace. Workflow Control cũ giữ cache trong RAM. Cần CLI 0.164.0/login và build frontend mới. Không cần bật fixture demo cũ. Gateway loopback private là một phần host, không là dịch vụ cần cài thêm; không đặt provider URL/key trong browser. [Contract/hướng dẫn](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) ghi scope, entry/state và số đo. Không rebuild/restart app báo giá hoặc thay DB chỉ để đổi chế độ cache.
 

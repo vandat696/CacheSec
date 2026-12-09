@@ -449,6 +449,28 @@
   padding: 8px;
   margin-bottom: 12px;
 }
+.repository-picker-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.repository-create-form {
+  border: 1px solid var(--nui-border);
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+}
+.repository-create-form > input { width: 100%; padding: 8px; }
+.repository-create-form p { font-size: 12px; }
+.sequence-workspace .repository-workspace-body {
+  grid-template-columns: minmax(140px, 240px) minmax(0, 1fr);
+}
+.sequence-workspace .repository-workspace-toolbar > span { font-size: 11px; }
+.sequence-workspace details code { overflow-wrap: anywhere; }
+@media(max-width:700px) {
+  .sequence-workspace .repository-workspace-body { grid-template-columns: minmax(0,1fr); }
+  .sequence-workspace .repository-workspace-toolbar > span { display: none; }
+}
 .repository-start > .nui-button {
   margin-top: 12px;
 }

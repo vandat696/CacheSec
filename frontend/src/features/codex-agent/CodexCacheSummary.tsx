@@ -38,14 +38,19 @@ export function CodexCacheSummary({ data }: { data: Record<string, unknown> }) {
     : [];
   return (
     <section className="codex-cache-summary" aria-label="Kết quả so sánh Codex">
-      <strong>So sánh Codex</strong>
+      <strong>{data.comparison_kind === "sequence-total" ? `Toàn chuỗi · ${String(data.steps)} bước` : "So sánh Codex"}</strong>
       {data.status !== "completed" && (
-        <p role="status">Cặp chạy chưa hoàn tất.</p>
+        <p role="status">{data.comparison_kind === "sequence-total" ? "Chuỗi chưa hoàn tất." : "Cặp chạy chưa hoàn tất."}</p>
       )}
-      {data.initial_conditions_match === false && (
+      {!data.comparison_kind && data.initial_conditions_match === false && (
         <p role="alert">Điều kiện xuất phát khác nhau.</p>
       )}
-      <p>Điều kiện xuất phát: {data.initial_conditions_match === true ? "Khớp" : data.initial_conditions_match === false ? "Khác nhau" : "Chưa xác minh"}.</p>
+      {data.comparison_kind ? <>
+        <p>Đầu chuỗi: {data.sequence_initial_conditions_match === true ? "Cùng snapshot" : "Chưa xác minh"}.</p>
+        {data.comparison_kind !== "sequence-total" && <p>Code đầu bước: {data.step_starting_states_match === true ? "Giống nhau" : data.step_starting_states_match === false ? "Khác nhau" : "Chưa xác minh"}.</p>}
+        {data.step_duration_ms !== undefined && <p>{data.comparison_kind === "sequence-total" ? "Thời gian toàn chuỗi" : "Thời gian bước"}: {cacheSeconds(data.step_duration_ms)} s.</p>}
+        <small>Mỗi nhánh tiếp tục code và hội thoại riêng qua các bước.</small>
+      </> : <p>Điều kiện xuất phát: {data.initial_conditions_match === true ? "Khớp" : data.initial_conditions_match === false ? "Khác nhau" : "Chưa xác minh"}.</p>}
       <div
         className="codex-cache-table"
         role="region"
@@ -65,13 +70,13 @@ export function CodexCacheSummary({ data }: { data: Record<string, unknown> }) {
             <tr>
               <th>Request model</th>
               {branches.map((branch) => (
-                <td key={branch.branch}>{branch.model_requests}</td>
+                <td key={branch.branch}>{cacheCount(branch.model_requests)}</td>
               ))}
             </tr>
             <tr>
               <th>Lượt model được thay</th>
               {branches.map((branch) => (
-                <td key={branch.branch}>{branch.inference_bypassed}</td>
+                <td key={branch.branch}>{cacheCount(branch.inference_bypassed)}</td>
               ))}
             </tr>
             <tr>
@@ -82,14 +87,14 @@ export function CodexCacheSummary({ data }: { data: Record<string, unknown> }) {
             <tr>
               <th>Entry được nhận</th>
               {branches.map((branch) => (
-                <td key={branch.branch}>{branch.admitted}</td>
+                <td key={branch.branch}>{cacheCount(branch.admitted)}</td>
               ))}
             </tr>
             <tr>
               <th>Thời gian (s)</th>
               {branches.map((branch) => (
                 <td key={branch.branch}>
-                  {(branch.duration_ms / 1000).toFixed(2)}
+                  {Number.isFinite(branch.duration_ms) ? (branch.duration_ms / 1000).toFixed(2) : "—"}
                 </td>
               ))}
             </tr>

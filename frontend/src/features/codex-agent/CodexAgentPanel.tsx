@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type SetStateAction } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useCodexAgent } from "./useCodexAgent";
@@ -18,6 +18,11 @@ export function CodexAgentPanel({
   onOpenProposal,
   onOpenLocalChanges,
   onSessionChange,
+  selectedBranch,
+  onBranchChange,
+  draft: controlledDraft,
+  onDraftChange,
+  guardAction,
 }: {
   snapshotId?: string;
   projectId?: string;
@@ -26,11 +31,23 @@ export function CodexAgentPanel({
   onOpenProposal: (id: string) => void;
   onOpenLocalChanges?: (changes: LocalFileChange[]) => void;
   onSessionChange?: (session: CodexSession | null) => void;
+  selectedBranch?: CodexBranch;
+  onBranchChange?: (branch: CodexBranch) => void;
+  draft?: string;
+  onDraftChange?: (update: SetStateAction<string>) => void;
+  guardAction?: (action: () => void) => void;
 }) {
   const agent = useCodexAgent(snapshotId, connected, projectId);
-  const [draft, setDraft] = useState("");
+  const [localDraft, setLocalDraft] = useState("");
+  const draft = controlledDraft ?? localDraft;
+  const setDraft = onDraftChange ?? setLocalDraft;
   const [cacheMode, setCacheMode] = useState<CodexCacheMode>("compare");
-  const [branch, setBranch] = useState<CodexBranch>("off");
+  const [localBranch, setLocalBranch] = useState<CodexBranch>("off");
+  const branch = selectedBranch ?? localBranch;
+  function setBranch(value: CodexBranch) {
+    setLocalBranch(value);
+    onBranchChange?.(value);
+  }
   const tabsId = useId();
   const log = useRef<HTMLDivElement>(null);
   const session = agent.session;
@@ -41,8 +58,13 @@ export function CodexAgentPanel({
   const canCompose = connected && !!snapshotId;
   const running = session?.status === "running";
   const changed = !!session && (session.cacheMode ?? "off") !== cacheMode;
+  const lastSummary = events.findLast((event) => event.kind === "comparison_summary");
+  const sequenceStopped = !!session?.sequenceId && (
+    ["closed", "error"].includes(session.status) ||
+    (lastSummary?.data.comparison_kind === "prompt-sequence" && lastSummary.data.status !== "completed")
+  );
   const canSend =
-    canCompose && !(running && (session?.cacheMode === "compare" || changed));
+    canCompose && !sequenceStopped && !(running && (session?.cacheMode === "compare" || changed));
   const metadata = session?.events.find(
     (event) => event.kind === "ready",
   )?.data;
@@ -75,7 +97,8 @@ export function CodexAgentPanel({
           variant="tertiary"
           disabled={!connected || !snapshotId || agent.busy || running}
           onClick={() => {
-            void agent.create(cacheMode);
+            const action = () => { void agent.create(cacheMode); };
+            if (guardAction) guardAction(action); else action();
           }}
         >
           Phiên mới
@@ -122,6 +145,7 @@ export function CodexAgentPanel({
           Lượt gửi tiếp sẽ mở phiên với chế độ đã chọn.
         </p>
       )}
+      {sequenceStopped && <p className="agent-information-note">Chuỗi đã dừng. Chọn Phiên mới để bắt đầu chuỗi khác; file chuỗi cũ vẫn được giữ.</p>}
       {paired && <CodexBranchTabs id={tabsId} selected={branch} onSelect={setBranch} run={activeRun} />}
       <div
         id={paired ? `${tabsId}-panel` : undefined}
@@ -163,10 +187,11 @@ export function CodexAgentPanel({
           if (draft.trim()) {
             if (!canSend || agent.busy) return;
             const sent = draft;
-            void agent.send(sent, cacheMode).then((accepted) => {
+            const action = () => { void agent.send(sent, cacheMode).then((accepted) => {
               if (accepted)
                 setDraft((current) => (current === sent ? "" : current));
-            });
+            }); };
+            if (guardAction) guardAction(action); else action();
           }
         }}
       >

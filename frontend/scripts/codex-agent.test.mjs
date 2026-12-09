@@ -9,6 +9,35 @@ import { handleCodexRequest } from "../src/features/codex-agent/codexRequest.ts"
 import { codexEventStatus } from "../src/features/codex-agent/codexModel.ts";
 import {cacheCount, cacheReason, cacheSeconds} from "../src/features/codex-agent/cacheObservationModel.ts";
 import {codexBranchEvents, codexBranchStatus, codexComparisonRuns} from "../src/features/codex-agent/codexComparisonModel.ts";
+import { sequenceTotals } from "../src/features/codex-agent/sequenceMetrics.ts";
+
+test("starting the second sequence thread does not unlock the shared composer mid-pair", () => {
+  assert.equal(codexEventStatus({cacheMode:"compare",status:"running"},
+    {kind:"ready",data:{branch:"verified"},at:1}),"running");
+});
+
+test("sequence totals add per-step usage once and keep missing branch observations unknown", () => {
+  const row = (branch, count) => ({branch,status:"completed",model_requests:count,
+    inference_bypassed:0,admitted:0,duration_ms:100,usage:{inputTokens:10,outputTokens:2},
+    timings_ms:{lookup_ms:0},cache_reasons:{cache_disabled:count}});
+  const step = (branches,status="completed") => ({kind:"comparison_summary",at:1,data:{
+    comparison_kind:"prompt-sequence",sequence_initial_conditions_match:true,
+    status,branches,step_duration_ms:200}});
+  const events=[step([row("off",2),row("verified",1)]),step([row("off",3),row("verified",2)])];
+  const totals=sequenceTotals(events);
+  assert.equal(totals.steps,2);
+  assert.equal(totals.step_duration_ms,400);
+  assert.deepEqual(totals.branches.map(row=>row.model_requests),[5,3]);
+  assert.deepEqual(totals.branches.map(row=>row.usage.inputTokens),[20,20]);
+  assert.equal(totals.branches[0].usage.cachedInputTokens,undefined);
+  assert.equal(totals.branches[0].cached_tools_succeeded,undefined);
+  assert.equal(totals.branches[0].timings_ms.lookup_ms,0);
+  const failed=sequenceTotals([...events,step([row("off",1)],"failed")]);
+  assert.equal(failed.status,"incomplete");
+  assert.equal(failed.branches[1].model_requests,undefined);
+  assert.equal(failed.branches[1].usage,null);
+  assert.equal(sequenceTotals([{kind:"comparison_summary",data:{},at:1}]),null);
+});
 
 test("Codex comparison keeps identical call/file IDs separate across runs and branches", () => {
   const event = (kind, data) => ({kind, data, at:1});

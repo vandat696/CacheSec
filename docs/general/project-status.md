@@ -2,6 +2,20 @@
 
 Cập nhật 2026-12-09. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-09 — Chuỗi prompt với hai workspace tự lưu file
+
+Local Codex Cả hai giữ hai thread và hai working copy qua các prompt; mỗi prompt chạy off rồi verified, chờ đủ hai nhánh trước bước tiếp theo. Source được copy từ cùng baseline một lần; repo rỗng có hai nhánh trống. Tool ghi file thật trong `demo-projects/<repo>/.cachesec/experiments/<sequence-id>/{no-cache,cache}/`, không sửa baseline. ACK cập nhật Explorer/editor theo tab; file mới tự hiện, editor nhánh chỉ đọc. Phiên mới giữ folder cũ. Metadata/API đọc ràng buộc owner, branch, hash và quyền hiện tại; ghi chưa rõ, source đổi, lỗi hoặc hủy dừng chuỗi. Không test/deploy hoặc đổi approval gate Control. [Contract](../system/project-catalog.md#chuỗi-prompt-hai-workspace).
+
+So sánh có từng bước/Toàn chuỗi; token mỗi bước là delta counter thread, thiếu mốc không giả zero. Chỉ đầu chuỗi bảo đảm cùng snapshot; code/hội thoại sau can thiệp có thể khác, trace ghi rõ. Không coi đây là benchmark cùng trạng thái từng prompt.
+
+Kiểm chứng: hồi quy **262 passed, 22 skipped** (core/Codex/projects; ca cần DB/opt-in khác không chạy), gồm **8 ca CLI Codex thật/model loopback/key giả** ở hai wire modes; **14 ca sequence/CLI source** đạt sau bổ sung kiểm owner/stale/ACK. **168 test frontend**, TypeScript, ESLint phần đổi và production build đạt. Browser API fixtures kiểm repo trống, P1→P2 cùng phiên, file mới tự hiện, tab/source đúng nhánh, editor readonly, tổng chuỗi và desktop/mobile; hồi quy chooser/tạo repo/Gửi đạt. Frontend 3000 đã nạp build mới. Ruff phần đổi đạt; lint mở rộng phát hiện hai import-order có sẵn ở test_host.py/test_observation_demo.py, không sửa ngoài tác vụ. Không gọi provider thật, thay DB/Docker hoặc tạo repo test trong root hiện tại. Chưa resume thread qua restart, runner test/dependency đa repo hoặc chọn/mở tiếp chuỗi cũ; file/trace vẫn được giữ, chưa tự GC.
+
+## 2026-12-09 — Tạo repo trực tiếp trên web
+
+Màn chọn và File → Mở folder/repo có Tạo repo/Tải lại. Nhập tên rồi Tạo và mở tạo folder trống trực tiếp trong root host (`demo-projects/` mặc định), mở source để tạo file hoặc làm việc với Codex. Không scaffold, git init/clone, cài dependency hoặc chạy model/test/deploy. Tên trùng/case alias, path ngoài root/private/excluded, tên Windows đặc biệt và vượt quota bị chặn. Create kiểm phiên/quyền trước dispatch, key theo owner chống tạo lặp; kết quả chưa rõ không giả thành công hoặc xóa folder đã publish. Đổi source vẫn qua guard bản nháp hiện có.
+
+Kiểm chứng: **165 test frontend**, **52 test projects** (24 ca creator), Ruff/ESLint phần đổi, build/TypeScript và browser API fixtures desktop/mobile đạt. Node/Python integration tạo và mở folder thật trong root tạm; browser kiểm tên/path/trùng/double submit, tạo ở màn chọn/menu File, mở repo rỗng và không tự start/send Codex. Đã cập nhật frontend cổng 3000 và tài liệu catalog/quickstart/setup/UI/code organization. Không tạo repo test trong root dữ liệu hiện tại, thay repo có sẵn hoặc gọi model/DB/Docker. Chưa tích hợp git init/clone hoặc template project; giới hạn host đặc quyền/race filesystem giữ như contract source local.
+
 ## 2026-12-09 — Hai tab Codex và so sánh dưới Workspace
 
 Chế độ Cả hai có hai tab Không cache/Có cache, một prompt chung; đổi tab chỉ xem trace. Kết quả từng nhánh, preview bản sửa/mở editor và số liệu đặt dưới Workspace, chọn được lượt. Run/branch tách ID message/tool/file; dữ liệu thiếu/nhánh chưa chạy và điều kiện xuất phát chưa xác minh vẫn hiển thị đúng. Bố cục Codex mobile tăng chỗ đọc chat. Runner/cache/gate không đổi trong lượt UI này.

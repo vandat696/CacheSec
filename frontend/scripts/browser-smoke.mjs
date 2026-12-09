@@ -17,6 +17,7 @@ import { checkLocalWorkspace } from "./local-workspace-browser-check.mjs";
 import { checkLocalSessionAuto } from "./local-session-auto-browser-check.mjs";
 import { checkWorkspaceStart } from "./workspace-start-browser-check.mjs";
 import {checkCodexCacheMetrics} from "./codex-cache-browser-check.mjs";
+import {checkCodexSequence} from "./codex-sequence-browser-check.mjs";
 import { checkAgent, checkAgentLive } from "./agent-browser-check.mjs";
 import { checkAgentRuns } from "./agent-run-browser-check.mjs";
 import { checkAgentRunLive } from "./agent-run-live-browser-check.mjs";
@@ -59,6 +60,7 @@ const codexTrace = process.argv.includes("--codex-trace");
 const codexShadow = process.argv.includes("--codex-shadow");
 const codexAgent = process.argv.includes("--codex-agent") || codexShadow;
 const codexCacheMetrics = process.argv.includes("--codex-cache-metrics");
+const codexSequence = process.argv.includes("--codex-sequence");
 const repositoryOnly =
   process.argv.includes("--repository-only") ||
   repositoryDev ||
@@ -79,6 +81,7 @@ const repositoryOnly =
   appPages ||
   codexTrace ||
   codexCacheMetrics ||
+  codexSequence ||
   codexAgent;
 if (repositoryDev) {
   // This private file contains only the dedicated read credential, never the backend DSN.
@@ -378,7 +381,7 @@ try {
     }
     // Existing API-Agent checks explicitly select that adapter; Codex is the new UI default.
     // Legacy checks choose the registered workflow explicitly; the product starts at repo selection.
-    if (pathname === "/workspace" && repositoryOnly && !localSessionAuto && !workspaceStart) {
+    if (pathname === "/workspace" && repositoryOnly && !localSessionAuto && !workspaceStart && !codexSequence) {
       await waitFor("document.querySelector('.repository-panel')?.getAttribute('aria-busy') === 'false' && (document.querySelector('.repository-panel')?.dataset.sessionReady === 'true' || !!document.querySelector('.repository-connection button'))");
       if (await evaluate("!!document.querySelector('#repository-start-control')")) await click("#repository-start-control");
     }
@@ -387,6 +390,7 @@ try {
       repositoryOnly &&
       !codexAgent &&
       !codexCacheMetrics &&
+      !codexSequence &&
       !workspaceStart &&
       !codexTrace
     ) {
@@ -401,6 +405,7 @@ try {
       repositoryOnly &&
       !codexAgent &&
       !codexCacheMetrics &&
+      !codexSequence &&
       !workspaceStart &&
       !codexTrace &&
       !comparisons &&
@@ -583,6 +588,8 @@ try {
     });
   if (workspaceStart)
     await checkWorkspaceStart({cdp, navigate, evaluate, waitFor, click, fill, screenshot});
+  if (codexSequence)
+    await checkCodexSequence({cdp, navigate, evaluate, waitFor, click, fill, screenshot});
   if (agentOnly) {
     await checkAgent({
       cdp,
@@ -2507,7 +2514,8 @@ try {
   }
   assert.deepEqual(errors, [], "Lỗi runtime/React trên trình duyệt");
   console.log(
-    codexCacheMetrics ? "Đạt: số liệu cache và kết quả tool, API fixtures, desktop/mobile."
+    codexSequence ? "Đạt: chuỗi prompt, hai workspace và số liệu tổng, API fixtures, desktop/mobile."
+    : codexCacheMetrics ? "Đạt: số liệu cache và kết quả tool, API fixtures, desktop/mobile."
     : codexShadow
       ? "Đạt: shadow trên Codex thật; chưa thay inference."
       : codexAgent

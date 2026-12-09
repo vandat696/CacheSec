@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { listProjectFolders, type ProjectFolder } from "./localProjectApi";
+import { CreateProjectForm } from "./CreateProjectForm";
 
 export function ProjectFolderList({ onOpen }: { onOpen: (id: string) => void }) {
   const [folders, setFolders] = useState<ProjectFolder[]>([]);
@@ -10,6 +11,13 @@ export function ProjectFolderList({ onOpen }: { onOpen: (id: string) => void }) 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [creating, setCreating] = useState(false);
+  function reload() {
+    setLoading(true);
+    setError(false);
+    setFolders([]);
+    setAttempt((value) => value + 1);
+  }
   useEffect(() => {
     const controller = new AbortController();
     listProjectFolders(controller.signal)
@@ -29,6 +37,16 @@ export function ProjectFolderList({ onOpen }: { onOpen: (id: string) => void }) 
   );
   return (
     <div className="repository-folder-list">
+      <div className="repository-picker-actions">
+        <Button variant="secondary" data-action="create-project" onClick={() => setCreating(true)}>Tạo repo</Button>
+        <Button variant="tertiary" data-action="reload-projects" disabled={loading} onClick={reload}>Tải lại</Button>
+      </div>
+      {creating && <CreateProjectForm onCancel={() => setCreating(false)} onCreated={(folder) => {
+        setCreating(false);
+        setQuery("");
+        setFolders((current) => [...current.filter((item) => item.id !== folder.id), folder]);
+        onOpen(folder.id);
+      }} />}
       <input
         aria-label="Tìm repo"
         placeholder="Tìm repo…"
@@ -44,12 +62,8 @@ export function ProjectFolderList({ onOpen }: { onOpen: (id: string) => void }) 
           </p>
           <Button
             variant="secondary"
-            onClick={() => {
-              setLoading(true);
-              setError(false);
-              setFolders([]);
-              setAttempt((value) => value + 1);
-            }}
+            data-action="retry-projects"
+            onClick={reload}
           >
             Thử lại
           </Button>

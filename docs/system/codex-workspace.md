@@ -2,7 +2,7 @@
 
 Workspace mở đầu bằng bộ chọn repo; chọn folder hoặc **Workflow báo giá**, nhập yêu cầu rồi **Gửi**. Lần gửi đầu mở phiên, chờ Codex sẵn sàng rồi gửi đúng yêu cầu đã xác nhận. **Phiên mới** vẫn có để chủ động bắt đầu hội thoại khác. Mở từng thao tác để xem đầu vào và kết quả. **Mở bản sửa** đưa bản nháp/proposal vào editor hiện có. Workflow Control dùng chung editor/diff/test/gate với luồng Agent API cũ. **Dừng** yêu cầu ngắt lượt; có thể gửi thêm chỉ dẫn khi lượt đang chạy. Agent API/Gemini vẫn ở bộ chọn trên thanh Workspace.
 
-Sau khi repo/source đã mở, ô nhập cho phép soạn và sửa yêu cầu ngay cả khi chưa mở phiên, đang kết nối hoặc đang chạy. Soạn chữ không tạo phiên/gửi model. **Gửi** bật khi có nội dung và không có thao tác đang chờ; trong cặp so sánh đang chạy vẫn chặn gửi bổ sung. Phiên đã đóng/lỗi hoặc chế độ cache mới sẽ được mở khi người dùng gửi; lượt đang chạy không bị tự đổi chế độ. Chưa chọn repo thì ô nhập nhắc chọn repo; phiên chưa mở hiển thị Chưa mở phiên.
+Sau khi repo/source đã mở, ô nhập cho phép soạn và sửa yêu cầu ngay cả khi chưa mở phiên, đang kết nối hoặc đang chạy. Soạn chữ không tạo phiên/gửi model. **Gửi** bật khi có nội dung và không có thao tác đang chờ; trong cặp so sánh đang chạy vẫn chặn gửi bổ sung. Chuỗi local đã đóng/lỗi/hủy yêu cầu **Phiên mới** để không âm thầm bắt đầu lại từ baseline. Chế độ đơn lẻ giữ cơ chế mở lại phiên khi gửi. Chưa chọn repo thì ô nhập nhắc chọn repo; phiên chưa mở hiển thị Chưa mở phiên.
 
 Chờ startup tối đa 90 giây; một thao tác Gửi chỉ phát một prompt sau khi phiên khớp snapshot/project/chế độ và đã sẵn sàng. Bấm lặp khi đang chờ không tạo thêm phiên hoặc gửi trùng. Mở phiên/gửi lỗi giữ bản nháp, không tự retry; thử gửi lại cùng prompt trong cùng phiên dùng lại idempotency key khi chưa có ACK. Bản nháp sửa thêm lúc chờ được giữ. Đổi repo/unmount hủy yêu cầu đang chờ startup, không đưa prompt sang repo khác. Khôi phục lịch sử đến trễ không ghi đè phiên vừa mở bằng thao tác người dùng.
 
@@ -10,13 +10,13 @@ Chờ startup tối đa 90 giây; một thao tác Gửi chỉ phát một prompt
 
 Ở chế độ **Cả hai**, khung chat có hai tab **Không cache / Có cache** và một ô prompt chung. Đổi tab chỉ xem trace của nhánh đó, không gọi model hoặc đổi chế độ thực thi. Trạng thái phân biệt đang chờ/chạy/hoàn tất/lỗi/chưa chạy; nhánh cache chờ nhánh không cache theo thứ tự hiện tại.
 
-Vùng **So sánh Codex** nằm dưới Workspace, tách khỏi chat: chọn lượt để xem hai phản hồi, bản sửa của từng nhánh và bảng request/bypass/tool/thời gian/token/test. Bản sửa local có preview nội dung và nút mở editor; đây là draft, chưa ghi source hoặc chạy test. Chỉ có số liệu sau khi backend ghi summary, không tự suy nhánh chưa chạy là 0/thành công. Run/branch là một phần khóa hiển thị để không ghép nhầm message, tool hoặc bản sửa cùng ID/tên file giữa các lượt. Điều kiện xuất phát chưa được xác minh vẫn ghi rõ, không coi null là khớp.
+Vùng **So sánh Codex** nằm dưới Workspace, tách khỏi chat: chọn lượt hoặc **Toàn chuỗi** để xem phản hồi và số liệu request/bypass/tool/thời gian/token/test. Local Cả hai tự ghi file thật trong từng nhánh và đồng bộ editor theo tab chat; chế độ đơn lẻ giữ preview draft và nút mở editor. Chỉ có số liệu sau khi backend ghi summary, không suy nhánh chưa chạy là 0/thành công. Run/branch là một phần khóa hiển thị để không ghép nhầm message/tool/file giữa các lượt. Điều kiện chưa xác minh vẫn ghi rõ, không coi null là khớp.
 
 Workspace có lựa chọn **Cả hai / Không cache / Có Action Cache**. Chọn chế độ rồi gửi prompt; có thể mở **Phiên mới** trước nếu muốn. Thay lựa chọn chưa đổi cấu hình phiên đang mở; lượt gửi tiếp mở phiên mới với chế độ đã chọn. Trong cặp so sánh không nhận steering giữa chừng; Dừng yêu cầu kết thúc nhánh hiện tại và không chạy nhánh tiếp theo. Hai chế độ đơn lẻ giữ hội thoại/steering, không là một cặp đối chứng.
 
 | Chế độ          | Thực thi                                                                  |
 | --------------- | ------------------------------------------------------------------------- |
-| Cả hai          | Codex không cache → thread mới Codex có cache, cùng prompt/snapshot/model |
+| Cả hai          | Local: hai thread/working copy tiếp tục cùng dãy prompt; Control: cặp thread mới mỗi lượt |
 | Không cache     | Codex gọi model bình thường, không tra cứu hoặc ghi cache                 |
 | Có Action Cache | Codex tra cứu và kiểm chứng trước request; học sau tool đọc thành công    |
 
@@ -24,7 +24,11 @@ Cache tích lũy quyết định đọc qua prompt; không tự chạy chuẩn b
 
 Matching hiện tại là exact trên đầu vào model đã chuẩn hóa. Prompt hoặc lịch sử hội thoại khác nhau có thể miss dù đã có entry; nhiều prompt không bảo đảm có hit. Không thêm semantic matching trong thay đổi bỏ bộ chọn trạng thái này.
 
-Hai nhánh dùng **cùng Codex CLI 0.164.0, model mặc định đã xác định một lần, prompt, immutable snapshot, tool schema, quyền và adapter**. Mỗi pha có thread và ControlTools mới, proposal/revision/test riêng; không ghi working tree hoặc tự approve/deploy. Namespace gắn credential digest, repository/authority, snapshot/profile, tool/instruction và policy version. Đổi nguồn/quyền giữa pha chặn cặp. HTTP request model đầu tiên còn được đối chiếu digest đầu vào đã chuẩn hóa; khác nhau thì chặn trước dispatch nhánh cache, không giả cùng điều kiện. Hành động/trace sau can thiệp được phép khác nhau.
+Hai nhánh dùng **cùng Codex CLI 0.164.0, model mặc định xác định một lần, dãy prompt, baseline, tool schema, quyền và adapter**. Với folder local, `CodexSequenceHost` giữ hai thread, tool adapter và shadow riêng trong một AppServer. [Working copy và lưu file](project-catalog.md#chuỗi-prompt-hai-workspace) có scope cố định; không tạo hai CLI tranh lease. Namespace/permitted paths cập nhật theo source hiện tại trước request, cache không phát lại write. Đầu vào request đầu tiên của bước 1 phải khớp digest chuẩn hóa trước dispatch nhánh cache. Từ bước 2, code và hội thoại mỗi nhánh được giữ, có thể khác nhau; trace ghi `sequence_initial_conditions_match`, `step_starting_states_match` và digest đầu vào từng bước. Đây là đối chiếu hai quỹ đạo phát triển từ cùng baseline, không khẳng định trạng thái từng bước giống nhau.
+
+Summary mỗi bước dùng chênh lệch token total của thread so với bước trước, không cộng lại toàn bộ lịch sử. Thiếu mốc hoặc counter giảm thì giữ unknown. Toàn chuỗi cộng các bước đã có summary, giữ lỗi/missing branch; không suy token savings hoặc test pass. Thời gian toàn bước tính cả điều phối, thời gian nhánh đo riêng. Dừng/lỗi một nhánh kết thúc chuỗi; file đã lưu được giữ.
+
+Workflow Control cũ tiếp tục dùng `CodexComparisonHost`: mỗi pha có thread/ControlTools mới và cùng immutable snapshot, proposal/revision/test riêng; không ghi working tree hoặc tự approve/deploy. Namespace gắn credential digest, repository/authority, snapshot/profile, tool/instruction và policy version. Đổi nguồn/quyền giữa pha chặn cặp; request đầu mỗi cặp phải khớp digest. Luồng này không được tự đổi sang auto-save working copy.
 
 ### Điểm can thiệp và verification
 
@@ -59,11 +63,11 @@ Lệnh dùng Codex đã cài với model loopback và API key giả, không tài
 - `codexSession` xác minh cookie, credential hiện tại, quyền workflow và snapshot qua Control trước khi trả trace. Trace thuộc đúng phiên browser đã tạo; đăng nhập lại bằng cookie khác không tự thừa hưởng lịch sử.
 - `CodexProcessStore` quản lý một host local, truyền credential Control qua stdin tới Python, không đưa vào argv/browser/Codex. Python `app.codex_agent` chạy `codex app-server` **0.164.0** qua JSON-lines; adapter chưa công bố tương thích phiên bản khác.
 - Host Codex sao chép riêng `auth.json`, không kế thừa config/plugin/MCP/hook của người dùng. Folder local dùng profile transient tại đường dẫn ổn định theo namespace trong `codex-agent/managed-profiles/`, để ngữ cảnh skills không đổi chỉ vì đường dẫn profile ngẫu nhiên. Lease cross-process độc quyền; cleanup/recovery chỉ xóa profile có đúng marker và resolved scope sau khi giữ lease, không xóa folder unowned hoặc đi theo junction/symlink. Auth và state sinh trong profile được dọn khi đóng; cache nằm ngoài profile. Workflow Control cũ vẫn profile host-* ngẫu nhiên. Không ghi auth vào trace; login ngoài auth.json chưa hỗ trợ.
-- Thread ephemeral, không cấp execution environment, shell, browser, tool ghi file hoặc triển khai. Code-mode host phục vụ gọi các dynamic tool; không phải quyền shell. Agent chọn hành động, adapter thực thi tool cố định qua Control.
+- Thread ephemeral, không cấp execution environment, shell, browser hoặc triển khai. Code-mode host chỉ gọi dynamic tool. Local Cả hai có tool ghi file trong working copy được scope; Control dùng proposal/test qua API hiện có.
 
 ## Tool và quyền
 
-Khi dùng **File → Mở folder/repo…**, host nhận binding do server tạo cho folder đã chọn. Codex có list/search/read và `write_file` để sửa/tạo trong buffer riêng; phải đọc file cũ trước sửa. List/read/search thấy buffer đã sửa, nhưng source gốc không đổi cho đến khi owner mở bản sửa và lưu từ editor. Hai nhánh có buffer riêng, không reuse write từ cache hoặc dùng instruction/path báo giá cho folder khác. Chưa có test/deploy cho folder chưa cấu hình. Source ngoài thay đổi hoặc quyền Agent bị thu hồi thì chặn; lưu source tạo snapshot mới và đóng host cũ. Route phiên nhận `projectId`, xác minh snapshot thuộc browser owner; client không gửi binding/root làm authority. [Contract source và save](project-catalog.md#mở-folder-trong-workspace).
+Khi dùng **File → Mở folder/repo…**, host nhận binding do server tạo cho folder đã chọn. Codex có list/search/read và `write_file`, phải đọc file cũ trước sửa. Cả hai ghi working copy thật; chế độ đơn sửa buffer để owner mở/lưu. Không reuse write từ cache hoặc áp path báo giá cho folder khác. Chưa có test/deploy cho folder chưa cấu hình. Source ngoài thay đổi hoặc quyền Agent bị thu hồi thì chặn; lưu source gốc tạo snapshot mới và đóng host cũ. Route nhận `projectId`, xác minh snapshot thuộc browser owner; client không gửi binding/root làm authority. [Contract source và save](project-catalog.md#mở-folder-trong-workspace).
 
 | Tool             | Hành vi                                                                        |
 | ---------------- | ------------------------------------------------------------------------------ |
@@ -75,7 +79,7 @@ Khi dùng **File → Mở folder/repo…**, host nhận binding do server tạo 
 
 Trước/sau tool, adapter kiểm authority epoch, quyền chạy Agent và manifest nguồn hiện tại. Nội dung file được đối chiếu size/SHA-256. Backend vẫn kiểm quyền proposal/test và freshness ở endpoint sở hữu. Thay đổi source trong lúc tool chạy khiến kết quả không được trả làm đầu vào tiếp theo. Không tuyên bố loại bỏ mọi race của host; source/deployment giữ các kiểm tra riêng của [workspace runtime](workspace-runtime.md).
 
-Không có tool ghi working tree, duyệt hoặc activate. Người dùng mở proposal, lưu/test và duyệt exact artifact qua giao diện hiện có. Approval của Codex app-server không thay gate triển khai. Fixture test vẫn là recipe kỹ thuật hiện có; không khóa oracle/acceptance nghiên cứu.
+Trong workflow Control không có tool ghi working tree, duyệt hoặc activate. Người dùng mở proposal, lưu/test và duyệt exact artifact qua giao diện hiện có. Auto-save file local không cấp quyền triển khai. Approval của Codex app-server không thay gate backend. Fixture test vẫn là recipe kỹ thuật hiện có; không khóa oracle/acceptance nghiên cứu.
 
 ## Vòng đời và trace
 

@@ -4,6 +4,7 @@ import type { LocalFileChange } from "../repositories/localProjectChange";
 import { codexComparisonRuns } from "./codexComparisonModel";
 import { CodexCacheSummary } from "./CodexCacheSummary";
 import { CodexComparisonBranch } from "./CodexComparisonBranch";
+import { sequenceTotals } from "./sequenceMetrics";
 
 export function CodexComparisonReview({ session, onOpenProposal, onOpenLocalChanges }: {
   session: CodexSession | null;
@@ -14,19 +15,22 @@ export function CodexComparisonReview({ session, onOpenProposal, onOpenLocalChan
   const [selected, setSelected] = useState<string>();
   const runs = codexComparisonRuns(session?.events ?? []);
   const run = runs.find((item) => item.id === selected) ?? runs.at(-1);
+  const total = sequenceTotals(session?.events ?? []);
+  const showTotal = selected === "sequence-total" && !!total;
   const prompt = run?.events.find((event) => event.kind === "user");
   return (
     <section id="workspace-codex-comparison" className="codex-comparison-review" aria-labelledby={title}>
       <header className="comparison-review-heading">
         <h2 id={title}>So sánh Codex</h2>
         {run?.model && <code>{run.model}</code>}
-        {runs.length > 1 && <select aria-label="Lượt so sánh Codex" value={run?.id}
+        {(runs.length > 1 || total) && <select aria-label="Lượt so sánh Codex" value={showTotal?"sequence-total":run?.id}
           onChange={(event) => setSelected(event.target.value)}>
           {runs.map((item, index) => <option key={item.id} value={item.id}>Lượt {index + 1}</option>)}
+          {total && <option value="sequence-total">Toàn chuỗi</option>}
         </select>}
       </header>
-      {prompt && <p className="codex-comparison-prompt">{String(prompt.data.text)}</p>}
-      {run ? <>
+      {!showTotal && prompt && <p className="codex-comparison-prompt">{String(prompt.data.text)}</p>}
+      {showTotal ? <CodexCacheSummary data={total} /> : run ? <>
         <div className="codex-comparison-grid">
           {(["off", "verified"] as const).map((branch) => <CodexComparisonBranch key={branch}
             run={run} branch={branch} onOpenProposal={onOpenProposal} onOpenLocalChanges={onOpenLocalChanges} />)}

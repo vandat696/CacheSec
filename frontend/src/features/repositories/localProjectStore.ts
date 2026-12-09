@@ -32,6 +32,7 @@ export class LocalProjectStore {
     string,
     { fingerprint: string; expires: number; result: Promise<LocalProjectSave> }
   >();
+  private creations = new Map<string, { projectId: string; expires: number; result: Promise<{id: string; name: string}> }>();
   private readonly workspaceRoot: string;
   private readonly runner?: Runner;
   constructor(workspaceRoot: string, runner?: Runner) {
@@ -82,9 +83,13 @@ export class LocalProjectStore {
           if (result.error)
             throw fail(
               result.error,
-              result.error === "PROJECT_WRITE_REJECTED"
+              result.error === "PROJECT_SEQUENCE_UNAVAILABLE"
+                ? 403
+                : result.error === "PROJECT_CATALOG_LIMIT"
+                ? 413
+                : ["PROJECT_WRITE_REJECTED", "PROJECT_CREATE_REJECTED"].includes(result.error)
                 ? 400
-                : ["PROJECT_SOURCE_CHANGED", "PROJECT_WRITE_UNKNOWN"].includes(
+                : ["PROJECT_SOURCE_CHANGED", "PROJECT_WRITE_UNKNOWN", "PROJECT_ALREADY_EXISTS", "PROJECT_CREATE_UNKNOWN"].includes(
                       result.error,
                     )
                   ? 409
@@ -108,6 +113,35 @@ export class LocalProjectStore {
   }
   async list() {
     return this.run({ action: "list" });
+  }
+  async sequenceSnapshot(owner: Owner, projectId: string, sequenceId: string, branch: string) {
+    return this.run({action: "sequence_snapshot", owner: owner.owner, project_id: projectId,
+      sequence_id: sequenceId, branch});
+  }
+  async sequenceRead(owner: Owner, projectId: string, sequenceId: string, branch: string, snapshotId: string, fileId: string) {
+    return this.run({action: "sequence_read", owner: owner.owner, project_id: projectId,
+      sequence_id: sequenceId, branch, snapshot_id: snapshotId, file_id: fileId});
+  }
+  async create(owner: Owner, projectId: string, key: string) {
+    const claim = owner.owner + ":" + key;
+    const previous = this.creations.get(claim);
+    if (previous) {
+      if (previous.projectId !== projectId) throw fail("PROJECT_IDEMPOTENCY_CONFLICT", 409);
+      return previous.result;
+    }
+    for (const [id, item] of this.creations)
+      if (item.expires <= Date.now()) this.creations.delete(id);
+    if (this.creations.size >= 1024) throw fail("PROJECT_SESSION_LIMIT", 409);
+    const result = this.run({action: "create", project_id: projectId}).then((value) => {
+      const folder = value as {id: string; name: string};
+      if (folder?.id !== projectId || folder.name !== projectId) throw fail("PROJECT_CREATE_UNKNOWN", 409);
+      return folder;
+    }).catch((error) => {
+      if (["PROJECT_ALREADY_EXISTS", "PROJECT_CREATE_REJECTED", "PROJECT_CREATE_UNKNOWN", "PROJECT_CATALOG_LIMIT"].includes(error.message)) throw error;
+      throw fail("PROJECT_CREATE_UNKNOWN", 409);
+    });
+    this.creations.set(claim, {projectId, expires: owner.expires, result});
+    return result;
   }
   async open(owner: Owner, projectId: string) {
     for (const [id, item] of this.snapshots)

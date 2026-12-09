@@ -44,6 +44,8 @@ Chỉ tạo module khi có trách nhiệm thực. Không cần một backend chu
 
 ## Lõi và tooling local
 
+Chuỗi local Cả hai: `projects/local_sequence_workspace.py` materialize/metadata hai working copy trong `.cachesec/experiments/<id>/`; `local_sequence_source.py` là source adapter cho một nhánh. `agents/codex/sequence_project_tools.py` tự lưu file qua writer và phát ACK; `sequence_host.py` điều phối hai thread giữ qua các prompt trên một AppServer. Frontend `SequenceWorkspace.tsx` hiển thị source nhánh qua `sequenceProjectApi.ts`; `sequenceMetrics.ts` cộng số liệu từng bước mà không đổi missing thành zero. Workflow Control cũ vẫn thuộc `comparison_host.py`.
+
 Mở/sửa folder của IDE: backend `projects/local_project_source.py` capture/read source, `local_project_writer.py` sở hữu ghi file có kiểm freshness và atomic publication, `local_project_cli.py` là stdin adapter. Frontend `repositories/localProjectStore.ts` giữ snapshot/claim lưu theo owner; `localProjectRequest.ts` sở hữu request contract, `localProjectApi.ts` là client. `LocalProjectWorkspace.tsx` giữ editor buffers; các dialog Folder/File/NewFile phục vụ menu File. `agents/codex/local_project_tools.py` đọc/tìm và sửa buffer riêng của Agent, không ghi baseline. Các module này không cấp quyền test/deploy hoặc thay gate Control.
 
 ### Cấu trúc mục tiêu đã áp dụng
@@ -179,6 +181,8 @@ backend/app/
 `agents/api_agent/` sở hữu generation contract/prompt, Gemini/OpenAI adapters, bounded assistance/run loop và adapter tới workflow. LLM/embedding tách biệt: embedding của Context Cache vẫn thuộc `context_cache/`. Provider/worker doubles trong test không là kết quả model thật. `experiments/context_comparison/` là comparison đã có; không gọi nó là runner Action Cache hoặc benchmark nhiều repo mới.
 
 `projects/` sở hữu SourceProfile, RepositorySnapshotService, snapshot bundles, filesystem capture/materializer và PostgreSQL adapters, cùng HTTP/configuration repository. Source/snapshot reads kiểm profile/scope/hash trong authority transaction và không cung cấp shell/Git/test execution. `identity/` và `artifacts/` giữ domain ports và adapters riêng. Blob reads kiểm digest/size; public scope và quyền vẫn thuộc quan hệ registry, không được cấp bằng hash client.
+
+Folder local tách ba trách nhiệm: `local_project_source.py` discovery/capture/read, `local_project_creator.py` tạo folder trống trong root host và `local_project_writer.py` lưu file có kiểm nguồn. CLI chỉ điều phối các action cố định; form Tạo repo trong frontend gọi transport hiện có, không tạo root/path/command tùy ý hoặc thêm config theo repo.
 
 `execution/` sở hữu side effects trên host. `execution/workspace/` có `filesystem_source_writer`, `docker_runtime`, `docker_completed_deployment`, `quotation_gateway` và `host_operations`. Use cases/ports/journal/HTTP source-write/approval/activation vẫn ở `workspace_runtime/`, không đổi reservation, permit, single-use approval hoặc target version. CLI `python -m app.testing.test_worker CONFIG` giữ ổn định bằng entrypoint mỏng tới `execution/test_worker.py`; imports WorkerLock dùng trực tiếp `execution/worker_lock.py`.
 

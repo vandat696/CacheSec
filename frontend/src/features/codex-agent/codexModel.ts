@@ -12,13 +12,15 @@ export type CodexSession = {
   createdAt: number;
   cacheMode?: CodexCacheMode;
   projectId?: string;
+  sequenceId?: string;
 };
 
 export function codexEventStatus(
   session: Pick<CodexSession, "status" | "cacheMode">,
   event: CodexEvent,
 ): CodexSession["status"] {
-  if (event.kind === "ready") return "ready";
+  if (event.kind === "ready")
+    return session.cacheMode === "compare" && event.data.branch ? session.status : "ready";
   if (event.kind === "turn")
     return event.data.status === "inProgress" ? "running" : "ready";
   // A branch error must not stop polling before the paired run's final summary.
@@ -31,6 +33,8 @@ export function codexEventStatus(
 }
 
 export const codexErrors: Record<string, string> = {
+  SEQUENCE_TERMINATED: "Chuỗi đã dừng sau lỗi hoặc bị hủy. Chọn Phiên mới để bắt đầu chuỗi khác; file cũ vẫn được giữ.",
+  PROJECT_WRITE_UNKNOWN: "Không xác nhận được kết quả ghi file workspace. Dừng chuỗi và kiểm tra file trước khi tiếp tục.",
   CODEX_START_FAILED:
     "Không mở được Codex. Kiểm tra CLI 0.164.0 và đăng nhập trên máy.",
   CODEX_SESSION_DENIED:

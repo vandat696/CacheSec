@@ -9,6 +9,19 @@ import {
 } from "./repositoryApi.ts";
 
 export type ProjectFolder = { id: string; name: string };
+
+export function validNewProjectName(name: string): boolean {
+  return /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}$/.test(name) && !name.includes("..") && !name.endsWith(".") &&
+    !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name) &&
+    !["node_modules", "__pycache__", "venv", "env", "dist", "build", "coverage", "test-results", "secrets", "credentials", "tasks", "research"].includes(name.toLowerCase());
+}
+
+export async function createProjectFolder(projectId: string, key: string): Promise<ProjectFolder> {
+  const folder = await localProjectRequest({action: "create", projectId, key});
+  if (!folder || folder.id !== projectId || folder.name !== projectId)
+    throw new RepositoryApiError(502, undefined, "PROJECT_CREATE_UNKNOWN");
+  return folder;
+}
 export type OpenProject = {
   project_id: string;
   repository: Repository;

@@ -12,13 +12,15 @@ Workspace mở ở [cổng 3000](http://127.0.0.1:3000/workspace). Khi dịch v�
 
 ## Mở folder và tệp
 
+Để tạo từ web: bấm **Tạo repo** ở màn chọn → nhập tên như `todo-api` → **Tạo và mở**. Repo mới là folder trống trong `demo-projects/` (hoặc root host đã cấu hình). Gửi prompt ở chế độ **Cả hai** để Codex tự tạo file trong hai nhánh, hoặc dùng **Tệp mới** rồi lưu mã gốc trước khi bắt đầu. Khi đang mở repo, thao tác tương tự có trong **File → Mở folder/repo…**. Tên trùng báo lỗi; **Tải lại** làm mới danh sách.
+
 Mở `/workspace` sẽ thấy **Chọn repo**, có ô tìm và danh sách folder trong `demo-projects/`. Chọn một repo để tải source; không tự mở báo giá hoặc repo gần nhất. Reload trang thường trở về màn chọn. Phiên local vẫn tự kết nối, không nhập token. Link mở proposal/comparison cụ thể giữ luồng khôi phục workflow Control.
 
 Để đổi repo, chọn **File → Mở folder/repo…**. Explorer hiển thị source của folder; bấm file hoặc **File → Mở tệp…** để tìm và mở tab. Có `project.json` thì lấy thư mục source đã khai báo; folder thường không cần descriptor. **Workflow báo giá** trên màn chọn mở luồng Control có revision/test/gate đã cấu hình; chọn folder `quotation` trong danh sách dùng luồng editor local thông thường.
 
 Bạn có thể sửa file và **Ctrl+S** để lưu vào folder thật. **File → Tệp mới…** nhận đường dẫn như `src/example.py`; **Lưu tất cả** lưu các buffer đang sửa. Nếu file đổi bên ngoài, app chặn ghi đè và giữ bản nháp.
 
-Codex đọc đúng project, sửa/thêm file trong bản nháp riêng của nhánh. Chọn **Mở bản sửa → Lưu/Lưu tất cả** để áp dụng vào source thật. Đổi folder hoặc lưu source sẽ đóng phiên Codex cũ; mở phiên mới để Agent dùng source hiện tại. Sửa/lưu không tự chạy test hoặc triển khai. **File → Mở project Control** trở lại workflow báo giá đã cấu hình. [Phạm vi và giới hạn](../system/project-catalog.md#mở-folder-trong-workspace).
+Codex **Cả hai** tự lưu file thật vào `demo-projects/<repo>/.cachesec/experiments/<phiên>/no-cache/` và `cache/`. Chọn tab chat để xem Explorer/mã của nhánh đó; file vừa sửa/tạo tự hiện, không cần bấm Lưu. Prompt tiếp theo tiếp tục code và hội thoại riêng của mỗi nhánh. Mã gốc giữ nguyên; repo trống bắt đầu hai nhánh trống, không cần tạo `source/`. Trong chuỗi, editor nhánh chỉ đọc. Chế độ đơn vẫn cần **Mở bản sửa → Lưu/Lưu tất cả**. Sửa/lưu không tự test hoặc triển khai. [Phạm vi và giới hạn](../system/project-catalog.md#chuỗi-prompt-hai-workspace).
 
 ## So sánh Action Cache với Codex
 
@@ -26,7 +28,7 @@ Chọn repo xong nhập yêu cầu ở ô **Nhắn cho Codex** bên phải rồi
 
 Ở chế độ **Cả hai**, xem hội thoại/tool qua hai tab **Không cache / Có cache**; cùng một ô nhập gửi prompt cho cả hai. Cuộn xuống **So sánh Codex** để đối chiếu phản hồi, bản sửa và số liệu. Có nhiều lượt thì chọn lượt cần xem. Đổi tab hoặc xem lại kết quả không chạy lại Agent.
 
-Trong Workspace chọn **Codex → Có Action Cache / Không cache / Cả hai → Phiên mới**, rồi gửi prompt. Cache ban đầu rỗng và tích lũy qua các prompt trong phiên, không tự chạy chuẩn bị. Cả hai nhánh dùng cùng model/snapshot/prompt, test/proposal riêng. Theo dõi nhãn Model/Cache trên tool và bảng request/thời gian/token/test ở cuối cặp. Matching hiện là exact, prompt khác có thể miss. Đây chưa là semantic hoặc benchmark nghiên cứu; xem [contract và trạng thái kiểm chứng](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
+Giữ **Cả hai**, gửi P1, chờ hai nhánh xong rồi gửi P2/P3. **Phiên mới** tạo chuỗi khác từ mã gốc và giữ folder kết quả cũ; chuỗi lỗi/hủy cần mở phiên mới. Chưa khôi phục thread để tiếp tục sau restart. Hai nhánh chỉ bảo đảm cùng baseline đầu chuỗi; kết quả phát triển có thể khác nhau ở các bước sau. **So sánh Codex → Toàn chuỗi** cộng số liệu các bước. Cache của repo chưa có entry bắt đầu rỗng, học qua prompt; không tự chạy chuẩn bị. Matching exact, lịch sử/prompt/source đổi có thể miss. Đây chưa là benchmark nghiên cứu; [contract và trạng thái kiểm chứng](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
 ## Demo Context Cache với Gemini
 

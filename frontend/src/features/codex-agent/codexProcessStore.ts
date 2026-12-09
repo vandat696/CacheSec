@@ -110,6 +110,7 @@ export class CodexProcessStore {
       snapshotId,
       cacheMode,
       projectId,
+      ...(projectId && cacheMode === "compare" ? {sequenceId: id} : {}),
       status: "starting",
       events: [],
       createdAt: Date.now(),
@@ -192,6 +193,7 @@ export class CodexProcessStore {
         snapshot_id: snapshotId,
         cache_mode: cacheMode,
         ...(projectId ? { local_project: owner.localProject } : {}),
+        ...(projectId && cacheMode === "compare" ? { sequence_id: id, owner: owner.owner } : {}),
       }) + "\n",
     );
     return view;

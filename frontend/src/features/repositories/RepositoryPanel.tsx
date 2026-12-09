@@ -13,13 +13,16 @@ import { OpenFolderDialog } from "./OpenFolderDialog";
 import { OpenFileDialog } from "./OpenFileDialog";
 import { LocalProjectWorkspace } from "./LocalProjectWorkspace";
 import { RepositoryStart } from "./RepositoryStart";
+import { SequenceWorkspace, type SequenceWorkspaceState } from "./SequenceWorkspace";
 
 export function RepositoryPanel({
   ref,
   repo,
+  sequence,
 }: {
   ref?: Ref<RepositoryWorkspaceHandle>;
   repo: ReturnType<typeof useRepository>;
+  sequence?: SequenceWorkspaceState;
 }) {
   const [snapshotId, setSnapshotId] = useState("");
   const [picker, setPicker] = useState<"folder" | "file" | null>(null);
@@ -57,7 +60,7 @@ export function RepositoryPanel({
             </Button>
             <Button
               variant="tertiary"
-              disabled={repo.busy || !repo.snapshot}
+              disabled={repo.busy || !repo.snapshot || !!sequence}
               onClick={(event) => {
                 event.currentTarget.closest("details")?.removeAttribute("open");
                 setPicker("file");
@@ -65,7 +68,7 @@ export function RepositoryPanel({
             >
               Mở tệp…
             </Button>
-            {repo.projectId && (
+            {repo.projectId && !sequence && (
               <Button
                 variant="tertiary"
                 disabled={repo.busy}
@@ -127,7 +130,7 @@ export function RepositoryPanel({
         )
       ) : (
         <>
-          <div className="repository-project-menu">
+          {!sequence && <div className="repository-project-menu">
             <details className="repository-open">
               <summary>Project</summary>
               <div className="repository-project-options">
@@ -197,7 +200,7 @@ export function RepositoryPanel({
                 )}
               </dl>
             </details>
-          </div>
+          </div>}
         </>
       )}
       {repo.error && (
@@ -207,7 +210,7 @@ export function RepositoryPanel({
         </div>
       )}
       {repo.snapshot && repo.repository ? (
-        repo.projectId ? (
+        sequence ? <SequenceWorkspace key={sequence.sequenceId+sequence.branch} {...sequence} ref={workspace} /> : repo.projectId ? (
           <LocalProjectWorkspace
             key={repo.projectId}
             repo={repo}

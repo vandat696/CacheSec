@@ -13,13 +13,13 @@ from app.projects.snapshot_models import SourceChanged
 class LocalProjectTools(ControlTools):
     local_project = True
 
-    def __init__(self, token, binding, emit, cancelled):
+    def __init__(self, token, binding, emit, cancelled, *, source=None):
         self._token, self.binding = token, binding
         self.emit, self.cancelled = emit, cancelled
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
         self.repository, self.snapshot = binding["repository"], binding["snapshot"]
         self.snapshot_id = self.snapshot["snapshot_id"]
-        self.source = LocalProjectSource()
+        self.source = source if source is not None else LocalProjectSource()
         self.control_repository = self.request("/repository")
         self.config = {
             "can_propose": True,

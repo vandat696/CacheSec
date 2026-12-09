@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { LocalProjectStore } from "../src/features/repositories/localProjectStore.ts";
 import { handleLocalProjectRequest } from "../src/features/repositories/localProjectRequest.ts";
 import { handleCodexRequest } from "../src/features/codex-agent/codexRequest.ts";
+import {validNewProjectName, createProjectFolder} from "../src/features/repositories/localProjectApi.ts";
 
 const owner = {
   owner: "session-a",
@@ -30,6 +31,74 @@ const request = (body) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+
+test("sequence reads bind browser owner and fixed branch, reject injected paths and recheck permission", async () => {
+  const calls=[];
+  const store=new LocalProjectStore("unused",async input=>{calls.push(input);return binding;});
+  const sequenceId=randomUUID();
+  const base={action:"sequence_snapshot",projectId:"alpha",sequenceId,branch:"off"};
+  for(const body of [{...base,owner:"other"},{...base,branch:"../cache"},
+    {...base,root:"C:/private"},{...base,sequenceId:"../another"},
+    {...base,action:"sequence_read",snapshotId,fileId,path:"main.py"}]) {
+    assert.equal((await handleLocalProjectRequest(request(body),async()=>owner,store,()=>{})).status,400);
+  }
+  assert.equal(calls.length,0);
+  assert.equal((await handleLocalProjectRequest(request(base),async()=>owner,store,()=>{})).status,200);
+  assert.deepEqual(calls[0],{action:"sequence_snapshot",project_id:"alpha",sequence_id:sequenceId,
+    branch:"off",owner:owner.owner});
+  let checks=0;
+  const denied=await handleLocalProjectRequest(request({...base,action:"sequence_read",snapshotId,fileId}),
+    async()=>{if(++checks>1)throw Object.assign(Error("PROJECT_SESSION_DENIED"),{status:403});return owner;},store,()=>{});
+  assert.equal(denied.status,403);
+  assert.ok(!(await denied.text()).includes(snapshotId));
+});
+
+test("project creation rejects client-selected roots/commands and rechecks permission before mutation", async () => {
+  let calls = 0;
+  const store = new LocalProjectStore("unused", async () => { calls++; return {id:'new',name:'new'}; });
+  for(const body of [
+    {action:'create',projectId:'../outside',key:randomUUID()},
+    {action:'create',projectId:'new',root:'C:/private',key:randomUUID()},
+    {action:'create',projectId:'new',command:'git init',key:randomUUID()},
+    {action:'create',projectId:'new'},
+  ]) assert.equal((await handleLocalProjectRequest(request(body),async()=>owner,store,()=>{})).status,400);
+  let checks=0;
+  const denied=await handleLocalProjectRequest(request({action:'create',projectId:'new',key:randomUUID()}),
+    async()=>{if(++checks>1)throw Object.assign(new Error('PROJECT_SESSION_DENIED'),{status:403});return owner;},store,()=>{});
+  assert.equal(denied.status,403);
+  assert.equal(calls,0);
+});
+
+test("create keys dispatch once, reject a renamed retry and do not stop the open agent", async () => {
+  let calls=0, stopped=0;
+  const store=new LocalProjectStore('unused', async input=>{calls++;return {id:input.project_id,name:input.project_id};});
+  const key=randomUUID(), body={action:'create',projectId:'new',key};
+  const [first,second]=await Promise.all([1,2].map(()=>handleLocalProjectRequest(request(body),async()=>owner,store,()=>stopped++)));
+  assert.equal(first.status,200);assert.equal(second.status,200);
+  assert.deepEqual((await first.json()).data,{id:'new',name:'new'});
+  assert.equal(calls,1);assert.equal(stopped,0);
+  await assert.rejects(store.create(owner,'other',key),/PROJECT_IDEMPOTENCY_CONFLICT/);
+  await store.create({...owner,owner:'other-browser'},'another',key);
+  assert.equal(calls,2);
+});
+
+test("uncertain creation is never automatically repeated or presented as success", async () => {
+  let calls=0;
+  const store=new LocalProjectStore('unused',async()=>{calls++;throw Error('lost ACK after mkdir');});
+  const key=randomUUID();
+  for(let i=0;i<2;i++)await assert.rejects(store.create(owner,'new',key),/PROJECT_CREATE_UNKNOWN/);
+  assert.equal(calls,1);
+});
+
+test("creation UI accepts bounded direct project names and rejects malformed responses", async () => {
+  for(const name of ['todo-api','demo_2','sample.py'])assert.equal(validNewProjectName(name),true);
+  for(const name of ['../repo','folder/repo','.private','CON','com1.txt','name.','tasks','x'.repeat(81),'a b'])assert.equal(validNewProjectName(name),false);
+  const original=globalThis.fetch;
+  try{
+    globalThis.fetch=async()=>Response.json({data:{id:'another',name:'another'}});
+    await assert.rejects(createProjectFolder('new',randomUUID()),error=>error.code==='PROJECT_CREATE_UNKNOWN');
+  }finally{globalThis.fetch=original;}
+});
 
 test("opening a folder binds the snapshot to its browser owner and stops the previous agent", async () => {
   const commands = [],
@@ -155,9 +224,14 @@ test("local project transport opens real independent folders through the Python 
     }
     const workspace = resolve(fileURLToPath(new URL("../..", import.meta.url)));
     const store = new LocalProjectStore(workspace);
+    const created=await store.create(owner,'created-from-web',randomUUID());
+    assert.deepEqual(created,{id:'created-from-web',name:'created-from-web'});
+    const empty=await store.open(owner,created.id);
+    assert.equal(empty.snapshot.files.length,0);
+    await assert.rejects(store.create(owner,'alpha',randomUUID()),/PROJECT_ALREADY_EXISTS/);
     assert.deepEqual(
       (await store.list()).map((item) => item.id),
-      ["alpha", "beta"],
+      ["alpha", "beta", "created-from-web"],
     );
     const opened = await store.open(owner, "alpha");
     const content = await store.read(

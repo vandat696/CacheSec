@@ -14,7 +14,7 @@ from cachesec.contracts import ToolAction
 from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
 from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
 
-from app.agents.codex import comparison_host, host
+from app.agents.codex import comparison_host, host, sequence_host
 from app.agents.codex.app_server import AppServer, executable
 from app.agents.codex.control_tools import EDITABLE, ToolFailure
 from app.agents.codex.responses_wire import action_response, canonical, response_sse
@@ -25,11 +25,12 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.parametrize("wire", ["function", "code"])
-@pytest.mark.parametrize("local_folder", [False, True, "durable-restart"])
+@pytest.mark.parametrize("local_folder", [False, True, "durable-restart", "sequence"])
 def test_real_codex_cache_learns_from_prompts_and_continues(
     monkeypatch, tmp_path, wire, local_folder
 ):
     executions, events, requests = [], [], []
+    sequence = local_folder == "sequence"
     read_path = "example.py" if local_folder else EDITABLE
 
     class FixtureTools:
@@ -57,18 +58,37 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
         assert headers.get("Authorization") == "Bearer fixture-only-not-real-api-key"
         request = json.loads(body)
         requests.append(request)
+        inputs = request["input"]
+        if sequence:
+            last_user = max(i for i, item in enumerate(inputs) if item.get("role") == "user")
+            inputs = inputs[last_user:]
         tool_outputs = [
             item
-            for item in request["input"]
+            for item in inputs
             if item.get("type") in {"function_call_output", "custom_tool_call_output"}
         ]
         outputs = [item for item in tool_outputs if "fixture-source-bytes" in str(item)]
         action = None
         if not outputs:
             action = ToolAction("read_file", canonical({"path": read_path}))
-        elif local_folder and not any("draft" in str(item) for item in tool_outputs):
+        elif (
+            sequence
+            and "P2" in str(inputs[0])
+            and not any("model-created" in str(item) for item in tool_outputs)
+        ):
+            action = ToolAction("read_file", canonical({"path": "created.py"}))
+        elif local_folder and not any(
+            ("saved" if sequence else "draft") in str(item) for item in tool_outputs
+        ):
             action = ToolAction(
-                "write_file", canonical({"path": "created.py", "content": "model-created"})
+                "write_file",
+                canonical(
+                    {
+                        "path": "created.py",
+                        "content": "model-created"
+                        + (" P2" if sequence and "P2" in str(inputs[0]) else ""),
+                    }
+                ),
             )
         elif local_folder and not any("model-created" in str(item) for item in tool_outputs):
             action = ToolAction("read_file", canonical({"path": "created.py"}))
@@ -218,16 +238,31 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
     monkeypatch.setattr(
         comparison_host.CodexComparisonHost, "emit", lambda _, *event: events.append(event)
     )
+    monkeypatch.setattr(
+        sequence_host.CodexSequenceHost, "emit", lambda _, *event: events.append(event)
+    )
     setup = {
         "token": "fixture-only",
         "snapshot_id": "fixture-snapshot",
         "cache_mode": "compare",
         **({"local_project": binding} if binding else {}),
     }
-    instance = comparison_host.CodexComparisonHost(setup)
+    if sequence:
+        from uuid import uuid4
+
+        setup.update(sequence_id=str(uuid4()), owner="fixture-owner")
+    coordinator = (
+        sequence_host.CodexSequenceHost if sequence else comparison_host.CodexComparisonHost
+    )
+    instance = coordinator(setup)
     try:
         for index in range(2):
-            instance.command({"action": "send", "prompt": "Read the validation file and finish."})
+            prompt = (
+                f"P{index + 1}: read and update created.py."
+                if sequence
+                else "Read the validation file and finish."
+            )
+            instance.command({"action": "send", "prompt": prompt})
             deadline = time.monotonic() + 15
             while instance.active.is_alive() and time.monotonic() < deadline:
                 instance.active.join(timeout=0.2)
@@ -239,6 +274,12 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
             }
             branches = {branch["branch"]: branch for branch in summaries[-1]["branches"]}
             assert list(branches) == ["off", "verified"]
+            if sequence:
+                assert summaries[-1]["sequence_initial_conditions_match"] is True
+                assert branches["off"]["model_requests"] == 4
+                assert all(branch["test_status"] is None for branch in branches.values())
+                assert all(branch["status"] == "completed" for branch in branches.values())
+                continue
             steps = 4 if local_folder else 2
             assert branches["off"]["model_requests"] == steps
             assert branches["off"]["inference_bypassed"] == 0
@@ -258,6 +299,16 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
                 setup["local_project"] = refreshed
                 setup["snapshot_id"] = refreshed["snapshot"]["snapshot_id"]
                 instance = comparison_host.CodexComparisonHost(setup)
+        if sequence:
+            assert len(set(instance.threads.values())) == 2
+            assert len(executions) == 12
+            for name in ("cache", "no-cache"):
+                assert (
+                    instance.workspace.root / name / "created.py"
+                ).read_text() == "model-created P2"
+            assert not (root / "selected/created.py").exists()
+            assert len([kind for kind, _ in events if kind == "workspace_saved"]) == 4
+            return
         assert len(executions) == (12 if local_folder else 4)
         assert len(requests) == (15 if local_folder else 7)
         if local_folder:

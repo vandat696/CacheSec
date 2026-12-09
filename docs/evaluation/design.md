@@ -41,6 +41,10 @@ Ghi một lần lookup theo bước, đủ candidate/rejected/miss/error/timeout
 
 Tách trace dùng để tạo entry hoặc hiệu chỉnh ngưỡng khỏi lượt chấm trong cùng fixture. Khóa oracle, tiêu chí chọn bước, nội dung cache lúc bắt đầu và cách xử lý lỗi trước khi chạy. Demo lặp lại có chủ đích chỉ chứng minh cơ chế; lợi ích toàn nhiệm vụ cần được xét cùng năm chiều dưới đây.
 
+### Chuỗi prompt local — phạm vi demo ngày 09/12
+
+Web Cả hai đã dùng hai working copy/thread giữ qua P1→P2→P3 từ cùng baseline. Cùng dãy prompt không có nghĩa cùng code/hội thoại ở đầu mọi bước: khác biệt sau can thiệp được giữ và ghi trong trace. Đơn vị đối chiếu của chế độ này là cả chuỗi/quỹ đạo phát triển, không xem từng tool hoặc từng bước là một cặp cùng trạng thái độc lập. Báo source digest đầu/cuối bước, kết quả/lỗi hai nhánh và chi phí toàn chuỗi; thiếu nhánh/mốc token không đổi thành zero. Tách khỏi đối chiếu cùng immutable snapshot của workflow Control cũ và so sánh chính Developer-guided/AI-assisted. Đây là contract demo, chưa khóa protocol hoặc chấp thuận chạy nghiên cứu.
+
 ## Fixture và oracle
 
 Đề xuất một manifest có version/digest liên kết báo giá có nhãn với ca gate/reuse/trace; cách diễn giải này và từng nhãn còn phải review trước đóng băng. Dùng R = 2026-11-07 và rule parse đã chốt ở [overview](../general/overview.md#các-quyết-định-đã-chốt); không dùng output Agent làm oracle.

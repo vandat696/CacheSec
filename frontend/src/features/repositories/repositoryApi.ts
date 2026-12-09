@@ -33,6 +33,11 @@ export class RepositoryApiError extends Error {
   readonly code?: string;
   constructor(status: number, requestId?: string, code?: string) {
     const projectErrors: Record<string, string> = {
+      PROJECT_SEQUENCE_UNAVAILABLE: "Không đọc được workspace của chuỗi trong phiên này. Kiểm tra phiên local và chọn đúng project.",
+      PROJECT_ALREADY_EXISTS: "Tên repo đã tồn tại. Chọn tên khác hoặc mở repo đó.",
+      PROJECT_CREATE_REJECTED: "Không tạo được repo. Kiểm tra tên và quyền ghi thư mục repo trên máy.",
+      PROJECT_CREATE_UNKNOWN: "Chưa xác nhận được repo đã tạo hay chưa. Tải lại danh sách trước khi thử tiếp.",
+      PROJECT_CATALOG_LIMIT: "Thư mục hiện tại đã đạt giới hạn 256 repo.",
       PROJECT_UNAVAILABLE:
         "Không mở được folder. Kiểm tra đường dẫn, descriptor và quyền đọc trên máy.",
       PROJECT_SOURCE_CHANGED:
