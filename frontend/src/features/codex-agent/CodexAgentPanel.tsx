@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type SetStateAction } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useCodexAgent } from "./useCodexAgent";
@@ -83,6 +84,7 @@ export function CodexAgentPanel({
     >
       <header className="dev-agent-navbar">
         <h2>Codex</h2>
+        <Link href="/history">Lịch sử</Link>
         <span className="codex-state" role="status">
           {session ?
             {

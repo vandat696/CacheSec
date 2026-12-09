@@ -19,7 +19,7 @@ export type CodexBranchMetrics = Record<CodexMetricKey, number | null> & {
 export type CodexMetricRun = {
   id: string;
   step: number;
-  kind: "sequence" | "pair";
+  kind: "sequence" | "pair" | "single";
   model: string | null;
   status: MetricStatus;
   startedAt: number | null;

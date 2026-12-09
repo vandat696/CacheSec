@@ -4,7 +4,7 @@ Cập nhật 2026-12-07: API host web hiện có gồm repository, Agent, revisi
 
 ## Trạng thái và phạm vi
 
-Next host có readonly `POST /api/local-control/codex-metrics`, body duy nhất `{"action":"list"}`. Trả projection số đo version 1 của 30 phiên Codex Cả hai gần nhất theo owner, không raw prompt/source; auth trước/sau, không model dispatch hoặc renew lease. Đây là endpoint host local, không thay contract HTTP v0.2 backend. [Nguồn, missing và tính toán](codex-workspace.md#dashboard-số-liệu-codex) sở hữu đặc tả.
+Next host có readonly `POST /api/local-control/codex-metrics`, body `{"action":"list"}` với `sessionId` UUID tùy chọn. Trả projection số đo version 1 của 30 phiên Codex gần nhất mọi chế độ hoặc đúng phiên được chọn; không raw prompt/source. `POST /api/local-control/codex-history` nhận list (offset/project/mode tùy chọn) hoặc read (id), trả danh sách phân trang/trace chỉ xem. Phạm vi theo danh tính local đã xác thực qua các lần đăng nhập; auth trước/sau, không model dispatch, khôi phục thread hoặc renew lease. Đây là endpoint host local, không thay contract HTTP v0.2 backend. [Số liệu](codex-workspace.md#dashboard-số-liệu-codex) và [lịch sử/quyền](codex-workspace.md#lịch-sử-phiên-codex) sở hữu đặc tả.
 
 HTTP hiện có dùng contract v0.2 và identity fixture. Source hiện tại có rule ngày, baseline chưa rule phải dùng snapshot riêng; runtime binding do Control/launcher xác nhận, không tin active_artifact candidate tự khai. Gate local/Context comparison đã có; artifact-ready/audit nghiên cứu và runner Action Cache tổng quát còn mở. Ví dụ JSON mục tiêu có nhãn riêng, không là kết quả đo hoặc API đã phát hành.
 

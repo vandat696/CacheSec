@@ -106,13 +106,13 @@ test("owned persisted observations survive restart without source snapshots and 
         session.events.map(event=>JSON.stringify(event)).join("\n")+"\n");
     }
     const store=new CodexProcessStore(root,root);
-    const views=store.observations(owner);assert.equal(views.length,1);
+    const views=store.observations(owner);assert.equal(views.length,2);
     store.active={owner:owner.owner,view:{...views[0],status:"running"},lease:123};
     assert.equal(store.observations(owner)[0].status,"running");assert.equal(store.active.lease,123);
     assert.equal(new CodexProcessStore(root,root).observations(owner)[0].status,"closed");
     const foreign=randomUUID();
     writeFileSync(join(traces,foreign+".jsonl"),JSON.stringify({owner:"other",view:{id:foreign,cacheMode:"compare",createdAt:100}})+"\nINVALID EVENT BODY");
-    assert.equal(store.observations(owner).length,1);
+    assert.equal(store.observations(owner).length,2);
   } finally {
     assert.ok(resolve(root).startsWith(resolve(tmpdir())+"\\")||resolve(root).startsWith(resolve(tmpdir())+"/"));
     rmSync(root,{recursive:true,force:true});
@@ -140,7 +140,7 @@ test("real JSONL store flows through the authorized metrics handler and client a
   }
 });
 
-test("only the newest thirty owned comparisons are returned, with no foreign event parsing",()=>{
+test("only the newest thirty owned sessions are returned, with no foreign event parsing",()=>{
   const root=mkdtempSync(join(tmpdir(),"cachesec-metrics-limit-"));
   try{
     const traces=join(root,"codex-agent/traces");mkdirSync(traces,{recursive:true});

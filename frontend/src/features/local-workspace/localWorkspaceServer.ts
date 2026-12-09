@@ -260,9 +260,15 @@ export class LocalWorkspaceServer {
     }
     return {
       owner: createHash("sha256").update(value).digest("hex"),
+      historyKey: this.store.historyKey(session.data.credential, localOrigin),
       token: session.token,
       expires: session.data.expires,
     };
+  }
+  async codexHistorySession(request: Request) {
+    const owner = await this.codexSession(request);
+    const scope = await this.store.historyScope(sessionId(request), localOrigin);
+    return {...owner, ...scope};
   }
   async projectSession(request: Request) {
     if (!this.trusted(request) || request.method !== "POST")

@@ -4,5 +4,5 @@ import { handleCodexMetricsRequest } from "@/features/metrics/codex/codexMetrics
 
 export const runtime = "nodejs";
 export const POST = (request: Request) => handleCodexMetricsRequest(
-  request, req => localWorkspace.codexSession(req), codexStore,
+  request, req => localWorkspace.codexHistorySession(req), codexStore,
 );

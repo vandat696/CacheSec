@@ -52,7 +52,6 @@ export function CodexPerformance({rows, branch}: {rows: CodexMetricRow[]; branch
             <dd>{formatMetric(current?.branches[phase][metric] ?? null, 2)} {definition.unit}</dd>
           </div>)}</dl>
         </div>
-        <p className="metrics-footnote">Theo thời gian ghi nhận; khoảng thiếu và các phiên khác nhau không nối đường.</p>
       </>}
   </section>;
 }

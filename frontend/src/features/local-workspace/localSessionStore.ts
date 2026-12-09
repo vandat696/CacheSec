@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseEnv } from "node:util";
 
@@ -124,6 +124,26 @@ export class LocalSessionStore {
   }
   async session(value: string, origin: string, now = Date.now()) {
     return this.read("sessions", value, origin, now);
+  }
+  historyKey(credential: string, origin: string) {
+    return digest("cachesec-history-v1\0" + origin + "\0" + credential);
+  }
+  async historyScope(value: string, origin: string) {
+    const {data} = await this.session(value, origin);
+    const files = await readdir(join(this.root, "sessions"));
+    if (files.length > 10000) throw new Error("LOCAL_HISTORY_LIMIT");
+    const owners: string[] = [];
+    for (const name of files) {
+      if (!/^[a-f0-9]{64}\.workspace-session\.json$/.test(name)) continue;
+      const path = join(this.root, "sessions", name);
+      let record: RecordData;
+      try { record = JSON.parse(await readFile(path, "utf8")); }
+      catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") continue; throw error; }
+      // Expired records provide attribution only, never authorization. Current session was checked above.
+      if (record.origin === origin && record.credential === data.credential)
+        owners.push(name.slice(0, 64));
+    }
+    return {historyKey:this.historyKey(data.credential, origin), historyOwners:owners};
   }
   async quotationSession(value: string, origin: string, now = Date.now()) {
     const session = await this.session(value, origin, now);

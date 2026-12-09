@@ -16,6 +16,8 @@ Duyệt code không phải duyệt báo giá. Các kiểm soát quyền/cache ph
 
 ## Identity, RBAC/ABAC và authorized retrieval
 
+Lịch sử Codex local có phạm vi đọc bền theo origin và credential digest đã xác thực, độc lập owner của cookie chạy. Đăng nhập lại bằng cùng danh tính có thể đọc trace/số liệu cũ sau kiểm quyền Agent hiện tại trước/sau; không kế thừa snapshot, thread, quyền sửa nguồn hay approval. Rotation/revocation không tự nhận lịch sử cũ. Trace legacy phải có session record cùng credential để chứng minh attribution; record hết hạn không được dùng để đăng nhập. Client không khai owner/archive key. [Contract và giới hạn](codex-workspace.md#lịch-sử-phiên-codex).
+
 Identity/tenant lấy từ nguồn backend xác thực; client không được tự chọn tenant/role hoặc sửa metadata để cấp quyền. Ngày 2026-11-07 người dùng chọn **identity fixture do backend quản lý cho PoC**, phải ghi là mô phỏng identity, không gọi là production authentication. Control đã có registry principal/tenant/repo và grants riêng; delegation/sharing mở rộng còn mở. API báo giá có realm riêng như dưới đây. Approval gate vẫn phải thực thi thật ở backend/control với đúng artifact, không trở thành mô phỏng chỉ vì identity là fixture.
 
 ### Quyền API báo giá đã triển khai

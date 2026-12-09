@@ -13,6 +13,7 @@ import { SidebarChat } from "@/features/chat/SidebarChat";
 
 const navigation = [
   { href: "/workspace", label: "Workspace", icon: "code" },
+  { href: "/history", label: "Lịch sử Codex", icon: "clock" },
   { href: "/metrics", label: "Số liệu", icon: "chart" },
   { href: "/documents", label: "Nguồn repo", icon: "book" },
   { href: "/setup", label: "Thiết lập", icon: "settings" },

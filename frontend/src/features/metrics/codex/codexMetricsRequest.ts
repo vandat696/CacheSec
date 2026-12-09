@@ -24,9 +24,12 @@ export async function handleCodexMetricsRequest(
       }
     } finally { reader.releaseLock(); }
     const body = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(Buffer.concat(chunks)));
-    if (!body || Array.isArray(body) || Object.keys(body).length !== 1 || body.action !== "list") throw new SyntaxError();
-    const sessions = store.observations(owner).map(projectCodexMetrics);
-    await authorize(request);
+    if (!body || Array.isArray(body) || Object.keys(body).some(key => !["action","sessionId"].includes(key)) || body.action !== "list" ||
+        (body.sessionId !== undefined && (typeof body.sessionId !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(body.sessionId)))) throw new SyntaxError();
+    const sessions = store.observations(owner,body.sessionId).map(projectCodexMetrics);
+    const current = await authorize(request);
+    if (current.owner !== owner.owner || current.historyKey !== owner.historyKey)
+      throw Object.assign(new Error("HISTORY_SCOPE_CHANGED"), {status:403});
     return Response.json({version:1, limit:30, sessions}, {headers});
   } catch (error) {
     const status = error instanceof SyntaxError ? 400 : (error as {status?:number}).status ?? 503;

@@ -220,11 +220,11 @@ export function CacheOutcomes({ counts, measured = false }: { counts?: CacheCoun
           <dd>{counts?.rejected ?? "—"}</dd>
         </div>
       </dl>
-      <p className="metrics-footnote">
-        {measured ? "Mẫu số gồm hit, miss và request bị chặn/lỗi. Bypass không đồng nghĩa tool thành công." : counts
+      {!measured && <p className="metrics-footnote">
+        {counts
           ? "Rejected: bỏ cache không hợp lệ và sinh lại câu trả lời trong kịch bản mẫu."
           : "Chưa có lượt được xác minh cache. Chỉ tính hit sau khi kiểm tra quyền và tính hợp lệ."}
-      </p>
+      </p>}
     </div>
   );
 }

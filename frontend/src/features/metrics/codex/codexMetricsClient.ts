@@ -19,10 +19,10 @@ function validFeed(value: unknown): value is CodexMetricsFeed {
         Object.values(branch.reasons).every(count => typeof count === "number" && finite(count)))));
 }
 
-export async function readCodexMetrics(signal: AbortSignal): Promise<CodexMetricsFeed> {
+export async function readCodexMetrics(signal: AbortSignal, sessionId?: string): Promise<CodexMetricsFeed> {
   const response = await fetch("/api/local-control/codex-metrics", {
     method:"POST", credentials:"same-origin", cache:"no-store", redirect:"error", signal,
-    headers:{"Content-Type":"application/json", "X-CacheSec-Workspace":"1"}, body:JSON.stringify({action:"list"}),
+    headers:{"Content-Type":"application/json", "X-CacheSec-Workspace":"1"}, body:JSON.stringify({action:"list",...(sessionId ? {sessionId} : {})}),
   });
   if (!response.ok) throw new Error("Chưa tải được số liệu Codex. Kiểm tra phiên local và quyền Agent.");
   let data: unknown;

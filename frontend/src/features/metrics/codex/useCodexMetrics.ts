@@ -5,7 +5,7 @@ import { initializeLocalWorkspace, localSessionEnded } from "../../local-workspa
 import { readCodexMetrics } from "./codexMetricsClient";
 import type { CodexMetricsFeed } from "./codexMetricsModel";
 
-export function useCodexMetrics() {
+export function useCodexMetrics(sessionId?: string) {
   const [data, setData] = useState<CodexMetricsFeed | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -21,7 +21,7 @@ export function useCodexMetrics() {
     async function load() {
       try {
         if (!(await initializeLocalWorkspace())) throw new Error("Chưa mở được phiên local.");
-        const next = await readCodexMetrics(controller.signal);
+        const next = await readCodexMetrics(controller.signal,sessionId);
         if (!controller.signal.aborted) {
           setData(next); setError(""); setLoading(false);
           timer = setTimeout(() => { void load(); }, 5000);
@@ -34,6 +34,6 @@ export function useCodexMetrics() {
     }
     void load();
     return () => { controller.abort(); clearTimeout(timer); window.removeEventListener(localSessionEnded, ended); };
-  }, [revision]);
+  }, [revision,sessionId]);
   return {data, error, loading, reload: () => setRevision(value => value + 1)};
 }

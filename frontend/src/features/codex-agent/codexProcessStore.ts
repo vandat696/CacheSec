@@ -3,12 +3,9 @@ import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
 import {
   appendFileSync,
-  closeSync,
   mkdirSync,
-  openSync,
   readdirSync,
   readFileSync,
-  readSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -16,12 +13,16 @@ import { join } from "node:path";
 import type { CodexCacheMode, CodexEvent, CodexSession } from "./codexModel.ts";
 import { codexEventStatus } from "./codexModel.ts";
 import type { LocalProjectBinding } from "../repositories/localProjectStore.ts";
+import { CodexTraceArchive } from "../codex-history/codexTraceArchive.ts";
+import type { CodexHistoryScope, CodexHistoryFilter } from "../codex-history/codexHistoryModel.ts";
 
 type Owner = {
   owner: string;
   token: string;
   expires: number;
   localProject?: LocalProjectBinding;
+  historyKey?: string;
+  historyOwners?: string[];
 };
 type Active = {
   process: ChildProcessWithoutNullStreams;
@@ -121,7 +122,7 @@ export class CodexProcessStore {
     };
     writeFileSync(
       this.path(id),
-      JSON.stringify({ owner: owner.owner, view }) + "\n",
+      JSON.stringify({ owner: owner.owner, historyKey:owner.historyKey, view }) + "\n",
       { flag: "wx", mode: 0o600 },
     );
     const python = join(
@@ -222,33 +223,17 @@ export class CodexProcessStore {
     };
   }
   /** Read-only observations: no process start/resume, commands or lease renewal. */
-  observations(owner: Owner): CodexSession[] {
-    let files: string[];
-    try { files = readdirSync(this.root); }
-    catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return []; throw error; }
-    // Select from bounded metadata first; never parse another owner's event payload.
-    return files.filter(name => name.endsWith(".jsonl") && uuid.test(name.slice(0, -6)))
-      .flatMap(name => {
-        try {
-          const id = name.slice(0,-6);
-          const descriptor = openSync(this.path(id),"r");
-          let header: {owner:string;view:CodexSession};
-          try {
-            const buffer=Buffer.alloc(4096);
-            const size=readSync(descriptor,buffer,0,buffer.length,0);
-            const end=buffer.subarray(0,size).indexOf(10);
-            if(end<0)throw new Error("CODEX_TRACE_HEADER_LIMIT");
-            header=JSON.parse(buffer.subarray(0,end).toString("utf8"));
-          } finally {closeSync(descriptor);}
-          if(header.owner !== owner.owner || header.view.cacheMode !== "compare")return [];
-          if(header.view.id !== id || !Number.isFinite(header.view.createdAt))throw new Error("CODEX_TRACE_INVALID");
-          return [{id,createdAt:header.view.createdAt}];
-        } catch (error) {
-          if ((error as Error).message === "NOT_FOUND" || (error as NodeJS.ErrnoException).code === "ENOENT") return [];
-          throw error;
-        }
-      }).sort((a, b) => b.createdAt - a.createdAt).slice(0, 30)
-      .map(item => this.read(owner,item.id,false));
+  observations(owner: Owner, sessionId?: string): CodexSession[] {
+    const archive = new CodexTraceArchive(this.root);
+    const items = sessionId ? [{id:sessionId}] : archive.index(owner).slice(0,30);
+    return items.map(item => this.active?.owner === owner.owner && this.active.view.id === item.id
+      ? this.read(owner, item.id, false) : archive.read(owner, item.id));
+  }
+  history(owner: CodexHistoryScope, filter: CodexHistoryFilter = {}) {
+    return new CodexTraceArchive(this.root).list(owner, filter);
+  }
+  historyRead(owner: CodexHistoryScope, id: string) {
+    return new CodexTraceArchive(this.root).read(owner, id);
   }
   list(owner: Owner) {
     mkdirSync(this.root, { recursive: true, mode: 0o700 });

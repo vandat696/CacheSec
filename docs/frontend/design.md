@@ -1,5 +1,9 @@
 # Thiết kế frontend
 
+Dashboard Codex bỏ các đoạn giới thiệu, tổng số phiên lặp và giải thích dài dưới biểu đồ/bảng theo yêu cầu người dùng. Màn chính giữ nhãn, dữ liệu, bộ lọc, trạng thái lỗi/rỗng; định nghĩa số đo và điều kiện so sánh nằm trong contract/docs, không lặp thành đoạn văn trên màn hình.
+
+`/history` là danh sách lịch sử Codex độc lập: lọc repo/chế độ, phân trang, chọn phiên xem hội thoại/tool và số liệu; hai cột cho Cả hai, xếp dọc trên mobile. Sidebar, panel Codex và dashboard đều có liên kết. Phiên cũ chỉ xem; không có nút áp patch hoặc resume. Cùng danh tính local có thể xem qua đăng nhập lại, không cần snapshot đang mở. Chuyển Workspace–Lịch sử–Số liệu giữ bản nháp/host hiện tại. [Contract lưu trữ và quyền](../system/codex-workspace.md#lịch-sử-phiên-codex).
+
 `/metrics` mặc định là **Số liệu Codex**: dùng lại KPI, Tabs, biểu đồ so sánh/trend và bảng ba cột từ giao diện mẫu, nối numeric trace qua API riêng. Lọc repo/phiên/model; sáu KPI tổng quan, biểu đồ theo bước, outcome cache/trạng thái, bảng tổng và chi tiết bước/provenance. Ba tab Chung/Không cache/Có cache, export JSON/CSV theo bộ lọc. Thiếu giữ dấu gạch/độ phủ n/m; không lẫn Chat mẫu/Gemini hoặc suy chất lượng/chi phí từ cache hit. Bản mẫu vẫn ở query source=sample/session, shadow ở source=codex. [Contract số liệu](../system/codex-workspace.md#dashboard-số-liệu-codex).
 
 Workspace và Metrics dùng chung workbench layout, chuyển route giữ repo, file chưa lưu, nháp prompt và host Codex; metric request không chạy model hoặc gia hạn lease. Dashboard cập nhật 5 giây, lỗi xóa dữ liệu, trạng thái rỗng không có số 0 giả. Đây là trạng thái mới thay mô tả mặc định Workspace/Gemini trong các mục lịch sử bên dưới.

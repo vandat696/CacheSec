@@ -27,6 +27,7 @@ export async function checkCodexSequence({cdp,navigate,evaluate,waitFor,click,fi
       const body=init.body?JSON.parse(init.body):{};state.calls.push({path,...body});
       if(path.endsWith('/session'))return Response.json({connected:true});
       if(path.endsWith('/codex-metrics'))return Response.json({version:1,limit:30,sessions:[]});
+      if(path.endsWith('/codex-history'))return Response.json({items:[],projects:[],total:0,offset:0,limit:30});
       if(path.endsWith('/projects')){
         if(body.action==='list')return Response.json(envelope([{id:'empty',name:'Empty'}]));
         if(body.action==='open')return Response.json(envelope({project_id:'empty',repository,snapshot:baseline}));
@@ -124,6 +125,9 @@ export async function checkCodexSequence({cdp,navigate,evaluate,waitFor,click,fi
     const closedBefore=await evaluate("window.__sequence.calls.filter(c=>c.action==='close').length");
     await click('.sidebar a[href="/metrics"]');
     await waitFor("location.pathname==='/metrics' && !!document.querySelector('.codex-metrics-empty')");
+    assert.equal(await evaluate("window.__sequence.calls.filter(c=>c.action==='close').length"),closedBefore);
+    await click('.sidebar a[href="/history"]');
+    await waitFor("location.pathname==='/history' && !!document.querySelector('.codex-history-list')");
     assert.equal(await evaluate("window.__sequence.calls.filter(c=>c.action==='close').length"),closedBefore);
     await click('.sidebar a[href="/workspace"]');
     await waitFor("location.pathname==='/workspace' && document.querySelector('.sequence-workspace .cm-content')?.textContent.includes('off P2')");

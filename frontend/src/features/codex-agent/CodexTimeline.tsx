@@ -19,10 +19,12 @@ export function CodexTimeline({
   events,
   onOpenProposal,
   onOpenLocalChanges,
+  readOnly = false,
 }: {
   events: CodexEvent[];
   onOpenProposal: (id: string) => void;
   onOpenLocalChanges?: (changes: LocalFileChange[]) => void;
+  readOnly?: boolean;
 }) {
   const texts = new Map<string, string>();
   for (const event of events) {
@@ -53,6 +55,9 @@ export function CodexTimeline({
               ]),
             ).values(),
           ];
+          if (readOnly) return <details key={index} className="codex-tool"><summary>Bản sửa · {changes.length} tệp</summary>
+            {changes.map(change => <div key={change.path}><strong>{change.path}</strong><pre>{change.content}</pre></div>)}
+          </details>;
           return (
             <button
               key={index}
@@ -125,7 +130,7 @@ export function CodexTimeline({
               eventKey(item, item.data.turn) === eventKey(event, shadowTurn),
           )?.data;
           const label = !end
-            ? "Đang chạy"
+            ? readOnly ? "Chưa ghi nhận kết quả" : "Đang chạy"
             : !end.data.success
               ? "Lỗi / bị chặn"
               : testStatus === "passed"
@@ -165,7 +170,8 @@ export function CodexTimeline({
             </details>
           );
         }
-        if (event.kind === "proposal")
+        if (event.kind === "proposal") {
+          if (readOnly) return <p key={index}>Bản sửa · revision {String(data.revision)}</p>;
           return (
             <button
               key={index}
@@ -175,6 +181,7 @@ export function CodexTimeline({
               Mở bản sửa · revision {String(data.revision)}
             </button>
           );
+        }
         if (event.kind === "error")
           return (
             <p key={index} role="alert" className="agent-error">

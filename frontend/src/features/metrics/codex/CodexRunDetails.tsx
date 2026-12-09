@@ -10,7 +10,7 @@ export function CodexRunDetails({row}: {row: CodexMetricRow}) {
   const reasons = [...new Set(Object.values(row.branches).flatMap(branch => Object.keys(branch.reasons)))];
   return <section className="metrics-panel codex-run-details" aria-label="Chi tiết bước Codex">
     <div className="metrics-panel-heading"><h2>Bước {row.step} · {row.projectId ?? "Control cũ"}</h2></div>
-    <p className="metrics-footnote">{row.model ?? "Model chưa ghi nhận"} · {row.kind === "sequence" ? "Chuỗi prompt" : "Cặp độc lập"}</p>
+    <p className="metrics-footnote">{row.model ?? "Model chưa ghi nhận"} · {row.kind === "single" ? "Phiên đơn" : row.kind === "sequence" ? "Chuỗi prompt" : "Cặp độc lập"}</p>
     <div className="codex-metrics-table"><MetricsComparisonTable measured rows={codexComparisonRows([row])} /></div>
     <details><summary>Timing và cache</summary>
       <p className="metrics-footnote">Entry đầu bước · Không cache / Có cache: {formatMetric(row.branches.off.entriesAtStart)} / {formatMetric(row.branches.verified.entriesAtStart)}</p>

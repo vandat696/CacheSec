@@ -2,6 +2,18 @@
 
 Cập nhật 2026-12-09. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-09 — Lịch sử Codex qua các lần mở ứng dụng
+
+Thêm `/history` và API chỉ đọc riêng: danh sách mọi chế độ, lọc repo/chế độ, phân trang, deep link phiên, xem hội thoại/tool theo prompt và hai cột; tab số liệu dùng chung projection với dashboard. Sidebar, Codex và Số liệu có lối vào. Phạm vi lưu trữ theo origin/credential local đã xác thực, độc lập cookie ngắn hạn; trace legacy chỉ nhận khi session record host chứng minh cùng danh tính. Kiểm quyền trước/sau, không kế thừa quyền chạy/ghi, không cần snapshot trong RAM. Trace mới ghi archive key; không viết lại hoặc xóa log cũ. Credential đổi và log không chứng minh owner vẫn bị ẩn.
+
+Dashboard nhận mọi chế độ, đọc riêng một phiên bất kỳ ngoài giới hạn 30 phiên tổng hợp. Phiên đơn dùng delta usage từng prompt, thời gian turn và tool thực; request không có evidence giữ unknown, không giả thành cặp đối chứng. Phiên cũ chỉ xem, không resume hoặc áp patch. Cập nhật README, quickstart, UI/API/quyền/tổ chức code và contract Codex.
+
+**186 test frontend**, TypeScript, ESLint phần đổi và build đạt; browser API fixtures lịch sử (lọc/phân trang/deep link, tool, số liệu phiên đơn, lỗi quyền, desktop/mobile), dashboard, mở repo và chuỗi prompt đạt. Browser với dữ liệu local thật đọc **4 phiên** của danh tính đang cấu hình, mở trace/tool và số liệu phiên web-1 (3 prompt); không đọc lại source web-1, gọi model, thay DB/Docker hoặc sửa dữ liệu demo. Frontend 3000 đã nạp bản mới. Chưa resume thread qua restart, tài khoản archive production hoặc nhận lại log legacy mất bằng chứng danh tính; phiên không có prompt vẫn hiện nhưng không có số đo tác vụ.
+
+## 2026-12-09 — Rút gọn chữ trên dashboard Codex
+
+Gỡ các đoạn giới thiệu, tổng số phiên lặp và giải thích dài dưới biểu đồ/bảng theo yêu cầu; giữ nhãn, số đo, bộ lọc và trạng thái lỗi/rỗng. Không đổi phép tính hoặc nguồn dữ liệu. Cập nhật thiết kế frontend; TypeScript, ESLint phần đổi, build, browser API fixtures dashboard desktop/mobile và diff đạt. Đã nạp lại frontend 3000; không gọi model thật.
+
 ## 2026-12-09 — Dashboard số liệu Codex nối trace thật
 
 `/metrics` mặc định đọc numeric projection của trace Codex Cả hai theo owner, tối đa 30 phiên gần nhất; API readonly mới kiểm quyền trước/sau, lọc metadata trước parse event, không trả prompt/source/tool payload hoặc renew lease/model dispatch. Lọc repo/phiên/model; dùng lại KPI, ba tab, biểu đồ/trend và bảng mẫu để xem request, bypass/rate, thời gian nhánh/toàn bước/trung bình, token/provider prefix, cache outcomes/admission, tool và ACK file. Có từng bước, timing/reason/entry/hash/snapshot/CLI, JSON/CSV theo bộ lọc. Missing có độ phủ n/m, fail/chưa chạy giữ nguyên; chênh Không−Có chỉ khi toàn bộ cohort hoàn tất và điều kiện khớp, không là kết luận hiệu quả/chất lượng. [Contract](../system/codex-workspace.md#dashboard-số-liệu-codex).

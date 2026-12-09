@@ -1,0 +1,28 @@
+.codex-history { display: grid; gap: 20px; min-width: 0; }
+.codex-history-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 280px)); gap: 16px; }
+.codex-history-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+.codex-history-layout > *, .codex-history-details { min-width: 0; }
+.codex-history-list { display: grid; gap: 8px; }
+.codex-history-list > button { display: grid; gap: 5px; text-align: left; padding: 12px; border: 1px solid var(--nui-border); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.codex-history-list > button[aria-pressed="true"] { border-color: var(--nui-primary); background: color-mix(in srgb, var(--nui-primary) 9%, transparent); }
+.codex-history-list time, .codex-history-list small { font-size: 12px; color: var(--nui-muted); }
+.codex-history-details > header { margin-bottom: 16px; }
+.codex-history-details > header span { font-size: 13px; color: var(--nui-muted); }
+.codex-history-traces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
+.codex-history-traces > section { min-width: 0; border: 1px solid var(--nui-border); border-radius: 10px; padding: 14px; }
+.codex-history pre { overflow: auto; max-height: 400px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.codex-history p, .codex-history code { overflow-wrap: anywhere; }
+.codex-history-provenance { margin-top: 20px; }
+.codex-history-provenance dd { margin: 4px 0 12px; }
+.codex-history .metrics-tabs { min-width: 0; }
+.codex-history .metrics-kpis-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  .codex-history-layout, .codex-history-traces { grid-template-columns: minmax(0, 1fr); }
+  .codex-history-list { max-height: 310px; overflow: auto; }
+}
+@media (max-width: 600px) {
+  .codex-history .metrics-panel-heading { align-items: flex-start; flex-wrap: wrap; }
+  .codex-history-filters { grid-template-columns: minmax(0, 1fr); }
+  .codex-history-filters > * { min-width: 0; }
+  .codex-history .metrics-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -29,6 +29,8 @@ Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn repo → ch�
 
 ## Trạng thái thực tế
 
+**Lịch sử Codex** tại `/history` cho lọc repo/chế độ, mở lại hội thoại/tool và số liệu của các phiên đã lưu qua đăng nhập lại cùng danh tính local. Phiên cũ chỉ xem; không tự resume Agent hoặc áp patch. [Cách xem lịch sử/số liệu](docs/general/workspace-quickstart.md#xem-số-liệu-codex).
+
 Host web đã bỏ Workflow/trang Báo giá riêng; `quotation` mở như các repo khác. Workspace tập trung vào repo và Codex, với hai working copy tự lưu file qua chuỗi prompt. `/quotations` cũ chuyển về Workspace; source, dữ liệu và approval gate backend vẫn giữ.
 
 Workspace mở đầu bằng **Chọn repo**, không tự mở báo giá hoặc repo gần nhất; phiên local vẫn tự kết nối. Có **File → Mở folder/repo… / Mở tệp… / Tệp mới…**, Explorer và tabs. Editor sửa/tạo file, Ctrl+S/Lưu tất cả ghi vào source thật. Codex tạo bản sửa riêng theo nhánh để mở trong editor và lưu; test/deploy vẫn theo cấu hình, không tự chạy khi lưu. [Cách dùng](docs/general/workspace-quickstart.md#mở-folder-và-tệp).

@@ -32,11 +32,13 @@ Giữ **Cả hai**, gửi P1, chờ hai nhánh xong rồi gửi P2/P3. **Phiên 
 
 ## Xem số liệu Codex
 
-Mở **Số liệu** trên sidebar hoặc `/metrics`. Trang đọc trace các phiên **Cả hai** đã lưu, tự cập nhật 5 giây; không chạy lại model. Chuyển giữa Workspace và Số liệu trong app giữ editor, nháp prompt và host Codex đang mở. Reload vẫn có giới hạn khôi phục hội thoại đã nêu trên.
+Mở **Lịch sử Codex** trên sidebar hoặc `/history` để xem các phiên đã lưu, lọc repo/chế độ và chuyển trang. Bấm một phiên để xem hội thoại/tool theo prompt và tab **Số liệu**; **Mở số liệu** đưa phiên đó sang dashboard. Không cần mở lại repo; đăng nhập lại bằng cùng danh tính local vẫn xem được lịch sử có thể xác minh. Phiên cũ chỉ xem, không tự tiếp tục Codex hoặc áp bản sửa vào source.
+
+Mở **Số liệu** trên sidebar hoặc `/metrics`. Trang đọc trace mọi chế độ đã lưu, tự cập nhật 5 giây; không chạy lại model. Chuyển giữa Workspace, Lịch sử và Số liệu trong app giữ editor, nháp prompt và host Codex đang mở. Reload vẫn có giới hạn khôi phục hội thoại đã nêu trên.
 
 Lọc **Repo → Phiên/chuỗi prompt → Model**, xem ba tab **Chung / Không cache / Có cache**. Có request model thực, inference được thay, token vào/ra/provider cache, thời gian nhánh/toàn bước, hit/miss/chặn hoặc lỗi, tool và tự lưu file. Biểu đồ theo bước giữ khoảng thiếu; bấm **Bước** trong bảng để xem timing, entry ban đầu, trạng thái test và hash nguồn nếu trace có ghi.
 
-**Xuất JSON / CSV** xuất đúng bộ lọc với ID phiên/lượt/nhánh, snapshot/CLI và số đo. JSON giữ null, CSV để trống ô thiếu; không kèm prompt/source/answer/tool arguments. Tối đa 30 phiên Cả hai gần nhất thuộc cookie local hiện tại, không gom trace của phiên đăng nhập khác. Không có trace thì hiện rỗng, không dùng dữ liệu mẫu thay thế. Các URL `?source=sample` và `?source=session` giữ UI mẫu riêng.
+**Xuất JSON / CSV** xuất đúng bộ lọc với ID phiên/lượt/nhánh, snapshot/CLI và số đo. JSON giữ null, CSV để trống ô thiếu; không kèm prompt/source/answer/tool arguments. Dashboard tổng hợp tối đa 30 phiên gần nhất; phiên cũ hơn mở từ Lịch sử để xem/xuất riêng. Phiên đơn cũ chỉ có số đo thực đã ghi, không tự suy request model từ token. Đổi credential không tự nhận lịch sử danh tính trước; trace cũ thiếu bằng chứng owner vẫn bị ẩn. Không có trace thì hiện rỗng, không dùng dữ liệu mẫu thay thế. Các URL `?source=sample` và `?source=session` giữ UI mẫu riêng.
 
 Chênh lệch quan sát Không − Có chỉ hiện khi mọi bước được chọn hoàn tất, cùng repo/model/loại phép chạy và baseline đầu chuỗi/cặp khớp. Ngoặc n/m ghi độ phủ số đo. Bypass không phải chất lượng đạt; chi phí và oracle/chất lượng chưa có số đo thì không suy ra từ hit hoặc tool thành công. [Nguồn và cách tính](../system/codex-workspace.md#dashboard-số-liệu-codex).
 
