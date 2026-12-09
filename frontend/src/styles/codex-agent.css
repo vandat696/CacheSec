@@ -35,6 +35,82 @@
   align-self: center;
   overflow-wrap: anywhere;
 }
+.codex-branch-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--nui-border);
+}
+.codex-branch-tabs button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 10px 6px;
+  cursor: pointer;
+}
+.codex-branch-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--nui-primary, #2563eb);
+  background: var(--nui-surface-muted, #f1f5f9);
+}
+.codex-branch-tabs small {
+  display: block;
+  margin-top: 4px;
+  color: var(--nui-muted);
+}
+.codex-comparison-review {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--nui-border);
+  border-radius: 8px;
+}
+.codex-comparison-review h2 { font-size: 16px; }
+.codex-comparison-prompt, .codex-comparison-answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.codex-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.codex-comparison-branch {
+  min-width: 0;
+  border: 1px solid var(--nui-border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.codex-comparison-branch header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.codex-comparison-branch h3 { margin: 0; font-size: 14px; }
+.codex-comparison-branch header span { font-size: 12px; color: var(--nui-muted); }
+.codex-comparison-branch pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 360px;
+  overflow: auto;
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .codex-comparison-grid { grid-template-columns: minmax(0, 1fr); }
+  .codex-comparison-review { padding: 10px; }
+}
+@media (max-width: 1023px) {
+  .ide-workspace-shell .developer-workspace[data-agent-kind="codex"] {
+    height: auto;
+    min-height: 0;
+  }
+  .developer-workspace[data-preview-only="false"][data-agent-kind="codex"] .dev-workbench {
+    flex: none;
+    grid-template-rows: max(320px, 48dvh) max(480px, 60dvh);
+  }
+  .developer-workspace[data-preview-only="false"][data-agent-kind="codex"][data-agent-open="false"] .dev-workbench {
+    grid-template-rows: max(320px, 70dvh);
+  }
+}
 .codex-tool {
   border: 1px solid var(--nui-border);
   border-radius: 8px;

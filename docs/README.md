@@ -9,6 +9,7 @@
 | [Kế hoạch](general/implementation-plan.md)                                | Lộ trình P0–P6: tích hợp, runner độc lập, repo/task, đối chứng và paper                       |
 | [Đánh giá](evaluation/design.md)                                          | Fixture/oracle, chỉ số, nguồn đo và protocol                                                  |
 | [Kiểm tra Codex/cache 08/12](evaluation/codex-cache-review-2026-12-08.md) | Smoke model thật trên repo tạm, trace tool, số đo và phản biện; không phải benchmark          |
+| [Đánh giá Workspace/cache 09/12](evaluation/codex-workspace-review-2026-12-09.md) | Hai tab, kiểm chứng cache, giới hạn và mức đáp ứng bốn yêu cầu/paper |
 | [Kế hoạch paper](evaluation/paper-plan.md)                                | Câu hỏi/đóng góp ứng viên, related work ban đầu, workload và các cổng trước thực nghiệm/paper |
 | [Cài đặt](general/setup.md)                                               | Lệnh chạy, môi trường và xử lý lỗi local                                                      |
 | [Kiến trúc](system/architecture.md)                                       | Ranh giới module, storage và runtime                                                          |

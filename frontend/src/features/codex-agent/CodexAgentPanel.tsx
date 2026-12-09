@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useCodexAgent } from "./useCodexAgent";
 import { CodexTimeline } from "./CodexTimeline";
-import type { CodexCacheMode } from "./codexModel";
+import type { CodexCacheMode, CodexSession } from "./codexModel";
 import type { LocalFileChange } from "../repositories/localProjectChange";
+import { CodexBranchTabs } from "./CodexBranchTabs";
+import { codexBranchEvents, codexBranchLabels, codexBranchStatus, codexComparisonRuns, type CodexBranch } from "./codexComparisonModel";
 
 export function CodexAgentPanel({
   snapshotId,
@@ -15,6 +17,7 @@ export function CodexAgentPanel({
   hidden,
   onOpenProposal,
   onOpenLocalChanges,
+  onSessionChange,
 }: {
   snapshotId?: string;
   projectId?: string;
@@ -22,12 +25,19 @@ export function CodexAgentPanel({
   hidden: boolean;
   onOpenProposal: (id: string) => void;
   onOpenLocalChanges?: (changes: LocalFileChange[]) => void;
+  onSessionChange?: (session: CodexSession | null) => void;
 }) {
   const agent = useCodexAgent(snapshotId, connected, projectId);
   const [draft, setDraft] = useState("");
   const [cacheMode, setCacheMode] = useState<CodexCacheMode>("compare");
+  const [branch, setBranch] = useState<CodexBranch>("off");
+  const tabsId = useId();
   const log = useRef<HTMLDivElement>(null);
   const session = agent.session;
+  const paired = (session?.cacheMode ?? cacheMode) === "compare";
+  const events = session?.events ?? [];
+  const activeRun = paired ? codexComparisonRuns(events).at(-1) : undefined;
+  const visibleEvents = paired ? codexBranchEvents(events, branch) : events;
   const canCompose = connected && !!snapshotId;
   const running = session?.status === "running";
   const changed = !!session && (session.cacheMode ?? "off") !== cacheMode;
@@ -38,7 +48,10 @@ export function CodexAgentPanel({
   )?.data;
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
-  }, [session?.events.length]);
+  }, [session?.events.length, branch]);
+  useEffect(() => {
+    onSessionChange?.(session);
+  }, [session, onSessionChange]);
   return (
     <section
       id="workspace-agent"
@@ -109,11 +122,14 @@ export function CodexAgentPanel({
           Lượt gửi tiếp sẽ mở phiên với chế độ đã chọn.
         </p>
       )}
+      {paired && <CodexBranchTabs id={tabsId} selected={branch} onSelect={setBranch} run={activeRun} />}
       <div
+        id={paired ? `${tabsId}-panel` : undefined}
         ref={log}
         className="dev-messages"
-        role="log"
-        aria-label="Hoạt động Codex"
+        role={paired ? "tabpanel" : "log"}
+        aria-labelledby={paired ? `${tabsId}-${branch}` : undefined}
+        aria-label={paired ? undefined : "Hoạt động Codex"}
         aria-live="polite"
       >
         {!session && (
@@ -122,11 +138,14 @@ export function CodexAgentPanel({
           </p>
         )}
         <CodexTimeline
-          events={session?.events ?? []}
+          events={visibleEvents}
           onOpenProposal={onOpenProposal}
           onOpenLocalChanges={onOpenLocalChanges}
         />
-        {running && (
+        {session && paired && !visibleEvents.length && <p className="agent-empty">
+          {activeRun ? `${codexBranchLabels[branch]} · ${codexBranchStatus(activeRun, branch)}` : "Chưa có hoạt động."}
+        </p>}
+        {running && (!paired || codexBranchStatus(activeRun, branch) === "Đang chạy") && (
           <p role="status" className="agent-information-note">
             Codex đang xử lý…
           </p>
@@ -153,6 +172,7 @@ export function CodexAgentPanel({
       >
         <p className="agent-information-note">
           Source và yêu cầu gửi tới Codex qua tài khoản CLI.
+          {paired && " Một prompt cho cả hai nhánh."}
         </p>
         <div>
           <textarea

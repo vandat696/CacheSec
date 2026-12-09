@@ -24,6 +24,8 @@ Codex đọc đúng project, sửa/thêm file trong bản nháp riêng của nh�
 
 Chọn repo xong nhập yêu cầu ở ô **Nhắn cho Codex** bên phải rồi bấm **Gửi**. App mở phiên nếu cần, chờ sẵn sàng rồi gửi. **Phiên mới** dùng khi muốn bắt đầu hội thoại khác. Trong lúc chờ vẫn soạn tiếp được; lỗi giữ bản nháp và không tự gửi lại. Đổi repo hủy lượt đang chờ mở phiên.
 
+Ở chế độ **Cả hai**, xem hội thoại/tool qua hai tab **Không cache / Có cache**; cùng một ô nhập gửi prompt cho cả hai. Cuộn xuống **So sánh Codex** để đối chiếu phản hồi, bản sửa và số liệu. Có nhiều lượt thì chọn lượt cần xem. Đổi tab hoặc xem lại kết quả không chạy lại Agent.
+
 Trong Workspace chọn **Codex → Có Action Cache / Không cache / Cả hai → Phiên mới**, rồi gửi prompt. Cache ban đầu rỗng và tích lũy qua các prompt trong phiên, không tự chạy chuẩn bị. Cả hai nhánh dùng cùng model/snapshot/prompt, test/proposal riêng. Theo dõi nhãn Model/Cache trên tool và bảng request/thời gian/token/test ở cuối cặp. Matching hiện là exact, prompt khác có thể miss. Đây chưa là semantic hoặc benchmark nghiên cứu; xem [contract và trạng thái kiểm chứng](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
 ## Demo Context Cache với Gemini

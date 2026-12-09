@@ -8,6 +8,39 @@ import { CodexProcessStore } from "../src/features/codex-agent/codexProcessStore
 import { handleCodexRequest } from "../src/features/codex-agent/codexRequest.ts";
 import { codexEventStatus } from "../src/features/codex-agent/codexModel.ts";
 import {cacheCount, cacheReason, cacheSeconds} from "../src/features/codex-agent/cacheObservationModel.ts";
+import {codexBranchEvents, codexBranchStatus, codexComparisonRuns} from "../src/features/codex-agent/codexComparisonModel.ts";
+
+test("Codex comparison keeps identical call/file IDs separate across runs and branches", () => {
+  const event = (kind, data) => ({kind, data, at:1});
+  const events = [event('ready', {}), event('comparison_start', {run_id:'one', model:'fixture'}),
+    event('branch_start', {branch:'off'}), event('message', {run_id:'one', branch:'off', id:'same', text:'off one'}),
+    event('branch_summary', {branch:'off', status:'completed'}),
+    event('message', {run_id:'one', branch:'verified', id:'same', text:'cache one'}),
+    event('comparison_summary', {run_id:'one', status:'failed'}),
+    event('comparison_start', {run_id:'two'}), event('branch_start', {branch:'off'}),
+    event('message', {run_id:'two', branch:'off', id:'same', text:'off two'})];
+  const runs = codexComparisonRuns(events);
+  assert.deepEqual(runs.map(run=>run.id), ['one','two']);
+  assert.equal(runs[0].model,'fixture');
+  assert.deepEqual(codexBranchEvents(runs[0].events, 'off').filter(e=>e.kind==='message').map(e=>e.data.text),['off one']);
+  assert.deepEqual(codexBranchEvents(runs[0].events, 'verified').filter(e=>e.kind==='message').map(e=>e.data.text),['cache one']);
+  assert.equal(codexBranchStatus(runs[0],'off'),'Hoàn tất');
+  assert.equal(codexBranchStatus(runs[0],'verified'),'Chưa hoàn tất');
+  assert.equal(codexBranchStatus(runs[1],'off'),'Đang chạy');
+  assert.equal(codexBranchStatus(runs[1],'verified'),'Đang chờ');
+  assert.equal(codexBranchStatus(undefined,'verified'),'Chưa chạy');
+});
+
+test("Codex branch view preserves shared errors, excludes other branch errors and never invents completion", () => {
+  const events=[{kind:'error',data:{code:'shared'},at:1},
+    {kind:'error',data:{branch:'verified',code:'cache'},at:2},
+    {kind:'comparison_summary',data:{status:'failed'},at:3}];
+  assert.deepEqual(codexBranchEvents(events,'off').map(e=>e.data.code),['shared']);
+  assert.deepEqual(codexBranchEvents(events,'verified').map(e=>e.data.code),['shared','cache']);
+  const run=codexComparisonRuns(events)[0];
+  assert.equal(codexBranchStatus(run,'off'),'Chưa chạy');
+  assert.equal(run.summary.status,'failed');
+});
 
 test("cache observation keeps missing values separate from zero and hides unknown diagnostics", () => {
   assert.equal(cacheCount(undefined), "—");

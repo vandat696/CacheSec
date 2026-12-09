@@ -1,5 +1,7 @@
 # Thiết kế frontend
 
+Ngày 09/12: Codex chế độ Cả hai dùng hai tab Không cache/Có cache với composer chung. Chat chỉ hiện trace nhánh đang xem; phần So sánh Codex nằm dưới Workspace, có bộ chọn lượt, hai vùng phản hồi/bản sửa và bảng số liệu. Không chạy model khi đổi tab/lượt; không gộp events khác run/branch dù ID hoặc đường dẫn giống nhau. Nguồn đổi ẩn kết quả phiên cũ. [Contract hiển thị và giới hạn](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
+
 Cập nhật 2026-12-09. Workspace mở đầu bằng **Chọn repo**, tìm trong danh sách folder của root host; chỉ tải source sau lựa chọn. Phiên local tự kết nối; không tự mở báo giá hoặc repo gần nhất. Màn chọn và File → Mở folder/repo dùng chung danh sách, trạng thái tải/rỗng/lỗi và Thử lại. Workflow báo giá là lựa chọn riêng; link proposal/comparison cụ thể giữ khôi phục Control. Reload trang thường hiện lại bộ chọn; điều hướng trong cùng phiên giữ repo/buffer.
 
 Workspace có menu File mở folder/repo, tìm/mở/tạo tệp, Explorer/tabs và editor sửa UTF-8, Ctrl+S/Lưu tất cả vào source thật. Codex tạo bản sửa trong buffer riêng của nhánh; Mở bản sửa đưa vào editor để lưu. Xung đột giữ buffer, nguồn mới đóng phiên Agent cũ. Runner test nhiều project và bố cục Project/Task–Lượt chạy–Số liệu tổng quát vẫn là mục tiêu. [Contract source/save](../system/project-catalog.md#mở-folder-trong-workspace).

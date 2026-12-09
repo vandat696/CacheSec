@@ -8,6 +8,10 @@ Chờ startup tối đa 90 giây; một thao tác Gửi chỉ phát một prompt
 
 ## Action Cache và so sánh cùng Codex — 2026-12-07
 
+Ở chế độ **Cả hai**, khung chat có hai tab **Không cache / Có cache** và một ô prompt chung. Đổi tab chỉ xem trace của nhánh đó, không gọi model hoặc đổi chế độ thực thi. Trạng thái phân biệt đang chờ/chạy/hoàn tất/lỗi/chưa chạy; nhánh cache chờ nhánh không cache theo thứ tự hiện tại.
+
+Vùng **So sánh Codex** nằm dưới Workspace, tách khỏi chat: chọn lượt để xem hai phản hồi, bản sửa của từng nhánh và bảng request/bypass/tool/thời gian/token/test. Bản sửa local có preview nội dung và nút mở editor; đây là draft, chưa ghi source hoặc chạy test. Chỉ có số liệu sau khi backend ghi summary, không tự suy nhánh chưa chạy là 0/thành công. Run/branch là một phần khóa hiển thị để không ghép nhầm message, tool hoặc bản sửa cùng ID/tên file giữa các lượt. Điều kiện xuất phát chưa được xác minh vẫn ghi rõ, không coi null là khớp.
+
 Workspace có lựa chọn **Cả hai / Không cache / Có Action Cache**. Chọn chế độ rồi gửi prompt; có thể mở **Phiên mới** trước nếu muốn. Thay lựa chọn chưa đổi cấu hình phiên đang mở; lượt gửi tiếp mở phiên mới với chế độ đã chọn. Trong cặp so sánh không nhận steering giữa chừng; Dừng yêu cầu kết thúc nhánh hiện tại và không chạy nhánh tiếp theo. Hai chế độ đơn lẻ giữ hội thoại/steering, không là một cặp đối chứng.
 
 | Chế độ          | Thực thi                                                                  |

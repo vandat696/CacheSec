@@ -45,6 +45,7 @@ export function CodexCacheSummary({ data }: { data: Record<string, unknown> }) {
       {data.initial_conditions_match === false && (
         <p role="alert">Điều kiện xuất phát khác nhau.</p>
       )}
+      <p>Điều kiện xuất phát: {data.initial_conditions_match === true ? "Khớp" : data.initial_conditions_match === false ? "Khác nhau" : "Chưa xác minh"}.</p>
       <div
         className="codex-cache-table"
         role="region"

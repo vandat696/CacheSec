@@ -1,7 +1,6 @@
 import type { CodexEvent } from "./codexModel";
 import { codexErrors } from "./codexModel";
 import { CodexShadowSummary } from "./CodexShadowSummary";
-import { CodexCacheSummary } from "./CodexCacheSummary";
 import {CodexRequestEvent} from "./CodexRequestEvent";
 import type { LocalFileChange } from "../repositories/localProjectChange";
 
@@ -37,8 +36,6 @@ export function CodexTimeline({
     <>
       {events.map((event, index) => {
         const data = event.data;
-        if (event.kind === "comparison_summary")
-          return <CodexCacheSummary key={index} data={data} />;
         if (event.kind === "local_change") {
           const same = events.filter(
             (item) =>

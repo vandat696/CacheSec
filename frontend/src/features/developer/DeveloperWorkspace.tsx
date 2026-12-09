@@ -9,6 +9,8 @@ import { RepositoryPanel } from "@/features/repositories/RepositoryPanel";
 import { useRepository } from "@/features/repositories/useRepository";
 import { AgentPanel } from "@/features/agent/AgentPanel";
 import { CodexAgentPanel } from "@/features/codex-agent/CodexAgentPanel";
+import { CodexComparisonReview } from "@/features/codex-agent/CodexComparisonReview";
+import type { CodexSession } from "@/features/codex-agent/codexModel";
 import { ComparisonReview } from "@/features/comparisons/ComparisonReview";
 import { useComparison } from "@/features/comparisons/useComparison";
 import type { RepositoryWorkspaceHandle } from "@/features/repositories/RepositoryWorkspace";
@@ -21,6 +23,9 @@ export function DeveloperWorkspace() {
   const [agentWidth, setAgentWidth] = useState(360);
   const [editorOpen, setEditorOpen] = useState(true);
   const [comparison, setComparison] = useState(true);
+  const [codexSession, setCodexSession] = useState<CodexSession | null>(null);
+  const currentCodexSession = codexSession?.snapshotId === repo.snapshot?.snapshot_id &&
+    codexSession?.projectId === repo.projectId ? codexSession : null;
   const workspace = useRef<RepositoryWorkspaceHandle>(null);
   const workbench = useRef<HTMLDivElement>(null);
   const run = useComparison(
@@ -39,6 +44,7 @@ export function DeveloperWorkspace() {
         data-preview-only="false"
         data-agent-open={agentOpen}
         data-editor-open={editorOpen}
+        data-agent-kind={selectedAgent}
       >
         <header className="dev-ide-toolbar">
           <h1>Workspace</h1>
@@ -120,6 +126,7 @@ export function DeveloperWorkspace() {
               projectId={repo.projectId}
               connected={!!repo.repository}
               hidden={!agentOpen}
+              onSessionChange={setCodexSession}
               onOpenLocalChanges={(changes) =>
                 workspace.current?.openLocalChanges?.(changes)
               }
@@ -141,6 +148,14 @@ export function DeveloperWorkspace() {
           )}
         </div>
       </div>
+      {selectedAgent === "codex" && repo.repository &&
+        (!currentCodexSession || currentCodexSession.cacheMode === "compare") && (
+        <div className="workspace-comparison-results">
+          <CodexComparisonReview key={currentCodexSession?.id ?? "empty"} session={currentCodexSession}
+            onOpenLocalChanges={(changes) => workspace.current?.openLocalChanges?.(changes)}
+            onOpenProposal={(id) => workspace.current?.requestLeave(() => openProposal(id))} />
+        </div>
+      )}
       {comparison && selectedAgent === "api" && (
         <div className="workspace-comparison-results">
           <ComparisonReview

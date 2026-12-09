@@ -2,6 +2,12 @@
 
 Cập nhật 2026-12-09. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-09 — Hai tab Codex và so sánh dưới Workspace
+
+Chế độ Cả hai có hai tab Không cache/Có cache, một prompt chung; đổi tab chỉ xem trace. Kết quả từng nhánh, preview bản sửa/mở editor và số liệu đặt dưới Workspace, chọn được lượt. Run/branch tách ID message/tool/file; dữ liệu thiếu/nhánh chưa chạy và điều kiện xuất phát chưa xác minh vẫn hiển thị đúng. Bố cục Codex mobile tăng chỗ đọc chat. Runner/cache/gate không đổi trong lượt UI này.
+
+Kiểm chứng: build/TypeScript/ESLint phần đổi, **161 test frontend**, **134 test core/Codex/source/write** và **6 ca Codex thật/model giả loopback** đạt. Browser fixtures kiểm hai tab/composer, đổi tab không start/send, dữ liệu theo lượt và 1440/390; hồi quy chọn repo/Gửi đạt. Đã cập nhật frontend cổng 3000. [Đánh giá/phản biện](../evaluation/codex-workspace-review-2026-12-09.md) đối chiếu bốn yêu cầu: đủ nền demo kỹ thuật, chưa đủ nghiên cứu/paper. Smoke model thật mới đang chờ phê duyệt payload/destination sau khi auto-review chặn; chưa có kết quả provider mới của lượt UI này. Không ghi source hoặc test/deploy project/đổi DB.
+
 ## 2026-12-09 — Gửi yêu cầu Codex trực tiếp
 
 Hoàn thiện bước Gửi còn bị khóa trước khi mở phiên: chọn repo/source, nhập yêu cầu rồi Gửi sẽ mở phiên nếu cần, chờ ready và gửi một lần. Phiên mới vẫn là thao tác tùy chọn; đổi cache mode áp dụng bằng phiên mới ở lượt gửi tiếp. Bấm lặp khi đang chờ bị chặn; source đổi/unmount hủy prompt đang chờ startup. Lỗi giữ draft và không tự retry; cùng prompt/phiên chưa ACK giữ idempotency key. Response khôi phục lịch sử đến trễ không thay phiên mới do người dùng vừa tạo.
