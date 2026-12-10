@@ -1,5 +1,7 @@
 # Thiết kế frontend
 
+Kết quả tool Codex local có mục **Kinh nghiệm** khi có gợi ý: thứ tự tool/file, số lỗi/lượt, tìm→đọc, đọc→sửa và dấu đã quan sát trong lượt. Chi tiết mở khi cần, bảng cuộn trong khung hẹp. Không tô gợi ý thành cache hit hoặc đạt chất lượng; model vẫn quyết định. Tool `recall_actions` có nhãn riêng, không thêm trang/mode cache. [Contract](../system/cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
+
 Dashboard Codex bỏ các đoạn giới thiệu, tổng số phiên lặp và giải thích dài dưới biểu đồ/bảng theo yêu cầu người dùng. Màn chính giữ nhãn, dữ liệu, bộ lọc, trạng thái lỗi/rỗng; định nghĩa số đo và điều kiện so sánh nằm trong contract/docs, không lặp thành đoạn văn trên màn hình.
 
 Lịch sử nằm trong ô **Lịch sử phiên** của thanh chat Codex, theo repo đang mở; có tải lại và tải thêm phiên. Chọn phiên cũ xem hội thoại/tool bằng các tab nhánh hiện có, kết quả/số liệu dưới Workspace đổi theo phiên đang xem. **Số liệu phiên** mở dashboard đã lọc; **Phiên hiện tại** trả về phiên/nháp đang làm. Xem lịch sử không đổi nguồn editor, đóng host, áp patch hoặc resume; phiên cũ chỉ xem. Gỡ trang và mục sidebar lịch sử riêng; `/history` cũ chuyển về Workspace. [Contract lưu trữ và quyền](../system/codex-workspace.md#lịch-sử-phiên-codex).

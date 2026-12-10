@@ -4,10 +4,10 @@ import threading
 from types import SimpleNamespace
 
 import pytest
-from cachesec.live_tool_shadow import LiveToolShadow
 
 from app.agents.codex.control_tools import ToolFailure
 from app.agents.codex.host import CodexHost
+from cachesec.live_tool_shadow import LiveToolShadow
 
 
 def host_fixture():
@@ -175,6 +175,7 @@ def test_local_thread_exposes_write_tool_while_builtin_sandbox_stays_readonly(se
     assert params["approvalPolicy"] == "never"
     assert params["runtimeWorkspaceRoots"] == []
     assert {tool["name"] for tool in params["dynamicTools"]} == {
+        "recall_actions",
         "list_files",
         "search_source",
         "read_file",

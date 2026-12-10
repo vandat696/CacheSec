@@ -18,6 +18,7 @@ from app.agents.codex.responses_wire import action_response, canonical, response
 from cachesec.contracts import ToolAction
 from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
 from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
+from cachesec.storage.sqlite_action_experiences import SqliteActionExperienceStore
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("CACHESEC_TEST_CODEX_PROTOCOL") != "1", reason="opt-in real Codex protocol check"
@@ -26,15 +27,15 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.mark.parametrize("wire", ["function", "code"])
 @pytest.mark.parametrize(
-    "local_folder", [False, True, "durable-restart", "sequence", "catalog-sequence", "quota"]
+    "local_folder", [False, True, "durable-restart", "sequence", "advice-sequence", "quota"]
 )
 def test_real_codex_cache_learns_from_prompts_and_continues(
     monkeypatch, tmp_path, wire, local_folder
 ):
     executions, events, requests = [], [], []
     quota = local_folder == "quota"
-    sequence = local_folder in ("sequence", "catalog-sequence", "quota")
-    catalog = local_folder == "catalog-sequence"
+    sequence = local_folder in ("sequence", "advice-sequence", "quota")
+    advice = local_folder == "advice-sequence"
     read_path = "example.py" if local_folder else EDITABLE
 
     class FixtureTools:
@@ -75,8 +76,8 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
         ]
         outputs = [item for item in tool_outputs if "fixture-source-bytes" in str(item)]
         action = None
-        if catalog and not any("manifest_digest" in str(item) for item in tool_outputs):
-            action = ToolAction("list_files", "{}")
+        if advice and not any("recommendations" in str(item) for item in tool_outputs):
+            action = ToolAction("recall_actions", "{}")
         elif not outputs:
             action = ToolAction("read_file", canonical({"path": read_path}))
         elif (
@@ -208,6 +209,11 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
             return super().call(method, params)
 
     monkeypatch.setattr(host, "ControlTools", FixtureTools)
+    monkeypatch.setattr(
+        host,
+        "create_experience_store",
+        lambda *_: SqliteActionExperienceStore(tmp_path / "action-cache.sqlite3"),
+    )
     durable = local_folder == "durable-restart"
     monkeypatch.setattr(
         host,
@@ -302,12 +308,10 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
             assert list(branches) == ["off", "verified"]
             if sequence:
                 assert summaries[-1]["sequence_initial_conditions_match"] is True
-                assert branches["off"]["model_requests"] == (5 if catalog else 4)
-                if catalog:
-                    assert branches["verified"]["inference_bypassed"] == index
-                    assert branches["verified"]["model_requests"] == 5 - index
-                    assert branches["verified"]["cached_tools_succeeded"] == index
-                    assert branches["verified"]["cache_reasons"].get("scoped_verified", 0) == index
+                assert branches["off"]["model_requests"] == (5 if advice else 4)
+                if advice:
+                    assert branches["verified"]["inference_bypassed"] == 0
+                    assert branches["verified"]["model_requests"] == 5
                 assert all(branch["test_status"] is None for branch in branches.values())
                 assert all(branch["status"] == "completed" for branch in branches.values())
                 continue
@@ -332,7 +336,17 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
                 instance = comparison_host.CodexComparisonHost(setup)
         if sequence:
             assert len(set(instance.threads.values())) == 2
-            assert len(executions) == (16 if catalog else 12)
+            assert len(executions) == 12
+            if advice:
+                recommendations = [
+                    data["recommendations"]
+                    for kind, data in events
+                    if kind == "action_advice" and data.get("recommendations")
+                ]
+                assert recommendations, (
+                    "Learned advice must travel through the real CLI tool output"
+                )
+                assert any("evidence_ids" in str(request["input"]) for request in requests)
             for name in ("cache", "no-cache"):
                 assert (
                     instance.workspace.root / name / "created.py"

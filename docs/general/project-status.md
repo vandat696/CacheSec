@@ -2,6 +2,16 @@
 
 Cập nhật 2026-12-10. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-10 — Xếp hạng kinh nghiệm, bỏ catalog bắt buộc
+
+Thay tích hợp catalog cố định bằng ActionExperienceCache và CodexActionAdvisor: ghi context/action, lỗi, chi phí có đo, visibility và bằng chứng tìm/liệt kê→đọc, đọc→sửa có thay đổi thật; usefulness khác vẫn unknown, quality unassessed. Xếp hạng theo trạng thái/relevance, hạ ưu tiên phần đã quan sát đúng phiên bản trong lượt, xét lỗi/tiến trình/số bước/chi phí. Code-mode projection/batch không bị coi là đã đưa toàn file cho model, không gán lặp chi phí model. Lịch sử phục vụ gợi ý, không là cached source/quyền hoặc chất lượng đã xác minh.
+
+Local có recall_actions tùy chọn và advice trong kết quả tool đọc; cả hai nhánh cùng schema/instructions, off không truy cập kho kinh nghiệm. Không ép list/recall, không tự chạy chuẩn bị; advice không tăng bypass, exact execution giữ riêng. Scope kiểm quyền/source trước/sau lookup và lọc path hiện tại. Kho memory/SQLite có TTL/giới hạn/feedback idempotent, dùng table riêng cùng DB private. Policy v4 tách entry cũ; ScopedActionCache v2 giữ tương thích core, gỡ module/test catalog cố định. UI có bảng gợi ý gọn trong chi tiết tool. [Contract](../system/cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
+
+**201 test Python đạt** (200 hồi quy và ca SQLite/prompt dài bổ sung), gồm **12 ca Codex CLI thật/model/key giả loopback** và working copy thật trong thư mục tạm; **29 test frontend**, TypeScript và lint phần đổi đạt. Kiểm ranking, TTL/retention, persistence/rollback/integrity, quyền/scope, visibility/progress không giả và advice đi qua CLI mà không giả bypass; fingerprint prompt được giới hạn để không vượt envelope evidence. Cập nhật yêu cầu/kiến trúc/cache/host/UI/đánh giá/lộ trình, kiểm 226 link local và diff; không gọi provider, sửa repo demo, DB/Docker, ACL hoặc restart host web. Backend mới cần Phiên mới; UI cần build/restart frontend theo quy trình dev.
+
+Heuristic chưa hiệu chỉnh hoặc xác nhận làm protocol/acceptance; chưa chạy lại kichban_2 bằng model thật, production build hoặc kiểm browser bảng mới. Chưa chứng minh model làm theo gợi ý, giảm chi phí ròng hoặc đạt chất lượng nhiệm vụ; cần oracle và đối chứng harness trước đánh giá nghiên cứu.
+
 ## 2026-12-10 — Quyết định đọc có phạm vi và dependency riêng
 
 Thêm DecisionQuery/ScopedActionCache, entry v2 với loại quyết định/intent/scope/context và phụ thuộc có phiên bản; RAM/SQLite đọc được cả v1/v2, giữ TTL/LRU/checksum/transaction. Local namespace không còn gắn manifest; writable sequence dùng profile baseline đã xác minh để file mới không đổi namespace. Policy mới tách entry cũ, không xóa DB/log. Candidate lỗi thời có thể quay về model khi nguồn/quyền hiện tại hợp lệ; lỗi quyền/source/storage/integrity vẫn chặn.

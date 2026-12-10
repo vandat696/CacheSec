@@ -4,7 +4,7 @@ import hashlib
 
 from app.agents.codex.responses_wire import digest
 
-POLICY = "codex-scoped-read-v3"
+POLICY = "codex-action-experience-v4"
 TTL_SECONDS = 86400
 
 
@@ -22,7 +22,7 @@ def namespace(setup, tools, instructions, specifications, cli_version):
     return digest(
         {
             "policy": POLICY,
-            "entry_version": 2,
+            "entry_version": 1,
             "ttl_seconds": TTL_SECONDS,
             "cli": cli_version,
             "instructions": instructions,

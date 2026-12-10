@@ -2,6 +2,7 @@ import type { CodexEvent } from "./codexModel";
 import { codexErrors } from "./codexModel";
 import { CodexShadowSummary } from "./CodexShadowSummary";
 import {CodexRequestEvent} from "./CodexRequestEvent";
+import {CodexActionAdvice} from "./CodexActionAdvice";
 import type { LocalFileChange } from "../repositories/localProjectChange";
 
 const labels: Record<string, string> = {
@@ -11,6 +12,7 @@ const labels: Record<string, string> = {
   write_file: "Sửa/thêm tệp",
   propose_change: "Tạo bản sửa",
   run_tests: "Chạy test Docker",
+  recall_actions: "Gợi ý từ kinh nghiệm",
 };
 function eventKey(event: CodexEvent, id: unknown) {
   return JSON.stringify([event.data.run_id, event.data.branch, id]);
@@ -163,6 +165,7 @@ export function CodexTimeline({
                 {end && (
                   <>
                     <strong>Kết quả</strong>
+                    <CodexActionAdvice data={data.tool === "recall_actions" ? result : result?.action_advice} />
                     <pre>{JSON.stringify(end.data.result, null, 2)}</pre>
                   </>
                 )}

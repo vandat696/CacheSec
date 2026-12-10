@@ -217,6 +217,13 @@
 .codex-tool > div {
   padding: 0 10px 10px;
 }
+.codex-action-advice {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.codex-action-advice table { width: 100%; text-align: left; }
+.codex-action-advice th, .codex-action-advice td { padding: 5px; vertical-align: top; }
+.codex-action-advice code { overflow-wrap: anywhere; }
 .codex-request-timings {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

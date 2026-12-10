@@ -62,6 +62,55 @@ class ActionLookup:
 
 
 @dataclass(frozen=True)
+class ExperienceContext:
+    """Observable workflow state; task_terms are lexical fingerprints, not intent proof."""
+
+    scope: str
+    intent: str
+    stage: str
+    focus: str = ""
+    task_terms: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ActionExperience:
+    """Historical evidence, never current source, a quality verdict or execution authority."""
+
+    evidence_id: str
+    context: ExperienceContext
+    action: ToolAction
+    source_digest: str
+    success: bool
+    usefulness: Literal["unknown", "followed_by_read", "followed_by_edit"]
+    full_result_visible: bool
+    tool_ms: float | None
+    model_ms: float | None
+    input_tokens: int | None
+    output_tokens: int | None
+    created_at: float
+    expires_at: float
+    steps_to_progress: int | None = None
+
+
+@dataclass(frozen=True)
+class RankedAction:
+    action: ToolAction
+    observations: int
+    failures: int
+    followed_by_edit: int
+    followed_by_read: int
+    task_similarity: float
+    focus_match: bool
+    mean_tool_ms: float | None
+    mean_model_ms: float | None
+    model_cost_observations: int
+    mean_steps_to_progress: float | None
+    deferred: bool
+    reasons: tuple[str, ...]
+    evidence_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class DecisionState:
     scope: str
     repository: str

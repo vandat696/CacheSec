@@ -49,6 +49,7 @@ def test_agent_reads_and_stages_isolated_edits_with_current_authority(tmp_path, 
     host = CodexHost.__new__(CodexHost)
     host.tools = tools
     assert {tool["name"] for tool in host.tool_specifications()} == {
+        "recall_actions",
         "read_file",
         "search_source",
         "list_files",

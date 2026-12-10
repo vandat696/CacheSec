@@ -1,0 +1,100 @@
+"""Versioned historical evidence in the private cache database; no source or prompt payload."""
+
+import hashlib
+import json
+import os
+import sqlite3
+import time
+from contextlib import closing, contextmanager
+from dataclasses import asdict
+from pathlib import Path
+
+from cachesec.contracts import ActionExperience, ExperienceContext, ToolAction
+
+
+class SqliteActionExperienceStore:
+    def __init__(self, database: Path, capacity=100, *, clock=time.time):
+        if not 1 <= capacity <= 100:
+            raise ValueError("INVALID_EXPERIENCE_CAPACITY")
+        self.database, self.capacity, self.clock = database, capacity, clock
+        database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with self.connection() as db:
+            db.execute("""CREATE TABLE IF NOT EXISTS action_experiences_v1 (
+                evidence_id TEXT PRIMARY KEY, scope TEXT NOT NULL,
+                payload TEXT NOT NULL, checksum TEXT NOT NULL,
+                expires_at REAL NOT NULL, touched INTEGER NOT NULL)""")
+        os.chmod(database, 0o600)
+
+    @contextmanager
+    def connection(self):
+        with closing(sqlite3.connect(self.database, timeout=5)) as db, db:
+            yield db
+
+    @staticmethod
+    def checksum(evidence_id, scope, payload):
+        return hashlib.sha256((evidence_id + "\0" + scope + "\0" + payload).encode()).hexdigest()
+
+    def put(self, evidence: ActionExperience) -> bool:
+        if evidence.expires_at <= self.clock():
+            return False
+        payload = json.dumps(
+            asdict(evidence), sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+        if len(payload.encode()) > 16384:
+            return False
+        scope = evidence.context.scope
+        with self.connection() as db:
+            previous = db.execute(
+                "SELECT scope FROM action_experiences_v1 WHERE evidence_id=?",
+                (evidence.evidence_id,),
+            ).fetchone()
+            if previous and previous[0] != scope:
+                raise ValueError("EXPERIENCE_SCOPE_CHANGED")
+            db.execute("DELETE FROM action_experiences_v1 WHERE expires_at<=?", (self.clock(),))
+            db.execute(
+                "INSERT OR REPLACE INTO action_experiences_v1 VALUES (?,?,?,?,?,?)",
+                (
+                    evidence.evidence_id,
+                    scope,
+                    payload,
+                    self.checksum(evidence.evidence_id, scope, payload),
+                    evidence.expires_at,
+                    time.time_ns(),
+                ),
+            )
+            db.execute(
+                "DELETE FROM action_experiences_v1 WHERE rowid IN (SELECT rowid FROM "
+                "action_experiences_v1 ORDER BY touched DESC, rowid DESC LIMIT -1 OFFSET ?)",
+                (self.capacity,),
+            )
+        return True
+
+    def list(self, scope: str) -> tuple[ActionExperience, ...]:
+        result = []
+        with self.connection() as db:
+            rows = db.execute(
+                "SELECT evidence_id,payload,checksum,expires_at FROM "
+                "action_experiences_v1 WHERE scope=? AND expires_at>?",
+                (scope, self.clock()),
+            ).fetchall()
+        for evidence_id, payload, checksum, expiry in rows:
+            if len(payload.encode()) > 16384 or checksum != self.checksum(
+                evidence_id, scope, payload
+            ):
+                raise ValueError("EXPERIENCE_INTEGRITY")
+            value = json.loads(payload)
+            context = value.pop("context")
+            context["task_terms"] = tuple(context["task_terms"])
+            evidence = ActionExperience(
+                context=ExperienceContext(**context),
+                action=ToolAction(**value.pop("action")),
+                **value,
+            )
+            if (
+                evidence.evidence_id != evidence_id
+                or evidence.context.scope != scope
+                or evidence.expires_at != expiry
+            ):
+                raise ValueError("EXPERIENCE_INTEGRITY")
+            result.append(evidence)
+        return tuple(result)

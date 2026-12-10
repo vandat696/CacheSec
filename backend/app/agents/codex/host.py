@@ -7,13 +7,19 @@ import time
 from pathlib import Path
 
 from app.agents.codex import cache_binding
+from app.agents.codex.action_advisor import (
+    ADVICE_INSTRUCTIONS,
+    CodexActionAdvisor,
+    advice_specification,
+    experience_scope,
+)
 from app.agents.codex.app_server import VERSION, AppServer, uses_chatgpt_login
 from app.agents.codex.control_tools import ControlTools, ToolFailure, specifications
 from app.agents.codex.model_gateway import ModelGateway, OpenAIResponsesUpstream
-from app.agents.codex.read_decisions import CATALOG_INSTRUCTION
 from cachesec.live_tool_shadow import LiveToolShadow
 from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
 from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
+from cachesec.storage.sqlite_action_experiences import SqliteActionExperienceStore
 
 INSTRUCTIONS = """You are the coding agent in CacheSec Workspace. Respond in Vietnamese.
 Use the provided tools to inspect the authorized quotation repository and perform the user's task.
@@ -31,7 +37,7 @@ For a tool decision, return one tool call without accompanying prose. Read tools
 
 LOCAL_PROJECT_INSTRUCTIONS = """You are the coding agent in CacheSec Workspace.
 Respond in Vietnamese.
-Work only with the opened project through the provided tools. Start by listing/searching files.
+Work only with the opened project through the provided tools. Inspect files as needed for the task.
 Read existing files before editing. Use write_file to edit or create files in your isolated draft.
 The read-only sandbox applies to built-in filesystem/shell access,
 not to the provided write_file tool.
@@ -46,7 +52,7 @@ Do not delegate.
 
 SEQUENCE_PROJECT_INSTRUCTIONS = """You are the coding agent in CacheSec Workspace.
 Respond in Vietnamese. Continue the user's prompt sequence in your own isolated workspace.
-Use only the provided project tools. List/search/read existing files before editing.
+Use only the provided project tools. Inspect relevant existing files before editing.
 write_file saves a real file in this experiment branch. Read each existing file before rewriting it.
 The read-only sandbox applies to built-in filesystem/shell access,
 not to the provided write_file tool.
@@ -70,6 +76,10 @@ def create_action_store(setup, root):
     return MemoryActionDecisionStore()
 
 
+def create_experience_store(root):
+    return SqliteActionExperienceStore(root / "action-cache/decisions.sqlite3")
+
+
 class CodexHost:
     def __init__(self, setup, *, emit=None, experiment_stop=None, tools_factory=None):
         self.event_sink = emit
@@ -87,6 +97,7 @@ class CodexHost:
         self.count = 0
         self.completed_turns = set()
         self.tools = self.create_tools()
+        self.experience_store = None
         private_root = Path(__file__).resolve().parents[3] / ".local"
         self.gateway = ModelGateway(
             mode="verified" if setup.get("cache_mode") == "verified" else "off",
@@ -143,9 +154,9 @@ class CodexHost:
 
     def instructions(self):
         if getattr(self.tools, "sequence_workspace", False):
-            return SEQUENCE_PROJECT_INSTRUCTIONS + CATALOG_INSTRUCTION
+            return SEQUENCE_PROJECT_INSTRUCTIONS + ADVICE_INSTRUCTIONS
         return (
-            LOCAL_PROJECT_INSTRUCTIONS + CATALOG_INSTRUCTION
+            LOCAL_PROJECT_INSTRUCTIONS + ADVICE_INSTRUCTIONS
             if getattr(self.tools, "local_project", False)
             else INSTRUCTIONS
         )
@@ -184,8 +195,30 @@ class CodexHost:
                     else tool
                     for tool in reads
                 ]
-            return reads + [write]
+            return reads + [write, advice_specification()]
         return tools
+
+    def action_advisor(self):
+        if not getattr(self.tools, "local_project", False):
+            return None
+        advisor = getattr(self.tools, "action_advisor", None)
+        if advisor is None:
+
+            def store():
+                if self.experience_store is None:
+                    root = Path(__file__).resolve().parents[3] / ".local"
+                    self.experience_store = create_experience_store(root)
+                return self.experience_store
+
+            advisor = CodexActionAdvisor(
+                self.tools,
+                mode=lambda: self.gateway.mode,
+                scope=lambda: experience_scope(self.cache_namespace(), self.model),
+                store=store,
+                emit=self.emit,
+            )
+            self.tools.action_advisor = advisor
+        return advisor
 
     def check_model(self):
         if self.experiment_stop and self.experiment_stop.is_set():
@@ -364,10 +397,23 @@ class CodexHost:
                 },
             )
             tool_started = time.monotonic()
+            advisor = self.action_advisor()
+            before, cost = None, {}
+            execution_success = False
             try:
                 if self.count > 30:
                     raise ToolFailure("TOOL_LIMIT")
-                result = self.tools.execute(name, args)
+                before = advisor.before(args) if advisor and isinstance(args, dict) else None
+                if getattr(self, "gateway", None):
+                    cost = self.gateway.tool_evidence(call_id, name, args)
+                if name == "recall_actions" and advisor:
+                    if args != {}:
+                        raise ToolFailure("INVALID_ARGUMENTS")
+                    result = advisor.recall()
+                else:
+                    result = self.tools.execute(name, args)
+                execution_success = True
+                cost["tool_ms"] = (time.monotonic() - tool_started) * 1000
                 if getattr(self, "gateway", None):
                     self.gateway.tool_completed(
                         name,
@@ -376,6 +422,19 @@ class CodexHost:
                         call_id=call_id,
                         duration_ms=(time.monotonic() - tool_started) * 1000,
                     )
+                if advisor and before and name != "recall_actions":
+                    advisor.observe(
+                        name,
+                        args,
+                        result,
+                        True,
+                        before=before,
+                        evidence_id=call_id,
+                        source=source,
+                        cost=cost,
+                    )
+                    if name in {"list_files", "read_file", "search_source"}:
+                        result = {**result, "action_advice": advisor.recall()}
                 success = True
             except ToolFailure as error:
                 self.shadow.invalidate("tool_error")
@@ -383,6 +442,27 @@ class CodexHost:
             except Exception:
                 self.shadow.invalidate("tool_error")
                 result, success = {"error": "TOOL_FAILED"}, False
+            if (
+                not execution_success
+                and advisor
+                and before
+                and name in {"list_files", "read_file", "search_source"}
+                and self.count <= 30
+            ):
+                try:
+                    cost["tool_ms"] = (time.monotonic() - tool_started) * 1000
+                    advisor.observe(
+                        name,
+                        args,
+                        result,
+                        False,
+                        before=before,
+                        evidence_id=call_id,
+                        source=source,
+                        cost=cost,
+                    )
+                except Exception:
+                    self.emit("experience_error", {"code": "EXPERIENCE_RECORD_FAILED"})
             self.emit(
                 "tool_end", {"call_id": call_id, "tool": name, "success": success, "result": result}
             )
@@ -420,6 +500,9 @@ class CodexHost:
             raise ToolFailure("INVALID_COMMAND")
         if self.turn:
             self.tools.check()
+            advisor = self.action_advisor()
+            if advisor:
+                advisor.begin_turn(prompt)
             self.shadow.invalidate("steered")
             self.server.call(
                 "turn/steer",
@@ -436,8 +519,9 @@ class CodexHost:
                 raise ToolFailure("PREVIOUS_MODEL_REQUEST_STOPPING")
             self.cancelled.clear()
             self.tools.check()
-            if getattr(self, "gateway", None):
-                self.gateway.begin_turn(catalog=getattr(self.tools, "local_project", False))
+            advisor = self.action_advisor()
+            if advisor:
+                advisor.begin_turn(prompt)
             self.count = 0
             self.tools.edits = 0
             self.started = time.monotonic()

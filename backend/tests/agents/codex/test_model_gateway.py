@@ -124,7 +124,6 @@ def test_off_neither_looks_up_nor_admits():
 
     gateway, calls, _ = fixture_gateway(mode="off", cache=ForbiddenStore())
     try:
-        gateway.begin_turn(catalog=True)
         resolve(gateway)
         gateway.tool_completed("read_file", {"path": PATH}, True)
         assert len(calls) == 1
@@ -236,5 +235,34 @@ def test_upstream_failure_does_not_disclose_error_payload_or_admit_a_decision():
         assert status == 429 and b"private" not in body
         assert gateway.summary()["model_requests"] == 1
         assert gateway.summary()["admitted"] == 0
+    finally:
+        gateway.close()
+
+
+@pytest.mark.parametrize(
+    "program,full",
+    [
+        ('const r = await tools.read_file({"path":"source/validation.py"}); text(r);', True),
+        (
+            'const r = await tools.read_file({"path":"source/validation.py"}); text(r.content);',
+            False,
+        ),
+    ],
+)
+def test_experience_cost_and_visibility_are_only_attributed_to_a_single_complete_read(
+    program, full
+):
+    action = ToolAction("exec", canonical({"input": program}))
+    response = action_response(action)
+    response["usage"] = {"input_tokens": 42, "output_tokens": 7}
+    gateway, _, _ = fixture_gateway(upstream=lambda *_: (200, response_sse(response), None))
+    try:
+        resolve(gateway)
+        gateway.decision_source("actual-call", "read_file", {"path": PATH})
+        cost = gateway.tool_evidence("actual-call", "read_file", {"path": PATH})
+        assert cost["full_result_visible"] is full
+        assert cost["input_tokens"] == (42 if full else None)
+        assert cost["output_tokens"] == (7 if full else None)
+        assert (cost["model_ms"] is not None) is full
     finally:
         gateway.close()

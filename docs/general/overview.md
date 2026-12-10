@@ -6,6 +6,8 @@ Cập nhật 2026-12-07. [Trạng thái](project-status.md) ghi phần đã ki�
 
 CacheSec nghiên cứu **cache kinh nghiệm thực thi của Coding Agent (Action Cache)**. Câu hỏi là khi nào có thể dùng lại quyết định kế tiếp trong trạng thái hiện tại, tránh trọn một lượt suy luận mà vẫn hoàn thành đúng nhiệm vụ. Cần đo lợi ích ròng về calls, token, thời gian và chi phí, kể cả lượt sửa sai.
 
+Hướng sản phẩm được làm rõ 10/12: kinh nghiệm cần giúp ưu tiên tool/file và đường đi có ích theo trạng thái hiện tại, hạ ưu tiên bước lặp/lỗi hoặc tốn kém; không mặc định luôn gọi một tool. Gợi ý để Agent lựa chọn và cache thay inference là hai mức tích hợp riêng. Kết quả tool, liên hệ tìm→đọc/đọc→sửa và chất lượng nhiệm vụ phải phân biệt; chưa có bằng chứng không tự chấm hữu ích/vô dụng. [Thiết kế hiện tại](../system/cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
+
 Mục tiêu là cung cấp thư viện độc lập để developer gắn vào vòng thực thi Agent qua contract có phiên bản và adapter theo host. Đã có wheel prototype `0.1.0.dev0`, chưa là SDK tích hợp hoàn chỉnh. Lõi không phụ thuộc model, giao diện hoặc nghiệp vụ project; mỗi adapter IDE/CLI/Agent cần bằng chứng tương thích riêng. Codex là host đang được kiểm chứng.
 
 Báo giá là một ứng dụng mẫu trong danh mục nhiều project. Ca được chọn cho nghiên cứu giảng viên dùng source, model, test và runtime thật với dữ liệu giả lập; đúng một thay đổi nghiệp vụ là thêm cờ `expiration_review` cho báo giá thiếu ngày hết hạn hợp lệ. Reviewer duyệt code/artifact, không duyệt báo giá.
@@ -46,7 +48,7 @@ Nguồn: yêu cầu người dùng cung cấp ngày 2026-11-02. Acceptance thres
 
 ## Demo Action Cache
 
-Đã có [đường thử nghiệm Codex](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07): Cả hai chạy off/verified từ cùng snapshot/model/prompt/adapter. Cache bắt đầu rỗng ở phiên mới và tích lũy qua các prompt, không tự chạy chuẩn bị. Một quyết định đọc exact đã được host kiểm chứng có thể thay request model, tool vẫn chạy thật và Codex tiếp tục. Đã có hồi quy model giả; smoke model thật trước thay đổi vòng đời dùng source/authority mô phỏng, chưa kiểm toàn stack hoặc có đánh giá nghiên cứu. Runner độc lập web/đa repo, semantic matching và contract hành động rộng hơn vẫn là mục tiêu.
+Đã có [đường thử nghiệm Codex](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07): Cả hai chạy off/verified từ cùng snapshot/model/prompt/adapter. Cache tích lũy qua prompt và phiên theo repo/quyền/configuration, repo chưa có kinh nghiệm bắt đầu rỗng; không tự chạy chuẩn bị. Exact read đã kiểm chứng có thể thay request model, tool vẫn chạy thật. Local còn có gợi ý xếp hạng kinh nghiệm, không ép list đầu lượt hoặc tự tính gợi ý là bypass. Đã có hồi quy model giả; smoke model thật trước thay đổi vòng đời dùng source/authority mô phỏng, chưa kiểm toàn stack hoặc có đánh giá nghiên cứu. Runner độc lập web/đa repo, semantic matching và contract hành động rộng hơn vẫn là mục tiêu.
 
 ## Demo Context Cache đã triển khai trước đây
 

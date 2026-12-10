@@ -43,6 +43,8 @@ Web và CLI/IDE cần dùng cùng runner/use case và nguồn kết quả. Đón
 
 Harness hỏi cache trước lượt chọn hành động. Engine tìm candidate; verifier/host tin cậy kiểm trạng thái, intent, nguồn/dependencies, quyền, tool/config version và tính toàn vẹn. Hành động đủ điều kiện chạy qua executor thông thường; miss/rejected tiếp tục model trong scope hiện tại. Verifier lỗi chặn reuse và ghi error, không giả miss thành công.
 
+Đường hiện tại tách exact execution khỏi **experience advice**: ActionExperienceCache nhận bằng chứng đã chạy, matching xếp hạng theo context/tín hiệu/chi phí; CodexActionAdvisor xác minh scope/source và đưa dữ liệu gợi ý qua tool. Model vẫn chọn và executor vẫn kiểm quyền/nguồn. Lịch sử chọn tool không phải cached source hay thẩm quyền sửa mã, không tự tăng bypass. Không còn bước catalog bắt buộc. [Contract và giới hạn](cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
+
 Chế độ mục tiêu: **off** không lookup/admit; **shadow** chỉ quan sát và model vẫn quyết định; **verified reuse** chỉ bật sau khi kiểm chứng bypass/resume và review contract/admission/policy. Cache tích lũy khi Agent thực hiện các prompt, không thêm bộ chọn trạng thái hoặc tự chạy chuẩn bị. Đã có [đường Codex exact read thử nghiệm](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) thay request model, kiểm bằng fixture; không là semantic hoặc runner đa repo tổng quát.
 
 Không chia sẻ entry xuyên repo/principal chỉ vì gần nghĩa. Không reuse approval, test verdict hoặc deployment outcome. Nội dung đọc trước không chứng minh source hiện tại đúng; adapter phải kiểm mọi dependency và quyền tại lúc dùng. [Thiết kế cache](cache.md), [lộ trình P0–P6](../general/implementation-plan.md), [đối chứng và thống kê](../evaluation/design.md) sở hữu chi tiết.
