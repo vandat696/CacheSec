@@ -15,7 +15,7 @@ from app.agents.codex.action_advisor import (
 )
 from app.agents.codex.app_server import VERSION, AppServer, uses_chatgpt_login
 from app.agents.codex.control_tools import ControlTools, ToolFailure, specifications
-from app.agents.codex.model_gateway import ModelGateway, OpenAIResponsesUpstream
+from app.agents.codex.model_gateway import ModelGateway, OpenAIResponsesUpstream, PreparedInference
 from cachesec.live_tool_shadow import LiveToolShadow
 from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
 from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
@@ -109,6 +109,8 @@ class CodexHost:
             emit=self.emit,
             verify_request=self.verify_model_request,
             dependency_digest=lambda: cache_binding.dependencies(self.tools),
+            prepare_request=self.prepare_model_request,
+            inference_finished=self.model_request_finished,
             ttl_seconds=cache_binding.TTL_SECONDS,
         )
         root = Path(__file__).resolve().parents[3] / ".local/codex-agent"
@@ -181,6 +183,26 @@ class CodexHost:
                 for tool in tools
                 if tool["name"] in {"list_files", "search_source", "read_file"}
             ]
+            reads = [
+                {
+                    **tool,
+                    "inputSchema": {
+                        **tool["inputSchema"],
+                        "properties": {
+                            **tool["inputSchema"]["properties"],
+                            "start_line": {"type": "integer", "minimum": 1},
+                            "end_line": {"type": "integer", "minimum": 1},
+                        },
+                    },
+                    "description": (
+                        "Read current source. Optional start_line/end_line select an inclusive "
+                        "range; supply both. Whole-file replacement requires all current lines."
+                    ),
+                }
+                if tool["name"] == "read_file"
+                else tool
+                for tool in reads
+            ]
             if getattr(self.tools, "sequence_workspace", False):
                 reads = [
                     {
@@ -219,6 +241,19 @@ class CodexHost:
             )
             self.tools.action_advisor = advisor
         return advisor
+
+    def prepare_model_request(self, request, decision_id):
+        advisor = self.action_advisor()
+        return (
+            advisor.before_inference(request, decision_id)
+            if advisor
+            else PreparedInference(request)
+        )
+
+    def model_request_finished(self, *args, **kwargs):
+        advisor = self.action_advisor()
+        if advisor:
+            advisor.inference_finished(*args, **kwargs)
 
     def check_model(self):
         if self.experiment_stop and self.experiment_stop.is_set():
@@ -324,6 +359,9 @@ class CodexHost:
             self.emit("turn", {"turn_id": self.turn, "status": "inProgress"})
         elif method == "turn/completed":
             value = params["turn"]
+            advisor = self.action_advisor()
+            if advisor:
+                advisor.finish_turn(value["status"])
             self.shadow.finish(value["status"])
             self.completed_turns.add(value["id"])
             self.turn = None
@@ -406,6 +444,8 @@ class CodexHost:
                 before = advisor.before(args) if advisor and isinstance(args, dict) else None
                 if getattr(self, "gateway", None):
                     cost = self.gateway.tool_evidence(call_id, name, args)
+                if advisor:
+                    advisor.chosen(cost.get("decision_id"), call_id, name, args, source)
                 if name == "recall_actions" and advisor:
                     if args != {}:
                         raise ToolFailure("INVALID_ARGUMENTS")
@@ -433,8 +473,6 @@ class CodexHost:
                         source=source,
                         cost=cost,
                     )
-                    if name in {"list_files", "read_file", "search_source"}:
-                        result = {**result, "action_advice": advisor.recall()}
                 success = True
             except ToolFailure as error:
                 self.shadow.invalidate("tool_error")
@@ -463,6 +501,8 @@ class CodexHost:
                     )
                 except Exception:
                     self.emit("experience_error", {"code": "EXPERIENCE_RECORD_FAILED"})
+            if advisor:
+                advisor.tool_outcome(call_id, success, cost.get("tool_ms"))
             self.emit(
                 "tool_end", {"call_id": call_id, "tool": name, "success": success, "result": result}
             )

@@ -2,7 +2,7 @@
 
 Cập nhật 2026-12-10. [Mục tiêu](overview.md) và [trạng thái](project-status.md) phân biệt đích tích hợp với phần mềm hiện có.
 
-Cây source đã áp dụng; core/cache và project mẫu tách khỏi host. Paired Codex off/verified giữ baseline/draft riêng. Có entry/dependency versioned, trace bypass/tool/reason/timing và SQLite local qua hội thoại, không chạy chuẩn bị. Mốc 10/12 chuyển sang xếp hạng kinh nghiệm theo context, tín hiệu tiến trình/lỗi và chi phí có đo; không ép catalog đầu lượt. Gợi ý để model lựa chọn, exact execution vẫn kiểm toàn request/manifest. Codex thật/model giả đã kiểm chuỗi/persistence và nhận advice qua tool; smoke model thật 08/12 thuộc phiên bản trước. Semantic, utility/oracle đủ tin cậy, suy intent/phụ thuộc cho thao tác tùy ý, kiểm toàn stack, runner đa repo và protocol vẫn mở. Chưa tự động biến xếp hạng thành bypass hoặc chốt heuristic làm tiêu chí nghiên cứu.
+Cây source đã áp dụng; core/cache và project mẫu tách khỏi host. Paired Codex off/verified giữ baseline/draft riêng. Entry/dependency versioned, trace và SQLite local qua hội thoại, không chạy chuẩn bị. Mốc 10/12 gửi kinh nghiệm trực tiếp trước inference, xác minh read-range trong input hiện tại, nối advice→choice→tool outcome và đo overhead. Không thưởng chỉ vì đọc rồi sửa hoặc lấy evidence đang dở của cùng lượt để tự xếp hạng. Gợi ý để model lựa chọn, exact execution kiểm toàn payload thực gửi/manifest. Fixture CLI/model giả kiểm chuỗi/persistence và body nhận ở upstream; smoke model thật 08/12 thuộc phiên bản trước. Semantic, utility/oracle đủ tin cậy, suy intent/phụ thuộc cho thao tác tùy ý, kiểm toàn stack, runner đa repo và protocol vẫn mở. Chưa chứng minh lợi ích ròng hoặc chốt heuristic làm tiêu chí nghiên cứu.
 
 ## Lộ trình Action Cache và nền nghiên cứu đề xuất
 

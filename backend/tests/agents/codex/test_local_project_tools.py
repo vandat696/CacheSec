@@ -36,6 +36,9 @@ def test_agent_reads_and_stages_isolated_edits_with_current_authority(tmp_path, 
         == "draft"
     )
     tools.execute("write_file", {"path": "added.py", "content": "created = True\n"})
+    for path in ("example.py", "added.py"):
+        with pytest.raises(ToolFailure, match="READ_BEFORE_EDIT_REQUIRED"):
+            tools.execute("write_file", {"path": path, "content": "blind replacement"})
     assert tools.execute("read_file", {"path": "example.py"})["content"] == "value = 43\n"
     assert other.execute("read_file", {"path": "example.py"})["content"] == "value = 42\n"
     assert not (root / "demo/added.py").exists()
@@ -56,6 +59,21 @@ def test_agent_reads_and_stages_isolated_edits_with_current_authority(tmp_path, 
         "write_file",
     }
     assert "quotation_validation.py" not in host.instructions()
+    # A range is useful for inspection but cannot authorize a blind whole-file rewrite.
+    (root / "demo/example.py").write_bytes(b"one\ntwo\nthree\n")
+    fresh, _ = LocalProjectSource(root).capture("demo")
+    partial = LocalProjectTools("fixture", fresh, lambda *_: None, threading.Event())
+    first = partial.execute("read_file", {"path": "example.py", "start_line": 1, "end_line": 1})
+    assert first["content"] == "one\n" and first["read_receipt"]["end_line"] == 1
+    with pytest.raises(ToolFailure, match="READ_BEFORE_EDIT_REQUIRED"):
+        partial.execute("write_file", {"path": "example.py", "content": "replacement"})
+    partial.execute("read_file", {"path": "example.py", "start_line": 2, "end_line": 3})
+    assert (
+        partial.execute("write_file", {"path": "example.py", "content": "replacement"})["status"]
+        == "draft"
+    )
+    partial.execute("read_file", {"path": "example.py", "start_line": 1, "end_line": 1})
+    assert partial.read_coverage["example.py"][1] == ((1, 1),)  # Old version's ranges are gone.
     allowed = False
     with pytest.raises(ToolFailure, match="AGENT_DENIED"):
         tools.execute("write_file", {"path": "example.py", "content": "denied"})

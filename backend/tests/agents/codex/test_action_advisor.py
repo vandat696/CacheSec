@@ -1,6 +1,7 @@
 """Historical advice uses live scope and explicit evidence, never forced tool dispatch."""
 
 import hashlib
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -9,6 +10,7 @@ from app.agents.codex.action_advisor import CodexActionAdvisor, experience_scope
 from app.agents.codex.cache_binding import dependencies
 from app.agents.codex.control_tools import ToolFailure
 from app.agents.codex.host import LOCAL_PROJECT_INSTRUCTIONS, SEQUENCE_PROJECT_INSTRUCTIONS
+from app.agents.codex.source_read import source_read
 from cachesec.storage.memory_action_experiences import MemoryActionExperienceStore
 from cachesec.storage.sqlite_action_experiences import SqliteActionExperienceStore
 
@@ -42,16 +44,18 @@ def fixture(mode="verified"):
 def read(advisor, tools, key="read", *, full=True, path="app.py", success=True):
     args = {"path": path}
     before = advisor.before(args)
+    result = source_read(tools.contents[path], args)
     advisor.observe(
         "read_file",
         args,
-        {"content": tools.contents[path].decode()},
+        result,
         success,
         before=before,
         evidence_id=key,
         source="model",
         cost={"full_result_visible": full, "tool_ms": 10, "decision_id": key},
     )
+    return result
 
 
 def write(advisor, tools, *, path="app.py", success=True):
@@ -93,13 +97,21 @@ def test_only_known_full_results_can_be_deferred_and_new_file_version_clears_tha
     advisor, tools, _, _, _ = fixture()
     read(advisor, tools, "first", full=full)
     read(advisor, tools, "second", full=full)
+    advisor.begin_turn("modify tasks again")
+    result = read(advisor, tools, "third", full=full)
+    request = {
+        "input": [
+            {"type": "custom_tool_call_output", "output": json.dumps(result) if full else "ini"}
+        ]
+    }
+    advisor.before_inference(request, "model-next")
     assert advisor.recall()["recommendations"][0]["deferred"] is full
     tools.contents["other.py"] = b"unrelated edit"
     assert advisor.recall()["recommendations"][0]["deferred"] is full
     tools.contents["app.py"] = b"new version"
     assert advisor.recall()["recommendations"][0]["deferred"] is False
     advisor.begin_turn("another prompt")
-    assert advisor.observed == {}  # No assumption that old context survived compaction.
+    assert advisor.available == {}  # Availability must be recomputed from the new request.
 
 
 @pytest.mark.parametrize("change", ["failed_write", "different_file", "changed_before_write"])
@@ -148,7 +160,7 @@ def test_off_never_opens_reads_or_writes_experience_storage():
 def test_model_projection_does_not_prove_full_visibility_and_no_forced_catalog_instruction():
     advisor, tools, _, _, _ = fixture()
     read(advisor, tools, full=False)
-    assert advisor.observed == {}
+    assert advisor.available == {}
     assert "first call list_files" not in LOCAL_PROJECT_INSTRUCTIONS + SEQUENCE_PROJECT_INSTRUCTIONS
     assert advisor.target_digest("app.py") == hashlib.sha256(b"initial").hexdigest()
 

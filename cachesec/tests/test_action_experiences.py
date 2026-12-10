@@ -51,20 +51,20 @@ def rank(cache, context=CONTEXT, **kwargs):
     return cache.rank(context, eligible=lambda _: True, **kwargs)
 
 
-def test_downstream_proxy_precedes_speed_but_never_becomes_a_quality_verdict(cache):
+def test_read_then_edit_is_not_rewarded_as_verified_utility(cache):
     cache.record(evidence(usefulness="followed_by_edit", tool_ms=100))
     cache.record(evidence("list", LIST, tool_ms=1))
     cache.record(evidence("search", SEARCH, success=False, tool_ms=0))
     result = rank(cache)
-    assert [item.action for item in result] == [READ, LIST, SEARCH]
-    assert "task_quality_unassessed" in result[0].reasons
-    assert result[0].followed_by_edit == 1
+    assert [item.action for item in result] == [LIST, READ, SEARCH]
+    assert "task_quality_unassessed" in result[1].reasons
+    assert result[1].followed_by_edit == 1
     assert result[0].mean_model_ms is None and result[0].model_cost_observations == 0
     assert "historical_tool_failure" in result[-1].reasons
 
 
 def test_current_observation_defers_action_without_prohibiting_it(cache):
-    cache.record(evidence(usefulness="followed_by_edit"))
+    cache.record(evidence(usefulness="followed_by_edit", tool_ms=1))
     cache.record(evidence("list", LIST))
     result = rank(cache, observed=frozenset({READ}))
     assert [item.action for item in result] == [LIST, READ]
@@ -146,7 +146,7 @@ def test_missing_model_cost_is_not_zero_and_only_known_measurements_are_averaged
     assert item.mean_model_ms == 40
 
 
-def test_fewer_steps_break_ties_between_supported_actions(cache):
+def test_shorter_proxy_path_does_not_override_measured_cost_without_quality_evidence(cache):
     cache.record(evidence(usefulness="followed_by_edit", steps_to_progress=4, tool_ms=1))
     cache.record(
         evidence(
@@ -154,7 +154,14 @@ def test_fewer_steps_break_ties_between_supported_actions(cache):
         )
     )
     result = rank(cache)
-    assert result[0].action == SEARCH and result[0].mean_steps_to_progress == 1
+    assert result[0].action == READ and result[0].mean_steps_to_progress == 4
+
+
+def test_current_turn_cannot_become_its_own_positive_history(cache):
+    current = replace(CONTEXT, turn_key="current")
+    cache.record(evidence(context=current, usefulness="followed_by_edit"))
+    assert rank(cache, current) == ()
+    assert rank(cache, replace(current, turn_key="next"))[0].action == READ
 
 
 def test_retention_is_bounded_and_expiry_does_not_become_zero_cost_evidence(cache):

@@ -1,6 +1,6 @@
 # Thiết kế frontend
 
-Kết quả tool Codex local có mục **Kinh nghiệm** khi có gợi ý: thứ tự tool/file, số lỗi/lượt, tìm→đọc, đọc→sửa và dấu đã quan sát trong lượt. Chi tiết mở khi cần, bảng cuộn trong khung hẹp. Không tô gợi ý thành cache hit hoặc đạt chất lượng; model vẫn quyết định. Tool `recall_actions` có nhãn riêng, không thêm trang/mode cache. [Contract](../system/cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
+Timeline Codex local có mục **Gửi kèm request**: thứ tự tool/file, lỗi/lượt và dấu hạ ưu tiên đoạn đã có trong input. Lựa chọn đầu của inference hiển thị trùng gợi ý, chọn thao tác khác hoặc vẫn chọn thao tác đã hạ ưu tiên, kèm kết quả tool khi có. Request mở chi tiết thời gian chuẩn bị và byte ngữ cảnh thêm. Bảng mở khi cần; không tô lựa chọn trùng/tool thành công thành chất lượng hoặc cache hit. `recall_actions` tùy chọn và trace cũ vẫn mở bảng Kinh nghiệm trong tool; không thêm trang/mode. [Contract](../system/cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
 
 Dashboard Codex bỏ các đoạn giới thiệu, tổng số phiên lặp và giải thích dài dưới biểu đồ/bảng theo yêu cầu người dùng. Màn chính giữ nhãn, dữ liệu, bộ lọc, trạng thái lỗi/rỗng; định nghĩa số đo và điều kiện so sánh nằm trong contract/docs, không lặp thành đoạn văn trên màn hình.
 

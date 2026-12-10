@@ -159,6 +159,7 @@ class ActionExperienceCache:
         eligible: Callable[[ToolAction], bool],
         observed: frozenset[ToolAction] = frozenset(),
         limit: int = 5,
+        already_available: Callable[[ToolAction], bool] | None = None,
     ) -> tuple[RankedAction, ...]:
         if not 1 <= limit <= 10:
             raise ValueError("INVALID_ADVICE_LIMIT")
@@ -168,4 +169,11 @@ class ActionExperienceCache:
             if item.created_at <= self.clock() < item.expires_at
             and item.expires_at - item.created_at <= self.ttl_seconds
         )
-        return rank_experiences(records, context, eligible=eligible, observed=observed, limit=limit)
+        return rank_experiences(
+            records,
+            context,
+            eligible=eligible,
+            observed=observed,
+            limit=limit,
+            already_available=already_available,
+        )

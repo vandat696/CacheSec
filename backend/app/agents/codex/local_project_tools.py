@@ -4,6 +4,7 @@ import threading
 import urllib.request
 
 from app.agents.codex.control_tools import ControlTools, NoRedirect, ToolFailure
+from app.agents.codex.source_read import merge_ranges, source_read, valid_read_arguments
 from app.artifacts.blob_models import content_digest
 from app.projects.local_project_source import LocalProjectSource
 from app.projects.local_project_writer import editor_bytes
@@ -30,6 +31,7 @@ class LocalProjectTools(ControlTools):
         self.edits, self.tool_lock = 0, threading.Lock()
         self.staged = {}
         self.read_paths = set()
+        self.read_coverage = {}
         self.check()
 
     def check(self, *, source=True):
@@ -62,22 +64,33 @@ class LocalProjectTools(ControlTools):
                 "files": list(files.values()),
                 "manifest_digest": self.snapshot["manifest_digest"],
             }
-        if name == "read_file" and set(args) == {"path"} and isinstance(args["path"], str):
+        if name == "read_file":
+            if not valid_read_arguments(args):
+                raise ToolFailure("INVALID_ARGUMENTS")
             contents = {**self.contents, **self.staged}
             if args["path"] not in contents:
                 raise ToolFailure("PATH_DENIED")
-            self.read_paths.add(args["path"])
-            return {"path": args["path"], "content": contents[args["path"]].decode("utf-8")}
+            result = source_read(contents[args["path"]], args)
+            receipt = result["read_receipt"]
+            previous = self.read_coverage.get(args["path"])
+            spans = previous[1] if previous and previous[0] == receipt["digest"] else ()
+            spans = merge_ranges((*spans, (receipt["start_line"], receipt["end_line"])))
+            self.read_coverage[args["path"]] = (receipt["digest"], spans)
+            self.read_paths.discard(args["path"])
+            if spans == ((1, receipt["total_lines"]),):
+                self.read_paths.add(args["path"])
+            return result
         if name == "write_file" and set(args) == {"path", "content"}:
             path, text = args["path"], args["content"]
             self.source.write_path(self.binding["project_id"], path)
-            if path in self.contents and path not in self.read_paths:
+            if (path in self.contents or path in self.staged) and path not in self.read_paths:
                 raise ToolFailure("READ_BEFORE_EDIT_REQUIRED")
             raw = editor_bytes(text, self.contents.get(path))
             desired = {**self.contents, **self.staged, path: raw}
             if len(desired) > 256 or sum(map(len, desired.values())) > 20971520:
                 raise ToolFailure("PROJECT_SOURCE_LIMIT")
             self.staged[path] = raw
+            self.read_paths.discard(path)
             self.emit(
                 "local_change",
                 {

@@ -117,6 +117,7 @@ class CodexComparisonHost:
                 gateway.mode = phase
                 gateway.pending = None
                 gateway.initial_request_digest = None
+                gateway.initial_effective_request_digest = None
                 gateway.initial_input_rejected = False
                 gateway.expected_initial_digest = (
                     off_initial_digest if phase == "verified" else None

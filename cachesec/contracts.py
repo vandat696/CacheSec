@@ -70,6 +70,7 @@ class ExperienceContext:
     stage: str
     focus: str = ""
     task_terms: tuple[str, ...] = ()
+    turn_key: str = ""
 
 
 @dataclass(frozen=True)

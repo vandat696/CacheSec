@@ -4,7 +4,7 @@ import hashlib
 
 from app.agents.codex.responses_wire import digest
 
-POLICY = "codex-action-experience-v4"
+POLICY = "codex-model-boundary-advice-v5"
 TTL_SECONDS = 86400
 
 

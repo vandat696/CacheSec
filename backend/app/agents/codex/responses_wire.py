@@ -6,6 +6,7 @@ import re
 from uuid import uuid4
 
 from app.agents.codex.call_graph import canonical_call_graph
+from app.agents.codex.source_read import valid_read_arguments
 from cachesec.contracts import ToolAction
 
 
@@ -91,7 +92,7 @@ def valid_action(name, args, permitted: frozenset[str]) -> bool:
     if name == "list_files":
         return not args
     if name == "read_file":
-        return set(args) == {"path"} and isinstance(args["path"], str) and args["path"] in permitted
+        return valid_read_arguments(args) and args["path"] in permitted
     if name == "search_source":
         return (
             set(args) == {"query"}

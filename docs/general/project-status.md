@@ -2,6 +2,18 @@
 
 Cập nhật 2026-12-10. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-10 — Đưa kinh nghiệm vào trước inference, kiểm tra input thực gửi
+
+Thay advice tự gắn sau tool bằng context có giới hạn trực tiếp trong body trước model inference. Tách digest trước can thiệp để so điều kiện xuất phát và digest payload thực gửi để làm exact key, không bỏ advice khỏi key. Gateway kiểm quyền/source trước và sau chuẩn bị; off không tra cứu/ghi kho kinh nghiệm hoặc nhận historical alternatives. Hai nhánh cùng theo dõi nội dung của chính mình trong input. Policy v5/rank-v2 tách dữ liệu cũ, không xóa cache/log.
+
+Read receipts có hash/khoảng dòng; host đối chiếu với source hiện tại và tool outputs thật trong từng request, hỗ trợ projection chứa nguyên đoạn và loại dấu đã có khi output bị compaction hoặc hash đổi. Không suy ngược JavaScript tùy ý hoặc chứng minh model hiểu nội dung. Partial read không đủ cho whole-file replacement; coverage của phiên bản cũ không cấp quyền ghi phiên bản mới, kể cả bản nháp. Ranker bỏ thưởng đọc→sửa/tìm→đọc/số bước tới proxy, sửa focus theo action path và loại evidence đang hình thành trong cùng lượt. Quality vẫn unknown, chưa có evaluator nhiệm vụ cho folder tùy ý.
+
+Trace nối delivery/status/effective digest → lựa chọn → tool outcome, đếm riêng lựa chọn trùng và thao tác đã hạ ưu tiên vẫn được chọn. Batch chỉ lấy tool đầu host nhận làm một quan sát đầu inference. Ghi thời gian chuẩn bị và byte ngữ cảnh thêm; token lấy usage tổng, không suy advice là bypass/lợi ích. UI có gợi ý tại request, lựa chọn và overhead; giữ đọc trace cũ. [Contract](../system/cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
+
+**215 test Python đạt**, gồm **14 ca Codex CLI thật/model/key giả loopback**; sau khi siết đọc trước ghi bản nháp, **38 ca bị ảnh hưởng chạy lại đạt**. **29 test frontend**, TypeScript, ESLint và Ruff phần thay đổi đạt. Fixture xác minh body nhận tại upstream, direct/code-mode, đọc range/projected content, compaction/hash đổi, exact effective key, quyền, persistence, hai working copy, quota và advice không giả credit bypass/quality. Đã cập nhật tài liệu cache/host/tổ chức code/UI/đánh giá/lộ trình/yêu cầu và README; kiểm diff và 182 liên kết local không thiếu đích. Chưa gọi provider/model thật, sửa repo demo, DB/Docker, ACL hoặc restart web.
+
+Chưa production build/kiểm browser bản UI mới hoặc chạy kịch bản bằng model thật; chưa chứng minh giảm token/thời gian ròng hay cải thiện chất lượng. Backend mới cần **Phiên mới**; UI mới cần build/restart frontend theo quy trình dev. Oracle, đối chứng harness và protocol nghiên cứu vẫn mở. Mốc này thay cơ chế advice/visibility/ranking của mốc ngay dưới; giữ phần lịch sử để đối chiếu.
+
 ## 2026-12-10 — Xếp hạng kinh nghiệm, bỏ catalog bắt buộc
 
 Thay tích hợp catalog cố định bằng ActionExperienceCache và CodexActionAdvisor: ghi context/action, lỗi, chi phí có đo, visibility và bằng chứng tìm/liệt kê→đọc, đọc→sửa có thay đổi thật; usefulness khác vẫn unknown, quality unassessed. Xếp hạng theo trạng thái/relevance, hạ ưu tiên phần đã quan sát đúng phiên bản trong lượt, xét lỗi/tiến trình/số bước/chi phí. Code-mode projection/batch không bị coi là đã đưa toàn file cho model, không gán lặp chi phí model. Lịch sử phục vụ gợi ý, không là cached source/quyền hoặc chất lượng đã xác minh.

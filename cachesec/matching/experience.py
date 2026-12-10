@@ -1,5 +1,6 @@
 """Explainable advisory ordering; historical associations are not causal utility estimates."""
 
+import json
 from collections import defaultdict
 from collections.abc import Callable
 from statistics import mean
@@ -14,6 +15,7 @@ def rank_experiences(
     eligible: Callable[[ToolAction], bool],
     observed: frozenset[ToolAction],
     limit: int,
+    already_available: Callable[[ToolAction], bool] | None = None,
 ) -> tuple[RankedAction, ...]:
     groups = defaultdict(list)
     for record in records:
@@ -21,6 +23,7 @@ def rank_experiences(
             record.context.scope == context.scope
             and record.context.intent == context.intent
             and record.context.stage == context.stage
+            and (not context.turn_key or record.context.turn_key != context.turn_key)
             and eligible(record.action)
         ):
             groups[record.action].append(record)
@@ -40,7 +43,8 @@ def rank_experiences(
         tool_costs = [item.tool_ms for item in evidence if item.tool_ms is not None]
         model_costs = [item.model_ms for item in evidence if item.model_ms is not None]
         reasons = []
-        if action in observed:
+        deferred = action in observed or bool(already_available and already_available(action))
+        if deferred:
             reasons.append("already_observed_current_version")
         if failures:
             reasons.append("historical_tool_failure")
@@ -58,27 +62,24 @@ def rank_experiences(
                 reads,
                 similarity,
                 bool(context.focus)
-                and any(item.context.focus == context.focus for item in evidence),
+                and json.loads(action.arguments_json).get("path") == context.focus,
                 mean(tool_costs) if tool_costs else None,
                 mean(model_costs) if model_costs else None,
                 len(model_costs),
                 mean(steps) if steps else None,
-                action in observed,
+                deferred,
                 tuple(reasons),
                 tuple(item.evidence_id for item in evidence[-3:]),
             )
         )
-    # Defer already-observed results. Relevance precedes outcome proxies; speed is
-    # only a tie-breaker. Missing measurements are never treated as zero cost.
+    # Associations such as read->edit do not demonstrate task utility. Do not
+    # reward them or their short step distance; unknown quality stays unknown.
     ranked.sort(
         key=lambda item: (
             item.deferred,
             not item.focus_match,
             -item.task_similarity,
             item.failures / item.observations,
-            -(item.followed_by_edit + item.followed_by_read) / item.observations,
-            item.mean_steps_to_progress is None,
-            item.mean_steps_to_progress or 0.0,
             item.mean_tool_ms is None,
             item.mean_tool_ms or 0.0,
             item.action.name,

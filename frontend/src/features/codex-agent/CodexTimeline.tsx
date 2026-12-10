@@ -3,6 +3,7 @@ import { codexErrors } from "./codexModel";
 import { CodexShadowSummary } from "./CodexShadowSummary";
 import {CodexRequestEvent} from "./CodexRequestEvent";
 import {CodexActionAdvice} from "./CodexActionAdvice";
+import {CodexAdviceChoice} from "./CodexAdviceChoice";
 import type { LocalFileChange } from "../repositories/localProjectChange";
 
 const labels: Record<string, string> = {
@@ -40,6 +41,11 @@ export function CodexTimeline({
     <>
       {events.map((event, index) => {
         const data = event.data;
+        if (event.kind === "action_advice" && data.delivery === "upstream_request")
+          return <CodexActionAdvice key={index} data={data} />;
+        if (event.kind === "advice_choice" && data.first_choice === true)
+          return <CodexAdviceChoice key={index} event={event} result={events.find(item =>
+            item.kind === "advice_tool_result" && eventKey(item, item.data.call_id) === eventKey(event, data.call_id))} />;
         if (event.kind === "workspace_saved")
           return <p key={index} className="agent-information-note">Đã lưu · {String(data.path)}</p>;
         if (event.kind === "local_change") {

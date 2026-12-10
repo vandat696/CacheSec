@@ -11,6 +11,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from uuid import uuid4
 
@@ -30,6 +31,16 @@ from cachesec.engine import ExactActionCache
 
 MAX_BODY = 2_000_000
 MAX_RESPONSE = 4_000_000
+
+
+@dataclass(frozen=True)
+class PreparedInference:
+    request: dict
+    advice_id: str | None = None
+    advice_count: int = 0
+    advice_bytes: int = 0
+    source_bytes: int = 0
+    context_bytes: int = 0
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -96,6 +107,8 @@ class ModelGateway:
         emit,
         verify_request=None,
         dependency_digest=None,
+        prepare_request=None,
+        inference_finished=None,
         clock=time.time,
         ttl_seconds=86400,
     ):
@@ -106,6 +119,7 @@ class ModelGateway:
         self.upstream, self.emit = upstream, emit
         self.verify_request = verify_request
         self.dependencies = dependency_digest or (lambda: namespace)
+        self.prepare_request, self.inference_finished = prepare_request, inference_finished
         self.clock, self.ttl_seconds = clock, ttl_seconds
         if not 1 <= ttl_seconds <= 86400:
             raise ValueError("INVALID_CACHE_TTL")
@@ -118,6 +132,7 @@ class ModelGateway:
         self.sources = {}
         self.cached_execution = None
         self.initial_request_digest = None
+        self.initial_effective_request_digest = None
         self.expected_initial_digest = None
         self.initial_input_rejected = False
         self.last_failure = None
@@ -192,11 +207,13 @@ class ModelGateway:
             self.current_decision = {"id": decision_id, "source": "none"}
             entry_evidence_id = None
             candidate_rejection = None
+            prepared, base_digest = PreparedInference(value), None
             timings = {
                 "verification_ms": 0.0,
                 "lookup_ms": 0.0,
                 "upstream_ms": 0.0,
                 "fingerprint_ms": 0.0,
+                "advice_ms": 0.0,
             }
             key, reason, outcome, status, dispatched = (
                 None,
@@ -220,18 +237,30 @@ class ModelGateway:
                     timed("verification_ms", lambda: self.verify_request(value))
                 timed("verification_ms", self.check)  # Same guards in off and verified.
                 dependencies = timed("verification_ms", self.dependencies)
-                key = ActionKey(
-                    self.namespace, timed("fingerprint_ms", lambda: request_digest(value))
-                )
+                base_digest = timed("fingerprint_ms", lambda: request_digest(value))
                 if self.initial_request_digest is None:
-                    self.initial_request_digest = key.request_digest
-                    if (
-                        self.expected_initial_digest
-                        and self.expected_initial_digest != key.request_digest
-                    ):
+                    self.initial_request_digest = base_digest
+                    if self.expected_initial_digest and self.expected_initial_digest != base_digest:
                         self.initial_input_rejected = True
                         self.emit("error", {"code": "COMPARISON_INITIAL_INPUT_CHANGED"})
                         raise ValueError("COMPARISON_INITIAL_INPUT_CHANGED")
+                if self.prepare_request:
+                    prepared = timed("advice_ms", lambda: self.prepare_request(value, decision_id))
+                    if not isinstance(prepared, PreparedInference):
+                        raise ValueError("MODEL_CONTEXT_INVALID")
+                    timed("verification_ms", self.check)
+                    if timed("verification_ms", self.dependencies) != dependencies:
+                        raise ValueError("CACHE_DEPENDENCIES_CHANGED")
+                    if prepared.request != value:
+                        from app.agents.codex.responses_wire import canonical
+
+                        body = canonical(prepared.request).encode()
+                key = ActionKey(
+                    self.namespace,
+                    timed("fingerprint_ms", lambda: request_digest(prepared.request)),
+                )
+                if self.initial_effective_request_digest is None:
+                    self.initial_effective_request_digest = key.request_digest
                 entry = None
                 if self.mode == "verified":
                     reason = "storage_unavailable"
@@ -322,6 +351,14 @@ class ModelGateway:
                 status = 503
                 raise
             finally:
+                if self.inference_finished:
+                    self.inference_finished(
+                        decision_id,
+                        prepared,
+                        dispatched=dispatched,
+                        status=status,
+                        request_digest=key.request_digest if key else None,
+                    )
                 self.observation.request(reason, timings)
                 self.emit(
                     "model_request",
@@ -337,6 +374,12 @@ class ModelGateway:
                         "duration_ms": round((time.monotonic() - started) * 1000, 3),
                         "timings_ms": {k: round(v, 3) for k, v in timings.items()},
                         "request_digest": key.request_digest if key else None,
+                        "base_request_digest": base_digest,
+                        "advice_id": prepared.advice_id,
+                        "advice_count": prepared.advice_count,
+                        "advice_input_bytes": prepared.advice_bytes if dispatched else 0,
+                        "source_context_input_bytes": prepared.source_bytes if dispatched else 0,
+                        "injected_context_bytes": prepared.context_bytes if dispatched else 0,
                         "entry_evidence_id": entry_evidence_id,
                         "match_kind": "exact",
                         "candidate_rejection": candidate_rejection,
@@ -423,6 +466,8 @@ class ModelGateway:
             "admitted": self.admitted,
             "token_savings": None,
             "initial_request_digest": self.initial_request_digest,
+            "initial_effective_request_digest": self.initial_effective_request_digest,
+            "initial_input_measurement": "before-cache-advice",
             "cache_entries_at_start": self.entries_at_start,
             **self.observation.summary(),
         }
@@ -450,10 +495,12 @@ class ModelGateway:
         return self.execution_decisions.get(call_id, {}).get("id")
 
     def tool_evidence(self, call_id, name, args):
-        """Attribute full visibility/model cost only to a recognized single-read decision.
+        """Attribute model cost only to a recognized single-read decision.
 
         A raw read inside arbitrary code-mode may be projected/batched. Do not claim
         its complete output reached the model or assign the whole batch's cost to it.
+        Legacy full_result_visible only describes wrapper shape; read_context
+        separately proves source availability in the next actual request.
         """
         from app.agents.codex.responses_wire import canonical
 

@@ -5,13 +5,12 @@ import threading
 import time
 from uuid import uuid4
 
-from cachesec.live_tool_shadow import LiveToolShadow
-
 from app.agents.codex.control_tools import ToolFailure
 from app.agents.codex.host import CodexHost
 from app.agents.codex.sequence_project_tools import SequenceProjectTools
 from app.projects.local_project_source import LocalProjectSource
 from app.projects.local_sequence_workspace import LocalSequenceWorkspace
+from cachesec.live_tool_shadow import LiveToolShadow
 
 
 class CodexSequenceHost:
@@ -130,6 +129,7 @@ class CodexSequenceHost:
         gateway.mode = phase
         gateway.pending = None
         gateway.initial_request_digest = None
+        gateway.initial_effective_request_digest = None
         gateway.initial_input_rejected = False
         gateway.attempts = gateway.model_requests = gateway.hits = gateway.admitted = 0
         gateway.reset_observations()

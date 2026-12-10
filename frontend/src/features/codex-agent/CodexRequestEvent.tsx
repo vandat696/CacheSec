@@ -14,8 +14,11 @@ export function CodexRequestEvent({event, result}: {event: CodexEvent; result?: 
       <dt>Xác minh (s)</dt><dd>{cacheSeconds(timings.verification_ms)}</dd>
       <dt>Lookup (s)</dt><dd>{cacheSeconds(timings.lookup_ms)}</dd>
       <dt>Fingerprint (s)</dt><dd>{cacheSeconds(timings.fingerprint_ms)}</dd>
+      <dt>Chuẩn bị ngữ cảnh (s)</dt><dd>{cacheSeconds(timings.advice_ms)}</dd>
       <dt>Model (s)</dt><dd>{cacheSeconds(timings.upstream_ms)}</dd>
     </dl>}
+    {typeof data.injected_context_bytes === "number" && data.injected_context_bytes > 0 &&
+      <p>Ngữ cảnh thêm: {data.injected_context_bytes.toLocaleString("vi-VN")} byte</p>}
     <code>{String(data.request_digest ?? "—")}</code>
   </div></details>;
 }
