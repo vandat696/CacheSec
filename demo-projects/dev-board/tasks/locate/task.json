@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "board-locate",
+  "prompt": "Đội vận hành muốn xem cách gán nhãn ưu tiên từ điểm công việc. Quy tắc này nằm ở tệp nào? Chỉ trả đường dẫn tương đối từ gốc dự án, không sửa tệp.",
+  "editable_paths": [
+    "lib/workflow.js"
+  ],
+  "test_profile_ref": "dev-v1-locate",
+  "purpose": "research-draft"
+}

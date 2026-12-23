@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "library-isbn",
+  "prompt": "Chuẩn hóa ISBN bằng cách bỏ khoảng trắng và dấu gạch nối, viết hoa ký tự kiểm tra x. Cập nhật hàm isbn trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/catalog.py"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

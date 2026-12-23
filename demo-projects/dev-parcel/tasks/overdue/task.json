@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "parcel-overdue",
+  "prompt": "Đúng phút hẹn vẫn tính đúng giờ. Sửa cờ giao trễ theo phút tuyệt đối. Cập nhật hàm overdue trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/routes.py"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

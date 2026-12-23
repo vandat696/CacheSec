@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-locate",
+  "prompt": "Rạp muốn đổi cách chuyển số thứ tự hàng ghế thành ký hiệu hàng. Quy tắc này nằm ở tệp nào? Chỉ trả đường dẫn tương đối từ gốc dự án, không sửa tệp.",
+  "editable_paths": [
+    "lib/seats.js"
+  ],
+  "test_profile_ref": "dev-v1-locate",
+  "purpose": "research-draft"
+}

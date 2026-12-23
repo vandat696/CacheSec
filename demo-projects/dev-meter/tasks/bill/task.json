@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "meter-bill",
+  "prompt": "Tính giá điện bậc thang cho số đơn vị không âm. 50 đơn vị đầu giá 2, phần vượt giá 3. Cập nhật hàm bill trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/tariff.py"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

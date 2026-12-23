@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "parcel-insurance",
+  "prompt": "Đổi phí bảo hiểm thành 1% giá trị, lấy phần nguyên và giới hạn trong đoạn 10 đến 500. Cập nhật hàm insurance trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/billing.py"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

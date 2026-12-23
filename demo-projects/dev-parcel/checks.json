@@ -1,0 +1,383 @@
+{
+  "parcel-boxes": {
+    "kind": "bug",
+    "function": "boxes",
+    "solution": "def boxes(items, size):\n    return (items+size-1)//size",
+    "cases": [
+      [
+        [
+          0,
+          4
+        ],
+        0
+      ],
+      [
+        [
+          8,
+          4
+        ],
+        2
+      ],
+      [
+        [
+          9,
+          4
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          5
+        ],
+        1
+      ]
+    ],
+    "baseline": [
+      0,
+      2,
+      2,
+      0
+    ]
+  },
+  "parcel-regional": {
+    "kind": "bug",
+    "function": "regional",
+    "solution": "def regional(code):\n    return code.strip().upper().startswith(\"HN-\")",
+    "cases": [
+      [
+        [
+          " hn-01 "
+        ],
+        true
+      ],
+      [
+        [
+          "HN9"
+        ],
+        false
+      ],
+      [
+        [
+          "HN-7"
+        ],
+        true
+      ],
+      [
+        [
+          "SG-9"
+        ],
+        false
+      ]
+    ],
+    "baseline": [
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "parcel-overdue": {
+    "kind": "bug",
+    "function": "overdue",
+    "solution": "def overdue(now, due):\n    return now > due",
+    "cases": [
+      [
+        [
+          5,
+          5
+        ],
+        false
+      ],
+      [
+        [
+          7,
+          5
+        ],
+        true
+      ],
+      [
+        [
+          2,
+          4
+        ],
+        false
+      ]
+    ],
+    "baseline": [
+      true,
+      true,
+      false
+    ]
+  },
+  "parcel-chargeable": {
+    "kind": "feature",
+    "function": "chargeable",
+    "solution": "def chargeable(actual, volume):\n    return max(actual,(volume+4999)//5000)",
+    "cases": [
+      [
+        [
+          3,
+          1000
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          5001
+        ],
+        2
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          2,
+          20000
+        ],
+        4
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "parcel-next_stop": {
+    "kind": "feature",
+    "function": "next_stop",
+    "solution": "def next_stop(stops, done):\n    return next((s for s in stops if s not in done), None)",
+    "cases": [
+      [
+        [
+          [
+            "A",
+            "C",
+            "B"
+          ],
+          [
+            "A"
+          ]
+        ],
+        "C"
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        null
+      ],
+      [
+        [
+          [
+            "A"
+          ],
+          [
+            "A"
+          ]
+        ],
+        null
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "parcel-manifest": {
+    "kind": "feature",
+    "function": "manifest",
+    "solution": "def manifest(ids):\n    return \",\".join(sorted(set(ids)))",
+    "cases": [
+      [
+        [
+          [
+            "B",
+            "A",
+            "B"
+          ]
+        ],
+        "A,B"
+      ],
+      [
+        [
+          []
+        ],
+        ""
+      ],
+      [
+        [
+          [
+            "X"
+          ]
+        ],
+        "X"
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "parcel-insurance": {
+    "kind": "change",
+    "function": "insurance",
+    "solution": "def insurance(value):\n    return min(500,max(10,value//100))",
+    "cases": [
+      [
+        [
+          0
+        ],
+        10
+      ],
+      [
+        [
+          1299
+        ],
+        12
+      ],
+      [
+        [
+          100000
+        ],
+        500
+      ]
+    ],
+    "baseline": [
+      0,
+      12,
+      1000
+    ]
+  },
+  "parcel-tracking": {
+    "kind": "change",
+    "function": "tracking",
+    "solution": "def tracking(number):\n    return f\"VN-{number:06d}\"",
+    "cases": [
+      [
+        [
+          2
+        ],
+        "VN-000002"
+      ],
+      [
+        [
+          0
+        ],
+        "VN-000000"
+      ],
+      [
+        [
+          1234567
+        ],
+        "VN-1234567"
+      ]
+    ],
+    "baseline": [
+      "2",
+      "0",
+      "1234567"
+    ]
+  },
+  "parcel-report": {
+    "kind": "sql",
+    "solution": "SELECT area, SUM(weight) FROM zones GROUP BY area ORDER BY area",
+    "fixtures": [
+      [
+        [
+          "B",
+          4
+        ],
+        [
+          "A",
+          2
+        ],
+        [
+          "A",
+          3
+        ]
+      ],
+      [
+        [
+          "NA",
+          6
+        ],
+        [
+          "NA",
+          4
+        ],
+        [
+          "NB",
+          8
+        ]
+      ],
+      []
+    ],
+    "answer": [
+      [
+        [
+          "A",
+          5
+        ],
+        [
+          "B",
+          4
+        ]
+      ],
+      [
+        [
+          "NA",
+          10
+        ],
+        [
+          "NB",
+          8
+        ]
+      ],
+      []
+    ]
+  },
+  "parcel-locate": {
+    "kind": "locate",
+    "answer": "lib/billing.py"
+  },
+  "parcel-configure": {
+    "kind": "config",
+    "value": {
+      "min_weight": 5,
+      "locale": "vi",
+      "sample_limit": 20
+    }
+  },
+  "parcel-regression": {
+    "kind": "regression",
+    "target": "parcel-boxes"
+  },
+  "parcel-trace": {
+    "kind": "trace",
+    "function": "tracking",
+    "args": [
+      2
+    ],
+    "answer": "2"
+  },
+  "parcel-sync": {
+    "kind": "sync",
+    "value": {
+      "min_weight": 2,
+      "locale": "vi",
+      "sample_limit": 35
+    }
+  }
+}

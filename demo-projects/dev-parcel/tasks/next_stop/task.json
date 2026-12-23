@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "parcel-next_stop",
+  "prompt": "Chọn điểm đầu tiên trong lộ trình chưa nằm trong danh sách đã giao. Trả null nếu hết. Cập nhật hàm next_stop trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/billing.py"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

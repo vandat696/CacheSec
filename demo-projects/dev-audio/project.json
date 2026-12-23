@@ -1,0 +1,22 @@
+{
+  "kind": "cachesec-project",
+  "schema_version": 1,
+  "project_id": "dev-audio",
+  "name": "Trình phát âm thanh",
+  "source": "source",
+  "tasks": [
+    "tasks/seek/task.json",
+    "tasks/nextindex/task.json",
+    "tasks/minutes/task.json",
+    "tasks/clock/task.json",
+    "tasks/unplayed/task.json",
+    "tasks/normalize/task.json",
+    "tasks/volume/task.json",
+    "tasks/repeatmode/task.json",
+    "tasks/report/task.json",
+    "tasks/locate/task.json",
+    "tasks/configure/task.json",
+    "tasks/regression/task.json",
+    "tasks/trace/task.json"
+  ]
+}

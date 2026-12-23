@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-childfare",
+  "prompt": "Vé trẻ em chỉ áp dụng từ 0 đến dưới 12 tuổi. Tuổi âm không hợp lệ. Cập nhật hàm childFare trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/prices.js"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

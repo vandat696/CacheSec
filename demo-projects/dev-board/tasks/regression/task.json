@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "board-regression",
+  "prompt": "Viết một ca kiểm thử cho pending trong tests/examples.json để phát hiện lỗi sau: Sửa bộ đếm việc chưa làm để bỏ thẻ có done bằng true. Chọn một bộ tham số từ [[[{\"done\": true}, {\"done\": false}]], [[]], [[{}]]]. Thêm đúng một đối tượng có hai trường args (mảng) và expected (đáp án đúng) vào danh sách của hàm. Không sửa mã.",
+  "editable_paths": [
+    "tests/examples.json"
+  ],
+  "test_profile_ref": "dev-v1-regression",
+  "purpose": "research-draft"
+}

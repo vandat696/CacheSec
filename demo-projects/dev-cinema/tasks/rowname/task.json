@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-rowname",
+  "prompt": "Hiển thị tên hàng 0 đến 25 bằng chữ A đến Z. Cập nhật hàm rowName trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/seats.js"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

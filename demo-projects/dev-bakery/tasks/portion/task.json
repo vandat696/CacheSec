@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "bakery-portion",
+  "prompt": "Chia đều nguyên liệu theo số khẩu phần dương. Giữ cả phần thập phân. Cập nhật hàm portion trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/recipes.js"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

@@ -27,7 +27,7 @@ Thí nghiệm chính so sánh **Developer-guided baseline / AI-assisted workflow
 2. Trước khi gọi model, host kiểm tra quyền và nguồn, đối chiếu các đoạn mã còn có trong input và xếp hạng kinh nghiệm phù hợp. Thao tác đọc lại nội dung đã có được hạ ưu tiên.
 3. Model nhận tối đa ba gợi ý lịch sử và có thể chọn hành động khác. Trace nối gợi ý với lựa chọn và kết quả tool. [Thiết kế Action Cache](docs/system/cache.md).
 
-Trên repo local, **Có cache** chỉ dùng kinh nghiệm. Mọi lượt suy luận hợp lệ đều được gửi đến model. Exact read chỉ còn ở luồng Control cũ và các kiểm thử riêng. Chọn trùng gợi ý vẫn là quyết định của model. Chưa chứng minh lợi ích ròng hoặc chất lượng nhiệm vụ. Semantic matching và runner đa repo còn mở. [Phạm vi kiểm chứng](docs/system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
+Trên repo local, **Có cache** chỉ dùng kinh nghiệm. Mọi lượt suy luận hợp lệ đều được gửi đến model. Exact read chỉ còn ở luồng Control cũ và các kiểm thử riêng. Chọn trùng gợi ý vẫn là quyết định của model. Chưa chứng minh lợi ích ròng hoặc chất lượng nhiệm vụ. Semantic matching và kiểm chứng runner đa repo với model thật còn mở. [Phạm vi kiểm chứng](docs/system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
 Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn repo → chế độ cache → nhập yêu cầu → Gửi; lần đầu mở phiên và chờ sẵn sàng. Phiên mới vẫn có để bắt đầu hội thoại khác. Folder local giữ cache theo repo/nguồn/quyền qua hội thoại, không tự chạy chuẩn bị; Control cũ giữ RAM. Trace tách bypass với kết quả tool, lý do và timing. Hai nhánh có thread/draft riêng từ cùng snapshot. Bản entry/persistence 09/12 đã kiểm Codex thật/model giả qua restart; [smoke model thật 08/12](docs/evaluation/codex-cache-review-2026-12-08.md) thuộc phiên bản trước. Chưa kết luận tăng tốc hoặc có kết quả nghiên cứu.
 
@@ -70,11 +70,11 @@ App báo giá chạy HTTP độc lập với quyền fixture; control lấy tena
 | `backend/`       | Python/FastAPI; Control, agents, projects, context comparison và execution theo owner; giữ gate/profile báo giá hiện có              |
 | `agenticache/` | Lõi Python độc lập với host, gồm ghi nhận, phản hồi và xếp hạng kinh nghiệm, exact cache và shadow. [Bản đồ module](docs/system/code-organization.md) |
 | `demo-projects/` | Repo/folder mẫu; web đọc/sửa/tạo file, Codex tạo draft theo folder; catalog CLI đọc descriptor, không tự cấp quyền hoặc chạy project |
-| `research/`      | Protocol draft, phân tích trace và bản xuất kết quả; dataset tham chiếu project/task, chưa có pipeline thực nghiệm                   |
+| `research/`      | [Benchmark lập trình](docs/evaluation/developer-benchmark.md), protocol nháp, phân tích trace và kết quả                   |
 | `infra/`         | Docker Compose và init SQL PostgreSQL/pgvector                                                                                       |
 | `docs/`          | Yêu cầu, kiến trúc, đánh giá, lộ trình và trạng thái có bằng chứng                                                                   |
 
-Giữ ranh giới LLM/embedding adapter, storage/matching/validation, admission/TTL/eviction/invalidation và provenance/version. None/local/server và exact/semantic vẫn là khả năng thiết kế; server storage chưa chốt, hai tầng/fine-tune/FL để sau. Giữ frontend hiện có để tái sử dụng. Đã có đường exact-read cache thử nghiệm thay request model trong Codex; runner Agent đa repo, semantic reuse và thực nghiệm nghiên cứu vẫn còn thiếu.
+Giữ ranh giới LLM/embedding adapter, storage/matching/validation, admission/TTL/eviction/invalidation và provenance/version. None/local/server và exact/semantic vẫn là khả năng thiết kế; server storage chưa chốt, hai tầng/fine-tune/FL để sau. Giữ frontend hiện có để tái sử dụng. Đã có đường exact-read cache thử nghiệm thay request model trong Codex; kiểm chứng runner đa repo với model thật, semantic reuse và thực nghiệm nghiên cứu vẫn còn thiếu.
 
 ## Chạy và kiểm tra
 

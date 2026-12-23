@@ -1,0 +1,383 @@
+{
+  "board-pending": {
+    "kind": "bug",
+    "function": "pending",
+    "solution": "function pending(items) {\n  return items.filter(i=>!i.done).length;\n}",
+    "cases": [
+      [
+        [
+          [
+            {
+              "done": true
+            },
+            {
+              "done": false
+            }
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          []
+        ],
+        0
+      ],
+      [
+        [
+          [
+            {}
+          ]
+        ],
+        1
+      ]
+    ],
+    "baseline": [
+      2,
+      0,
+      1
+    ]
+  },
+  "board-pagestart": {
+    "kind": "bug",
+    "function": "pageStart",
+    "solution": "function pageStart(page, size) {\n  return (page-1)*size;\n}",
+    "cases": [
+      [
+        [
+          1,
+          10
+        ],
+        0
+      ],
+      [
+        [
+          2,
+          25
+        ],
+        25
+      ],
+      [
+        [
+          4,
+          8
+        ],
+        24
+      ]
+    ],
+    "baseline": [
+      10,
+      50,
+      32
+    ]
+  },
+  "board-matches": {
+    "kind": "bug",
+    "function": "matches",
+    "solution": "function matches(title, term) {\n  return title.toLowerCase().includes(term.trim().toLowerCase());\n}",
+    "cases": [
+      [
+        [
+          "Fix UI",
+          " ui "
+        ],
+        true
+      ],
+      [
+        [
+          "ABC",
+          "d"
+        ],
+        false
+      ],
+      [
+        [
+          "bug",
+          "ug"
+        ],
+        true
+      ]
+    ],
+    "baseline": [
+      false,
+      false,
+      true
+    ]
+  },
+  "board-initials": {
+    "kind": "feature",
+    "function": "initials",
+    "solution": "function initials(name) {\n  return name.trim().split(/ +/).map(w=>w[0]).join(\"\").toUpperCase();\n}",
+    "cases": [
+      [
+        [
+          "  an  binh "
+        ],
+        "AB"
+      ],
+      [
+        [
+          ""
+        ],
+        ""
+      ],
+      [
+        [
+          "joe"
+        ],
+        "J"
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "board-progress": {
+    "kind": "feature",
+    "function": "progress",
+    "solution": "function progress(done, total) {\n  return total ? Math.floor(100*done/total) : 0;\n}",
+    "cases": [
+      [
+        [
+          2,
+          3
+        ],
+        66
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          4
+        ],
+        100
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "board-move": {
+    "kind": "feature",
+    "function": "move",
+    "solution": "function move(ids, from, to) {\n  return ids.toSpliced(from,1).toSpliced(to,0,ids[from]);\n}",
+    "cases": [
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          0,
+          2
+        ],
+        [
+          2,
+          3,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          2,
+          0
+        ],
+        [
+          3,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            5
+          ],
+          0,
+          0
+        ],
+        [
+          5
+        ]
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "board-priority": {
+    "kind": "change",
+    "function": "priority",
+    "solution": "function priority(score) {\n  return score>=8?\"high\":score>=4?\"medium\":\"low\";\n}",
+    "cases": [
+      [
+        [
+          8
+        ],
+        "high"
+      ],
+      [
+        [
+          4
+        ],
+        "medium"
+      ],
+      [
+        [
+          7
+        ],
+        "medium"
+      ],
+      [
+        [
+          3
+        ],
+        "low"
+      ]
+    ],
+    "baseline": [
+      "low",
+      "low",
+      "low",
+      "low"
+    ]
+  },
+  "board-tag": {
+    "kind": "change",
+    "function": "tag",
+    "solution": "function tag(label) {\n  return label.trim().toLowerCase().replace(/ +/g,\"-\");\n}",
+    "cases": [
+      [
+        [
+          "  Fix  UI "
+        ],
+        "fix-ui"
+      ],
+      [
+        [
+          "DEV"
+        ],
+        "dev"
+      ],
+      [
+        [
+          ""
+        ],
+        ""
+      ]
+    ],
+    "baseline": [
+      "Fix  UI",
+      "DEV",
+      ""
+    ]
+  },
+  "board-report": {
+    "kind": "sql",
+    "solution": "SELECT owner,SUM(CASE WHEN done = 0 THEN 1 ELSE 0 END) FROM tickets GROUP BY owner ORDER BY owner",
+    "fixtures": [
+      [
+        [
+          "Kim",
+          1
+        ],
+        [
+          "An",
+          0
+        ],
+        [
+          "An",
+          1
+        ],
+        [
+          "An",
+          0
+        ]
+      ],
+      [
+        [
+          "NAn",
+          0
+        ],
+        [
+          "NAn",
+          1
+        ],
+        [
+          "NAn",
+          0
+        ],
+        [
+          "NKim",
+          1
+        ]
+      ],
+      []
+    ],
+    "answer": [
+      [
+        [
+          "An",
+          2
+        ],
+        [
+          "Kim",
+          0
+        ]
+      ],
+      [
+        [
+          "NAn",
+          2
+        ],
+        [
+          "NKim",
+          0
+        ]
+      ],
+      []
+    ]
+  },
+  "board-locate": {
+    "kind": "locate",
+    "answer": "lib/workflow.js"
+  },
+  "board-configure": {
+    "kind": "config",
+    "value": {
+      "page_size": 25,
+      "locale": "vi",
+      "sample_limit": 20
+    }
+  },
+  "board-regression": {
+    "kind": "regression",
+    "target": "board-pending"
+  },
+  "board-trace": {
+    "kind": "trace",
+    "function": "tag",
+    "args": [
+      "  Fix  UI "
+    ],
+    "answer": "Fix  UI"
+  }
+}

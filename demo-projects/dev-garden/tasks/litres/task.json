@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "garden-litres",
+  "prompt": "Thiết bị tính sai số lít nước cho diện tích theo mét vuông và định mức lít mỗi mét vuông. Sửa phép tính. Cập nhật hàm litres trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/irrigation.py"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

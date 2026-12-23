@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "meter-configure",
+  "prompt": "Cấu hình lấy mẫu bốn lần mỗi giờ, khoảng cách tính bằng phút. Chỉ đổi đúng khóa liên quan trong settings.json.",
+  "editable_paths": [
+    "settings.json"
+  ],
+  "test_profile_ref": "dev-v1-config",
+  "purpose": "research-draft"
+}

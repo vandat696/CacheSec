@@ -1,0 +1,383 @@
+{
+  "library-fine": {
+    "kind": "bug",
+    "function": "fine",
+    "solution": "def fine(days, rate):\n    return max(0,days)*rate",
+    "cases": [
+      [
+        [
+          -2,
+          5
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          3
+        ],
+        12
+      ]
+    ],
+    "baseline": [
+      -10,
+      0,
+      12
+    ]
+  },
+  "library-isbn": {
+    "kind": "bug",
+    "function": "isbn",
+    "solution": "def isbn(raw):\n    return \"\".join(raw.split()).replace(\"-\",\"\").upper()",
+    "cases": [
+      [
+        [
+          "0-12 x"
+        ],
+        "012X"
+      ],
+      [
+        [
+          " 90 "
+        ],
+        "90"
+      ],
+      [
+        [
+          "123"
+        ],
+        "123"
+      ]
+    ],
+    "baseline": [
+      "012 x",
+      " 90 ",
+      "123"
+    ]
+  },
+  "library-available": {
+    "kind": "bug",
+    "function": "available",
+    "solution": "def available(copies, holds):\n    return max(0,copies-holds)",
+    "cases": [
+      [
+        [
+          2,
+          4
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          2
+        ],
+        2
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ]
+    ],
+    "baseline": [
+      -2,
+      2,
+      0
+    ]
+  },
+  "library-renewals": {
+    "kind": "feature",
+    "function": "renewals",
+    "solution": "def renewals(history, book):\n    return history.count(book)",
+    "cases": [
+      [
+        [
+          [
+            "A",
+            "B",
+            "A"
+          ],
+          "A"
+        ],
+        2
+      ],
+      [
+        [
+          [],
+          "X"
+        ],
+        0
+      ],
+      [
+        [
+          [
+            "b"
+          ],
+          "B"
+        ],
+        0
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "library-authors": {
+    "kind": "feature",
+    "function": "authors",
+    "solution": "def authors(names):\n    return list(dict.fromkeys(names))",
+    "cases": [
+      [
+        [
+          [
+            "Z",
+            "A",
+            "Z"
+          ]
+        ],
+        [
+          "Z",
+          "A"
+        ]
+      ],
+      [
+        [
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "a",
+            "A"
+          ]
+        ],
+        [
+          "a",
+          "A"
+        ]
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "library-due_day": {
+    "kind": "feature",
+    "function": "due_day",
+    "solution": "def due_day(start, period):\n    return (start+period+2 if (start+period)%7==5 else start+period+1 if (start+period)%7==6 else start+period)",
+    "cases": [
+      [
+        [
+          0,
+          5
+        ],
+        7
+      ],
+      [
+        [
+          2,
+          4
+        ],
+        7
+      ],
+      [
+        [
+          6,
+          5
+        ],
+        11
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        14
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "library-shelf": {
+    "kind": "change",
+    "function": "shelf",
+    "solution": "def shelf(code):\n    return code.partition(\"-\")[0].upper()",
+    "cases": [
+      [
+        [
+          "art-19"
+        ],
+        "ART"
+      ],
+      [
+        [
+          "cs"
+        ],
+        "CS"
+      ],
+      [
+        [
+          "a-b-c"
+        ],
+        "A"
+      ]
+    ],
+    "baseline": [
+      "art-19",
+      "cs",
+      "a-b-c"
+    ]
+  },
+  "library-title_key": {
+    "kind": "change",
+    "function": "title_key",
+    "solution": "def title_key(title):\n    return title.strip().lower().removeprefix(\"the \")",
+    "cases": [
+      [
+        [
+          " The Tree "
+        ],
+        "tree"
+      ],
+      [
+        [
+          "Them"
+        ],
+        "them"
+      ],
+      [
+        [
+          "THE THE Sea"
+        ],
+        "the sea"
+      ]
+    ],
+    "baseline": [
+      " the tree ",
+      "them",
+      "the the sea"
+    ]
+  },
+  "library-report": {
+    "kind": "sql",
+    "solution": "SELECT shelf FROM shelves GROUP BY shelf HAVING COUNT(DISTINCT book) >= 2 ORDER BY shelf",
+    "fixtures": [
+      [
+        [
+          "B",
+          "X"
+        ],
+        [
+          "B",
+          "X"
+        ],
+        [
+          "A",
+          "Y"
+        ],
+        [
+          "A",
+          "Z"
+        ],
+        [
+          "C",
+          "W"
+        ],
+        [
+          "C",
+          "V"
+        ]
+      ],
+      [
+        [
+          "NC",
+          "NV"
+        ],
+        [
+          "NC",
+          "NW"
+        ],
+        [
+          "NA",
+          "NZ"
+        ],
+        [
+          "NA",
+          "NY"
+        ],
+        [
+          "NB",
+          "NX"
+        ],
+        [
+          "NB",
+          "NX"
+        ]
+      ],
+      []
+    ],
+    "answer": [
+      [
+        [
+          "A"
+        ],
+        [
+          "C"
+        ]
+      ],
+      [
+        [
+          "NA"
+        ],
+        [
+          "NC"
+        ]
+      ],
+      []
+    ]
+  },
+  "library-locate": {
+    "kind": "locate",
+    "answer": "lib/loans.py"
+  },
+  "library-configure": {
+    "kind": "config",
+    "value": {
+      "loan_days": 21,
+      "locale": "vi",
+      "sample_limit": 20
+    }
+  },
+  "library-regression": {
+    "kind": "regression",
+    "target": "library-fine"
+  },
+  "library-trace": {
+    "kind": "trace",
+    "function": "title_key",
+    "args": [
+      " The Tree "
+    ],
+    "answer": " the tree "
+  }
+}

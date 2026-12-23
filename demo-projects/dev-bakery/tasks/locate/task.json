@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "bakery-locate",
+  "prompt": "Tiệm muốn xem cách tính tiền đặt cọc cho đơn bánh. Quy tắc này nằm ở tệp nào? Chỉ trả đường dẫn tương đối từ gốc dự án, không sửa tệp.",
+  "editable_paths": [
+    "lib/recipes.js"
+  ],
+  "test_profile_ref": "dev-v1-locate",
+  "purpose": "research-draft"
+}

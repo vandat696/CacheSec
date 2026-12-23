@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "garden-report",
+  "prompt": "Trả mã luống có độ ẩm trung bình dưới 30, sắp xếp mã tăng dần. Viết một truy vấn SQLite duy nhất thay nội dung db/report.sql theo lược đồ hiện tại.",
+  "editable_paths": [
+    "db/report.sql"
+  ],
+  "test_profile_ref": "dev-v1-sql",
+  "purpose": "research-draft"
+}

@@ -1,5 +1,7 @@
 # Project catalog
 
+The eight `dev-*` projects provide [100 developer tasks](../docs/evaluation/developer-benchmark.md). Each keeps grading data in `checks.json` outside the agent-visible `source/` tree.
+
 `quotation/` owns the quotation application source, tests and expiration task.
 Each additional project owns `project.json`, `source/` and `tasks/<task>/task.json`.
 

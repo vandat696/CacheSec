@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "library-report",
+  "prompt": "Tìm các kệ có ít nhất hai đầu sách khác nhau. Trả tên kệ tăng dần. Viết một truy vấn SQLite duy nhất thay nội dung db/report.sql theo lược đồ hiện tại.",
+  "editable_paths": [
+    "db/report.sql"
+  ],
+  "test_profile_ref": "dev-v1-sql",
+  "purpose": "research-draft"
+}

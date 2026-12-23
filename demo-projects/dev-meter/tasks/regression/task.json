@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "meter-regression",
+  "prompt": "Viết một ca kiểm thử cho consumed trong tests/examples.json để phát hiện lỗi sau: Công tơ bốn chữ số quay vòng sau 9999. Tính lượng điện tiêu thụ khi quay vòng tối đa một lần, hai số bằng nhau tính 0. Chọn một bộ tham số từ [[9998, 2], [200, 205], [4, 4], [9999, 0]]. Thêm đúng một đối tượng có hai trường args (mảng) và expected (đáp án đúng) vào danh sách của hàm. Không sửa mã.",
+  "editable_paths": [
+    "tests/examples.json"
+  ],
+  "test_profile_ref": "dev-v1-regression",
+  "purpose": "research-draft"
+}

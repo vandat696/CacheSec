@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-seatindex",
+  "prompt": "Hàng và cột ghế đánh từ 1 nhưng vị trí trong mảng đánh từ 0. Sửa phép ánh xạ theo hàng. Cập nhật hàm seatIndex trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/seats.js"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

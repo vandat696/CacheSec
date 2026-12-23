@@ -1,0 +1,23 @@
+{
+  "kind": "cachesec-project",
+  "schema_version": 1,
+  "project_id": "dev-parcel",
+  "name": "Vận chuyển",
+  "source": "source",
+  "tasks": [
+    "tasks/boxes/task.json",
+    "tasks/regional/task.json",
+    "tasks/overdue/task.json",
+    "tasks/chargeable/task.json",
+    "tasks/next_stop/task.json",
+    "tasks/manifest/task.json",
+    "tasks/insurance/task.json",
+    "tasks/tracking/task.json",
+    "tasks/report/task.json",
+    "tasks/locate/task.json",
+    "tasks/configure/task.json",
+    "tasks/regression/task.json",
+    "tasks/trace/task.json",
+    "tasks/sync/task.json"
+  ]
+}

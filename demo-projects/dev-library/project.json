@@ -1,0 +1,22 @@
+{
+  "kind": "cachesec-project",
+  "schema_version": 1,
+  "project_id": "dev-library",
+  "name": "Thư viện",
+  "source": "source",
+  "tasks": [
+    "tasks/fine/task.json",
+    "tasks/isbn/task.json",
+    "tasks/available/task.json",
+    "tasks/renewals/task.json",
+    "tasks/authors/task.json",
+    "tasks/due_day/task.json",
+    "tasks/shelf/task.json",
+    "tasks/title_key/task.json",
+    "tasks/report/task.json",
+    "tasks/locate/task.json",
+    "tasks/configure/task.json",
+    "tasks/regression/task.json",
+    "tasks/trace/task.json"
+  ]
+}

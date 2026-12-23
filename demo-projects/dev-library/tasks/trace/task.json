@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "library-trace",
+  "prompt": "Đọc mã hiện tại và dự đoán giá trị trả về của title_key với danh sách đối số [\" The Tree \"]. Chỉ trả một giá trị JSON hợp lệ, kể cả dấu nháy nếu là chuỗi. Không sửa file.",
+  "editable_paths": [
+    "lib/catalog.py"
+  ],
+  "test_profile_ref": "dev-v1-trace",
+  "purpose": "research-draft"
+}

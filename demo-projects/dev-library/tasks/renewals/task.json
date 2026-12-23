@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "library-renewals",
+  "prompt": "Đếm số lần mã sách được gia hạn trong lịch sử các mã, tính cả lần lặp. Cập nhật hàm renewals trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/loans.py"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

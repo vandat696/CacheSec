@@ -1,0 +1,22 @@
+{
+  "kind": "cachesec-project",
+  "schema_version": 1,
+  "project_id": "dev-meter",
+  "name": "Đo điện",
+  "source": "source",
+  "tasks": [
+    "tasks/consumed/task.json",
+    "tasks/average/task.json",
+    "tasks/peak/task.json",
+    "tasks/bill/task.json",
+    "tasks/gaps/task.json",
+    "tasks/spikes/task.json",
+    "tasks/discount/task.json",
+    "tasks/reading/task.json",
+    "tasks/report/task.json",
+    "tasks/locate/task.json",
+    "tasks/configure/task.json",
+    "tasks/regression/task.json",
+    "tasks/trace/task.json"
+  ]
+}

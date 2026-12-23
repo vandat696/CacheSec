@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "garden-median",
+  "prompt": "Tính trung vị mẫu độ ẩm, số lượng chẵn lấy trung bình hai số giữa, danh sách rỗng trả null. Cập nhật hàm median trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/irrigation.py"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

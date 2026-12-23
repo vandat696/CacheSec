@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "board-initials",
+  "prompt": "Tạo chữ viết tắt của người phụ trách từ chữ đầu mỗi từ, viết hoa và bỏ khoảng trắng thừa. Chuỗi rỗng trả chuỗi rỗng. Cập nhật hàm initials trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/labels.js"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

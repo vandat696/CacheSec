@@ -1,0 +1,19 @@
+{
+  "kind": "cachesec-project",
+  "schema_version": 1,
+  "project_id": "dev-garden",
+  "name": "Tưới cây",
+  "source": "source",
+  "tasks": [
+    "tasks/water/task.json",
+    "tasks/litres/task.json",
+    "tasks/valid/task.json",
+    "tasks/median/task.json",
+    "tasks/valves/task.json",
+    "tasks/alarm/task.json",
+    "tasks/duration/task.json",
+    "tasks/zone_id/task.json",
+    "tasks/report/task.json",
+    "tasks/locate/task.json"
+  ]
+}

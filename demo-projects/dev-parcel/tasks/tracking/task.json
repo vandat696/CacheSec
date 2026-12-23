@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "parcel-tracking",
+  "prompt": "Đổi nhãn tra cứu thành VN- theo sau bởi số có ít nhất sáu chữ số, thêm số 0 ở đầu. Cập nhật hàm tracking trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/routes.py"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "library-due_day",
+  "prompt": "Tính ngày đến hạn bằng ngày bắt đầu cộng số ngày mượn. Ngày 0 là thứ Hai. Nếu rơi vào cuối tuần, dời tới thứ Hai kế tiếp. Cập nhật hàm due_day trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/catalog.py"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

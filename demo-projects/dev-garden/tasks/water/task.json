@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "garden-water",
+  "prompt": "Chỉ tưới khi đất khô và trời không mưa. Sửa trường hợp vẫn tưới dưới mưa. Cập nhật hàm water trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/irrigation.py"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

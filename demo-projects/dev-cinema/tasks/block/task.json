@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-block",
+  "prompt": "Tìm vị trí đầu tiên từ 0 có n ghế trống liên tiếp (true là trống, n dương), trả -1 nếu thiếu. Cập nhật hàm block trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/seats.js"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

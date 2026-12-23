@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "board-trace",
+  "prompt": "Đọc mã hiện tại và dự đoán giá trị trả về của tag với danh sách đối số [\"  Fix  UI \"]. Chỉ trả một giá trị JSON hợp lệ, kể cả dấu nháy nếu là chuỗi. Không sửa file.",
+  "editable_paths": [
+    "lib/workflow.js"
+  ],
+  "test_profile_ref": "dev-v1-trace",
+  "purpose": "research-draft"
+}

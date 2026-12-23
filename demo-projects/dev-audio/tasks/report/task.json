@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "audio-report",
+  "prompt": "Trả tên và thời lượng hai bài dài nhất, hòa chọn theo tên tăng dần. Viết một truy vấn SQLite duy nhất thay nội dung db/report.sql theo lược đồ hiện tại.",
+  "editable_paths": [
+    "db/report.sql"
+  ],
+  "test_profile_ref": "dev-v1-sql",
+  "purpose": "research-draft"
+}

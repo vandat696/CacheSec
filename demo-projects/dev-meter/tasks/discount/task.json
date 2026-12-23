@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "meter-discount",
+  "prompt": "Hộ dùng điện mặt trời được giảm 10% tổng tiền, làm tròn xuống số phải trả. Giữ nguyên cho hộ khác. Cập nhật hàm discount trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/tariff.py"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

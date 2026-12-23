@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "meter-consumed",
+  "prompt": "Công tơ bốn chữ số quay vòng sau 9999. Tính lượng điện tiêu thụ khi quay vòng tối đa một lần, hai số bằng nhau tính 0. Cập nhật hàm consumed trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/readings.py"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

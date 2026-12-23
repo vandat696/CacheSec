@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "parcel-chargeable",
+  "prompt": "Thêm tính cân nặng tính phí theo kg nguyên, lấy mức lớn hơn giữa cân thật và thể tích cm³ chia 5000 làm tròn lên. Cập nhật hàm chargeable trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/routes.py"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

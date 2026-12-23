@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "bakery-receipt",
+  "prompt": "Nhãn hóa đơn đã trả dạng OK-7, chưa trả dạng DUE-7 với 7 là mã đơn. Cập nhật hàm receipt trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/orders.js"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

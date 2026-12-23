@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-matinee",
+  "prompt": "Suất trước 12 giờ giảm 20%, làm tròn xuống giá cuối. Các suất còn lại giữ giá. Cập nhật hàm matinee trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/seats.js"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

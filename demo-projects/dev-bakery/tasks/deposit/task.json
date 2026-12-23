@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "bakery-deposit",
+  "prompt": "Đơn từ 500 trở lên đặt cọc một phần tư làm tròn lên. Dưới mức đó không cọc. Cập nhật hàm deposit trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/recipes.js"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

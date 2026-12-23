@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-canbook",
+  "prompt": "Sửa điều kiện nhận nhóm khách: nhóm phải dương và được phép lấy vừa hết số ghế trống. Cập nhật hàm canBook trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/seats.js"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

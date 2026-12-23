@@ -2,6 +2,10 @@
 
 Cập nhật 2026-12-24. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 24/12/2026 — Bộ thử Agent lập trình
+
+[developer-v1](../evaluation/developer-benchmark.md) có 100 đề khác nhau trên 8 dự án nhỏ, lịch 80 + 20, bộ chấm và báo cáo theo cặp. Đã qua 26 kiểm thử offline gồm chạy mô phỏng đủ 100 cặp. Kiểm riêng bằng Python và Node cục bộ cho thấy cả 100 lời giải mẫu đạt, bản giữ nguyên hoặc trống và bản sửa thừa tệp đều bị loại. Docker Linux Engine chưa chạy nên chưa kiểm bộ chấm trong container. Chưa gọi model cho bộ này, chưa có kết luận hiệu quả.
+
 ## 2026-12-24 — Giữ tiền tố request và kiểm tra 100 cặp
 
 Chèn context trước message user cuối, bỏ gợi ý lặp trong lượt và giữ thứ tự trường JSON. Mở phiên mới sau khi cập nhật để dùng namespace local mới. [100 cặp gpt-6-luna](../evaluation/paired-prefix-100.md) giảm 5,1% token, 4,3% thời gian, đạt 93/100 so với 95/100. Cần điều tra nhóm cộng hai giá trị trước khi kết luận về chất lượng. 258 test Python và 12 kiểm tra con đạt, gồm kiểm kho đầy 100 nhóm và Codex CLI với model giả.

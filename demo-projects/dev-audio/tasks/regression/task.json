@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "audio-regression",
+  "prompt": "Viết một ca kiểm thử cho seek trong tests/examples.json để phát hiện lỗi sau: Sửa tua lùi vượt đầu bài. Vị trí phải nằm từ 0 đến hết thời lượng. Chọn một bộ tham số từ [[-3, 9], [5, 9], [10, 9]]. Thêm đúng một đối tượng có hai trường args (mảng) và expected (đáp án đúng) vào danh sách của hàm. Không sửa mã.",
+  "editable_paths": [
+    "tests/examples.json"
+  ],
+  "test_profile_ref": "dev-v1-regression",
+  "purpose": "research-draft"
+}

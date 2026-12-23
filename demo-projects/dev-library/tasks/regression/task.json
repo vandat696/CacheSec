@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "library-regression",
+  "prompt": "Viết một ca kiểm thử cho fine trong tests/examples.json để phát hiện lỗi sau: Sửa tiền phạt để trả sớm (số ngày quá hạn âm) không phát sinh khoản âm. Chọn một bộ tham số từ [[-2, 5], [0, 2], [4, 3]]. Thêm đúng một đối tượng có hai trường args (mảng) và expected (đáp án đúng) vào danh sách của hàm. Không sửa mã.",
+  "editable_paths": [
+    "tests/examples.json"
+  ],
+  "test_profile_ref": "dev-v1-regression",
+  "purpose": "research-draft"
+}

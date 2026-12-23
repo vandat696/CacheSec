@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "garden-locate",
+  "prompt": "Nhà vườn cần chỉnh thời lượng tưới theo nhiệt độ. Quy tắc này nằm ở tệp nào? Chỉ trả đường dẫn tương đối từ gốc dự án, không sửa tệp.",
+  "editable_paths": [
+    "lib/sensors.py"
+  ],
+  "test_profile_ref": "dev-v1-locate",
+  "purpose": "research-draft"
+}

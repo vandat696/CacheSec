@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "meter-spikes",
+  "prompt": "Xác định chỉ số từ 0 của tất cả mẫu vượt ngưỡng, không gồm bằng ngưỡng. Cập nhật hàm spikes trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/readings.py"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

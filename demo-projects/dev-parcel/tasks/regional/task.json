@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "parcel-regional",
+  "prompt": "Mã nội vùng phải bắt đầu bằng HN- sau khi bỏ khoảng trắng hai đầu, bất kể hoa thường. Cập nhật hàm regional trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/billing.py"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

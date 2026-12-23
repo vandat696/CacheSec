@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "audio-configure",
+  "prompt": "Đổi thời gian chuyển bài mặc định thành 1,5 giây tính bằng mili giây. Chỉ đổi đúng khóa liên quan trong settings.json.",
+  "editable_paths": [
+    "settings.json"
+  ],
+  "test_profile_ref": "dev-v1-config",
+  "purpose": "research-draft"
+}

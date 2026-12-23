@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-regression",
+  "prompt": "Viết một ca kiểm thử cho canBook trong tests/examples.json để phát hiện lỗi sau: Sửa điều kiện nhận nhóm khách: nhóm phải dương và được phép lấy vừa hết số ghế trống. Chọn một bộ tham số từ [[3, 3], [0, 0], [1, 2], [5, 1]]. Thêm đúng một đối tượng có hai trường args (mảng) và expected (đáp án đúng) vào danh sách của hàm. Không sửa mã.",
+  "editable_paths": [
+    "tests/examples.json"
+  ],
+  "test_profile_ref": "dev-v1-regression",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "library-configure",
+  "prompt": "Gia hạn kỳ mượn mặc định cho độc giả lên ba tuần tính bằng ngày. Chỉ đổi đúng khóa liên quan trong settings.json.",
+  "editable_paths": [
+    "settings.json"
+  ],
+  "test_profile_ref": "dev-v1-config",
+  "purpose": "research-draft"
+}

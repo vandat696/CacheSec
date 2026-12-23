@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "audio-unplayed",
+  "prompt": "Lấy các bài chưa nghe theo thứ tự hàng đợi, giữ cả mục trùng nếu chưa nghe. Cập nhật hàm unplayed trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/queue.js"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

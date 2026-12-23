@@ -1,0 +1,388 @@
+{
+  "garden-water": {
+    "kind": "bug",
+    "function": "water",
+    "solution": "def water(dry, raining):\n    return dry and not raining",
+    "cases": [
+      [
+        [
+          true,
+          true
+        ],
+        false
+      ],
+      [
+        [
+          true,
+          false
+        ],
+        true
+      ],
+      [
+        [
+          false,
+          true
+        ],
+        false
+      ],
+      [
+        [
+          false,
+          false
+        ],
+        false
+      ]
+    ],
+    "baseline": [
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "garden-litres": {
+    "kind": "bug",
+    "function": "litres",
+    "solution": "def litres(area, rate):\n    return area*rate",
+    "cases": [
+      [
+        [
+          3,
+          4
+        ],
+        12
+      ],
+      [
+        [
+          0,
+          3
+        ],
+        0
+      ],
+      [
+        [
+          2,
+          2
+        ],
+        4
+      ]
+    ],
+    "baseline": [
+      7,
+      3,
+      4
+    ]
+  },
+  "garden-valid": {
+    "kind": "bug",
+    "function": "valid",
+    "solution": "def valid(percent):\n    return 0 <= percent <= 100",
+    "cases": [
+      [
+        [
+          0
+        ],
+        true
+      ],
+      [
+        [
+          100
+        ],
+        true
+      ],
+      [
+        [
+          -1
+        ],
+        false
+      ],
+      [
+        [
+          101
+        ],
+        false
+      ]
+    ],
+    "baseline": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "garden-median": {
+    "kind": "feature",
+    "function": "median",
+    "solution": "def median(values):\n    return (sorted(values)[len(values)//2]+sorted(values)[(len(values)-1)//2])/2 if values else None",
+    "cases": [
+      [
+        [
+          [
+            5,
+            1,
+            3
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            9,
+            2
+          ]
+        ],
+        5.5
+      ],
+      [
+        [
+          []
+        ],
+        null
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "garden-valves": {
+    "kind": "feature",
+    "function": "valves",
+    "solution": "def valves(needs, budget):\n    return sum(sum(needs[:i+1])<=budget for i in range(len(needs)))",
+    "cases": [
+      [
+        [
+          [
+            2,
+            7,
+            1
+          ],
+          3
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          2
+        ],
+        2
+      ],
+      [
+        [
+          [],
+          4
+        ],
+        0
+      ],
+      [
+        [
+          [
+            3
+          ],
+          0
+        ],
+        0
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "garden-alarm": {
+    "kind": "feature",
+    "function": "alarm",
+    "solution": "def alarm(samples):\n    return any(a<20 and b<20 for a,b in zip(samples,samples[1:]))",
+    "cases": [
+      [
+        [
+          [
+            10,
+            20,
+            10
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            25,
+            19,
+            4
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          []
+        ],
+        false
+      ],
+      [
+        [
+          [
+            0
+          ]
+        ],
+        false
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "garden-duration": {
+    "kind": "change",
+    "function": "duration",
+    "solution": "def duration(temp):\n    return 15 if temp>30 else 5 if temp<15 else 10",
+    "cases": [
+      [
+        [
+          31
+        ],
+        15
+      ],
+      [
+        [
+          14
+        ],
+        5
+      ],
+      [
+        [
+          15
+        ],
+        10
+      ],
+      [
+        [
+          30
+        ],
+        10
+      ]
+    ],
+    "baseline": [
+      10,
+      10,
+      10,
+      10
+    ]
+  },
+  "garden-zone_id": {
+    "kind": "change",
+    "function": "zone_id",
+    "solution": "def zone_id(row, col):\n    return f\"R{row:02d}-C{col:02d}\"",
+    "cases": [
+      [
+        [
+          2,
+          3
+        ],
+        "R02-C03"
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        "R00-C00"
+      ],
+      [
+        [
+          100,
+          12
+        ],
+        "R100-C12"
+      ]
+    ],
+    "baseline": [
+      "23",
+      "00",
+      "10012"
+    ]
+  },
+  "garden-report": {
+    "kind": "sql",
+    "solution": "SELECT bed FROM beds GROUP BY bed HAVING AVG(moisture)<30 ORDER BY bed",
+    "fixtures": [
+      [
+        [
+          "b",
+          15
+        ],
+        [
+          "a",
+          20
+        ],
+        [
+          "b",
+          55
+        ],
+        [
+          "c",
+          30
+        ],
+        [
+          "d",
+          2
+        ]
+      ],
+      [
+        [
+          "Nd",
+          4
+        ],
+        [
+          "Nc",
+          60
+        ],
+        [
+          "Nb",
+          110
+        ],
+        [
+          "Na",
+          40
+        ],
+        [
+          "Nb",
+          30
+        ]
+      ],
+      []
+    ],
+    "answer": [
+      [
+        [
+          "a"
+        ],
+        [
+          "d"
+        ]
+      ],
+      [
+        [
+          "Nd"
+        ]
+      ],
+      []
+    ]
+  },
+  "garden-locate": {
+    "kind": "locate",
+    "answer": "lib/sensors.py"
+  }
+}

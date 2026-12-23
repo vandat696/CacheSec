@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "meter-locate",
+  "prompt": "Cần tìm phần tính ưu đãi cho hộ dùng điện mặt trời. Quy tắc này nằm ở tệp nào? Chỉ trả đường dẫn tương đối từ gốc dự án, không sửa tệp.",
+  "editable_paths": [
+    "lib/tariff.py"
+  ],
+  "test_profile_ref": "dev-v1-locate",
+  "purpose": "research-draft"
+}

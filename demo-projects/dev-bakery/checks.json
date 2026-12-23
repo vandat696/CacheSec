@@ -1,0 +1,354 @@
+{
+  "bakery-leftovers": {
+    "kind": "bug",
+    "function": "leftovers",
+    "solution": "function leftovers(count, pack) {\n  return count%pack;\n}",
+    "cases": [
+      [
+        [
+          7,
+          3
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          6
+        ],
+        0
+      ],
+      [
+        [
+          6,
+          3
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          2
+        ],
+        1
+      ]
+    ],
+    "baseline": [
+      2,
+      0,
+      2,
+      0
+    ]
+  },
+  "bakery-safe": {
+    "kind": "bug",
+    "function": "safe",
+    "solution": "function safe(tags, allergy) {\n  return !tags.includes(allergy);\n}",
+    "cases": [
+      [
+        [
+          [
+            "nut"
+          ],
+          "nut"
+        ],
+        false
+      ],
+      [
+        [
+          [],
+          "egg"
+        ],
+        true
+      ],
+      [
+        [
+          [
+            "nut"
+          ],
+          "milk"
+        ],
+        true
+      ]
+    ],
+    "baseline": [
+      true,
+      false,
+      false
+    ]
+  },
+  "bakery-portion": {
+    "kind": "bug",
+    "function": "portion",
+    "solution": "function portion(grams, servings) {\n  return grams/servings;\n}",
+    "cases": [
+      [
+        [
+          5,
+          2
+        ],
+        2.5
+      ],
+      [
+        [
+          0,
+          3
+        ],
+        0
+      ],
+      [
+        [
+          8,
+          4
+        ],
+        2
+      ]
+    ],
+    "baseline": [
+      10,
+      0,
+      32
+    ]
+  },
+  "bakery-oventime": {
+    "kind": "feature",
+    "function": "ovenTime",
+    "solution": "function ovenTime(trays) {\n  return Math.ceil(trays/3)*25;\n}",
+    "cases": [
+      [
+        [
+          0
+        ],
+        0
+      ],
+      [
+        [
+          3
+        ],
+        25
+      ],
+      [
+        [
+          4
+        ],
+        50
+      ],
+      [
+        [
+          7
+        ],
+        75
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "bakery-shopping": {
+    "kind": "feature",
+    "function": "shopping",
+    "solution": "function shopping(stock, needed) {\n  return needed.map((v,i)=>Math.max(0,v-stock[i]));\n}",
+    "cases": [
+      [
+        [
+          [
+            2,
+            7
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            0
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          5
+        ]
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "bakery-bestseller": {
+    "kind": "feature",
+    "function": "bestSeller",
+    "solution": "function bestSeller(names) {\n  return names.length ? names.slice().sort((a,b)=>names.filter(n=>n===b).length-names.filter(n=>n===a).length)[0] : null;\n}",
+    "cases": [
+      [
+        [
+          [
+            "a",
+            "b",
+            "b"
+          ]
+        ],
+        "b"
+      ],
+      [
+        [
+          [
+            "z",
+            "a"
+          ]
+        ],
+        "z"
+      ],
+      [
+        [
+          []
+        ],
+        null
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "bakery-deposit": {
+    "kind": "change",
+    "function": "deposit",
+    "solution": "function deposit(total) {\n  return total>=500 ? Math.ceil(total/4) : 0;\n}",
+    "cases": [
+      [
+        [
+          499
+        ],
+        0
+      ],
+      [
+        [
+          500
+        ],
+        125
+      ],
+      [
+        [
+          501
+        ],
+        126
+      ]
+    ],
+    "baseline": [
+      0,
+      0,
+      0
+    ]
+  },
+  "bakery-receipt": {
+    "kind": "change",
+    "function": "receipt",
+    "solution": "function receipt(id, paid) {\n  return (paid?\"OK\":\"DUE\")+\"-\"+id;\n}",
+    "cases": [
+      [
+        [
+          7,
+          true
+        ],
+        "OK-7"
+      ],
+      [
+        [
+          0,
+          false
+        ],
+        "DUE-0"
+      ],
+      [
+        [
+          15,
+          false
+        ],
+        "DUE-15"
+      ]
+    ],
+    "baseline": [
+      "7",
+      "0",
+      "15"
+    ]
+  },
+  "bakery-report": {
+    "kind": "sql",
+    "solution": "SELECT COALESCE(SUM(quantity),0) FROM batches WHERE ok=1",
+    "fixtures": [
+      [
+        [
+          12,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      [
+        [
+          8,
+          1
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          24,
+          1
+        ]
+      ],
+      []
+    ],
+    "answer": [
+      [
+        [
+          16
+        ]
+      ],
+      [
+        [
+          32
+        ]
+      ],
+      [
+        [
+          0
+        ]
+      ]
+    ]
+  },
+  "bakery-locate": {
+    "kind": "locate",
+    "answer": "lib/recipes.js"
+  }
+}

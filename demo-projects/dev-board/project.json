@@ -1,0 +1,22 @@
+{
+  "kind": "cachesec-project",
+  "schema_version": 1,
+  "project_id": "dev-board",
+  "name": "Bảng công việc",
+  "source": "source",
+  "tasks": [
+    "tasks/pending/task.json",
+    "tasks/pagestart/task.json",
+    "tasks/matches/task.json",
+    "tasks/initials/task.json",
+    "tasks/progress/task.json",
+    "tasks/move/task.json",
+    "tasks/priority/task.json",
+    "tasks/tag/task.json",
+    "tasks/report/task.json",
+    "tasks/locate/task.json",
+    "tasks/configure/task.json",
+    "tasks/regression/task.json",
+    "tasks/trace/task.json"
+  ]
+}

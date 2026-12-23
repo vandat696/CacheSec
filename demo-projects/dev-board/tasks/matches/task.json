@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "board-matches",
+  "prompt": "Tìm chuỗi con trong tiêu đề ASCII không phân biệt hoa thường, bỏ khoảng trắng hai đầu từ khóa. Cập nhật hàm matches trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/labels.js"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

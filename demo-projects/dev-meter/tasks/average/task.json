@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "meter-average",
+  "prompt": "Màn hình thống kê cần mức tiêu thụ trung bình bằng 0 thay vì null khi không có dữ liệu. Cập nhật hàm average trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/readings.py"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

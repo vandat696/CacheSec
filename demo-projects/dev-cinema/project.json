@@ -1,0 +1,23 @@
+{
+  "kind": "cachesec-project",
+  "schema_version": 1,
+  "project_id": "dev-cinema",
+  "name": "Đặt vé",
+  "source": "source",
+  "tasks": [
+    "tasks/canbook/task.json",
+    "tasks/childfare/task.json",
+    "tasks/seatindex/task.json",
+    "tasks/block/task.json",
+    "tasks/matinee/task.json",
+    "tasks/occupancy/task.json",
+    "tasks/rowname/task.json",
+    "tasks/refund/task.json",
+    "tasks/report/task.json",
+    "tasks/locate/task.json",
+    "tasks/configure/task.json",
+    "tasks/regression/task.json",
+    "tasks/trace/task.json",
+    "tasks/sync/task.json"
+  ]
+}

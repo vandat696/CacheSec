@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "board-move",
+  "prompt": "Kéo thẻ từ chỉ số from sang vị trí cuối cùng to trong danh sách, đánh số từ 0, các chỉ số đều hợp lệ. Cập nhật hàm move trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/labels.js"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "audio-normalize",
+  "prompt": "Chuẩn hóa mẫu âm thanh nguyên bằng cách chia cho biên độ tuyệt đối lớn nhất. Toàn số 0 hoặc rỗng giữ nguyên. Cập nhật hàm normalize trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/playback.js"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

@@ -93,6 +93,9 @@ def correct(expected, message, staged):
 
 
 class Trial(CodexComparisonHost):
+    def assess(self):
+        return correct(self.expected, self.message, self.host.tools.staged)
+
     def emit(self, kind, data):
         if kind == "ready" and data["model"] != MODEL:
             raise ValueError("MODEL_MISMATCH")
@@ -146,8 +149,7 @@ class Trial(CodexComparisonHost):
                 failures=self.failures,
                 learned=self.learned,
                 advice_bytes=self.advice_bytes,
-                correct=data["status"] == "completed"
-                and correct(self.expected, self.message, self.host.tools.staged),
+                correct=data["status"] == "completed" and self.assess(),
             )
         elif kind == "comparison_summary":
             self.row.update(status=data["status"], matched=data["initial_conditions_match"])

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "garden-valves",
+  "prompt": "Đếm số van mở theo thứ tự từ đầu tới khi không đủ nước cho van kế tiếp. Không bỏ qua van. Nhu cầu từng van dương. Cập nhật hàm valves trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/sensors.py"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

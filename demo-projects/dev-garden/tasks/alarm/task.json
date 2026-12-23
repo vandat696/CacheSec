@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "garden-alarm",
+  "prompt": "Phát cảnh báo nếu có ít nhất hai lần đo liên tiếp cùng dưới 20%. Cập nhật hàm alarm trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/irrigation.py"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

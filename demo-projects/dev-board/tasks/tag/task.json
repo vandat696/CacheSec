@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "board-tag",
+  "prompt": "Đổi nhãn thành chữ thường, bỏ khoảng trắng hai đầu và thay mỗi cụm dấu cách giữa các từ bằng một gạch nối. Cập nhật hàm tag trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/workflow.js"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

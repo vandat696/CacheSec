@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "garden-duration",
+  "prompt": "Thay đổi số phút tưới theo nhiệt độ. Trên 30 độ tưới 15 phút, dưới 15 tưới 5 phút, còn lại 10. Cập nhật hàm duration trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/sensors.py"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

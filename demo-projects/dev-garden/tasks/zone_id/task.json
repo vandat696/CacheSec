@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "garden-zone_id",
+  "prompt": "Chuẩn hóa mã vùng tưới dạng R02-C03 cho hàng 2 cột 3, mỗi chỉ số ít nhất hai chữ số. Cập nhật hàm zone_id trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/irrigation.py"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

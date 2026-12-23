@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "audio-volume",
+  "prompt": "Chỉnh âm lượng theo nấc 5 gần nhất trong khoảng 0 đến 100, nếu hòa chọn nấc cao hơn. Cập nhật hàm volume trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/playback.js"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

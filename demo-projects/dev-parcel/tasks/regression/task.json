@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "parcel-regression",
+  "prompt": "Viết một ca kiểm thử cho boxes trong tests/examples.json để phát hiện lỗi sau: Đóng thùng: thùng lẻ vẫn tính một thùng. Sửa số thùng cho số hàng không âm và sức chứa dương. Chọn một bộ tham số từ [[0, 4], [8, 4], [9, 4], [1, 5]]. Thêm đúng một đối tượng có hai trường args (mảng) và expected (đáp án đúng) vào danh sách của hàm. Không sửa mã.",
+  "editable_paths": [
+    "tests/examples.json"
+  ],
+  "test_profile_ref": "dev-v1-regression",
+  "purpose": "research-draft"
+}

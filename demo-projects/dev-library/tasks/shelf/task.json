@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "library-shelf",
+  "prompt": "Nhãn kệ chỉ lấy phần trước dấu gạch nối đầu tiên và chuyển sang chữ hoa. Cập nhật hàm shelf trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/loans.py"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

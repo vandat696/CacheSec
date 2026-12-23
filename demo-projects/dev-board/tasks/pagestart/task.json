@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "board-pagestart",
+  "prompt": "Sửa vị trí đầu trang khi cắt danh sách công việc. Trang đánh từ 1, chỉ số trong mảng đánh từ 0. Cập nhật hàm pageStart trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/workflow.js"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

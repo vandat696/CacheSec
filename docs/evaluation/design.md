@@ -6,6 +6,8 @@ Cập nhật 2026-12-24. Đã có [kiểm tra kỹ thuật trên dữ liệu gi�
 
 ## Chi phí tích lũy của Experience Cache
 
+[Benchmark cho Agent lập trình](developer-benchmark.md) dùng 100 đề khác nhau trên 8 dự án. Báo cáo tách theo chặng, dự án và loại việc. Đây là phép thử kỹ thuật riêng, chưa có kết quả model thật.
+
 [Đợt 100 cặp](paired-prefix-100.md) đối chiếu riêng lần đầu và lần lặp prompt với cùng snapshot, cùng model, thread mới mỗi nhánh. Kho lịch sử chỉ tích lũy trong từng project.
 
 Tính từ prompt đầu, kể cả chi phí học ban đầu. Với từng bước, lấy tổng token vào và ra của nhánh Không cache trừ Có cache, cộng dồn theo thứ tự. Làm riêng cho thời gian toàn nhánh. Giá trị dương nghĩa là nhánh Có dùng ít hơn. Sau khi từng âm, mốc bù chi phí quan sát là bước đầu sau lần âm cuối cùng nếu đến cuối chuỗi vẫn không âm. Chưa từng âm, chưa bù hoặc thiếu dữ liệu thì không ghi mốc. Khi có thêm bước, mốc có thể thay đổi.

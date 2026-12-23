@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "bakery-leftovers",
+  "prompt": "Thống kê số bánh lẻ còn lại sau khi xếp đầy các túi, không phải số túi đã đóng. Sức chứa dương. Cập nhật hàm leftovers trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/orders.js"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

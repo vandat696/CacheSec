@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "parcel-boxes",
+  "prompt": "Đóng thùng: thùng lẻ vẫn tính một thùng. Sửa số thùng cho số hàng không âm và sức chứa dương. Cập nhật hàm boxes trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/billing.py"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

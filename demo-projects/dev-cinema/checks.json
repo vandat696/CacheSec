@@ -1,0 +1,405 @@
+{
+  "cinema-canbook": {
+    "kind": "bug",
+    "function": "canBook",
+    "solution": "function canBook(free, group) {\n  return group > 0 && free >= group;\n}",
+    "cases": [
+      [
+        [
+          3,
+          3
+        ],
+        true
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        false
+      ],
+      [
+        [
+          1,
+          2
+        ],
+        false
+      ],
+      [
+        [
+          5,
+          1
+        ],
+        true
+      ]
+    ],
+    "baseline": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "cinema-childfare": {
+    "kind": "bug",
+    "function": "childFare",
+    "solution": "function childFare(age) {\n  return age >= 0 && age < 12;\n}",
+    "cases": [
+      [
+        [
+          12
+        ],
+        false
+      ],
+      [
+        [
+          0
+        ],
+        true
+      ],
+      [
+        [
+          -1
+        ],
+        false
+      ],
+      [
+        [
+          11
+        ],
+        true
+      ]
+    ],
+    "baseline": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "cinema-seatindex": {
+    "kind": "bug",
+    "function": "seatIndex",
+    "solution": "function seatIndex(row, col, width) {\n  return (row-1)*width+col-1;\n}",
+    "cases": [
+      [
+        [
+          1,
+          1,
+          8
+        ],
+        0
+      ],
+      [
+        [
+          2,
+          2,
+          8
+        ],
+        9
+      ],
+      [
+        [
+          3,
+          5,
+          5
+        ],
+        14
+      ]
+    ],
+    "baseline": [
+      1,
+      10,
+      15
+    ]
+  },
+  "cinema-block": {
+    "kind": "feature",
+    "function": "block",
+    "solution": "function block(seats, n) {\n  return seats.findIndex((_,i)=>i+n<=seats.length && seats.slice(i,i+n).every(Boolean));\n}",
+    "cases": [
+      [
+        [
+          [
+            true,
+            false,
+            true,
+            true
+          ],
+          2
+        ],
+        2
+      ],
+      [
+        [
+          [
+            true
+          ],
+          2
+        ],
+        -1
+      ],
+      [
+        [
+          [],
+          1
+        ],
+        -1
+      ],
+      [
+        [
+          [
+            true,
+            true
+          ],
+          2
+        ],
+        0
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "cinema-matinee": {
+    "kind": "feature",
+    "function": "matinee",
+    "solution": "function matinee(hour, price) {\n  return hour < 12 ? Math.floor(price*0.8) : price;\n}",
+    "cases": [
+      [
+        [
+          11,
+          101
+        ],
+        80
+      ],
+      [
+        [
+          12,
+          80
+        ],
+        80
+      ],
+      [
+        [
+          9,
+          5
+        ],
+        4
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "cinema-occupancy": {
+    "kind": "feature",
+    "function": "occupancy",
+    "solution": "function occupancy(sold, total) {\n  return total ? Math.round(100*sold/total) : 0;\n}",
+    "cases": [
+      [
+        [
+          1,
+          3
+        ],
+        33
+      ],
+      [
+        [
+          1,
+          8
+        ],
+        13
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ]
+    ],
+    "baseline": [
+      null,
+      null,
+      null
+    ]
+  },
+  "cinema-rowname": {
+    "kind": "change",
+    "function": "rowName",
+    "solution": "function rowName(index) {\n  return String.fromCharCode(65+index);\n}",
+    "cases": [
+      [
+        [
+          0
+        ],
+        "A"
+      ],
+      [
+        [
+          25
+        ],
+        "Z"
+      ],
+      [
+        [
+          4
+        ],
+        "E"
+      ]
+    ],
+    "baseline": [
+      "0",
+      "25",
+      "4"
+    ]
+  },
+  "cinema-refund": {
+    "kind": "change",
+    "function": "refund",
+    "solution": "function refund(price, minutes) {\n  return minutes>=60 ? price : minutes>=15 ? Math.floor(price/2) : 0;\n}",
+    "cases": [
+      [
+        [
+          99,
+          60
+        ],
+        99
+      ],
+      [
+        [
+          99,
+          15
+        ],
+        49
+      ],
+      [
+        [
+          10,
+          14
+        ],
+        0
+      ],
+      [
+        [
+          6,
+          59
+        ],
+        3
+      ]
+    ],
+    "baseline": [
+      99,
+      99,
+      10,
+      6
+    ]
+  },
+  "cinema-report": {
+    "kind": "sql",
+    "solution": "SELECT title FROM shows WHERE free > 0 ORDER BY free DESC, title",
+    "fixtures": [
+      [
+        [
+          "B",
+          2
+        ],
+        [
+          "C",
+          0
+        ],
+        [
+          "A",
+          2
+        ],
+        [
+          "D",
+          4
+        ]
+      ],
+      [
+        [
+          "ND",
+          8
+        ],
+        [
+          "NA",
+          4
+        ],
+        [
+          "NC",
+          0
+        ],
+        [
+          "NB",
+          4
+        ]
+      ],
+      []
+    ],
+    "answer": [
+      [
+        [
+          "D"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      [
+        [
+          "ND"
+        ],
+        [
+          "NA"
+        ],
+        [
+          "NB"
+        ]
+      ],
+      []
+    ]
+  },
+  "cinema-locate": {
+    "kind": "locate",
+    "answer": "lib/seats.js"
+  },
+  "cinema-configure": {
+    "kind": "config",
+    "value": {
+      "hold_seconds": 180,
+      "locale": "vi",
+      "sample_limit": 20
+    }
+  },
+  "cinema-regression": {
+    "kind": "regression",
+    "target": "cinema-canbook"
+  },
+  "cinema-trace": {
+    "kind": "trace",
+    "function": "refund",
+    "args": [
+      99,
+      60
+    ],
+    "answer": 99
+  },
+  "cinema-sync": {
+    "kind": "sync",
+    "value": {
+      "hold_seconds": 90,
+      "locale": "vi",
+      "sample_limit": 60
+    }
+  }
+}

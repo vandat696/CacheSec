@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "board-priority",
+  "prompt": "Đổi nhãn ưu tiên theo điểm. Từ 8 là high, từ 4 đến dưới 8 là medium, còn lại low. Cập nhật hàm priority trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/workflow.js"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "audio-repeatmode",
+  "prompt": "Nút lặp chuyển lần lượt off sang all, all sang one, mọi trường hợp khác về off. Cập nhật hàm repeatMode trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/queue.js"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

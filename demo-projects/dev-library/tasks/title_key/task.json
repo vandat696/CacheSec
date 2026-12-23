@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "library-title_key",
+  "prompt": "Đổi khóa sắp xếp: bỏ khoảng trắng hai đầu, viết thường và bỏ đúng một mạo từ The ở đầu nếu có dấu cách sau nó. Cập nhật hàm title_key trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/catalog.py"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

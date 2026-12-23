@@ -1,0 +1,19 @@
+{
+  "kind": "cachesec-project",
+  "schema_version": 1,
+  "project_id": "dev-bakery",
+  "name": "Tiệm bánh",
+  "source": "source",
+  "tasks": [
+    "tasks/leftovers/task.json",
+    "tasks/safe/task.json",
+    "tasks/portion/task.json",
+    "tasks/oventime/task.json",
+    "tasks/shopping/task.json",
+    "tasks/bestseller/task.json",
+    "tasks/deposit/task.json",
+    "tasks/receipt/task.json",
+    "tasks/report/task.json",
+    "tasks/locate/task.json"
+  ]
+}

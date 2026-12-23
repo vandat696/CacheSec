@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "audio-nextindex",
+  "prompt": "Danh sách rỗng trả -1 khi chuyển bài. Với danh sách khác rỗng vẫn quay về đầu sau bài cuối. Cập nhật hàm nextIndex trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/queue.js"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

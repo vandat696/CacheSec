@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-refund",
+  "prompt": "Hoàn đủ trước ít nhất 60 phút, từ 15 đến dưới 60 hoàn nửa giá lấy phần nguyên, trễ hơn không hoàn. Cập nhật hàm refund trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/prices.js"
+  ],
+  "test_profile_ref": "dev-v1-change",
+  "purpose": "research-draft"
+}

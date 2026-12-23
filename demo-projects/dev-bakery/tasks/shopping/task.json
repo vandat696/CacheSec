@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "bakery-shopping",
+  "prompt": "Từ hai mảng cùng độ dài chứa tồn kho và định mức, trả lượng phải mua thêm của từng nguyên liệu, tối thiểu 0. Cập nhật hàm shopping trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/orders.js"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

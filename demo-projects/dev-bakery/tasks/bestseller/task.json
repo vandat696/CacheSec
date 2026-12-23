@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "bakery-bestseller",
+  "prompt": "Chọn tên bánh bán nhiều lần nhất, nếu hòa chọn tên xuất hiện trước. Không có đơn trả null. Cập nhật hàm bestSeller trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/orders.js"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

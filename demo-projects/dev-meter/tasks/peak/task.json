@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "meter-peak",
+  "prompt": "Sửa khung cao điểm từ 17 giờ đến trước 20 giờ, tránh tính thừa giờ kết thúc. Cập nhật hàm peak trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/tariff.py"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

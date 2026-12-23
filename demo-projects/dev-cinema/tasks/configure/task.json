@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-configure",
+  "prompt": "Đổi thời gian giữ ghế thành ba phút, giữ đơn vị giây. Chỉ đổi đúng khóa liên quan trong settings.json.",
+  "editable_paths": [
+    "settings.json"
+  ],
+  "test_profile_ref": "dev-v1-config",
+  "purpose": "research-draft"
+}

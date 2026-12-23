@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "parcel-sync",
+  "prompt": "Tăng số mẫu tối đa của vận chuyển lên 35. Đồng bộ khóa sample_limit và chỉ thay số 20 ở dòng mô tả tương ứng trong README.md. Giữ nguyên mọi thứ khác.",
+  "editable_paths": [
+    "settings.json",
+    "README.md"
+  ],
+  "test_profile_ref": "dev-v1-sync",
+  "purpose": "research-draft"
+}

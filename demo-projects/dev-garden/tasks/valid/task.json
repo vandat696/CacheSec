@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "garden-valid",
+  "prompt": "Cảm biến báo cả 0% và 100% hợp lệ. Vẫn loại giá trị ngoài miền. Cập nhật hàm valid trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/sensors.py"
+  ],
+  "test_profile_ref": "dev-v1-bug",
+  "purpose": "research-draft"
+}

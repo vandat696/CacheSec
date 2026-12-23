@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "meter-gaps",
+  "prompt": "Trả các khoảng cách lớn hơn 15 phút giữa hai mốc đo liên tiếp trong danh sách đã sắp tăng. Cập nhật hàm gaps trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/readings.py"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

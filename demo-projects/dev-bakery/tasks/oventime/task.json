@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "bakery-oventime",
+  "prompt": "Tính tổng số phút nướng, lò chứa tối đa ba khay một mẻ, mỗi mẻ 25 phút. Không khay thì không chạy. Cập nhật hàm ovenTime trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/orders.js"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}

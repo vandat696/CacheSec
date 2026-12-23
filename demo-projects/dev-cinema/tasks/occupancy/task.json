@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "cinema-occupancy",
+  "prompt": "Tính phần trăm lấp đầy làm tròn gần nhất, nửa làm tròn lên. Phòng không ghế trả 0. Cập nhật hàm occupancy trong mô-đun hiện có. Giữ giao diện và hành vi các hàm khác.",
+  "editable_paths": [
+    "lib/prices.js"
+  ],
+  "test_profile_ref": "dev-v1-feature",
+  "purpose": "research-draft"
+}
