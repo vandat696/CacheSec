@@ -1,6 +1,6 @@
-# Thiết kế Secure Local Semantic Cache
+# AgentiCache — Cache kinh nghiệm thực thi
 
-Cập nhật 2026-12-10. Action Cache là hướng hiện tại; Context Cache là PoC trước đây còn được tái sử dụng. Hai loại có contract và bằng chứng riêng.
+Cập nhật 2026-12-23. Action Cache là hướng hiện tại; Context Cache là PoC trước đây còn được tái sử dụng. Hai loại có contract và bằng chứng riêng.
 
 ## Phần đã triển khai
 
@@ -62,7 +62,7 @@ Trace phân biệt lookup reason, model_dispatched/inference_bypassed, cache adm
 
 ## Action Cache — đối tượng nghiên cứu từ 30/11/2026
 
-CacheSec lưu **kinh nghiệm thực thi** ở cấp một quyết định. Mục tiêu là xác minh quyết định ở trạng thái mới và thay trọn lượt chọn hành động, sau đó để harness thực thi tool thật. Bản [quan sát Codex](../general/codex-action-observation.md) hiện mới tìm và đối chiếu dự đoán với lựa chọn thật của Agent, trong scope fixture chỉ đọc.
+AgentiCache dùng lịch sử thao tác để [gợi ý trước khi Agent chọn bước tiếp theo](#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10). Phần dưới mô tả riêng thiết kế tái sử dụng quyết định qua executor khi đã xác minh đủ điều kiện. [Demo quan sát Codex](../general/workspace-quickstart.md#quan-sát-codex-cli) chỉ đối chiếu dự đoán với lựa chọn của Agent trên fixture đọc.
 
 ### Từ trace đến entry
 
@@ -88,7 +88,7 @@ Lát cắt đề xuất cho reuse tự động là tìm/đọc có phạm vi. Ag
 
 ### Cơ sở nghiên cứu
 
-[TraceLab](https://arxiv.org/abs/2606.30560) và [nghiên cứu về GitHub Copilot](https://arxiv.org/abs/2608.00101v1) cung cấp dữ liệu về vòng model–tool; tỷ lệ prefix hit hoặc tỷ trọng token lịch sử không đo số quyết định có thể bỏ. [TRACER](https://arxiv.org/abs/2610.21267) xếp hạng tool, [AutoTool](https://arxiv.org/abs/2511.14650) đã dùng lịch sử để chọn tool và tham số, còn [Ledger](https://arxiv.org/abs/2608.00808) theo dõi trạng thái thực thi và kiểm tra kết quả còn hiệu lực. CacheSec tập trung kiểm chứng **điều kiện áp dụng lại quyết định trong repo và harness hiện tại**. Tính mới và lợi ích thực tế còn phải đánh giá.
+[TraceLab](https://arxiv.org/abs/2606.30560) và [nghiên cứu về GitHub Copilot](https://arxiv.org/abs/2608.00101v1) cung cấp dữ liệu về vòng model–tool; tỷ lệ prefix hit hoặc tỷ trọng token lịch sử không đo số quyết định có thể bỏ. [TRACER](https://arxiv.org/abs/2610.21267) xếp hạng tool, [AutoTool](https://arxiv.org/abs/2511.14650) đã dùng lịch sử để chọn tool và tham số, còn [Ledger](https://arxiv.org/abs/2608.00808) theo dõi trạng thái thực thi và kiểm tra kết quả còn hiệu lực. AgentiCache tập trung kiểm chứng **điều kiện áp dụng lại quyết định trong repo và harness hiện tại**. Tính mới và lợi ích thực tế còn phải đánh giá.
 
 ## Thiết kế và PoC trước 30/11 — Answer Cache và Context Cache
 

@@ -87,7 +87,7 @@ class AppServer:
         configuration = 'web_search = "disabled"\n'
         if self.gateway:
             configuration += (
-                '[model_providers.cachesec_boundary]\nname = "CacheSec private boundary"\n'
+                '[model_providers.cachesec_boundary]\nname = "AgentiCache private boundary"\n'
                 'wire_api = "responses"\nrequires_openai_auth = true\nsupports_websockets = false\n'
                 "request_max_retries = 0\nstream_max_retries = 0\n"
                 "base_url = " + json.dumps(self.gateway.base_url) + "\n"

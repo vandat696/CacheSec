@@ -1,8 +1,10 @@
-# CacheSec
+# AgentiCache
 
-**Secure Local Semantic Cache for AI-Assisted Software Development.** CacheSec nghiên cứu khi nào một Coding Agent có thể dùng lại quyết định hành động từ kinh nghiệm thực thi trước đó. Mục tiêu là tránh lượt gọi LLM chọn bước tiếp theo khi trạng thái, nguồn, quyền và công cụ hiện tại cho phép.
+**AgentiCache lưu kinh nghiệm thực thi để hỗ trợ Coding Agent chọn công cụ và tệp cho nhiệm vụ hiện tại.** Qua mỗi yêu cầu, hệ thống ghi nhận thao tác, lỗi và chi phí đo được. Agent tham khảo kinh nghiệm từ các lượt trước và tự quyết định cách làm.
 
-CacheSec hướng tới bốn khả năng:
+[Hướng dẫn Workspace](docs/general/workspace-quickstart.md) · [Demo 7 prompt từ repo trống](docs/general/demo-empty-repo-prompts.md) · [Trạng thái kiểm chứng](docs/general/project-status.md)
+
+AgentiCache hướng tới bốn khả năng:
 
 - Quan sát phiên Agent, hành động, tool và kết quả.
 - So sánh Có cache/Không cache từ cùng prompt và điều kiện xuất phát.
@@ -19,11 +21,13 @@ Trong ứng dụng tiếp nhận báo giá nhà cung cấp giả lập, Develope
 
 Thí nghiệm chính so sánh **Developer-guided baseline / AI-assisted workflow**, cùng repo gốc, tập báo giá đóng băng, gate và quy tắc đo. Giới hạn: **một repository, một test fixture, một approval-control implementation, một acceptance threshold định trước**; giá trị threshold còn cần thống nhất. Đo năm chiều: correctness of flags, approval gate, reproducibility, trace completeness, engineering time/failures. So sánh AI Cache/No Cache là phép thử phụ đề xuất, chưa phải yêu cầu giảng viên đã xác nhận.
 
-## Kiến trúc mục tiêu
+## Cách AgentiCache hỗ trợ Codex
 
-Harness hỏi CacheSec trước bước chọn hành động. Khi có quyết định phù hợp đã xác minh, harness thực thi tool thật. Khi cần quyết định mới, harness hỏi model. Codex CLI là host đầu tiên dự kiến kiểm chứng. Web Workspace phục vụ giao việc, quan sát trace và đo đạc. [Thiết kế Action Cache](docs/system/cache.md) · [Lộ trình tích hợp](docs/general/implementation-plan.md).
+1. Host ghi lại các lần Codex liệt kê, tìm kiếm và đọc source cùng bối cảnh và kết quả.
+2. Trước khi gọi model, host kiểm tra quyền và nguồn, đối chiếu các đoạn mã còn có trong input và xếp hạng kinh nghiệm phù hợp. Thao tác đọc lại nội dung đã có được hạ ưu tiên.
+3. Model nhận tối đa ba gợi ý lịch sử và có thể chọn hành động khác. Trace nối gợi ý với lựa chọn và kết quả tool. [Thiết kế Action Cache](docs/system/cache.md).
 
-**Hiện có:** Agent Gemini/Context Cache của PoC trước và Codex Workspace thử nghiệm Có Action Cache/Không cache cùng model/adapter. Có exact read và gợi ý tool/file trước inference, đối chiếu đoạn nguồn trong input, trace lựa chọn/tool outcome và overhead. Gợi ý không tự chạy, không tính thành bypass hoặc chứng minh chất lượng. Semantic và runner đa repo chưa có. [Cách chạy và giới hạn](docs/system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
+**Exact read** là cơ chế riêng có thể thay một lượt gọi model khi đủ điều kiện. Chọn trùng gợi ý vẫn là quyết định của model. Chưa chứng minh lợi ích ròng hoặc chất lượng nhiệm vụ. Semantic matching và runner đa repo còn mở. [Phạm vi kiểm chứng](docs/system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
 Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn repo → chế độ cache → nhập yêu cầu → Gửi; lần đầu mở phiên và chờ sẵn sàng. Phiên mới vẫn có để bắt đầu hội thoại khác. Folder local giữ cache theo repo/nguồn/quyền qua hội thoại, không tự chạy chuẩn bị; Control cũ giữ RAM. Trace tách bypass với kết quả tool, lý do và timing. Hai nhánh có thread/draft riêng từ cùng snapshot. Bản entry/persistence 09/12 đã kiểm Codex thật/model giả qua restart; [smoke model thật 08/12](docs/evaluation/codex-cache-review-2026-12-08.md) thuộc phiên bản trước. Chưa kết luận tăng tốc hoặc có kết quả nghiên cứu.
 
@@ -49,7 +53,7 @@ Workspace `/workspace` mở, sửa và tạo file trong folder local. Project Co
 | Số liệu `/metrics`      | Trace Codex: lọc repo/phiên/model, ba tab, request/token/thời gian/tool/cache, từng bước và xuất JSON/CSV | Tối đa 30 phiên Cả hai của owner hiện tại; số thiếu giữ unknown; mẫu ở `?source=sample`, chưa benchmark |
 | Nguồn repo `/documents` | Đọc repository, tạo snapshot trong scope và xem file có đối chiếu hash qua API                            | Chỉ profile repo được cấp quyền; mẫu tệp trong phiên ở `?view=preview`, chưa upload/ingest                      |
 | Backend control         | Blob/registry/snapshot, revision/test/Agent, journal source write và gate runtime local                   | Dev được cấu hình quyền ghi/review/deploy riêng; chưa artifact-ready/audit nghiên cứu; readiness chỉ PostgreSQL |
-| Báo giá `/quotations`   | API/PostgreSQL thật; rule ngày Gemini đã được human duyệt đúng artifact và chạy trên app local, target v1 | Fixture/oracle/acceptance nghiên cứu còn mở                                                                     |
+| Báo giá độc lập         | API/PostgreSQL thật; rule ngày Gemini đã được human duyệt đúng artifact và chạy trên app local, target v1 | Fixture/oracle/acceptance nghiên cứu còn mở                                                                     |
 | Hạ tầng                 | PostgreSQL/pgvector, control migration 007, worker host và Docker app/ingress                             | Runtime local có binding kỹ thuật; chưa artifact-ready nghiên cứu hoặc distributed fencing                      |
 
 App báo giá chạy HTTP độc lập với quyền fixture; control lấy tenant/repo từ principal và kiểm quyền hiện tại. Profile dev đọc ba file business, chỉ validation được ghi. API dùng Docker vì DLL psycopg Windows bị chặn; [setup](docs/general/setup.md) có cách chạy. [Agent Gemini](docs/general/setup.md#agent-gemini) dùng key private, vòng run trong một process; revision/evidence/source-write/approval/activation đã commit được lưu bền. Đã thêm [Context Cache và comparison](docs/system/context-comparison.md) với browser Dexie, Gemini query embedding, online verification và lịch sử PostgreSQL theo nhánh/revision. Chưa có fixture nghiên cứu đóng băng, audit nghiên cứu đầy đủ hoặc runner D6. Các màn review/nhật ký mẫu cũ vẫn là UI phụ; gate thật nằm ở backend và host worker. Hội thoại/draft chưa lưu mất khi reload; UI không tự cấp quyền.
@@ -64,7 +68,7 @@ App báo giá chạy HTTP độc lập với quyền fixture; control lấy tena
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `frontend/`      | Next.js/TypeScript; UI hiện có. Dexie/IndexedDB đã có cho Context Cache trong luồng so sánh                                          |
 | `backend/`       | Python/FastAPI; Control, agents, projects, context comparison và execution theo owner; giữ gate/profile báo giá hiện có              |
-| `cachesec/`      | Thư viện độc lập: prototype exact/shadow, exact action candidates và bounded memory store; trusted verification thuộc host           |
+| `cachesec/`      | Lõi AgentiCache độc lập với host, gồm lưu và xếp hạng kinh nghiệm, exact cache và shadow |
 | `demo-projects/` | Repo/folder mẫu; web đọc/sửa/tạo file, Codex tạo draft theo folder; catalog CLI đọc descriptor, không tự cấp quyền hoặc chạy project |
 | `research/`      | Protocol draft, phân tích trace và bản xuất kết quả; dataset tham chiếu project/task, chưa có pipeline thực nghiệm                   |
 | `infra/`         | Docker Compose và init SQL PostgreSQL/pgvector                                                                                       |

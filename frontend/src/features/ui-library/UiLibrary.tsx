@@ -156,7 +156,7 @@ export function UiLibrary() {
         </div>
       )}
       <footer className="footer-note">
-        <span>Nói / Bộ giao diện CacheSec</span>
+        <span>Nói / Bộ giao diện AgentiCache</span>
         <span>Dữ liệu minh họa · Không phải kết quả benchmark</span>
       </footer>
     </div>

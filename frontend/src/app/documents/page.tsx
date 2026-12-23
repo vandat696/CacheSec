@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DocumentsWorkspace } from "@/features/documents/DocumentsWorkspace";
 import { RepositoryDocuments } from "@/features/documents/RepositoryDocuments";
 
-export const metadata: Metadata = { title: "Tài liệu · CacheSec" };
+export const metadata: Metadata = { title: "Tài liệu · AgentiCache" };
 export default async function DocumentsPage({
   searchParams,
 }: {

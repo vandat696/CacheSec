@@ -5,7 +5,7 @@ Cập nhật 2026-12-07. [AGENTS.md](../../AGENTS.md) chứa luật; tài liệu
 ## Cây thư mục hiện tại
 
 ```text
-CacheSec/
+./
   cachesec/                         thư viện cache độc lập: contracts, engine,
                                     matching, verification, storage, tests
   backend/
@@ -40,7 +40,7 @@ CacheSec/
   infra/
 ```
 
-Chỉ tạo module khi có trách nhiệm thực. Không cần một backend chung thứ hai cho app mẫu: `backend/` là host CacheSec; API báo giá thuộc source của project, chạy độc lập. Các shim/recipe giữ tương thích có lý do cụ thể, không phải bản sao implementation. Project khác được thêm theo descriptor mà không sửa lõi cache; đường chạy Agent nhiều project vẫn cần runner chung.
+Chỉ tạo module khi có trách nhiệm thực. Không cần một backend chung thứ hai cho app mẫu: `backend/` là host AgentiCache; API báo giá thuộc source của project, chạy độc lập. Các shim/recipe giữ tương thích có lý do cụ thể, không phải bản sao implementation. Project khác được thêm theo descriptor mà không sửa lõi cache; đường chạy Agent nhiều project vẫn cần runner chung.
 
 ## Lõi và tooling local
 

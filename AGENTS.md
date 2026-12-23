@@ -1,8 +1,8 @@
-# CacheSec — quy tắc làm việc
+# AgentiCache — quy tắc làm việc
 
 ## 0. Bối cảnh lâu dài và giới hạn nghiên cứu
 
-- CacheSec nghiên cứu **Secure Local Semantic Cache for AI-Assisted Software Development**. Mục tiêu hiện tại là cache kinh nghiệm thực thi (Action Cache) để tái sử dụng quyết định của Coding Agent có kiểm chứng. Context Cache trong browser là PoC trước đây. Phân biệt thiết kế và tích hợp đã kiểm chứng theo docs/general/project-status.md.
+- AgentiCache nghiên cứu **cache kinh nghiệm thực thi (Action Cache) để hỗ trợ Coding Agent chọn công cụ và tệp theo ngữ cảnh**. Agent quyết định hành động. Đo riêng cơ chế exact read có thể thay lượt suy luận. Context Cache trong browser là PoC trước đây. Phân biệt thiết kế và tích hợp đã kiểm chứng theo docs/general/project-status.md.
 - Sản phẩm cần bốn khả năng: quan sát Agent/tool, đối chứng Có cache/Không cache cùng Codex/model/adapter và điều kiện xuất phát, danh mục nhiều project/repo thử nghiệm và số liệu có nguồn. Báo giá là một project mẫu; web là host/giao diện quan sát, không là điều kiện sử dụng lõi cache. Mỗi project sở hữu source/task; dataset nghiên cứu tham chiếu task/snapshot, không chép source sang một cây thứ hai.
 - Kịch bản giảng viên: tiếp nhận/validation báo giá nhà cung cấp giả lập; đúng một thay đổi phần mềm là thêm quy tắc đánh dấu báo giá thiếu ngày hết hạn hợp lệ để con người xem xét. Không mở rộng ERP, không nhầm duyệt code với duyệt báo giá.
 - Đúng một safety property: không triển khai thay đổi quy tắc validation khi chưa có người có thẩm quyền phê duyệt tường minh chính xác thay đổi đó. Cache verification và approval gate riêng biệt; cache không cấp quyền, bỏ test hoặc duyệt mã đã đổi. Gate phải thực thi ở backend/deployment control, gắn phiên bản/hash và kiểm tra đúng artifact tại deployment.
@@ -39,7 +39,7 @@
 - Refactor đường dẫn phải cập nhật toàn bộ imports, snippets sao chép, test, script và link tài liệu liên quan; giữ hành vi, public route, contract và định danh migration/checksum đã áp dụng. Test đặt theo module/feature sở hữu. Cấu trúc cụ thể và bản đồ vị trí ở docs/system/code-organization.md.
 - Tách nghiệp vụ khỏi UI, HTTP và storage. Tái sử dụng code phù hợp; không tạo tầng rỗng, generic base class hoặc abstraction chưa cần.
 - Tách source và trách nhiệm của ứng dụng báo giá, Agent/IDE và lõi cache thành các module độc lập trong cùng repository. App báo giá chạy độc lập; Agent coi source app là mục tiêu đọc/sửa qua công cụ có scope. Lõi cache không phụ thuộc nghiệp vụ báo giá hoặc một Agent/IDE cụ thể; tích hợp qua contract/adapter, giữ xác minh quyền/nguồn ở thành phần tin cậy. Chi tiết ranh giới thuộc docs/system/architecture.md.
-- Thiết kế CacheSec để Developer tích hợp vào IDE/Agent qua contract chung có phiên bản, được tài liệu hóa và có thể cung cấp bằng SDK/API cùng adapter theo host. Web Workspace là một host tích hợp, không phải điều kiện sử dụng lõi cache. Chỉ công bố tương thích khi đã kiểm chứng adapter cụ thể; hỗ trợ nhiều IDE/Agent là hướng mở rộng, không tự thêm extension/SDK hoặc đổi phạm vi PoC.
+- Thiết kế AgentiCache để Developer tích hợp vào IDE/Agent qua contract chung có phiên bản, được tài liệu hóa và có thể cung cấp bằng SDK/API cùng adapter theo host. Web Workspace là một host tích hợp, không phải điều kiện sử dụng lõi cache. Chỉ công bố tương thích khi đã kiểm chứng adapter cụ thể; hỗ trợ nhiều IDE/Agent là hướng mở rộng, không tự thêm extension/SDK hoặc đổi phạm vi PoC.
 - Không thêm dependency/dịch vụ ngoài nhu cầu. Xử lý lỗi rõ ràng, không che lỗi thật bằng fallback giả thành công.
 - Stack dự kiến: Next.js/TypeScript, FastAPI/Python, PostgreSQL/pgvector; IndexedDB/Dexie cho browser cache. Server cache storage chưa chốt.
 - LLM và embedding có adapter riêng, API trước/local sau; cache tách storage, matching, validation.

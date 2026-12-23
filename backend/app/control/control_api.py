@@ -72,7 +72,7 @@ def create_app(configuration: Settings = settings) -> FastAPI:
         executor.shutdown(wait=False, cancel_futures=True)
         comparison_executor.shutdown(wait=False, cancel_futures=True)
 
-    app = FastAPI(title="CacheSec API", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="AgentiCache API", version="0.2.0", lifespan=lifespan)
     app.dependency_overrides[get_database] = lambda: database
     app.include_router(health_router)
     configure_repository_http(

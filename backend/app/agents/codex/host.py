@@ -21,7 +21,7 @@ from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
 from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
 from cachesec.storage.sqlite_action_experiences import SqliteActionExperienceStore
 
-INSTRUCTIONS = """You are the coding agent in CacheSec Workspace. Respond in Vietnamese.
+INSTRUCTIONS = """You are the coding agent in AgentiCache Workspace. Respond in Vietnamese.
 Use the provided tools to inspect the authorized quotation repository and perform the user's task.
 Source exists only through these tools. Start by listing/searching/reading files as needed.
 Only quotation_validation.py can be proposed for editing.
@@ -35,7 +35,7 @@ Do not delegate. Limit edits to three revisions per turn. Keep progress messages
 For a tool decision, return one tool call without accompanying prose. Read tools still execute live.
 """
 
-LOCAL_PROJECT_INSTRUCTIONS = """You are the coding agent in CacheSec Workspace.
+LOCAL_PROJECT_INSTRUCTIONS = """You are the coding agent in AgentiCache Workspace.
 Respond in Vietnamese.
 Work only with the opened project through the provided tools. Inspect files as needed for the task.
 Read existing files before editing. Use write_file to edit or create files in your isolated draft.
@@ -50,7 +50,7 @@ For a tool decision, return one tool call without accompanying prose. Read tools
 Do not delegate.
 """
 
-SEQUENCE_PROJECT_INSTRUCTIONS = """You are the coding agent in CacheSec Workspace.
+SEQUENCE_PROJECT_INSTRUCTIONS = """You are the coding agent in AgentiCache Workspace.
 Respond in Vietnamese. Continue the user's prompt sequence in your own isolated workspace.
 Use only the provided project tools. Inspect relevant existing files before editing.
 write_file saves a real file in this experiment branch. Read each existing file before rewriting it.

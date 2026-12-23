@@ -6,9 +6,9 @@ import { ExperimentConfigProvider } from "@/features/experiment-config/Experimen
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CacheSec",
+  title: "AgentiCache",
   description:
-    "Secure Local Semantic Cache cho quy trình phát triển phần mềm có AI hỗ trợ",
+    "Cache kinh nghiệm thực thi giúp Coding Agent chọn công cụ và tệp phù hợp.",
 };
 
 export default function RootLayout({

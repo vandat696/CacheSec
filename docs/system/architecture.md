@@ -4,7 +4,7 @@ Cập nhật 2026-12-07. [Overview](../general/overview.md) sở hữu yêu cầ
 
 ## Kiến trúc phục vụ bốn khả năng sản phẩm ngày 2026-12-03
 
-CacheSec là lõi cache kinh nghiệm thực thi của Coding Agent. Sản phẩm cần quan sát Agent/tool, đối chứng Có cache/Không cache, danh mục nhiều project/repo và số liệu có nguồn. Báo giá là một project mẫu, được chọn cho nghiên cứu giảng viên; giới hạn một repo/fixture/gate/threshold của nghiên cứu đó không là giới hạn danh mục sản phẩm.
+AgentiCache là lõi cache kinh nghiệm thực thi của Coding Agent. Sản phẩm cần quan sát Agent/tool, đối chứng Có cache/Không cache, danh mục nhiều project/repo và số liệu có nguồn. Báo giá là một project mẫu, được chọn cho nghiên cứu giảng viên; giới hạn một repo/fixture/gate/threshold của nghiên cứu đó không là giới hạn danh mục sản phẩm.
 
 | Thành phần       | Trách nhiệm                                                                 | Hiện có và phần còn thiếu                                                                                                                     |
 | ---------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,11 +21,11 @@ CacheSec là lõi cache kinh nghiệm thực thi của Coding Agent. Sản phẩ
 - Web là host/giao diện quan sát. CLI/IDE có thể tích hợp cùng contract; không cần dựng web hoặc app báo giá để dùng lõi. Runner chung độc lập browser là mục tiêu, chưa là tính năng hoàn thành.
 - Package prototype đã tách và đóng wheel. Điều này chưa chứng minh SDK thương mại, tương thích nhiều IDE/Agent hoặc an toàn trước host đặc quyền bị kiểm soát. Mỗi adapter cần bằng chứng riêng.
 
-### Tích hợp CacheSec vào IDE và Agent
+### Tích hợp AgentiCache vào IDE và Agent
 
 Adapter cần điểm can thiệp trước request chọn bước kế tiếp, ánh xạ tool có schema/semantics/version, executor kiểm quyền và đường đưa kết quả thật trở lại phiên. Hit chỉ được tính là bỏ inference khi thay được cả lượt model tương ứng. Callback trước tool hoặc tool agreement trong shadow không chứng minh điều này.
 
-Codex Workspace dùng app-server/host/scoped tools; off hỏi model, verified có thể dùng exact read candidate đã được host kiểm chứng trước request. Demo CLI quan sát Codex 0.164.0 dùng CacheEngine cho fixture tìm/đọc; quyền principal thật và bypass/resume chưa kiểm chứng ở đường CLI quan sát này. Codex Workspace có đường exact-read reuse riêng được kiểm bằng model giả lập; xem [contract](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07). Live shadow của Workspace dùng predictor riêng và không đổi request/tool. [Codex Workspace](codex-workspace.md) · [Quan sát CLI](../general/codex-action-observation.md) · [Shadow](tool-prediction-shadow.md).
+Codex Workspace dùng app-server/host/scoped tools; off hỏi model, verified có thể dùng exact read candidate đã được host kiểm chứng trước request. Demo CLI quan sát Codex 0.164.0 dùng CacheEngine cho fixture tìm/đọc; quyền principal thật và bypass/resume chưa kiểm chứng ở đường CLI quan sát này. Codex Workspace có đường exact-read reuse riêng được kiểm bằng model giả lập; xem [contract](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07). Live shadow của Workspace dùng predictor riêng và không đổi request/tool. [Codex Workspace](codex-workspace.md) · [Quan sát CLI](../general/workspace-quickstart.md#quan-sát-codex-cli) · [Shadow](tool-prediction-shadow.md).
 
 ## Project, task, snapshot và run
 
@@ -41,9 +41,9 @@ Web và CLI/IDE cần dùng cùng runner/use case và nguồn kết quả. Đón
 
 ## Kiến trúc Action Cache mục tiêu từ 30/11/2026
 
-Harness hỏi cache trước lượt chọn hành động. Engine tìm candidate; verifier/host tin cậy kiểm trạng thái, intent, nguồn/dependencies, quyền, tool/config version và tính toàn vẹn. Hành động đủ điều kiện chạy qua executor thông thường; miss/rejected tiếp tục model trong scope hiện tại. Verifier lỗi chặn reuse và ghi error, không giả miss thành công.
+Trước khi gọi model, CodexActionAdvisor đối chiếu các đoạn nguồn trong input với phiên bản hiện tại. ActionExperienceCache xếp hạng thao tác từ các lượt trước theo bối cảnh, lỗi và chi phí. Host kiểm quyền và nguồn trước và sau khi chuẩn bị input. AdviceDelivery đưa tối đa ba gợi ý vào request và nối trace với hành động Agent chọn cùng kết quả tool. [Contract và giới hạn](cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
 
-Đường hiện tại tách exact execution khỏi **experience advice**: ActionExperienceCache nhận bằng chứng đã chạy, matching xếp hạng theo context/tín hiệu/chi phí; CodexActionAdvisor xác minh scope/source và đưa dữ liệu gợi ý qua tool. Model vẫn chọn và executor vẫn kiểm quyền/nguồn. Lịch sử chọn tool không phải cached source hay thẩm quyền sửa mã, không tự tăng bypass. Không còn bước catalog bắt buộc. [Contract và giới hạn](cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
+Với exact read, host kiểm tra riêng request sau khi thêm ngữ cảnh và các nguồn phụ thuộc. Khi đủ điều kiện, executor chạy tool thật thay cho việc gọi model chọn hành động. Cả hai đường đều kiểm quyền tại executor. Gợi ý không cấp quyền hoặc tự kích hoạt tool.
 
 Chế độ mục tiêu: **off** không lookup/admit; **shadow** chỉ quan sát và model vẫn quyết định; **verified reuse** chỉ bật sau khi kiểm chứng bypass/resume và review contract/admission/policy. Cache tích lũy khi Agent thực hiện các prompt, không thêm bộ chọn trạng thái hoặc tự chạy chuẩn bị. Đã có [đường Codex exact read thử nghiệm](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) thay request model, kiểm bằng fixture; không là semantic hoặc runner đa repo tổng quát.
 

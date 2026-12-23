@@ -1,4 +1,4 @@
-# Đánh giá Workspace và CacheSec — 2026-12-09
+# Đánh giá Workspace và AgentiCache — 2026-12-09
 
 Đánh giá kỹ thuật theo yêu cầu người dùng, không phải thực nghiệm nghiên cứu đã khóa protocol. Đối chiếu với [bốn khả năng sản phẩm](../general/overview.md#phạm-vi-sản-phẩm-đã-xác-nhận-ngày-2026-12-03), [đánh giá nghiên cứu](design.md) và [trạng thái](../general/project-status.md).
 

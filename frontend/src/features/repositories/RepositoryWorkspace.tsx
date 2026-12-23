@@ -229,7 +229,7 @@ export function RepositoryWorkspace({
         >
           <Icon name="menu" />
         </Button>
-        <strong>{repo.projectId ?? "CacheSec"}</strong>
+        <strong>{repo.projectId ?? "AgentiCache"}</strong>
         {repo.projectId && <small>Chỉ đọc · chưa cấu hình sửa/test</small>}
         <span className="repository-save-status" role="status">
           {change.dirty

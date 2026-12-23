@@ -1,4 +1,4 @@
-# Tài liệu CacheSec
+# Tài liệu AgentiCache
 
 Đọc ba file đầu để nắm dự án. Các tài liệu còn lại dùng khi triển khai hoặc tra cứu.
 
@@ -18,7 +18,7 @@
 | [API](system/api.md)                                                      | Contract, quyền, retry và trạng thái                                                          |
 | [Action Cache](system/cache.md)                                           | Kinh nghiệm thực thi, trạng thái–hành động và điều kiện xác minh                              |
 | [Prototype dự đoán tool](system/tool-prediction-shadow.md)                | Shadow trực tiếp trong phiên Codex, baseline offline và giới hạn diễn giải                    |
-| [Chạy Codex và xem trace](general/codex-action-observation.md)            | Adapter thật, fixture chỉ đọc, dự đoán shadow và báo cáo trên web                             |
+| [Hướng dẫn Workspace](general/workspace-quickstart.md) | Mở repo, so sánh hai nhánh, xem gợi ý và trace, chạy demo quan sát CLI |
 | [Agent Codex trong Workspace](system/codex-workspace.md)                  | Phiên app-server, tool có scope, trace, proposal/test và điều khiển trên web                  |
 | [Context Cache/so sánh](system/context-comparison.md)                     | Cấu hình PoC, API, persistence và demo riêng                                                  |
 | [Phân quyền](system/authorization.md)                                     | Authority, gate, threat boundary và recovery                                                  |

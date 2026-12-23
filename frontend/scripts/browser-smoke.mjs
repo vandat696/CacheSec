@@ -2310,7 +2310,7 @@ try {
           await fill(
             "#prompt",
             "Cùng một câu hỏi cho hai nhánh, kiểm tra nội dung dài: " +
-              "CacheSec".repeat(24),
+              "AgentiCache".repeat(24),
           );
           await click('.composer button[type="submit"]');
           await waitFor(

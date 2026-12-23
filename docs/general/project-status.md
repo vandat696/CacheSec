@@ -1,6 +1,12 @@
-# Trạng thái CacheSec
+# Trạng thái AgentiCache
 
-Cập nhật 2026-12-10. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+Cập nhật 2026-12-23. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+
+## 2026-12-23 — Đổi tên đồ án thành AgentiCache
+
+Trọng tâm là dùng kinh nghiệm thực thi để hỗ trợ Agent chọn công cụ và tệp. Đo riêng exact read. Đã đổi tên trên web, API, lời nhắc Agent và tài liệu. Giữ tên package, header, đường dẫn và dữ liệu hiện có. Nội dung lời nhắc đổi có thể làm thay đổi digest của request.
+
+187 test frontend và 83 test Python đạt, 14 ca giao thức Codex cần bật riêng nên chưa chạy. Chưa kiểm tra trình duyệt hoặc gọi model thật. Bước tiếp theo là kiểm chứng gợi ý trong Workspace và đối chiếu chất lượng nhiệm vụ, thao tác lặp, lỗi và chi phí khi có điều kiện đánh giá phù hợp.
 
 ## 2026-12-10 — Đưa kinh nghiệm vào trước inference, kiểm tra input thực gửi
 
@@ -294,7 +300,7 @@ Chạy lại `start-local.ps1 -Studio` thành công: probe Control/database báo
 
 ## 2026-11-30 — Quan sát quyết định thật của Codex CLI
 
-Đã thêm [adapter CLI và hướng dẫn chạy trên web](codex-action-observation.md), lõi dự đoán SQLite và trang Số liệu có thể nhập báo cáo hoặc yêu cầu chạy nhiệm vụ mẫu. Chỉ nhận web launch khi operator bật demo, phiên local hợp lệ và backend cho phép chạy Agent. Scope là fixture tổng hợp gồm hai file trong bộ nhớ và hai tool MCP chỉ đọc.
+Đã thêm [adapter CLI và hướng dẫn chạy trên web](workspace-quickstart.md#quan-sát-codex-cli), lõi dự đoán SQLite và trang Số liệu có thể nhập báo cáo hoặc yêu cầu chạy nhiệm vụ mẫu. Chỉ nhận web launch khi operator bật demo, phiên local hợp lệ và backend cho phép chạy Agent. Scope là fixture tổng hợp gồm hai file trong bộ nhớ và hai tool MCP chỉ đọc.
 
 CLI 0.164.0 đã chạy thật với tài khoản ChatGPT. Phiên đầu chưa quan sát được cặp tìm–đọc thành công. Sau khi mô tả hai tool là chỉ đọc, phiên cold chưa đề xuất và phiên warm dự đoán đúng file Codex chọn. Bản adapter xử lý sự kiện trực tiếp cũng khớp ở lượt warm. Không có inference nào được thay. Báo cáo private trong `backend/.local/action-cache/`. Đây là smoke kỹ thuật, chưa có triển khai replay hay benchmark.
 
@@ -495,11 +501,3 @@ Lưu source không tự reload/deploy app. Chạy app cần human duyệt đúng
 | 17/11    | Chốt yêu cầu demo hai nhánh, lịch sử PostgreSQL theo revision và tokens/timing/đánh giá; mới cập nhật tài liệu |
 
 Các thay đổi UI nhỏ và lỗi tooling đã xử lý không còn là đầu việc hiện hành. Cảnh báo TestClient/httpx và Node module detection được ghi nhận trong lượt kiểm chứng gần nhất.
-
-## Việc tiếp theo
-
-Theo [lộ trình Action Cache](implementation-plan.md), bước tiếp là kiểm chứng điểm tích hợp cho phép thay trọn một lượt inference và tiếp tục phiên trên một bản CLI cụ thể; đồng thời ràng buộc danh tính và nguồn thật trước khi dùng ngoài fixture. Các hạng mục recovery/reset/fault của PoC cũ vẫn được ghi ở D5. Thực nghiệm cần fixture/oracle/acceptance/protocol được xác nhận.
-
-Chưa có kết luận hiệu quả cache từ benchmark hoặc thực nghiệm chính; raw smoke telemetry không thay dữ liệu đánh giá theo protocol. Fixture/oracle/acceptance và baseline/số lặp còn phải xác nhận trước D6; không dùng 463 test kỹ thuật hoặc 21 nhóm harness làm ngưỡng nghiệm thu nghiên cứu.
-
-Ngày 17/11 đã rút gọn tài liệu mục tiêu/kế hoạch/trạng thái/đánh giá và mục lục, bỏ mô tả trùng và hiện trạng lỗi thời. Không đổi code, database, quyền hoặc runtime.

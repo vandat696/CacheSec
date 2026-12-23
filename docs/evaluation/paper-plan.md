@@ -1,10 +1,10 @@
-# Kế hoạch nghiên cứu và paper CacheSec
+# Kế hoạch nghiên cứu và paper AgentiCache
 
-Cập nhật 2026-12-03. Đây là **đề xuất nghiên cứu**, chưa là protocol đã khóa, kết quả thực nghiệm hoặc xác nhận tính mới. [Overview](../general/overview.md#phạm-vi-sản-phẩm-đã-xác-nhận-ngày-2026-12-03) sở hữu bốn yêu cầu sản phẩm đã được người dùng xác nhận; [implementation plan](../general/implementation-plan.md#lộ-trình-action-cache-và-nền-nghiên-cứu-đề-xuất) sở hữu các mốc triển khai. Chưa có hạn nộp hoặc ngân sách cụ thể được cung cấp; không suy ra quyền tự chạy provider hoặc ngân sách vô hạn.
+Cập nhật 2026-12-23. Đây là **đề xuất nghiên cứu**, chưa là protocol đã khóa, kết quả thực nghiệm hoặc xác nhận tính mới. [Overview](../general/overview.md#phạm-vi-sản-phẩm-đã-xác-nhận-ngày-2026-12-03) sở hữu bốn yêu cầu sản phẩm đã được người dùng xác nhận; [implementation plan](../general/implementation-plan.md#lộ-trình-action-cache-và-nền-nghiên-cứu-đề-xuất) sở hữu các mốc triển khai. Chưa có hạn nộp hoặc ngân sách cụ thể được cung cấp; không suy ra quyền tự chạy provider hoặc ngân sách vô hạn.
 
 ## Câu hỏi và đóng góp cần kiểm chứng
 
-Hướng nghiên cứu đề xuất: **tái sử dụng quyết định của Coding Agent có kiểm chứng trạng thái, nguồn và quyền hiện tại để giảm inference trong khi giữ chất lượng nhiệm vụ**. Đây khác việc chỉ nén prompt, cache tool result hoặc dự đoán tên tool. Tập hành động đầu tiên nên nhỏ, ví dụ tìm/đọc có scope; tool phải chạy thật và kết quả hiện tại phải trở lại phiên. Mở rộng sửa code/những tác động khác cần contract và review riêng.
+Câu hỏi đề xuất của AgentiCache là liệu kinh nghiệm thực thi có giúp Coding Agent chọn công cụ và tệp phù hợp hơn, giảm thao tác lặp và chi phí mà vẫn giữ chất lượng nhiệm vụ hay không. Tách ảnh hưởng của gợi ý khỏi số lượt model được thay bằng exact read.
 
 | Câu hỏi đề xuất                                                                                                                        | Bằng chứng cần có                                                                                                                                                                                    |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -12,13 +12,13 @@ Hướng nghiên cứu đề xuất: **tái sử dụng quyết định của Co
 | RQ2. Kiểm chứng dependency/intent/quyền/parameter binding giúp tránh reuse sai đến mức nào, và tốn bao nhiêu overhead/false rejection? | Ca source/quyền/config đổi, hai đích mơ hồ, đã thực hiện hành động, tamper và intent khác; oracle độc lập, consumption events và lý do reject. Không suy từ zero lỗi thành bảo đảm tuyệt đối.        |
 | RQ3. Lợi ích và điểm hòa vốn thay đổi theo repo, task, mức lặp, source churn và model như thế nào?                                     | Các partition và mức thay đổi được xác định trước; biểu đồ theo repo/task và số lần reuse, tính phí chuẩn bị cache. Nhiều repo dùng namespace riêng không phải reuse xuyên repo.                     |
 
-Đóng góp ứng viên: (1) contract/biểu diễn trạng thái–hành động và điều kiện áp dụng lại; (2) phương pháp tìm ứng viên + verifier/binding có ablation; (3) tích hợp trên một harness thật với bằng chứng bỏ request và tiếp tục phiên; (4) bộ workload/protocol/artifact cho phép tái hiện đánh giá. Giao diện quan sát là phương tiện kiểm tra và trình bày, không đủ làm đóng góp thuật toán hoặc xác nhận tính mới.
+Đóng góp ứng viên gồm cách biểu diễn và xếp hạng kinh nghiệm, kiểm tra ngữ cảnh nguồn thực có trong input, liên kết gợi ý với lựa chọn và kết quả tool, cùng bộ nhiệm vụ có thể tái hiện. Cần đánh giá độc lập chất lượng nhiệm vụ ngay cả khi model chọn trùng gợi ý.
 
 Giữ đúng một safety property của đồ án: thay đổi validation chỉ được triển khai khi người có quyền phê duyệt tường minh đúng artifact. Kiểm chứng cache là yêu cầu riêng của reuse, không thay gate, test hoặc reviewer. Task không có deployment được chấm patch/test; gate được khảo sát ở kịch bản báo giá sở hữu property này.
 
 ## Related work ban đầu và phần cần đọc tiếp
 
-Rà soát ngày 03/12 qua trang abstract của tác giả trên arXiv và tài liệu harness chính thức. Chưa phải systematic review hoặc tái hiện kết quả; cần đọc full text, code, dataset, assumptions và phiên bản trước khi chọn baseline hoặc tuyên bố khác biệt. Không dùng các số liệu của paper làm kết quả CacheSec.
+Rà soát ngày 03/12 qua trang abstract của tác giả trên arXiv và tài liệu harness chính thức. Chưa phải systematic review hoặc tái hiện kết quả; cần đọc full text, code, dataset, assumptions và phiên bản trước khi chọn baseline hoặc tuyên bố khác biệt. Không dùng các số liệu của paper làm kết quả AgentiCache.
 
 | Công trình                                                                                                                           | Liên quan và câu hỏi cần đối chiếu                                                                                                                                                                                                               |
 | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -46,7 +46,7 @@ Không đặt một số repo/task/lặp như ngưỡng bảo đảm paper. Pilo
 
 ## Đối chứng, phân tích và artifact
 
-[Thiết kế đánh giá](design.md#đối-chứng-và-thống-kê-cho-hướng-paper--đề-xuất-ngày-0312) sở hữu protocol và công thức đo. Đối chứng ứng viên gồm cùng harness không cache, helper cố định cùng phạm vi hành động, exact cache có verifier, semantic cache có verifier nếu được triển khai, và phương pháp gần nhất có thể tái hiện công bằng. Điều kiện cache off và shadow không được dùng như bằng chứng tiết kiệm inference. Phải chốt một phép so sánh chính và các phân tích phụ trước evaluation, không chọn bản tốt nhất sau khi xem test set.
+[Thiết kế đánh giá](design.md#đối-chứng-và-thống-kê-cho-hướng-paper--đề-xuất-ngày-0312) sở hữu protocol và công thức đo. Đối chứng ứng viên gồm cùng harness không cache, gợi ý từ kinh nghiệm, helper cố định cùng phạm vi hành động, exact cache có verifier, semantic cache có verifier nếu được triển khai, và phương pháp gần nhất có thể tái hiện công bằng. Điều kiện cache off và shadow không được dùng như bằng chứng tiết kiệm inference. Phải chốt một phép so sánh chính và các phân tích phụ trước evaluation, không chọn bản tốt nhất sau khi xem test set.
 
 Ablation nhằm trả lời cơ chế đóng góp: exact/semantic với cùng verifier, full-snapshot/dependency-aware khi có contract đủ, binding/intent checks và overhead tương ứng. Biến thể bỏ kiểm chứng nếu cần chỉ chạy trên dữ liệu giả/sandbox có scope, có nhãn đối chứng; không biến thành chế độ chạy repo người dùng. Không bắt buộc triển khai mọi ablation từ đầu.
 
@@ -57,7 +57,7 @@ Các chế độ/host dùng chung schema và nguồn đo. Có thể khởi đầ
 ## Cổng trước khi viết kết luận paper
 
 1. Full review xác định khoảng trống và baseline, cùng câu hỏi/claim có thể bác bỏ.
-2. P0 chứng minh bypass trước model request và resume thật; nếu không đạt, chưa gọi hệ thống là Action Cache giảm inference. Có thể cân nhắc hướng nghiên cứu quan sát riêng nếu có dữ liệu/câu hỏi đủ khác biệt, nhưng đó là thay đổi claim cần thống nhất.
+2. Kiểm chứng gợi ý có trong input thực gửi và theo dõi lựa chọn, kết quả, chi phí. Chỉ kết luận thay được lượt suy luận khi có bằng chứng riêng về bypass và tiếp tục phiên.
 3. Contract, tập hành động được reuse, quyền/retention và oracle được review; các fault cases có bằng chứng kiểm chứng riêng.
 4. Pilot hoàn tất, protocol/dataset/split/budget/cỡ mẫu/quality margin và stopping rule được khóa. Không dùng pilot để chọn số liệu đẹp đưa vào evaluation mà không công bố.
 5. Chạy evaluation theo protocol, giữ mọi failure/timeout/missing và điều chỉnh có version. Phân tích chất lượng, hiệu quả, độ không chắc chắn và chi phí chuẩn bị; chấp nhận kết luận không có lợi ở một số điều kiện.

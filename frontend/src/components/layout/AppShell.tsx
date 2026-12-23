@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="brandmark">
               <Icon name="chat" />
             </span>
-            <div className="brand-word">CacheSec</div>
+            <div className="brand-word">AgentiCache</div>
             <button
               className="drawer-close"
               type="button"
@@ -166,7 +166,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <Icon name="menu" />
               </Button>
-              <span className="workspace-brand">CacheSec</span>
+              <span className="workspace-brand">AgentiCache</span>
               {pathname === "/" && (
                 <span className="quotation-note">Chat mô phỏng</span>
               )}

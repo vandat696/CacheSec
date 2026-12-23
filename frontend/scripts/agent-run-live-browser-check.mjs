@@ -32,7 +32,7 @@ export async function checkAgentRunLive({
   const hashes = before.map((value) =>
     createHash("sha256").update(value).digest("hex"),
   );
-  const comment = "# CacheSec Agent live smoke: behavior unchanged.";
+  const comment = "# AgentiCache Agent live smoke: behavior unchanged.";
   const marker = comment.replace(/\.$/, "");
   const resumeId = process.env.CACHESEC_AGENT_RUN_ID;
   if (resumeId)

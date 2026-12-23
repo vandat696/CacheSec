@@ -1,10 +1,10 @@
-# Mục tiêu và phạm vi CacheSec
+# Mục tiêu và phạm vi AgentiCache
 
-Cập nhật 2026-12-07. [Trạng thái](project-status.md) ghi phần đã kiểm chứng; [kế hoạch](implementation-plan.md) ghi việc tiếp theo.
+Cập nhật 2026-12-23. [Trạng thái](project-status.md) ghi phần đã kiểm chứng; [kế hoạch](implementation-plan.md) ghi việc tiếp theo.
 
 ## Mục tiêu
 
-CacheSec nghiên cứu **cache kinh nghiệm thực thi của Coding Agent (Action Cache)**. Câu hỏi là khi nào có thể dùng lại quyết định kế tiếp trong trạng thái hiện tại, tránh trọn một lượt suy luận mà vẫn hoàn thành đúng nhiệm vụ. Cần đo lợi ích ròng về calls, token, thời gian và chi phí, kể cả lượt sửa sai.
+AgentiCache nghiên cứu **cache kinh nghiệm thực thi của Coding Agent (Action Cache)**. Kinh nghiệm từ các lượt trước giúp Agent chọn công cụ và tệp phù hợp đến đâu? Cần đánh giá chất lượng nhiệm vụ, thao tác lặp, lỗi và chi phí toàn lượt, kể cả chi phí đưa gợi ý vào input và sửa sai.
 
 Hướng sản phẩm được làm rõ 10/12: kinh nghiệm cần giúp ưu tiên tool/file và đường đi có ích theo trạng thái hiện tại, hạ ưu tiên bước lặp/lỗi hoặc tốn kém; không mặc định luôn gọi một tool. Gợi ý cần nằm trong input trước khi Agent chọn bước, có bằng chứng đoạn nguồn hiện tại đã có, liên kết lựa chọn/kết quả và tính cả chi phí thêm. Gợi ý để Agent lựa chọn và cache thay inference là hai mức tích hợp riêng. Không thưởng chỉ vì đọc rồi sửa hoặc tự chấm hữu ích/vô dụng khi chưa có oracle. [Thiết kế hiện tại](../system/cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
 

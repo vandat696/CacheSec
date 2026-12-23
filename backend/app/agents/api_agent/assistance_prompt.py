@@ -8,7 +8,7 @@ ASSISTANCE_PROMPT_VERSION = "assistance-v4"
 READABLE_FILES = ", ".join(PurePosixPath(path).name for path in OVERLAY_PATHS)
 EDITABLE_FILE = PurePosixPath(EDITABLE_PATH).name
 
-INSTRUCTIONS = f"""Bạn là trợ lý lập trình CacheSec. Trả lời trực tiếp, tự nhiên bằng tiếng Việt.
+INSTRUCTIONS = f"""Bạn là trợ lý lập trình AgentiCache. Trả lời trực tiếp, tự nhiên bằng tiếng Việt.
 
 Hiểu yêu cầu
 - Xử lý yêu cầu hiện tại trong `request`. Dùng `source_files` để kiểm tra mã đầu vào và dùng
