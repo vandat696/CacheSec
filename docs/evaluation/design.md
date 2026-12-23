@@ -4,6 +4,12 @@ Cập nhật 2026-12-07. Chưa có kết quả thực nghiệm Action Cache. [Ov
 
 `research/protocols/quotation-study.json` hiện là draft tham chiếu project/task, với fixture/threshold/định nghĩa ngày chưa chốt và `execution_authorized = false`. `demo-projects/quotation/tasks/expiration/task.json` là technical smoke, không là protocol nghiên cứu. Nhiều repo của danh mục sản phẩm không tự mở rộng phạm vi nghiệm thu một repo/một fixture của giảng viên.
 
+## Chi phí tích lũy của Experience Cache
+
+Tính từ prompt đầu, kể cả chi phí học ban đầu. Với từng bước, lấy tổng token vào và ra của nhánh Không cache trừ Có cache, cộng dồn theo thứ tự. Làm riêng cho thời gian toàn nhánh. Giá trị dương nghĩa là nhánh Có dùng ít hơn. Sau khi từng âm, mốc bù chi phí quan sát là bước đầu sau lần âm cuối cùng nếu đến cuối chuỗi vẫn không âm. Chưa từng âm, chưa bù hoặc thiếu dữ liệu thì không ghi mốc. Khi có thêm bước, mốc có thể thay đổi.
+
+Trang Số liệu chỉ hiện chuỗi liên tục từ bước 1 trong một phiên so sánh Experience cùng repo/model. Mỗi chỉ số dừng cộng từ bước thiếu số đo hoặc cặp không hoàn tất, không khớp baseline. Hai nhánh có thể khác trạng thái sau bước đầu. Cần đối chiếu test, lỗi và chất lượng theo oracle độc lập, ghi cache đầu kỳ, cấu hình và điều kiện xuất phát. Lượt hoàn tất không chứng minh nhiệm vụ đúng. Báo cáo riêng từng repo trước khi tổng hợp nhiều repo. Chưa có chính sách chuyển kinh nghiệm giữa repo.
+
 ## Các phép so sánh
 
 | Mục đích                                                    | Nhánh                                                      | Điều kiện                                                                                                                                                                                                                                                                                                                           |

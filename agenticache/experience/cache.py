@@ -72,7 +72,7 @@ class ActionExperienceCache:
         updated = replace(
             evidence, usefulness=usefulness, steps_to_progress=steps_to_progress
         )
-        return updated if self.record(updated) else None
+        return updated if self.record(updated, update_only=True) else None
 
     def _valid_lifetime(self, evidence: ActionExperience, now: float) -> bool:
         if not math.isfinite(evidence.created_at) or not evidence.created_at <= now:
@@ -86,7 +86,7 @@ class ActionExperienceCache:
             and (self.ttl_seconds is None or expiry - evidence.created_at <= self.ttl_seconds)
         )
 
-    def record(self, evidence: ActionExperience) -> bool:
+    def record(self, evidence: ActionExperience, *, update_only: bool = False) -> bool:
         costs = (
             evidence.tool_ms,
             evidence.model_ms,
@@ -95,13 +95,18 @@ class ActionExperienceCache:
             evidence.steps_to_progress,
         )
         if (
-            not self._valid_lifetime(evidence, self.clock())
+            evidence.totals is not None
+            or not self._valid_lifetime(evidence, self.clock())
             or any(value is not None and (not math.isfinite(value) or value < 0) for value in costs)
             or evidence.usefulness not in {"unknown", "followed_by_read", "followed_by_edit"}
             or (evidence.usefulness != "unknown" and not evidence.success)
         ):
             return False
-        return self.store.put(evidence)
+        return self.store.put(evidence, update_only=update_only)
+
+    def finish_turn(self, context: ExperienceContext) -> None:
+        if context.turn_key:
+            self.store.consolidate(context.scope, context.turn_key)
 
     def rank(
         self,

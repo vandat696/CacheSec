@@ -2,6 +2,12 @@
 
 Cập nhật 2026-12-23. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-23 — Gộp kinh nghiệm và theo dõi chi phí dài hạn
+
+RAM và SQLite v3 tổng hợp sau lượt hoàn tất, giữ riêng các phiên bản nguồn. Xếp hạng xét thêm file đang tập trung ở lần thao tác trước. Mở **Phiên mới** sau khi nạp lại ứng dụng. `rank-v4` bắt đầu rỗng và giữ nguyên dữ liệu cũ. Số liệu hiển thị [chênh lệch lũy kế](../evaluation/design.md) theo phiên chuỗi Cả hai.
+
+244 test Python và 12 kiểm tra con, 189 test frontend đạt. Có kiểm tổng hợp 105 mẫu, SQLite mở lại và Codex CLI với model giả. Chưa đo lợi ích hay chất lượng trên model thật. Chưa chia sẻ kinh nghiệm giữa repo.
+
 ## 2026-12-23 — Chỉ dùng Experience Cache trên repo local
 
 Phiên đơn và Cả hai bỏ tra cứu, ghi và phát lại exact để đo riêng tác động của gợi ý. Giữ nguyên dữ liệu cũ, Control và bộ test exact. Workspace và Số liệu phân biệt gợi ý với bypass. Mở Phiên mới sau khi nạp lại frontend và lọc đúng phiên khi xem số liệu.

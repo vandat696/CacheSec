@@ -1,5 +1,7 @@
 # Thiết kế frontend
 
+Trong Số liệu Codex, chọn một phiên chuỗi Cả hai rồi mở **Chênh lệch lũy kế · Không trừ Có** để xem token, thời gian và trạng thái đầu từng bước theo [quy ước đánh giá](../evaluation/design.md). Dấu — cho biết thiếu số liệu hoặc chưa xác định được mốc.
+
 Với trace local mới (`cache_strategy` hoặc `match_kind` bằng `experience`), Workspace hiển thị request có gợi ý và thời gian chuẩn bị ngữ cảnh. Dashboard hiển thị số request có gợi ý nhận HTTP 200 và số lựa chọn tool đầu trùng gợi ý trên tổng số lựa chọn đầu khi có gợi ý. Giữ số thiếu ở dạng chưa biết. Bộ lọc trộn hai cơ chế không tính chênh lệch qua `observedDifference`. Các trace exact vẫn xem được theo phiên.
 
 Timeline Codex local có mục **Gửi kèm request**: thứ tự tool/file, lỗi/lượt và dấu hạ ưu tiên đoạn đã có trong input. Lựa chọn đầu của inference hiển thị trùng gợi ý, chọn thao tác khác hoặc vẫn chọn thao tác đã hạ ưu tiên, kèm kết quả tool khi có. Request mở chi tiết thời gian chuẩn bị và byte ngữ cảnh thêm. Bảng mở khi cần; không tô lựa chọn trùng/tool thành công thành chất lượng hoặc cache hit. `recall_actions` tùy chọn và trace cũ vẫn mở bảng Kinh nghiệm trong tool; không thêm trang/mode. [Contract](../system/cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).

@@ -74,6 +74,25 @@ class ExperienceContext:
 
 
 @dataclass(frozen=True)
+class ExperienceTotals:
+    observations: int
+    failures: int
+    edits: int
+    reads: int
+    tool_sum: float
+    tool_count: int
+    model_sum: float
+    model_count: int
+    steps_sum: int
+    steps_count: int
+    input_sum: int
+    input_count: int
+    output_sum: int
+    output_count: int
+    recent_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class ActionExperience:
     """Historical evidence, never current source, a quality verdict or execution authority."""
 
@@ -91,6 +110,8 @@ class ActionExperience:
     created_at: float
     expires_at: float | None
     steps_to_progress: int | None = None
+
+    totals: ExperienceTotals | None = None
 
     def unexpired(self, now: float) -> bool:
         return self.expires_at is None or now < self.expires_at

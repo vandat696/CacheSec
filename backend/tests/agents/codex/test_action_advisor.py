@@ -264,3 +264,16 @@ def test_long_prompt_does_not_silently_exceed_the_persistent_evidence_limit(tmp_
     read(advisor, tools)
     assert len(store.list("scope-a")) == 1
     assert not any(kind == "experience_rejected" for kind, _ in events)
+
+
+def test_completed_turns_accumulate_only_in_verified_mode():
+    advisor, tools, store, state, _ = fixture()
+    for key in ("one", "two"):
+        advisor.begin_turn(key)
+        read(advisor, tools, key)
+        advisor.finish_turn("completed")
+    (summary,) = store.list("scope-a")
+    assert summary.totals.observations == 2
+    state["mode"] = "off"
+    advisor.store = lambda: pytest.fail("off accessed store")
+    advisor.finish_turn("completed")

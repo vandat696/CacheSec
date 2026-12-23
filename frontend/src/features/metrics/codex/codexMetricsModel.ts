@@ -112,6 +112,31 @@ export function observedDifference(rows: CodexMetricRow[], key: "requests" | "du
     : values.reduce((sum,pair) => sum + pair[0]! - pair[1]!, 0);
 }
 
+/** First recovery from a measured deficit that holds through the last observed step. */
+function recoveryStep(values: (number | null)[]) {
+  if (values.includes(null)) return null;
+  const lastLoss = values.findLastIndex(value => value !== null && value < 0);
+  return lastLoss >= 0 && lastLoss + 1 < values.length ? lastLoss + 2 : null;
+}
+
+export function cumulativeDifferences(rows: CodexMetricRow[]) {
+  const first = rows[0];
+  if (!first?.projectId || rows.some((row, i) =>
+    row.kind !== "sequence" || row.sessionId !== first.sessionId || row.step !== i + 1 ||
+    row.projectId !== first.projectId || row.model !== first.model || !row.branches.verified.experienceOnly
+  )) return null;
+  function series(key: "tokens" | "durationMs") {
+    let total: number | null = 0;
+    const values = rows.map(row => {
+      const delta = observedDifference([row], key);
+      total = total === null || delta === null ? null : total + delta;
+      return total;
+    });
+    return {values, recovery: recoveryStep(values)};
+  }
+  return {tokens: series("tokens"), time: series("durationMs")};
+}
+
 export function codexComparisonRows(rows: CodexMetricRow[]): ComparisonRow[] {
   const definitions: [CodexMetricKey, string, ComparisonRow["unit"]][] = [
     ["requests", "Request model thực", "lượt"], ["attempts", "Request qua gateway", "lượt"],

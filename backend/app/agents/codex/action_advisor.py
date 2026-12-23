@@ -325,8 +325,12 @@ class CodexActionAdvisor:
             self.delivery.outcome(call_id, success, tool_ms)
 
     def finish_turn(self, status):
-        self.emit("advice_turn_outcome", {**self.delivery.summary(), "status": status})
+        with self.lock:
+            if status == "completed" and self.mode() == "verified":
+                self.tools.check()
+                self.cache().finish_turn(self.context())
+            self.emit("advice_turn_outcome", {**self.delivery.summary(), "status": status})
 
 
 def experience_scope(namespace, model):
-    return digest({"namespace": namespace, "model": model, "experience_policy": "rank-v3"})
+    return digest({"namespace": namespace, "model": model, "experience_policy": "rank-v4"})

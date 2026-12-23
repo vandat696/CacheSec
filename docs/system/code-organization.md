@@ -54,7 +54,7 @@ Mở/sửa folder của IDE: backend `projects/local_project_source.py` capture/
 
 ### Cấu trúc mục tiêu đã áp dụng
 
-`agenticache/engine.py` chỉ xuất các lớp công khai. `experience/cache.py` sở hữu `ActionExperienceCache` với `observe`, `feedback`, `record` và `rank`. `experience/task_terms.py` chuẩn hóa đặc trưng từ vựng. `experience/file_progress.py` liên kết tìm → đọc và đọc → sửa trong một lượt bằng đường dẫn, phiên bản và số bước. `matching/experience.py` xếp hạng và loại bằng chứng của lượt hiện tại. Kho kinh nghiệm và kho quyết định có interface cùng adapter RAM/SQLite riêng.
+`agenticache/engine.py` chỉ xuất các lớp công khai. `experience/cache.py` sở hữu `ActionExperienceCache` với `observe`, `feedback`, `record`, `finish_turn` và `rank`. `experience/consolidation.py` tổng hợp thống kê sau lượt và khi xếp hạng. `experience/task_terms.py` chuẩn hóa đặc trưng từ vựng. `experience/file_progress.py` liên kết tìm → đọc và đọc → sửa trong một lượt bằng đường dẫn, phiên bản và số bước. `matching/experience.py` xếp hạng và loại bằng chứng của lượt hiện tại. Kho kinh nghiệm và kho quyết định có interface cùng adapter RAM/SQLite riêng.
 
 `decisions.py` giữ `ExactActionCache` và `ScopedActionCache`. `read_shadow.py` giữ `CacheEngine` cho dự đoán đọc. `action_memory.py` xuất alias `ActionMemory`. Lõi không thực thi tool, cấp quyền hay xác nhận chất lượng nhiệm vụ.
 

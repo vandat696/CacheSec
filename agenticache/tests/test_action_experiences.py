@@ -212,14 +212,14 @@ def test_sqlite_reopen_integrity_scope_and_atomic_write_failure(tmp_path):
     assert second.list("other") == ()
     with second.connection() as db:
         db.execute(
-            "CREATE TRIGGER reject_experience BEFORE INSERT ON action_experiences_v2 "
+            "CREATE TRIGGER reject_experience BEFORE INSERT ON action_experiences_v3 "
             "BEGIN SELECT RAISE(ABORT, 'fixture failure'); END"
         )
     with pytest.raises(sqlite3.IntegrityError):
         second.put(evidence("new", LIST))
     assert second.list(CONTEXT.scope) == (evidence(),)
     with second.connection() as db:
-        db.execute("UPDATE action_experiences_v2 SET scope='other'")
+        db.execute("UPDATE action_experiences_v3 SET scope='other'")
     with pytest.raises(ValueError, match="EXPERIENCE_INTEGRITY"):
         second.list("other")
 
@@ -261,3 +261,69 @@ def test_retention_is_bounded_and_expiry_does_not_become_zero_cost_evidence(cach
     cache.clock = lambda: 200
     assert rank(cache) == ()
     assert not cache.record(replace(first, usefulness="followed_by_edit"))
+
+
+def test_completed_history_is_compact_weighted_and_isolated(cache):
+    history = ActionExperienceCache(cache.store, clock=lambda: 100)
+    for i in range(105):
+        ctx = replace(CONTEXT, turn_key=str(i), task_terms=(str(i),))
+        sample = history.observe(
+            evidence_id=str(i),
+            context=ctx,
+            action=READ,
+            source_digest="v1",
+            success=i != 0,
+            model_ms=30 if i == 0 else None,
+            tool_ms=i,
+            input_tokens=0 if i else None,
+        )
+        assert sample
+        if i == 1:
+            assert history.feedback(sample, usefulness="followed_by_edit", steps_to_progress=2)
+        if i:
+            assert rank(history, ctx)[0].observations == i
+        history.finish_turn(ctx)
+        history.finish_turn(ctx)
+    if isinstance(history.store, SqliteActionExperienceStore):
+        history.store = SqliteActionExperienceStore(history.store.database, clock=lambda: 100)
+    (group,) = history.store.list(CONTEXT.scope)
+    assert group.totals.input_count == 104 and group.totals.input_sum == 0
+    (result,) = rank(history)
+    assert result.observations == 105 and result.failures == 1
+    assert result.mean_tool_ms == 52 and result.mean_model_ms == 30
+    assert result.model_cost_observations == 1
+    assert result.followed_by_edit == 1 and result.mean_steps_to_progress == 2
+    assert result.evidence_ids == ("102", "103", "104")
+    assert history.feedback(sample, usefulness="followed_by_edit", steps_to_progress=1) is None
+    next_ctx = replace(CONTEXT, turn_key="next")
+    for key, source, focus in [("a", "v2", ""), ("b", "v1", "other")]:
+        assert history.observe(
+            evidence_id=key,
+            context=replace(next_ctx, focus=focus),
+            action=READ,
+            source_digest=source,
+            success=True,
+        )
+    history.finish_turn(next_ctx)
+    assert len(history.store.list(CONTEXT.scope)) == 3
+
+
+def test_open_turn_and_expiring_records_remain_independent(cache):
+    history = ActionExperienceCache(cache.store, clock=lambda: 100)
+    ctx = replace(CONTEXT, turn_key="open")
+    other = replace(ctx, turn_key="other")
+    for key, context in [("a", ctx), ("b", other)]:
+        assert history.record(evidence(key, context=context, expires_at=None))
+    assert history.record(evidence("c", context=other))
+    history.finish_turn(other)
+    assert rank(history, ctx)[0].observations == 2
+    assert len(history.store.list(ctx.scope)) == 3
+    assert rank(cache)[0].observations == 1
+
+
+def test_same_focus_transition_breaks_cost_tie(cache):
+    ctx = replace(CONTEXT, stage="after_read", focus="other.py")
+    assert cache.record(evidence("a", READ, context=ctx))
+    assert cache.record(evidence("b", LIST, context=replace(ctx, focus="x.py"), tool_ms=1))
+    first = rank(cache, ctx)[0]
+    assert first.action == READ and "historical_same_focus" in first.reasons

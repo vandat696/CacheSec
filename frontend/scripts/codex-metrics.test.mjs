@@ -6,7 +6,7 @@ import { join,resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { metricsSession,metricsFeed } from "./codex-metrics-fixture.mjs";
 import { projectCodexMetrics } from "../src/features/metrics/codex/codexMetricsProjection.ts";
-import { metricTotal,selectCodexRows,cacheCounts,replacementRate,codexComparisonRows,observedDifference } from "../src/features/metrics/codex/codexMetricsModel.ts";
+import { metricTotal,selectCodexRows,cacheCounts,replacementRate,codexComparisonRows,observedDifference,cumulativeDifferences } from "../src/features/metrics/codex/codexMetricsModel.ts";
 import { handleCodexMetricsRequest } from "../src/features/metrics/codex/codexMetricsRequest.ts";
 import { readCodexMetrics } from "../src/features/metrics/codex/codexMetricsClient.ts";
 import { metricsCsv } from "../src/features/metrics/codex/codexMetricsExport.ts";
@@ -220,4 +220,24 @@ test("trend does not connect different sessions or bridge missing observations",
   const points=[{group:"a",query:1,values:{cache:10}},{group:"a",query:2,values:{cache:null}},
     {group:"a",query:3,values:{cache:12}},{group:"b",query:4,values:{cache:13}}];
   assert.deepEqual(getTrendSegments(points,"cache"),[[{query:1,value:10}],[{query:3,value:12}],[{query:4,value:13}]]);
+});
+
+test("cumulative costs include startup, later regressions and missing steps",()=>{
+  const sample=selectCodexRows([projectCodexMetrics(metricsSession())])[0];
+  const rows=[-10,12,-4,2,3].map((delta,i)=>({
+    ...sample,step:i+1,branches:{...sample.branches,verified:{
+      ...sample.branches.verified,experienceOnly:true,inputTokens:100-delta
+    }}
+  }));
+  const costs=cumulativeDifferences(rows);
+  assert.deepEqual(costs.tokens,{values:[-10,2,-2,0,3],recovery:4});
+  assert.equal(costs.time.recovery,null);
+  assert.equal(cumulativeDifferences(rows.slice(1)),null);
+  rows[1].branches.verified.inputTokens=null;
+  assert.deepEqual(cumulativeDifferences(rows).tokens,{values:[-10,null,null,null,null],recovery:null});
+  assert.equal(cumulativeDifferences(rows).time.values[4],1000);
+  rows[2].status="failed";
+  assert.equal(cumulativeDifferences(rows).time.values[4],null);
+  rows[2].sessionId="different";
+  assert.equal(cumulativeDifferences(rows),null);
 });

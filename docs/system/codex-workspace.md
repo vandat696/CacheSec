@@ -24,7 +24,7 @@ Workspace có lựa chọn **Cả hai / Không cache / Có Action Cache**. Chọ
 | Không cache     | Codex gọi model bình thường, không tra cứu hoặc ghi cache                 |
 | Có Action Cache | Repo local chỉ gợi ý từ kinh nghiệm. Codex quyết định và gọi tool. Control cũ giữ exact read. |
 
-Repo local tích lũy kinh nghiệm qua prompt, không tự chạy chuẩn bị. Cả phiên đơn và chuỗi prompt đều bỏ tra cứu, ghi và phát lại quyết định exact. Nhánh Có cache ghi nhận cả thành công và lỗi của thao tác đủ điều kiện. Kho SQLite giới hạn 100 quan sát gần cập nhật nhất, không đặt TTL cố định. Mọi request hợp lệ đều được chuyển đến model.
+Repo local tích lũy kinh nghiệm qua prompt, không tự chạy chuẩn bị. Cả phiên đơn và chuỗi prompt đều bỏ tra cứu, ghi và phát lại quyết định exact. Nhánh Có cache ghi nhận cả thành công và lỗi của thao tác đủ điều kiện. Kho SQLite giới hạn 100 bản ghi gồm nhóm kinh nghiệm và mẫu thô gần cập nhật nhất, không đặt TTL cố định. Mọi request hợp lệ đều được chuyển đến model.
 
 Local có [xếp hạng kinh nghiệm](cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10), gửi trực tiếp trong request **trước inference**, không ép list/recall. `recall_actions` vẫn tùy chọn; không tự gắn advice sau tool. Cả hai nhánh cùng schema/instructions và theo dõi source trong input của chính nhánh; off không truy cập kho kinh nghiệm hoặc nhận historical alternatives. Read receipts theo khoảng dòng được đối chiếu với hash hiện tại và nội dung tool output thật trong mỗi request; mất output do compaction thì mất dấu đã có. Gợi ý hạ ưu tiên đoạn đã có và xét relevance/lỗi/chi phí, không thưởng đọc→sửa/tìm→đọc. Đây là dữ liệu lịch sử chưa đánh giá chất lượng, không tự thay inference. Chưa semantic matching hoặc suy intent tự động.
 

@@ -2,6 +2,7 @@ import { MetricsComparisonTable } from "../MetricsComparison";
 import { CodexMetricCards } from "./CodexMetricCards";
 import { CodexPerformance } from "./CodexPerformance";
 import { CodexOutcomes } from "./CodexOutcomes";
+import { CodexCumulativeCosts } from "./CodexCumulativeCosts";
 import { CodexRunTable } from "./CodexRunTable";
 import { codexComparisonRows, formatMetric, observedDifference, type CodexMetricRow } from "./codexMetricsModel";
 import type { CodexBranch } from "../../codex-agent/codexComparisonModel";
@@ -18,6 +19,7 @@ export function CodexMetricsView({rows, branch}: {rows: CodexMetricRow[]; branch
         <div><dt>Chênh token vào + ra</dt><dd>{formatMetric(observedDifference(rows,"tokens"))}</dd></div>
         <div><dt>Chênh thời gian (s)</dt><dd>{formatMetric(timeDifference === null ? null : timeDifference/1000,3)}</dd></div>
       </dl>
+      <CodexCumulativeCosts rows={rows} />
       <div className="codex-metrics-table"><MetricsComparisonTable measured rows={codexComparisonRows(rows)} /></div>
     </section>}
     <CodexRunTable rows={rows} />

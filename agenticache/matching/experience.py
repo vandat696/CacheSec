@@ -3,7 +3,6 @@
 import json
 from collections import defaultdict
 from collections.abc import Callable
-from statistics import mean
 
 from agenticache.contracts import (
     ActionExperience,
@@ -11,6 +10,7 @@ from agenticache.contracts import (
     RankedAction,
     ToolAction,
 )
+from agenticache.experience.consolidation import totals
 
 
 def rank_experiences(
@@ -34,6 +34,7 @@ def rank_experiences(
             groups[record.action].append(record)
     ranked = []
     latest = {}
+    same_focus = set()
     for action, evidence in groups.items():
         latest[action] = max(item.created_at for item in evidence)
         terms = set(context.task_terms)
@@ -43,16 +44,15 @@ def rank_experiences(
             else 0.0
             for item in evidence
         )
-        failures = sum(not item.success for item in evidence)
-        edits = sum(item.usefulness == "followed_by_edit" for item in evidence)
-        reads = sum(item.usefulness == "followed_by_read" for item in evidence)
-        steps = [item.steps_to_progress for item in evidence if item.steps_to_progress is not None]
-        tool_costs = [item.tool_ms for item in evidence if item.tool_ms is not None]
-        model_costs = [item.model_ms for item in evidence if item.model_ms is not None]
+        stats = totals(evidence)
+        failures, edits, reads = stats.failures, stats.edits, stats.reads
         reasons = []
         deferred = action in observed or bool(already_available and already_available(action))
         if deferred:
             reasons.append("already_observed_current_version")
+        if context.focus and any(item.context.focus == context.focus for item in evidence):
+            same_focus.add(action)
+            reasons.append("historical_same_focus")
         if failures:
             reasons.append("historical_tool_failure")
         if edits:
@@ -63,20 +63,20 @@ def rank_experiences(
         ranked.append(
             RankedAction(
                 action,
-                len(evidence),
+                stats.observations,
                 failures,
                 edits,
                 reads,
                 similarity,
                 bool(context.focus)
                 and json.loads(action.arguments_json).get("path") == context.focus,
-                mean(tool_costs) if tool_costs else None,
-                mean(model_costs) if model_costs else None,
-                len(model_costs),
-                mean(steps) if steps else None,
+                stats.tool_sum / stats.tool_count if stats.tool_count else None,
+                stats.model_sum / stats.model_count if stats.model_count else None,
+                stats.model_count,
+                stats.steps_sum / stats.steps_count if stats.steps_count else None,
                 deferred,
                 tuple(reasons),
-                tuple(item.evidence_id for item in evidence[-3:]),
+                stats.recent_ids,
             )
         )
     # Associations such as read->edit do not demonstrate task utility. Do not
@@ -87,6 +87,7 @@ def rank_experiences(
             not item.focus_match,
             -item.task_similarity,
             item.failures / item.observations,
+            item.action not in same_focus,
             item.mean_tool_ms is None,
             item.mean_tool_ms or 0.0,
             -latest[item.action],
