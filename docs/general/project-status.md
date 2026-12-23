@@ -1,6 +1,12 @@
 # Trạng thái AgentiCache
 
-Cập nhật 2026-12-23. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+Cập nhật 2026-12-24. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+
+## 2026-12-24 — Đối chiếu tự động trên dữ liệu giả
+
+[Bộ chạy và kết quả gpt-6-luna](../evaluation/paired-cache-2026-12-24.md) có 21 cặp hợp lệ trên hai project, một cặp bị chặn vì đầu vào khác nhau và hai cặp chưa chạy. Có cache giảm 4,8% token, chậm hơn 1,4%, đạt 20/21 so với 21/21. Chưa xác lập lợi ích dài hạn. Cần kiểm tra tác động lên cache phía provider và khả năng chọn lọc gợi ý.
+
+235 test Python và 12 kiểm tra con đạt, 14 ca giao thức Codex chạy riêng với model giả đều đạt. Ruff đạt. Chưa chạy nghiên cứu báo giá.
 
 ## 2026-12-23 — Gộp kinh nghiệm và theo dõi chi phí dài hạn
 

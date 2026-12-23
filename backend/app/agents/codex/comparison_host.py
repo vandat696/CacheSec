@@ -14,7 +14,7 @@ from app.agents.codex.host import CodexHost
 
 
 class CodexComparisonHost:
-    def __init__(self, setup):
+    def __init__(self, setup, *, host_factory=None):
         self.setup = setup
         self.mode = setup["cache_mode"]
         self.stop_event = threading.Event()
@@ -28,7 +28,9 @@ class CodexComparisonHost:
         self.usage = None
         self.test_status = None
         self.active = None
-        self.host = CodexHost(setup, emit=self.event, experiment_stop=self.stop_event)
+        self.host = (host_factory or CodexHost)(
+            setup, emit=self.event, experiment_stop=self.stop_event
+        )
         self.shadow = self.host.shadow
 
     def event(self, kind, data):
