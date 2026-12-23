@@ -7,6 +7,7 @@ const reasons: Record<string, string> = {
   multiple_output_items: "Phản hồi có nhiều phần", no_tool_decision: "Không có quyết định tool",
   final_or_narrative_response: "Phản hồi văn bản", unsupported_tool_program: "Chương trình tool chưa hỗ trợ",
   non_read_tool: "Tool không phải đọc", invalid_read_arguments: "Tham số đọc không hợp lệ",
+  experience_advice_sent: "Request có gợi ý", no_experience_advice: "Không có gợi ý",
   cache_disabled: "Không dùng cache", no_exact_entry: "Chưa có entry exact khớp",
   exact_verified: "Entry exact đã xác minh", source_changed: "Source đã đổi",
   authority_changed: "Quyền đã đổi", authority_denied: "Không còn quyền Agent",

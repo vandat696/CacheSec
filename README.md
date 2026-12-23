@@ -27,7 +27,7 @@ Thí nghiệm chính so sánh **Developer-guided baseline / AI-assisted workflow
 2. Trước khi gọi model, host kiểm tra quyền và nguồn, đối chiếu các đoạn mã còn có trong input và xếp hạng kinh nghiệm phù hợp. Thao tác đọc lại nội dung đã có được hạ ưu tiên.
 3. Model nhận tối đa ba gợi ý lịch sử và có thể chọn hành động khác. Trace nối gợi ý với lựa chọn và kết quả tool. [Thiết kế Action Cache](docs/system/cache.md).
 
-**Exact read** là cơ chế riêng có thể thay một lượt gọi model khi đủ điều kiện. Chọn trùng gợi ý vẫn là quyết định của model. Chưa chứng minh lợi ích ròng hoặc chất lượng nhiệm vụ. Semantic matching và runner đa repo còn mở. [Phạm vi kiểm chứng](docs/system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
+Trên repo local, **Có cache** chỉ dùng kinh nghiệm. Mọi lượt suy luận hợp lệ đều được gửi đến model. Exact read chỉ còn ở luồng Control cũ và các kiểm thử riêng. Chọn trùng gợi ý vẫn là quyết định của model. Chưa chứng minh lợi ích ròng hoặc chất lượng nhiệm vụ. Semantic matching và runner đa repo còn mở. [Phạm vi kiểm chứng](docs/system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07).
 
 Workspace có [Agent Codex](docs/system/codex-workspace.md): chọn repo → chế độ cache → nhập yêu cầu → Gửi; lần đầu mở phiên và chờ sẵn sàng. Phiên mới vẫn có để bắt đầu hội thoại khác. Folder local giữ cache theo repo/nguồn/quyền qua hội thoại, không tự chạy chuẩn bị; Control cũ giữ RAM. Trace tách bypass với kết quả tool, lý do và timing. Hai nhánh có thread/draft riêng từ cùng snapshot. Bản entry/persistence 09/12 đã kiểm Codex thật/model giả qua restart; [smoke model thật 08/12](docs/evaluation/codex-cache-review-2026-12-08.md) thuộc phiên bản trước. Chưa kết luận tăng tốc hoặc có kết quả nghiên cứu.
 

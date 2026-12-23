@@ -27,6 +27,43 @@ test("Codex numeric projection separates branch/run IDs and excludes all prompt/
   for(const text of ["PRIVATE","private/path.py","must-not-export"])assert.ok(!payload.includes(text));
 });
 
+test("local advice is counted independently of exact hits and legacy runs",()=>{
+  const session=metricsSession();
+  const first=session.events.find(event=>event.kind==="comparison_summary");
+  for (const branch of first.data.branches) {
+    branch.cache_strategy="experience";
+    branch.inference_bypassed=0;
+    branch.admitted=0;
+    branch.model_requests=3;
+    branch.timings_ms.advice_ms=2.5;
+    branch.cache_reasons=branch.branch==="verified" ? {experience_advice_sent:2,no_experience_advice:1} : {cache_disabled:3};
+  }
+  for(const {kind,data} of session.events) {
+    if(kind==="model_request" && data.run_id==="run-1" && data.branch==="verified") {
+      data.match_kind="experience";
+      data.model_dispatched=true;
+      data.cache_outcome="experience";
+    }
+  }
+  session.events.splice(session.events.indexOf(first),0,{kind:"advice_turn_outcome",at:10,
+    data:{run_id:"run-1",branch:"verified",accepted_requests:2,first_tool_choices:2,matched_first_choices:1}});
+  const rows=selectCodexRows([projectCodexMetrics(session)]);
+  const current=rows[0].branches.verified;
+  assert.equal(current.adviceRequests,2);
+  assert.equal(current.firstChoices,2);
+  assert.equal(current.matchedChoices,1);
+  assert.equal(current.adviceMs,2.5);
+  assert.equal(current.hits,null);
+  assert.equal(current.misses,null);
+  assert.equal(current.bypassed,0);
+  assert.equal(rows[1].branches.verified.adviceRequests,null);
+  assert.equal(rows[1].branches.verified.hits,1);
+  assert.equal(observedDifference(rows,"requests"),null);
+  const keys=codexComparisonRows([rows[0]]).map(row=>row.key);
+  assert.ok(keys.includes("adviceRequests") && !keys.includes("bypassed"));
+  assert.ok(metricsCsv(rows).includes('"experience_only"'));
+});
+
 test("totals use per-step token deltas, preserve missing values and report coverage",()=>{
   const rows=selectCodexRows(metricsFeed().sessions);
   assert.deepEqual(metricTotal(rows,"off","requests"),{value:6,observed:2,total:3});

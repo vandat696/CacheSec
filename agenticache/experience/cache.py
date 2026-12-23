@@ -14,8 +14,6 @@ from agenticache.contracts import (
 from agenticache.matching.experience import rank_experiences
 from agenticache.storage.action_experiences import ActionExperienceStore
 
-DEFAULT_TTL_SECONDS = 86400
-
 
 class ActionExperienceCache:
     """Learn execution evidence and rank suggestions. Never bypass a model or execute tools."""
@@ -25,8 +23,10 @@ class ActionExperienceCache:
         store: ActionExperienceStore,
         *,
         clock: Callable[[], float],
-        ttl_seconds: float = DEFAULT_TTL_SECONDS,
+        ttl_seconds: float | None = None,
     ):
+        if ttl_seconds is not None and (not math.isfinite(ttl_seconds) or ttl_seconds <= 0):
+            raise ValueError("INVALID_EXPERIENCE_TTL")
         self.store, self.clock, self.ttl_seconds = store, clock, ttl_seconds
 
     def observe(
@@ -57,7 +57,7 @@ class ActionExperienceCache:
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             created_at=now,
-            expires_at=now + self.ttl_seconds,
+            expires_at=None if self.ttl_seconds is None else now + self.ttl_seconds,
         )
         return evidence if self.record(evidence) else None
 
@@ -74,8 +74,19 @@ class ActionExperienceCache:
         )
         return updated if self.record(updated) else None
 
+    def _valid_lifetime(self, evidence: ActionExperience, now: float) -> bool:
+        if not math.isfinite(evidence.created_at) or not evidence.created_at <= now:
+            return False
+        expiry = evidence.expires_at
+        if expiry is None:
+            return self.ttl_seconds is None
+        return (
+            math.isfinite(expiry)
+            and now < expiry
+            and (self.ttl_seconds is None or expiry - evidence.created_at <= self.ttl_seconds)
+        )
+
     def record(self, evidence: ActionExperience) -> bool:
-        numbers = (evidence.created_at, evidence.expires_at)
         costs = (
             evidence.tool_ms,
             evidence.model_ms,
@@ -84,9 +95,7 @@ class ActionExperienceCache:
             evidence.steps_to_progress,
         )
         if (
-            not all(math.isfinite(value) for value in numbers)
-            or not evidence.created_at <= self.clock() < evidence.expires_at
-            or not 0 < evidence.expires_at - evidence.created_at <= self.ttl_seconds
+            not self._valid_lifetime(evidence, self.clock())
             or any(value is not None and (not math.isfinite(value) or value < 0) for value in costs)
             or evidence.usefulness not in {"unknown", "followed_by_read", "followed_by_edit"}
             or (evidence.usefulness != "unknown" and not evidence.success)
@@ -105,11 +114,9 @@ class ActionExperienceCache:
     ) -> tuple[RankedAction, ...]:
         if not 1 <= limit <= 10:
             raise ValueError("INVALID_ADVICE_LIMIT")
+        now = self.clock()
         records = tuple(
-            item
-            for item in self.store.list(context.scope)
-            if item.created_at <= self.clock() < item.expires_at
-            and item.expires_at - item.created_at <= self.ttl_seconds
+            item for item in self.store.list(context.scope) if self._valid_lifetime(item, now)
         )
         return rank_experiences(
             records,

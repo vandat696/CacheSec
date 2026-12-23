@@ -2,11 +2,10 @@
 
 import hashlib
 
-from agenticache.experience.cache import DEFAULT_TTL_SECONDS
 from app.agents.codex.responses_wire import digest
 
 POLICY = "codex-model-boundary-advice-v5"
-TTL_SECONDS = DEFAULT_TTL_SECONDS
+EXACT_TTL_SECONDS = 86400
 
 
 def namespace(setup, tools, instructions, specifications, cli_version):
@@ -24,7 +23,7 @@ def namespace(setup, tools, instructions, specifications, cli_version):
         {
             "policy": POLICY,
             "entry_version": 1,
-            "ttl_seconds": TTL_SECONDS,
+            "ttl_seconds": EXACT_TTL_SECONDS,
             "cli": cli_version,
             "instructions": instructions,
             "credential": hashlib.sha256(setup["token"].encode()).hexdigest(),

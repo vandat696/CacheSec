@@ -4,6 +4,8 @@ Cập nhật 2026-12-23. [Trạng thái](project-status.md) ghi phần đã ki�
 
 ## Mục tiêu
 
+**AgentiCache phải giữ chi phí tra cứu thấp và giới hạn riêng dung lượng lưu trữ lẫn lượng ngữ cảnh bổ sung cho mỗi request.** Khi kho kinh nghiệm lớn lên, Agent vẫn chỉ nhận những gợi ý phù hợp trong ngân sách cho phép. Xem [nguyên tắc thiết kế](../system/cache.md#nguyên-tắc-thiết-kế).
+
 AgentiCache nghiên cứu **cache kinh nghiệm thực thi của Coding Agent (Action Cache)**. Kinh nghiệm từ các lượt trước giúp Agent chọn công cụ và tệp phù hợp đến đâu? Cần đánh giá chất lượng nhiệm vụ, thao tác lặp, lỗi và chi phí toàn lượt, kể cả chi phí đưa gợi ý vào input và sửa sai.
 
 Hướng sản phẩm được làm rõ 10/12: kinh nghiệm cần giúp ưu tiên tool/file và đường đi có ích theo trạng thái hiện tại, hạ ưu tiên bước lặp/lỗi hoặc tốn kém; không mặc định luôn gọi một tool. Gợi ý cần nằm trong input trước khi Agent chọn bước, có bằng chứng đoạn nguồn hiện tại đã có, liên kết lựa chọn/kết quả và tính cả chi phí thêm. Gợi ý để Agent lựa chọn và cache thay inference là hai mức tích hợp riêng. Không thưởng chỉ vì đọc rồi sửa hoặc tự chấm hữu ích/vô dụng khi chưa có oracle. [Thiết kế hiện tại](../system/cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
@@ -48,7 +50,7 @@ Nguồn: yêu cầu người dùng cung cấp ngày 2026-11-02. Acceptance thres
 
 ## Demo Action Cache
 
-Đã có [đường thử nghiệm Codex](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07): Cả hai chạy off/verified từ cùng snapshot/model/prompt/adapter. Cache tích lũy qua prompt và phiên theo repo/quyền/configuration, repo chưa có kinh nghiệm bắt đầu rỗng; không tự chạy chuẩn bị. Exact read đã kiểm chứng có thể thay request model, tool vẫn chạy thật. Local còn có gợi ý xếp hạng kinh nghiệm, không ép list đầu lượt hoặc tự tính gợi ý là bypass. Đã có hồi quy model giả; smoke model thật trước thay đổi vòng đời dùng source/authority mô phỏng, chưa kiểm toàn stack hoặc có đánh giá nghiên cứu. Runner độc lập web/đa repo, semantic matching và contract hành động rộng hơn vẫn là mục tiêu.
+Đã có [đường thử nghiệm Codex](../system/codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07): Cả hai chạy off/verified từ cùng snapshot/model/prompt/adapter. Cache tích lũy qua prompt và phiên theo repo/quyền/configuration, repo chưa có kinh nghiệm bắt đầu rỗng; không tự chạy chuẩn bị. Local chỉ dùng gợi ý xếp hạng kinh nghiệm, không thay request model bằng exact read, không ép list đầu lượt hoặc tự tính gợi ý là bypass. Đã có hồi quy model giả; smoke model thật trước thay đổi vòng đời dùng source/authority mô phỏng, chưa kiểm toàn stack hoặc có đánh giá nghiên cứu. Runner độc lập web/đa repo, semantic matching và contract hành động rộng hơn vẫn là mục tiêu.
 
 ## Demo Context Cache đã triển khai trước đây
 

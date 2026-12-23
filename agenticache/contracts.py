@@ -89,8 +89,11 @@ class ActionExperience:
     input_tokens: int | None
     output_tokens: int | None
     created_at: float
-    expires_at: float
+    expires_at: float | None
     steps_to_progress: int | None = None
+
+    def unexpired(self, now: float) -> bool:
+        return self.expires_at is None or now < self.expires_at
 
 
 @dataclass(frozen=True)

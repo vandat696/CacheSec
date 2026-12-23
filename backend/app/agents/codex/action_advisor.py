@@ -98,9 +98,7 @@ class CodexActionAdvisor:
             )
 
     def cache(self) -> ActionExperienceCache:
-        return ActionExperienceCache(
-            self.store(), clock=self.clock, ttl_seconds=cache_binding.TTL_SECONDS
-        )
+        return ActionExperienceCache(self.store(), clock=self.clock)
 
     def observe(self, name, args, result, success, *, before, evidence_id, source, cost):
         with self.lock:
@@ -331,4 +329,4 @@ class CodexActionAdvisor:
 
 
 def experience_scope(namespace, model):
-    return digest({"namespace": namespace, "model": model, "experience_policy": "rank-v2"})
+    return digest({"namespace": namespace, "model": model, "experience_policy": "rank-v3"})

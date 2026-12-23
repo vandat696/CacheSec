@@ -25,7 +25,7 @@ AgentiCache là lõi cache kinh nghiệm thực thi của Coding Agent. Sản ph
 
 Adapter cần điểm can thiệp trước request chọn bước kế tiếp, ánh xạ tool có schema/semantics/version, executor kiểm quyền và đường đưa kết quả thật trở lại phiên. Hit chỉ được tính là bỏ inference khi thay được cả lượt model tương ứng. Callback trước tool hoặc tool agreement trong shadow không chứng minh điều này.
 
-Codex Workspace dùng app-server/host/scoped tools; off hỏi model, verified có thể dùng exact read candidate đã được host kiểm chứng trước request. Demo CLI quan sát Codex 0.164.0 dùng CacheEngine cho fixture tìm/đọc; quyền principal thật và bypass/resume chưa kiểm chứng ở đường CLI quan sát này. Codex Workspace có đường exact-read reuse riêng được kiểm bằng model giả lập; xem [contract](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07). Live shadow của Workspace dùng predictor riêng và không đổi request/tool. [Codex Workspace](codex-workspace.md) · [Quan sát CLI](../general/workspace-quickstart.md#quan-sát-codex-cli) · [Shadow](tool-prediction-shadow.md).
+Codex Workspace dùng app-server/host/scoped tools; với repo local, cả off và verified đều hỏi model. Chỉ verified tra cứu và tích lũy kinh nghiệm. Demo CLI quan sát Codex 0.164.0 dùng CacheEngine cho fixture tìm/đọc; quyền principal thật và bypass/resume chưa kiểm chứng ở đường CLI quan sát này. Control cũ có đường exact-read reuse riêng được kiểm bằng model giả lập; xem [contract](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07). Live shadow của Workspace dùng predictor riêng và không đổi request/tool. [Codex Workspace](codex-workspace.md) · [Quan sát CLI](../general/workspace-quickstart.md#quan-sát-codex-cli) · [Shadow](tool-prediction-shadow.md).
 
 ## Project, task, snapshot và run
 
@@ -43,7 +43,7 @@ Web và CLI/IDE cần dùng cùng runner/use case và nguồn kết quả. Đón
 
 Trước khi gọi model, CodexActionAdvisor đối chiếu các đoạn nguồn trong input với phiên bản hiện tại. ActionExperienceCache xếp hạng thao tác từ các lượt trước theo bối cảnh, lỗi và chi phí. Host kiểm quyền và nguồn trước và sau khi chuẩn bị input. AdviceDelivery đưa tối đa ba gợi ý vào request và nối trace với hành động Agent chọn cùng kết quả tool. [Contract và giới hạn](cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
 
-Với exact read, host kiểm tra riêng request sau khi thêm ngữ cảnh và các nguồn phụ thuộc. Khi đủ điều kiện, executor chạy tool thật thay cho việc gọi model chọn hành động. Cả hai đường đều kiểm quyền tại executor. Gợi ý không cấp quyền hoặc tự kích hoạt tool.
+Với exact read trong Control cũ, host kiểm tra riêng request sau khi thêm ngữ cảnh và các nguồn phụ thuộc. Khi đủ điều kiện, executor chạy tool thật thay cho việc gọi model chọn hành động. Cả hai đường đều kiểm quyền tại executor. Gợi ý không cấp quyền hoặc tự kích hoạt tool.
 
 Chế độ mục tiêu: **off** không lookup/admit; **shadow** chỉ quan sát và model vẫn quyết định; **verified reuse** chỉ bật sau khi kiểm chứng bypass/resume và review contract/admission/policy. Cache tích lũy khi Agent thực hiện các prompt, không thêm bộ chọn trạng thái hoặc tự chạy chuẩn bị. Đã có [đường Codex exact read thử nghiệm](codex-workspace.md#action-cache-và-so-sánh-cùng-codex--2026-12-07) thay request model, kiểm bằng fixture; không là semantic hoặc runner đa repo tổng quát.
 

@@ -34,6 +34,12 @@ test("sequence totals add per-step usage once and keep missing branch observatio
     comparison_kind:"prompt-sequence",sequence_initial_conditions_match:true,
     status,branches,step_duration_ms:200}});
   const events=[step([row("off",2),row("verified",1)]),step([row("off",3),row("verified",2)])];
+  const advice = sequenceTotals([1,2].map(n=>step([row("off",n),
+    {...row("verified",n),cache_strategy:"experience",timings_ms:{advice_ms:n},
+      cache_reasons:{experience_advice_sent:n}}])));
+  assert.equal(advice.branches[1].cache_strategy,"experience");
+  assert.equal(advice.branches[1].timings_ms.advice_ms,3);
+  assert.equal(advice.branches[1].cache_reasons.experience_advice_sent,3);
   const totals=sequenceTotals(events);
   assert.equal(totals.steps,2);
   assert.equal(totals.step_duration_ms,400);

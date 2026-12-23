@@ -19,10 +19,10 @@ class SqliteActionExperienceStore:
         self.database, self.capacity, self.clock = database, capacity, clock
         database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         with self.connection() as db:
-            db.execute("""CREATE TABLE IF NOT EXISTS action_experiences_v1 (
+            db.execute("""CREATE TABLE IF NOT EXISTS action_experiences_v2 (
                 evidence_id TEXT PRIMARY KEY, scope TEXT NOT NULL,
                 payload TEXT NOT NULL, checksum TEXT NOT NULL,
-                expires_at REAL NOT NULL, touched INTEGER NOT NULL)""")
+                expires_at REAL, touched INTEGER NOT NULL)""")
         os.chmod(database, 0o600)
 
     @contextmanager
@@ -35,7 +35,7 @@ class SqliteActionExperienceStore:
         return hashlib.sha256((evidence_id + "\0" + scope + "\0" + payload).encode()).hexdigest()
 
     def put(self, evidence: ActionExperience) -> bool:
-        if evidence.expires_at <= self.clock():
+        if not evidence.unexpired(self.clock()):
             return False
         payload = json.dumps(
             asdict(evidence), sort_keys=True, separators=(",", ":"), allow_nan=False
@@ -45,14 +45,14 @@ class SqliteActionExperienceStore:
         scope = evidence.context.scope
         with self.connection() as db:
             previous = db.execute(
-                "SELECT scope FROM action_experiences_v1 WHERE evidence_id=?",
+                "SELECT scope FROM action_experiences_v2 WHERE evidence_id=?",
                 (evidence.evidence_id,),
             ).fetchone()
             if previous and previous[0] != scope:
                 raise ValueError("EXPERIENCE_SCOPE_CHANGED")
-            db.execute("DELETE FROM action_experiences_v1 WHERE expires_at<=?", (self.clock(),))
+            db.execute("DELETE FROM action_experiences_v2 WHERE expires_at<=?", (self.clock(),))
             db.execute(
-                "INSERT OR REPLACE INTO action_experiences_v1 VALUES (?,?,?,?,?,?)",
+                "INSERT OR REPLACE INTO action_experiences_v2 VALUES (?,?,?,?,?,?)",
                 (
                     evidence.evidence_id,
                     scope,
@@ -63,8 +63,8 @@ class SqliteActionExperienceStore:
                 ),
             )
             db.execute(
-                "DELETE FROM action_experiences_v1 WHERE rowid IN (SELECT rowid FROM "
-                "action_experiences_v1 ORDER BY touched DESC, rowid DESC LIMIT -1 OFFSET ?)",
+                "DELETE FROM action_experiences_v2 WHERE rowid IN (SELECT rowid FROM "
+                "action_experiences_v2 ORDER BY touched DESC, rowid DESC LIMIT -1 OFFSET ?)",
                 (self.capacity,),
             )
         return True
@@ -74,7 +74,7 @@ class SqliteActionExperienceStore:
         with self.connection() as db:
             rows = db.execute(
                 "SELECT evidence_id,payload,checksum,expires_at FROM "
-                "action_experiences_v1 WHERE scope=? AND expires_at>?",
+                "action_experiences_v2 WHERE scope=? AND (expires_at IS NULL OR expires_at>?)",
                 (scope, self.clock()),
             ).fetchall()
         for evidence_id, payload, checksum, expiry in rows:

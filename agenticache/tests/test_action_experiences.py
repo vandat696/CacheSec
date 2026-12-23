@@ -46,11 +46,41 @@ def cache(request, tmp_path):
         if request.param == "memory"
         else SqliteActionExperienceStore(tmp_path / "cache.sqlite3", clock=lambda: 100)
     )
-    return ActionExperienceCache(store, clock=lambda: 100)
+    return ActionExperienceCache(store, clock=lambda: 100, ttl_seconds=86400)
 
 
 def rank(cache, context=CONTEXT, **kwargs):
     return cache.rank(context, eligible=lambda _: True, **kwargs)
+
+
+@pytest.mark.parametrize("seconds", [0, -1, float("nan"), float("inf")])
+def test_invalid_retention_cannot_silently_disable_expiry(seconds):
+    with pytest.raises(ValueError, match="INVALID_EXPERIENCE_TTL"):
+        ActionExperienceCache(MemoryActionExperienceStore(), clock=lambda: 100, ttl_seconds=seconds)
+
+
+def test_long_lived_evidence_remains_bounded_and_respects_explicit_expiry(cache):
+    history = ActionExperienceCache(cache.store, clock=lambda: 100)
+    history.store.capacity = 2
+    first = history.observe(
+        evidence_id="read", context=CONTEXT, action=READ, source_digest="v1", success=True
+    )
+    assert first is not None and first.expires_at is None
+    assert history.record(evidence("temporary", LIST))
+    assert rank(cache)[0].action == LIST  # A finite policy rejects unbounded evidence.
+    history.clock = history.store.clock = lambda: 100 + 365 * 86400
+    assert [item.action for item in rank(history)] == [READ]
+    assert history.feedback(first, usefulness="followed_by_edit", steps_to_progress=1)
+    assert history.record(replace(first, evidence_id="second", action=LIST))
+    assert history.record(replace(first, evidence_id="third", action=SEARCH))
+    assert {item.action for item in rank(history)} == {LIST, SEARCH}
+
+
+def test_recency_breaks_ties_without_promoting_a_recent_failure(cache):
+    assert cache.record(evidence("older", LIST, created_at=90))
+    assert cache.record(evidence("newer", READ, created_at=95))
+    assert cache.record(evidence("failed", SEARCH, created_at=99, success=False))
+    assert [item.action for item in rank(cache)] == [READ, LIST, SEARCH]
 
 
 def test_read_then_edit_is_not_rewarded_as_verified_utility(cache):
@@ -182,14 +212,14 @@ def test_sqlite_reopen_integrity_scope_and_atomic_write_failure(tmp_path):
     assert second.list("other") == ()
     with second.connection() as db:
         db.execute(
-            "CREATE TRIGGER reject_experience BEFORE INSERT ON action_experiences_v1 "
+            "CREATE TRIGGER reject_experience BEFORE INSERT ON action_experiences_v2 "
             "BEGIN SELECT RAISE(ABORT, 'fixture failure'); END"
         )
     with pytest.raises(sqlite3.IntegrityError):
         second.put(evidence("new", LIST))
     assert second.list(CONTEXT.scope) == (evidence(),)
     with second.connection() as db:
-        db.execute("UPDATE action_experiences_v1 SET scope='other'")
+        db.execute("UPDATE action_experiences_v2 SET scope='other'")
     with pytest.raises(ValueError, match="EXPERIENCE_INTEGRITY"):
         second.list("other")
 

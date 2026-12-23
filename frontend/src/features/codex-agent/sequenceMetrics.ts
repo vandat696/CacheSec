@@ -29,13 +29,14 @@ export function sequenceTotals(events: CodexEvent[]): Values | null {
     const reasons = rows.map(row => row?.cache_reasons as Values | undefined);
     return {
       branch,
+      cache_strategy: rows.some(row => row?.cache_strategy === "experience") ? "experience" : undefined,
       status: rows.every(row => row?.status === "completed") ? "completed" : "incomplete",
       ...Object.fromEntries(fields.map(field => [field, sum(rows.map(row => row?.[field]))])),
       usage: usage.every(value => value != null)
         ? Object.fromEntries(["inputTokens", "outputTokens", "cachedInputTokens"]
           .map(field => [field, sum(usage.map(value => value?.[field]))])) : null,
       timings_ms: Object.fromEntries([
-        "verification_ms", "fingerprint_ms", "lookup_ms", "upstream_ms", "tool_ms",
+        "verification_ms", "fingerprint_ms", "lookup_ms", "advice_ms", "upstream_ms", "tool_ms",
       ].map(field => [field, sum(timings.map(value => value?.[field]))])),
       cache_reasons: reasons.every(value => value !== undefined)
         ? Object.fromEntries([...new Set(reasons.flatMap(value => Object.keys(value ?? {})))]

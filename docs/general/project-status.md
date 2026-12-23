@@ -2,6 +2,22 @@
 
 Cập nhật 2026-12-23. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-23 — Chỉ dùng Experience Cache trên repo local
+
+Phiên đơn và Cả hai bỏ tra cứu, ghi và phát lại exact để đo riêng tác động của gợi ý. Giữ nguyên dữ liệu cũ, Control và bộ test exact. Workspace và Số liệu phân biệt gợi ý với bypass. Mở Phiên mới sau khi nạp lại frontend và lọc đúng phiên khi xem số liệu.
+
+237 test Python và 12 kiểm tra con, 188 test frontend, Ruff, TypeScript và ESLint đạt. Có kiểm Codex CLI thật với model giả, gồm mở lại host. Chưa kiểm trình duyệt, chạy model thật hoặc đo hiệu quả 7 prompt.
+
+## 2026-12-23 — Kinh nghiệm qua nhiều phiên
+
+[Bỏ TTL cố định cho kinh nghiệm mới](../system/cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10), giới hạn 100 quan sát gần cập nhật nhất trên toàn kho. Khi hòa điểm, ưu tiên hành động quan sát gần đây. SQLite v2 và rank-v3 bắt đầu rỗng, giữ nguyên bảng v1. Exact read vẫn có TTL 24 giờ. Mở **Phiên mới** để nạp thay đổi.
+
+234 test Python và 12 kiểm tra con đạt, gồm Codex CLI với model giả, mở lại SQLite sau một năm theo đồng hồ giả, đổi scope và thu hồi quyền. Ruff đạt. Chưa đo lợi ích thực tế hoặc chuyển dữ liệu trên máy.
+
+## 2026-12-23 — Giữ cache nhẹ và có giới hạn
+
+Đã ghi [nguyên tắc thiết kế](../system/cache.md#nguyên-tắc-thiết-kế) vào quy tắc làm việc và tài liệu dự án. Ưu tiên lợi ích ròng ở chất lượng nhiệm vụ tương đương. Chưa chốt ngưỡng hiệu năng mới hoặc thay đổi cấu hình chạy.
+
 ## 2026-12-23 — Tách lõi kinh nghiệm, giữ Workspace để thử nghiệm
 
 Đổi package Python `cachesec` thành `agenticache` và package web thành `agenticache-web`. [Lõi kinh nghiệm](../system/code-organization.md) nhận quan sát, theo dõi tìm → đọc, đọc → sửa và cập nhật phản hồi. Tách exact/scoped và shadow. Codex vẫn xác minh quyền, nguồn và điều phối request. Giữ UI, cách xếp hạng, TTL 24 giờ, giới hạn 100 bản ghi kinh nghiệm, định dạng SQLite v1 và namespace hiện tại. [Cách chạy và đổi import](setup.md).

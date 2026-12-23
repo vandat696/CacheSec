@@ -34,10 +34,15 @@ def test_codex_host_keeps_the_frontend_private_root_after_package_move(monkeypat
 
     server = Mock()
     monkeypatch.setattr(host, "AppServer", server)
-    monkeypatch.setattr(host, "ControlTools", Mock())
+    tools = Mock(local_project=False, sequence_workspace=False, snapshot={"files": []})
+    monkeypatch.setattr(host, "ControlTools", Mock(return_value=tools))
+    monkeypatch.setattr(host.CodexHost, "cache_namespace", lambda self: "fixture")
+    gateway = Mock()
+    monkeypatch.setattr(host, "ModelGateway", gateway)
     monkeypatch.setattr(host.CodexHost, "initialize", lambda self: None)
     monkeypatch.setattr(host.threading.Thread, "start", lambda self: None)
     monkeypatch.setattr(Path, "mkdir", lambda *args, **kwargs: None)
     host.CodexHost({"token": "test-only", "snapshot_id": "test-only"})
+    assert isinstance(gateway.call_args.kwargs["cache"], host.MemoryActionDecisionStore)
     backend = Path(__file__).resolve().parents[2]
     assert server.call_args.args[0] == backend / ".local/codex-agent"

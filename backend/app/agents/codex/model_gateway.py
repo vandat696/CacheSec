@@ -114,7 +114,9 @@ class ModelGateway:
     ):
         if mode not in {"off", "verified"}:
             raise ValueError("INVALID_CACHE_MODE")
-        self.mode, self.cache = mode, ExactActionCache(cache)
+        self.mode = mode
+        # Local projects only advise the model. Legacy Control owns the exact store.
+        self.cache = ExactActionCache(cache) if cache is not None else None
         self.namespace, self.check, self.permitted = namespace, check, permitted
         self.upstream, self.emit = upstream, emit
         self.verify_request = verify_request
@@ -262,16 +264,20 @@ class ModelGateway:
                 if self.initial_effective_request_digest is None:
                     self.initial_effective_request_digest = key.request_digest
                 entry = None
-                if self.mode == "verified":
+                exact = self.mode == "verified" and self.cache is not None
+                if exact:
                     reason = "storage_unavailable"
                     if self.entries_at_start is None:
                         self.entries_at_start = timed(
                             "lookup_ms", lambda: self.cache.store.count(self.namespace)
                         )
                     entry = timed("lookup_ms", lambda: self.cache.lookup(key))
-                outcome, reason = (
-                    ("off", "cache_disabled") if self.mode == "off" else ("miss", "no_exact_entry")
-                )
+                if self.mode == "off":
+                    outcome, reason = "off", "cache_disabled"
+                elif exact:
+                    outcome, reason = "miss", "no_exact_entry"
+                else:
+                    outcome, reason = "experience", "no_experience_advice"
                 if entry is not None:
                     action = entry.action
                     if entry.dependency_digest != dependencies:
@@ -320,9 +326,14 @@ class ModelGateway:
                             measured = usage.get(field)
                             if type(measured) is int and measured >= 0:
                                 self.current_decision[field] = measured
-                    if self.mode == "verified" and action:
+                    if self.mode == "verified" and not exact:
+                        if status != 200:
+                            reason = "model_http_error"
+                        elif prepared.advice_count:
+                            reason = "experience_advice_sent"
+                    if exact and action:
                         self.pending = (key, action, dependencies, decision_id)
-                    elif self.mode == "verified":
+                    elif exact:
                         self.emit(
                             "cache_admission",
                             {
@@ -381,7 +392,7 @@ class ModelGateway:
                         "source_context_input_bytes": prepared.source_bytes if dispatched else 0,
                         "injected_context_bytes": prepared.context_bytes if dispatched else 0,
                         "entry_evidence_id": entry_evidence_id,
-                        "match_kind": "exact",
+                        "match_kind": "exact" if self.cache is not None else "experience",
                         "candidate_rejection": candidate_rejection,
                     },
                 )
@@ -460,6 +471,7 @@ class ModelGateway:
     def summary(self):
         return {
             "mode": self.mode,
+            "cache_strategy": "exact" if self.cache is not None else "experience",
             "request_attempts": self.attempts,
             "model_requests": self.model_requests,
             "inference_bypassed": self.hits,

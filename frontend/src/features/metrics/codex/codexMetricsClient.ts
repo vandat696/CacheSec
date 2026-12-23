@@ -14,7 +14,7 @@ function validFeed(value: unknown): value is CodexMetricsFeed {
       (run.model === null || typeof run.model === "string") && statuses.includes(String(run.status)) &&
       finite(run.wallDurationMs) &&
       record(run.branches) && [run.branches.off,run.branches.verified].every(branch =>
-        record(branch) && statuses.includes(String(branch.status)) && metricKeys.every(key => finite(branch[key]) &&
+        record(branch) && typeof branch.experienceOnly === "boolean" && statuses.includes(String(branch.status)) && metricKeys.every(key => finite(branch[key]) &&
           (branch[key] === null || key.endsWith("Ms") || Number.isSafeInteger(branch[key]))) && record(branch.reasons) &&
         Object.values(branch.reasons).every(count => typeof count === "number" && finite(count)))));
 }

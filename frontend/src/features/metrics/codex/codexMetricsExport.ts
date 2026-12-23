@@ -6,10 +6,10 @@ function cell(value: unknown) {
   return '"' + text.replaceAll('"', '""') + '"';
 }
 export function metricsCsv(rows: CodexMetricRow[]): string {
-  const header = ["session_id","project_id","snapshot_id","cli_version","run_id","step","model","kind","run_status","wall_duration_ms","baseline_match","branch","branch_status","source_at_start","source_at_end",...metricKeys];
+  const header = ["session_id","project_id","snapshot_id","cli_version","run_id","step","model","kind","run_status","wall_duration_ms","baseline_match","branch","branch_status","source_at_start","source_at_end","experience_only",...metricKeys];
   return [header.map(cell).join(","), ...rows.flatMap(row => (["off","verified"] as const).map(branch => [
     row.sessionId,row.projectId,row.snapshotId,row.cliVersion,row.id,row.step,row.model,row.kind,row.status,row.wallDurationMs,row.baselineMatch,branch,
-    row.branches[branch].status,row.branches[branch].sourceAtStart,row.branches[branch].sourceAtEnd,...metricKeys.map(key => row.branches[branch][key]),
+    row.branches[branch].status,row.branches[branch].sourceAtStart,row.branches[branch].sourceAtEnd,row.branches[branch].experienceOnly,...metricKeys.map(key => row.branches[branch][key]),
   ].map(cell).join(",")))].join("\r\n");
 }
 export function exportCodexMetrics(format: "json" | "csv", rows: CodexMetricRow[], feed: CodexMetricsFeed, project: string, session: string, model = "") {

@@ -18,6 +18,7 @@ const testLabels: Record<string, string> = {
 };
 type Branch = {
   branch: string;
+  cache_strategy?: string;
   status: string;
   model_requests: number;
   inference_bypassed: number;
@@ -36,6 +37,7 @@ export function CodexCacheSummary({ data }: { data: Record<string, unknown> }) {
   const branches = Array.isArray(data.branches)
     ? (data.branches as Branch[])
     : [];
+  const experience = branches.some(branch => branch.cache_strategy === "experience");
   return (
     <section className="codex-cache-summary" aria-label="Kết quả so sánh Codex">
       <strong>{data.comparison_kind === "sequence-total" ? `Toàn chuỗi · ${String(data.steps)} bước` : "So sánh Codex"}</strong>
@@ -73,6 +75,13 @@ export function CodexCacheSummary({ data }: { data: Record<string, unknown> }) {
                 <td key={branch.branch}>{cacheCount(branch.model_requests)}</td>
               ))}
             </tr>
+            {experience ? <tr>
+              <th>Request có gợi ý</th>
+              {branches.map(branch => <td key={branch.branch}>
+                {branch.branch === "verified" && branch.cache_reasons
+                  ? cacheCount(branch.cache_reasons.experience_advice_sent ?? 0) : "—"}
+              </td>)}
+            </tr> : <>
             <tr>
               <th>Lượt model được thay</th>
               {branches.map((branch) => (
@@ -90,6 +99,7 @@ export function CodexCacheSummary({ data }: { data: Record<string, unknown> }) {
                 <td key={branch.branch}>{cacheCount(branch.admitted)}</td>
               ))}
             </tr>
+            </>}
             <tr>
               <th>Thời gian (s)</th>
               {branches.map((branch) => (
@@ -123,9 +133,9 @@ export function CodexCacheSummary({ data }: { data: Record<string, unknown> }) {
       <details><summary>Chi tiết cache</summary>
         <div className="codex-cache-table"><table><thead><tr><th>Chỉ số</th>{branches.map(branch => <th key={branch.branch}>{labels[branch.branch]}</th>)}</tr></thead>
           <tbody>
-            <tr><th>Entry lúc bắt đầu</th>{branches.map(branch => <td key={branch.branch}>{cacheCount(branch.cache_entries_at_start)}</td>)}</tr>
+            {!experience && <tr><th>Entry lúc bắt đầu</th>{branches.map(branch => <td key={branch.branch}>{cacheCount(branch.cache_entries_at_start)}</td>)}</tr>}
             <tr><th>Token cache phía provider</th>{branches.map(branch => <td key={branch.branch}>{cacheCount(branch.usage?.cachedInputTokens)}</td>)}</tr>
-            {([ ["verification_ms", "Xác minh (s)"], ["fingerprint_ms", "Fingerprint (s)"], ["lookup_ms", "Lookup (s)"], ["upstream_ms", "Model (s)"], ["tool_ms", "Tool (s)"] ] as const)
+            {([ ["verification_ms", "Xác minh (s)"], ["fingerprint_ms", "Fingerprint (s)"], experience ? ["advice_ms", "Chuẩn bị ngữ cảnh (s)"] : ["lookup_ms", "Lookup (s)"], ["upstream_ms", "Model (s)"], ["tool_ms", "Tool (s)"] ] as const)
               .map(([key, label]) => <tr key={key}><th>{label}</th>{branches.map(branch => <td key={branch.branch}>{cacheSeconds(branch.timings_ms?.[key])}</td>)}</tr>)}
             {[...new Set(branches.flatMap(branch => Object.keys(branch.cache_reasons ?? {})))].map(reason => <tr key={reason}>
               <th>{cacheReason(reason)}</th>{branches.map(branch => <td key={branch.branch}>{branch.cache_reasons ? cacheCount(branch.cache_reasons[reason] ?? 0) : "—"}</td>)}</tr>)}

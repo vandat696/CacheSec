@@ -2,6 +2,7 @@
 
 ## 0. Bối cảnh lâu dài và giới hạn nghiên cứu
 
+- Giữ AgentiCache là **cache kinh nghiệm nhẹ, nhanh và có giới hạn**. Ưu tiên dữ liệu tối thiểu, cập nhật gia tăng và gợi ý ngắn. Tránh gọi thêm LLM để quản lý cache. Đánh giá lợi ích ròng sau mọi chi phí của cache, đồng thời kiểm tra chất lượng nhiệm vụ và quyền truy cập. Xem [nguyên tắc thiết kế](docs/system/cache.md#nguyên-tắc-thiết-kế).
 - AgentiCache nghiên cứu **cache kinh nghiệm thực thi (Action Cache) để hỗ trợ Coding Agent chọn công cụ và tệp theo ngữ cảnh**. Agent quyết định hành động. Đo riêng cơ chế exact read có thể thay lượt suy luận. Context Cache trong browser là PoC trước đây. Phân biệt thiết kế và tích hợp đã kiểm chứng theo docs/general/project-status.md.
 - Sản phẩm cần bốn khả năng: quan sát Agent/tool, đối chứng Có cache/Không cache cùng Codex/model/adapter và điều kiện xuất phát, danh mục nhiều project/repo thử nghiệm và số liệu có nguồn. Báo giá là một project mẫu; web là host/giao diện quan sát, không là điều kiện sử dụng lõi cache. Mỗi project sở hữu source/task; dataset nghiên cứu tham chiếu task/snapshot, không chép source sang một cây thứ hai.
 - Kịch bản giảng viên: tiếp nhận/validation báo giá nhà cung cấp giả lập; đúng một thay đổi phần mềm là thêm quy tắc đánh dấu báo giá thiếu ngày hết hạn hợp lệ để con người xem xét. Không mở rộng ERP, không nhầm duyệt code với duyệt báo giá.

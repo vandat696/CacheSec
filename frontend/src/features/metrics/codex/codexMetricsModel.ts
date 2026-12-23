@@ -2,6 +2,7 @@ import type { CodexBranch } from "../../codex-agent/codexComparisonModel.ts";
 import type { ComparisonRow } from "../metricsComparisonModel.ts";
 
 export const metricKeys = [
+  "adviceRequests", "matchedChoices", "firstChoices", "adviceMs",
   "requests", "attempts", "bypassed", "admitted", "durationMs",
   "inputTokens", "outputTokens", "providerCachedTokens", "toolSucceeded", "toolFailed",
   "cachedToolSucceeded", "cachedToolFailed", "fileSaves", "verificationMs",
@@ -11,6 +12,7 @@ export type CodexMetricKey = typeof metricKeys[number];
 export type MetricStatus = "completed" | "failed" | "interrupted" | "running" | "incomplete" | "not_started";
 export type CodexBranchMetrics = Record<CodexMetricKey, number | null> & {
   status: MetricStatus;
+  experienceOnly: boolean;
   reasons: Record<string, number>;
   testStatus: string | null;
   sourceAtStart: string | null;
@@ -77,6 +79,10 @@ export function totalText(total: MetricTotal, unit = "count"): string {
   return total.observed && total.observed < total.total ? `${text} (${total.observed}/${total.total} bước)` : text;
 }
 
+export function usesExperience(rows: CodexMetricRow[]) {
+  return rows.some(row => row.branches.verified.experienceOnly || row.branches.off.experienceOnly);
+}
+
 export function cacheCounts(rows: CodexMetricRow[]) {
   const values = (["hits", "misses", "rejected"] as const).map(key => metricTotal(rows, "verified", key));
   return rows.length && values.every(total => total.observed === rows.length && total.value !== null)
@@ -92,6 +98,7 @@ export function replacementRate(rows: CodexMetricRow[]): string {
 
 /** Descriptive paired difference only; no silent removal of failed/missing runs. */
 export function observedDifference(rows: CodexMetricRow[], key: "requests" | "durationMs" | "tokens"): number | null {
+  if (new Set(rows.map(row => row.branches.verified.experienceOnly)).size > 1) return null;
   if (!rows.length || new Set(rows.map(row => row.model)).size !== 1 || !rows[0].model ||
       new Set(rows.map(row => row.projectId)).size !== 1 || new Set(rows.map(row => row.kind)).size !== 1 ||
       rows.some(row => row.status !== "completed" || row.baselineMatch !== true ||
@@ -116,7 +123,16 @@ export function codexComparisonRows(rows: CodexMetricRow[]): ComparisonRow[] {
     ["cachedToolFailed", "Tool từ cache lỗi", "lượt"], ["fileSaves", "Lần tự lưu file", "lượt"],
     ["admitted", "Entry được nhận", "lượt"],
   ];
-  const result: ComparisonRow[] = definitions.map(([key, label, unit]) => ({key, label, unit, preference: null, comparable: false,
+  if (usesExperience(rows)) {
+    definitions.push(["adviceRequests", "Request có gợi ý", "lượt"],
+      ["firstChoices", "Lựa chọn tool đầu khi có gợi ý", "lượt"],
+      ["matchedChoices", "Lựa chọn đầu trùng gợi ý", "lượt"]);
+  }
+  const exactFields = new Set(["bypassed", "cachedToolSucceeded", "cachedToolFailed", "admitted"]);
+  const onlyExperience = rows.length > 0 && rows.every(row =>
+    row.branches.verified.experienceOnly || row.branches.off.experienceOnly);
+  const result: ComparisonRow[] = definitions.filter(([key]) => !onlyExperience || !exactFields.has(key))
+    .map(([key, label, unit]) => ({key, label, unit, preference: null, comparable: false,
     values: Object.fromEntries(([['no-cache', 'off'], ['cache', 'verified']] as const).map(([name, branch]) => {
       const total = metricTotal(rows, branch, key);
       const complete = total.observed === total.total;

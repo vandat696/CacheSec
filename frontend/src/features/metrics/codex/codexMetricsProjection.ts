@@ -31,6 +31,17 @@ function branchMetrics(events: CodexEvent[], branch: CodexBranch, summary: Value
   const modelEvents = unique(own, "model_request", "decision_id");
   const allRequests = own.filter(event => event.kind === "model_request");
   const requests = modelEvents.length === allRequests.length ? modelEvents : [];
+  result.experienceOnly = observed.cache_strategy === "experience" ||
+    requests.some(event => event.data.match_kind === "experience");
+  if (result.experienceOnly && branch === "verified") {
+    const outcomes = own.filter(event => event.kind === "advice_turn_outcome");
+    if (outcomes.length === 1) {
+      const stats = outcomes[0].data;
+      result.adviceRequests = count(stats.accepted_requests);
+      result.firstChoices = count(stats.first_tool_choices);
+      result.matchedChoices = count(stats.matched_first_choices);
+    }
+  }
   const mapped = {
     requests: "model_requests", attempts: "request_attempts", bypassed: "inference_bypassed", admitted: "admitted",
     durationMs: "duration_ms", cachedToolSucceeded: "cached_tools_succeeded", cachedToolFailed: "cached_tools_failed",
@@ -42,12 +53,13 @@ function branchMetrics(events: CodexEvent[], branch: CodexBranch, summary: Value
     ["providerCachedTokens", "cachedInputTokens"]] as const) result[key] = count(usage[field]);
   for (const [key, field] of [["verificationMs", "verification_ms"], ["fingerprintMs", "fingerprint_ms"],
     ["lookupMs", "lookup_ms"], ["upstreamMs", "upstream_ms"], ["toolMs", "tool_ms"]] as const) result[key] = number(timings[field]);
+  result.adviceMs = number(timings.advice_ms);
   if (requests.length) {
     result.attempts ??= requests.length;
     if (requests.every(event => typeof event.data.model_dispatched === "boolean"))
       result.requests ??= requests.filter(event => event.data.model_dispatched).length;
     result.bypassed ??= requests.filter(event => event.data.cache_outcome === "hit").length;
-    if (branch === "verified" && requests.every(event => ["hit", "miss", "rejected"].includes(String(event.data.cache_outcome)))) {
+    if (!result.experienceOnly && branch === "verified" && requests.every(event => ["hit", "miss", "rejected"].includes(String(event.data.cache_outcome)))) {
       result.hits = requests.filter(event => event.data.cache_outcome === "hit").length;
       result.misses = requests.filter(event => event.data.cache_outcome === "miss").length;
       result.rejected = requests.filter(event => event.data.cache_outcome === "rejected").length;

@@ -8,7 +8,6 @@ from pathlib import Path
 
 from agenticache.live_tool_shadow import LiveToolShadow
 from agenticache.storage.memory_action_decisions import MemoryActionDecisionStore
-from agenticache.storage.sqlite_action_decisions import SqliteActionDecisionStore
 from agenticache.storage.sqlite_action_experiences import SqliteActionExperienceStore
 from app.agents.codex import cache_binding
 from app.agents.codex.action_advisor import (
@@ -70,12 +69,6 @@ Do not delegate.
 """
 
 
-def create_action_store(setup, root):
-    if setup.get("local_project") and setup.get("cache_mode") != "off":
-        return SqliteActionDecisionStore(root / "action-cache/decisions.sqlite3")
-    return MemoryActionDecisionStore()
-
-
 def create_experience_store(root):
     return SqliteActionExperienceStore(root / "action-cache/decisions.sqlite3")
 
@@ -98,10 +91,10 @@ class CodexHost:
         self.completed_turns = set()
         self.tools = self.create_tools()
         self.experience_store = None
-        private_root = Path(__file__).resolve().parents[3] / ".local"
+        local_project = getattr(self.tools, "local_project", False)
         self.gateway = ModelGateway(
             mode="verified" if setup.get("cache_mode") == "verified" else "off",
-            cache=create_action_store(setup, private_root),
+            cache=None if local_project else MemoryActionDecisionStore(),
             namespace=self.cache_namespace(),
             check=self.check_model,
             permitted=frozenset(f["path"] for f in self.tools.snapshot["files"]),
@@ -111,7 +104,7 @@ class CodexHost:
             dependency_digest=lambda: cache_binding.dependencies(self.tools),
             prepare_request=self.prepare_model_request,
             inference_finished=self.model_request_finished,
-            ttl_seconds=cache_binding.TTL_SECONDS,
+            ttl_seconds=cache_binding.EXACT_TTL_SECONDS,
         )
         root = Path(__file__).resolve().parents[3] / ".local/codex-agent"
         root.mkdir(parents=True, exist_ok=True)

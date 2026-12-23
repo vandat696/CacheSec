@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import sqlite3
 from types import SimpleNamespace
 
 import pytest
@@ -74,6 +75,33 @@ def write(advisor, tools, *, path="app.py", success=True):
         source="model",
         cost={"tool_ms": 1},
     )
+
+
+def test_local_experience_survives_restart_and_still_requires_access(tmp_path):
+    path = tmp_path / "decisions.sqlite3"
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE action_experiences_v1 (evidence_id TEXT, expires_at REAL)")
+        db.execute("INSERT INTO action_experiences_v1 VALUES ('old', 50)")
+
+    advisor, tools, *_ = fixture()
+    first = SqliteActionExperienceStore(path, clock=lambda: 100)
+    advisor.store = lambda: first
+    read(advisor, tools)
+    assert first.list("scope-a")[0].expires_at is None
+
+    next_advisor, _, _, state, _ = fixture()
+    next_advisor.clock = lambda: 100 + 365 * 86400
+    reopened = SqliteActionExperienceStore(path, clock=next_advisor.clock)
+    next_advisor.store = lambda: reopened
+    (suggestion,) = next_advisor.recall()["recommendations"]
+    assert suggestion["action"]["arguments"] == {"path": "app.py"}
+    state["scope"] = "other"
+    assert next_advisor.recall()["recommendations"] == []
+    state.update(scope="scope-a", allowed=False)
+    with pytest.raises(ToolFailure, match="AGENT_DENIED"):
+        next_advisor.recall()
+    with reopened.connection() as db:
+        assert db.execute("SELECT * FROM action_experiences_v1").fetchall() == [("old", 50)]
 
 
 def test_read_then_edit_learns_a_proxy_and_can_advise_next_prompt_on_changed_source():

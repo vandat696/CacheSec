@@ -1,4 +1,4 @@
-"""Bounded, expiring execution evidence. Updating feedback preserves its evidence ID."""
+"""Bounded execution evidence. Updating feedback preserves its evidence ID."""
 
 import time
 from collections import OrderedDict
@@ -14,11 +14,12 @@ class MemoryActionExperienceStore:
         self.entries: OrderedDict[str, ActionExperience] = OrderedDict()
 
     def put(self, evidence: ActionExperience) -> bool:
-        if evidence.expires_at <= self.clock():
+        now = self.clock()
+        if not evidence.unexpired(now):
             return False
-        self.entries = OrderedDict(
-            (key, value) for key, value in self.entries.items() if value.expires_at > self.clock()
-        )
+        expired = [key for key, value in self.entries.items() if not value.unexpired(now)]
+        for key in expired:
+            del self.entries[key]
         previous = self.entries.get(evidence.evidence_id)
         if previous and previous.context.scope != evidence.context.scope:
             raise ValueError("EXPERIENCE_SCOPE_CHANGED")
@@ -29,8 +30,9 @@ class MemoryActionExperienceStore:
         return True
 
     def list(self, scope: str) -> tuple[ActionExperience, ...]:
+        now = self.clock()
         return tuple(
             value
             for value in self.entries.values()
-            if value.context.scope == scope and value.expires_at > self.clock()
+            if value.context.scope == scope and value.unexpired(now)
         )

@@ -33,7 +33,9 @@ def rank_experiences(
         ):
             groups[record.action].append(record)
     ranked = []
+    latest = {}
     for action, evidence in groups.items():
+        latest[action] = max(item.created_at for item in evidence)
         terms = set(context.task_terms)
         similarity = max(
             len(terms & set(item.context.task_terms)) / len(terms | set(item.context.task_terms))
@@ -87,6 +89,7 @@ def rank_experiences(
             item.failures / item.observations,
             item.mean_tool_ms is None,
             item.mean_tool_ms or 0.0,
+            -latest[item.action],
             item.action.name,
             item.action.arguments_json,
         )

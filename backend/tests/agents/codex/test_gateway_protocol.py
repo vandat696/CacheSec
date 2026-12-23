@@ -12,13 +12,10 @@ import time
 import pytest
 
 from agenticache.contracts import ToolAction
-from agenticache.storage.memory_action_decisions import MemoryActionDecisionStore
-from agenticache.storage.sqlite_action_decisions import SqliteActionDecisionStore
 from agenticache.storage.sqlite_action_experiences import SqliteActionExperienceStore
 from app.agents.codex import comparison_host, host, sequence_host
 from app.agents.codex.app_server import AppServer, executable
 from app.agents.codex.control_tools import EDITABLE, ToolFailure
-from app.agents.codex.model_gateway import PreparedInference
 from app.agents.codex.responses_wire import action_response, canonical, response_sse
 
 pytestmark = pytest.mark.skipif(
@@ -227,22 +224,6 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
         lambda *_: SqliteActionExperienceStore(tmp_path / "action-cache.sqlite3"),
     )
     durable = local_folder == "durable-restart"
-    if durable:
-        # Isolate exact persistence from the separately checked advice intervention.
-        monkeypatch.setattr(
-            host.CodexHost,
-            "prepare_model_request",
-            lambda _, request, decision_id: PreparedInference(request),
-        )
-    monkeypatch.setattr(
-        host,
-        "create_action_store",
-        lambda *_: (
-            SqliteActionDecisionStore(tmp_path / "action-cache.sqlite3")
-            if durable
-            else MemoryActionDecisionStore()
-        ),
-    )
     binding = None
     if local_folder:
         from app.agents.codex.local_project_tools import LocalProjectTools
@@ -325,6 +306,19 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
             }
             branches = {branch["branch"]: branch for branch in summaries[-1]["branches"]}
             assert list(branches) == ["off", "verified"]
+            if local_folder:
+                verified = branches["verified"]
+                assert verified["cache_strategy"] == "experience"
+                assert instance.host.gateway.cache is None
+                assert "no_exact_entry" not in verified["cache_reasons"]
+                assert verified["inference_bypassed"] == verified["admitted"] == 0
+                assert verified["cache_entries_at_start"] is None
+                assert verified["model_requests"] == verified["request_attempts"]
+                assert not any(kind == "cache_admission" for kind, _ in events)
+                assert not any(
+                    kind == "model_request" and data["cache_outcome"] in {"hit", "miss"}
+                    for kind, data in events
+                )
             if sequence:
                 assert summaries[-1]["sequence_initial_conditions_match"] is True
                 assert branches["off"]["model_requests"] == (5 if advice else 4)
@@ -339,13 +333,14 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
             assert branches["off"]["inference_bypassed"] == 0
             assert branches["off"]["admitted"] == 0
             assert summaries[-1]["initial_conditions_match"] is True
-            exact_bypass = index if (not local_folder or durable) else 0
+            exact_bypass = 0 if local_folder else index
             assert branches["verified"]["model_requests"] == steps - exact_bypass
             assert branches["verified"]["inference_bypassed"] == exact_bypass
-            assert branches["verified"]["admitted"] == (0 if exact_bypass else 1)
+            assert branches["verified"]["admitted"] == (0 if local_folder or exact_bypass else 1)
             assert branches["verified"]["cached_tools_succeeded"] == exact_bypass
             assert branches["verified"]["cached_tools_failed"] == 0
-            assert branches["verified"]["cache_entries_at_start"] == index
+            if not local_folder:
+                assert branches["verified"]["cache_entries_at_start"] == index
             assert all(branch["test_status"] is None for branch in branches.values())
             if durable and index == 0:
                 instance.close()
@@ -393,12 +388,12 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
             assert len([kind for kind, _ in events if kind == "workspace_saved"]) == 4
             return
         assert len(executions) == (12 if local_folder else 4)
-        assert len(requests) == (15 if durable else 16 if local_folder else 7)
+        assert len(requests) == (16 if local_folder else 7)
         if local_folder:
             assert not (root / "selected/created.py").exists()
             assert (root / "selected/example.py").read_bytes() == b"fixture-source-bytes"
             assert len([kind for kind, _ in events if kind == "local_change"]) == 4
-        if not local_folder or durable:
+        if not local_folder:
             assert any(
                 kind == "tool_start" and data["decision_source"] == "cache" for kind, data in events
             )
