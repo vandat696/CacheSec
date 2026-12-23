@@ -56,7 +56,7 @@ Kiểm chứng offline opt-in từ root:
 
 ```powershell
 $env:CACHESEC_TEST_CODEX_PROTOCOL = '1'
-backend/.venv/Scripts/python.exe -m pytest backend/tests/agents/codex cachesec/tests -q
+backend/.venv/Scripts/python.exe -m pytest backend/tests/agents/codex agenticache/tests -q
 ```
 
 Lệnh dùng Codex đã cài với model loopback và API key giả, không tài khoản/provider thật, DB hoặc Docker. Test cache tích lũy qua các prompt, nguồn/quyền đổi, input mismatch, admission và off không lookup/admit nằm cùng feature.

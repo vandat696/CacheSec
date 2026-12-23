@@ -3,11 +3,11 @@ from dataclasses import replace
 
 import pytest
 
+from agenticache.contracts import ReadOpportunity
+from agenticache.read_shadow import CacheEngine
+from agenticache.storage.sqlite_read_decisions import SqliteReadDecisionStore
 from app.agents.codex.observation_demo.fixture import FILES, SYMBOL
 from app.agents.codex.observation_demo.observation import CodexObservation
-from cachesec.contracts import ReadOpportunity
-from cachesec.engine import CacheEngine
-from cachesec.storage.sqlite_read_decisions import SqliteReadDecisionStore
 
 PATH = "quotation_validation.py"
 

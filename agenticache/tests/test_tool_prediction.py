@@ -1,6 +1,6 @@
 import pytest
 
-from cachesec.tool_prediction import ToolPredictor, ToolSequence, ToolStep
+from agenticache.tool_prediction import ToolPredictor, ToolSequence, ToolStep
 
 
 def sequence(source, tools, partition="scope"):

@@ -1,7 +1,7 @@
 """Exact matching against every field of the versioned host state."""
 
-from cachesec.contracts import DecisionState
-from cachesec.storage.read_decisions import ReadDecisionStore
+from agenticache.contracts import DecisionState
+from agenticache.storage.read_decisions import ReadDecisionStore
 
 
 class ExactReadMatcher:

@@ -4,10 +4,10 @@ from dataclasses import replace
 
 import pytest
 
-from cachesec.contracts import ActionEntry, DecisionQuery, ToolAction
-from cachesec.engine import ScopedActionCache
-from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
-from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
+from agenticache.contracts import ActionEntry, DecisionQuery, ToolAction
+from agenticache.decisions import ScopedActionCache
+from agenticache.storage.memory_action_decisions import MemoryActionDecisionStore
+from agenticache.storage.sqlite_action_decisions import SqliteActionDecisionStore
 
 
 @pytest.fixture(params=["memory", "sqlite"])

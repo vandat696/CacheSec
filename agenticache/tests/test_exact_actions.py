@@ -2,15 +2,17 @@ from dataclasses import replace
 
 import pytest
 
-from cachesec.contracts import ActionEntry, ActionKey, ToolAction
-from cachesec.engine import ExactActionCache
-from cachesec.storage.memory_action_decisions import MemoryActionDecisionStore
-from cachesec.storage.sqlite_action_decisions import SqliteActionDecisionStore
+from agenticache.contracts import ActionEntry, ActionKey, ToolAction
+from agenticache.decisions import ExactActionCache
+from agenticache.storage.memory_action_decisions import MemoryActionDecisionStore
+from agenticache.storage.sqlite_action_decisions import SqliteActionDecisionStore
 
 
 @pytest.fixture(params=["memory", "sqlite"])
 def store(request, tmp_path):
-    clock = lambda: 1000
+    def clock():
+        return 1000
+
     if request.param == "memory":
         return MemoryActionDecisionStore(capacity=2, clock=clock)
     return SqliteActionDecisionStore(

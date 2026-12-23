@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from cachesec.contracts import ActionExperience
+from agenticache.contracts import ActionExperience
 
 
 class ActionExperienceStore(Protocol):

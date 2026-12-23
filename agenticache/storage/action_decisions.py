@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from cachesec.contracts import ActionEntry, ActionKey
+from agenticache.contracts import ActionEntry, ActionKey
 
 
 class ActionDecisionStore(Protocol):

@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from cachesec.tool_prediction import ToolPredictor, ToolSequence, ToolStep
+from agenticache.tool_prediction import ToolPredictor, ToolSequence, ToolStep
 
 
 def read_trace(path: Path):

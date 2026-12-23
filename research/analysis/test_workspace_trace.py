@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from cachesec.tool_prediction import ToolPredictor
+from agenticache.tool_prediction import ToolPredictor
 from research.analysis.workspace_trace import read_trace
 
 

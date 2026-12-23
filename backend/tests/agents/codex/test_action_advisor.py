@@ -6,13 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 
+from agenticache.storage.memory_action_experiences import MemoryActionExperienceStore
+from agenticache.storage.sqlite_action_experiences import SqliteActionExperienceStore
 from app.agents.codex.action_advisor import CodexActionAdvisor, experience_scope
 from app.agents.codex.cache_binding import dependencies
 from app.agents.codex.control_tools import ToolFailure
 from app.agents.codex.host import LOCAL_PROJECT_INSTRUCTIONS, SEQUENCE_PROJECT_INSTRUCTIONS
 from app.agents.codex.source_read import source_read
-from cachesec.storage.memory_action_experiences import MemoryActionExperienceStore
-from cachesec.storage.sqlite_action_experiences import SqliteActionExperienceStore
 
 
 def fixture(mode="verified"):

@@ -3,7 +3,7 @@
 import time
 from collections import OrderedDict
 
-from cachesec.contracts import ActionEntry, ActionKey
+from agenticache.contracts import ActionEntry, ActionKey
 
 
 class MemoryActionDecisionStore:

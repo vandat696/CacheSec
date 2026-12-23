@@ -1,6 +1,6 @@
 import pytest
 
-from cachesec.live_tool_shadow import LiveToolShadow
+from agenticache.live_tool_shadow import LiveToolShadow
 
 
 def setup():

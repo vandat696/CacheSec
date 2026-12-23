@@ -10,8 +10,8 @@ from pathlib import Path
 from threading import Timer
 from uuid import uuid4
 
-from cachesec.engine import CacheEngine
-from cachesec.storage.sqlite_read_decisions import SqliteReadDecisionStore
+from agenticache.read_shadow import CacheEngine
+from agenticache.storage.sqlite_read_decisions import SqliteReadDecisionStore
 
 from .observation import CodexObservation
 

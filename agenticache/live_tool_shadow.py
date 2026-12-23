@@ -3,7 +3,7 @@
 import threading
 from collections import Counter
 
-from cachesec.tool_prediction import ToolPredictor, ToolSequence, ToolStep
+from agenticache.tool_prediction import ToolPredictor, ToolSequence, ToolStep
 
 
 class LiveToolShadow:

@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
+from agenticache.live_tool_shadow import LiveToolShadow
 from app.agents.codex.control_tools import ToolFailure
 from app.agents.codex.host import CodexHost
-from cachesec.live_tool_shadow import LiveToolShadow
 
 
 def host_fixture():

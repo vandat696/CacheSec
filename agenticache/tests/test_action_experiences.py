@@ -5,10 +5,12 @@ from dataclasses import replace
 
 import pytest
 
-from cachesec.contracts import ActionExperience, ExperienceContext, ToolAction
-from cachesec.engine import ActionExperienceCache
-from cachesec.storage.memory_action_experiences import MemoryActionExperienceStore
-from cachesec.storage.sqlite_action_experiences import SqliteActionExperienceStore
+from agenticache.contracts import ActionExperience, ExperienceContext, ToolAction
+from agenticache.experience.cache import ActionExperienceCache
+from agenticache.experience.file_progress import FileProgress, FileProgressTracker
+from agenticache.experience.task_terms import task_terms
+from agenticache.storage.memory_action_experiences import MemoryActionExperienceStore
+from agenticache.storage.sqlite_action_experiences import SqliteActionExperienceStore
 
 READ = ToolAction("read_file", '{"path":"app.py"}')
 LIST = ToolAction("list_files", "{}")
@@ -87,6 +89,60 @@ def test_scope_intent_stage_current_eligibility_and_context_relevance(cache):
         )
     )
     assert rank(cache)[0].action == READ  # Relevance before a historical success proxy.
+
+
+def test_file_associations_require_matching_source_and_are_consumed_once():
+    tracker = FileProgressTracker()
+    discovery = evidence("discovery", LIST)
+    tracker.remember_discovery(discovery, frozenset({"app.py"}), 1)
+    assert tracker.after_read("other.py", discovery.source_digest, 2) is None
+    assert tracker.after_read("app.py", "changed", 3) is None
+    assert tracker.after_read("app.py", discovery.source_digest, 4) == FileProgress(
+        discovery, "followed_by_read", 3
+    )
+    assert tracker.after_read("app.py", discovery.source_digest, 5) is None
+
+    read = evidence()
+    tracker.remember_read(read, "app.py", "v1", 6)
+    assert tracker.after_write("app.py", "v2", lambda: "v3", 7) is None
+    tracker.remember_read(read, "app.py", "v3", 8)
+    assert tracker.after_write("app.py", "v3", lambda: "v4", 10) == FileProgress(
+        read, "followed_by_edit", 2
+    )
+    assert tracker.after_write("app.py", "v3", lambda: "v4", 11) is None
+
+
+def test_observation_and_feedback_keep_the_original_expiry_across_turns(cache):
+    now = 100
+    history = ActionExperienceCache(cache.store, clock=lambda: now, ttl_seconds=10)
+    first = replace(CONTEXT, turn_key="one", task_terms=task_terms("Sửa Tasks tasks"))
+    second = replace(first, turn_key="two", task_terms=task_terms("TASKS sửa"))
+    observed = history.observe(
+        evidence_id="one-read", context=first, action=READ, source_digest="v1", success=True
+    )
+    assert observed is not None
+    assert observed.usefulness == "unknown" and observed.model_ms is None
+    assert not observed.full_result_visible
+    assert rank(history, first) == ()
+    now = 106
+    updated = history.feedback(observed, usefulness="followed_by_edit", steps_to_progress=2)
+    assert updated == replace(observed, usefulness="followed_by_edit", steps_to_progress=2)
+    (choice,) = rank(history, second)
+    assert choice.task_similarity == 1 and choice.observations == 1
+    assert choice.followed_by_edit == 1 and choice.mean_steps_to_progress == 2
+    now = 110
+    assert rank(history, second) == ()
+    assert history.feedback(observed, usefulness="followed_by_edit", steps_to_progress=2) is None
+
+
+def test_failed_observation_cannot_be_promoted_by_feedback(cache):
+    failed = cache.observe(
+        evidence_id="failure", context=CONTEXT, action=LIST, source_digest="v1", success=False
+    )
+    assert failed is not None
+    assert cache.feedback(failed, usefulness="followed_by_read", steps_to_progress=1) is None
+    (choice,) = rank(cache)
+    assert choice.failures == 1 and choice.followed_by_read == 0
 
 
 def test_feedback_updates_do_not_duplicate_observations_or_renew_expiry(cache):

@@ -8,7 +8,7 @@ AgentiCache là lõi cache kinh nghiệm thực thi của Coding Agent. Sản ph
 
 | Thành phần       | Trách nhiệm                                                                 | Hiện có và phần còn thiếu                                                                                                                     |
 | ---------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cachesec/`      | Contracts, matching, verification, storage và engine độc lập host/nghiệp vụ | Wheel prototype `0.1.0.dev0`, exact/shadow, candidate/miss/rejected; chưa semantic/TTL đầy đủ; có candidate port cho adapter Codex exact read |
+| `agenticache/` | Lõi Python độc lập với host và nghiệp vụ | Ghi nhận và xếp hạng kinh nghiệm, theo dõi liên hệ giữa các thao tác tệp, lưu RAM/SQLite, exact và shadow. Chưa có semantic matching. |
 | `backend/`       | Host Agent, registry/snapshot, executor, comparison, quyền và control       | API Agent/Codex, Context comparison, source write, test và gate báo giá; còn một binding/profile, chưa runner chung đa repo                   |
 | `frontend/`      | Giao việc, xem source/diff/test/trace và số liệu                            | Workspace có paired Codex và bảng Action Cache theo pha; bộ chọn/chạy mọi project/task và báo cáo tổng hợp còn là mục tiêu                    |
 | `demo-projects/` | Các app độc lập và task của từng app                                        | Báo giá đã sở hữu descriptor/source/tests/task; loader catalog v1 chỉ đọc                                                                     |

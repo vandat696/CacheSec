@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from cachesec.contracts import DecisionState
+from agenticache.contracts import DecisionState
 
 
 class ReadDecisionStore(Protocol):

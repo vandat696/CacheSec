@@ -68,7 +68,7 @@ App báo giá chạy HTTP độc lập với quyền fixture; control lấy tena
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `frontend/`      | Next.js/TypeScript; UI hiện có. Dexie/IndexedDB đã có cho Context Cache trong luồng so sánh                                          |
 | `backend/`       | Python/FastAPI; Control, agents, projects, context comparison và execution theo owner; giữ gate/profile báo giá hiện có              |
-| `cachesec/`      | Lõi AgentiCache độc lập với host, gồm lưu và xếp hạng kinh nghiệm, exact cache và shadow |
+| `agenticache/` | Lõi Python độc lập với host, gồm ghi nhận, phản hồi và xếp hạng kinh nghiệm, exact cache và shadow. [Bản đồ module](docs/system/code-organization.md) |
 | `demo-projects/` | Repo/folder mẫu; web đọc/sửa/tạo file, Codex tạo draft theo folder; catalog CLI đọc descriptor, không tự cấp quyền hoặc chạy project |
 | `research/`      | Protocol draft, phân tích trace và bản xuất kết quả; dataset tham chiếu project/task, chưa có pipeline thực nghiệm                   |
 | `infra/`         | Docker Compose và init SQL PostgreSQL/pgvector                                                                                       |

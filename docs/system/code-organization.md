@@ -1,13 +1,17 @@
 # Tổ chức source và quy ước đặt tên
 
-Cập nhật 2026-12-07. [AGENTS.md](../../AGENTS.md) chứa luật; tài liệu này là bản đồ source hiện tại. Tổ chức theo feature/domain và trách nhiệm, không áp một cây OOP cố định cho cả React và Python.
+Cập nhật 2026-12-23. [AGENTS.md](../../AGENTS.md) chứa luật; tài liệu này là bản đồ source hiện tại. Tổ chức theo feature/domain và trách nhiệm, không áp một cây OOP cố định cho cả React và Python.
 
 ## Cây thư mục hiện tại
 
 ```text
 ./
-  cachesec/                         thư viện cache độc lập: contracts, engine,
-                                    matching, verification, storage, tests
+  agenticache/                      lõi Python độc lập với host
+    experience/                     ghi nhận, phản hồi và đặc trưng từ vựng
+    matching/                       xếp hạng kinh nghiệm và so khớp chính xác
+    storage/                        hợp đồng lưu trữ và adapter RAM/SQLite
+    verification/                   kiểm tra cơ hội đọc trong chế độ quan sát
+    tests/                          kiểm thử lõi
   backend/
     app/
       control/                      composition, cấu hình, health, migration
@@ -50,9 +54,11 @@ Mở/sửa folder của IDE: backend `projects/local_project_source.py` capture/
 
 ### Cấu trúc mục tiêu đã áp dụng
 
-`cachesec/` có `contracts.py`, `engine.py`, `matching/exact.py`, `verification/read_opportunity.py`, `storage/read_decisions.py`, SQLite adapter và tests. Engine điều phối matching/verification rồi trả `candidate`, `miss` hoặc `rejected`; chỉ xét các quan sát hiện có do host cung cấp, không tự xác thực quyền hoặc thực thi tool. `action_memory.py` giữ import tương thích. Package `0.1.0.dev0` đóng wheel riêng, không kèm backend, research, demo CLI hoặc tests. Semantic matching/TTL đầy đủ chưa có; Codex có adapter exact read thử nghiệm thay request model với verification ở host.
+`agenticache/engine.py` chỉ xuất các lớp công khai. `experience/cache.py` sở hữu `ActionExperienceCache` với `observe`, `feedback`, `record` và `rank`. `experience/task_terms.py` chuẩn hóa đặc trưng từ vựng. `experience/file_progress.py` liên kết tìm → đọc và đọc → sửa trong một lượt bằng đường dẫn, phiên bản và số bước. `matching/experience.py` xếp hạng và loại bằng chứng của lượt hiện tại. Kho kinh nghiệm và kho quyết định có interface cùng adapter RAM/SQLite riêng.
 
-Action Cache giữ `ExactActionCache`/`ScopedActionCache` và entry contracts; `ActionExperienceCache` điều phối kho evidence, `matching/experience.py` xếp hạng và loại evidence của lượt hiện tại. Storage experience/exact có port và RAM/SQLite riêng. Trong `backend/app/agents/codex/`, `model_gateway.py` sở hữu pre-inference hook, key của payload thực gửi và bypass; `action_advisor.py` quan sát/feedback/tra cứu. `source_read.py` sở hữu range/receipt và hợp khoảng; `read_context.py` đối chiếu nội dung tool output của request với source hiện tại, `advice_delivery.py` giới hạn ngữ cảnh, theo dõi delivery→choice→outcome và byte; `host.py` lắp ghép. Module catalog cố định đã gỡ. Test theo owner; frontend `CodexActionAdvice.tsx` hiển thị gợi ý tại request, `CodexAdviceChoice.tsx` hiển thị lựa chọn đầu, `CodexRequestEvent.tsx` giữ overhead; `CodexCacheSummary.tsx` giữ bypass riêng.
+`decisions.py` giữ `ExactActionCache` và `ScopedActionCache`. `read_shadow.py` giữ `CacheEngine` cho dự đoán đọc. `action_memory.py` xuất alias `ActionMemory`. Lõi không thực thi tool, cấp quyền hay xác nhận chất lượng nhiệm vụ.
+
+Trong `backend/app/agents/codex/`, `model_gateway.py` sở hữu pre-inference hook, key của payload thực gửi và bypass; `action_advisor.py` chuyển sự kiện Codex thành quan sát, kiểm quyền và nguồn trước khi gửi phản hồi hoặc dùng gợi ý. `source_read.py` sở hữu range/receipt và hợp khoảng; `read_context.py` đối chiếu nội dung tool output của request với source hiện tại, `advice_delivery.py` giới hạn ngữ cảnh, theo dõi delivery→choice→outcome và byte; `host.py` lắp ghép. Module catalog cố định đã gỡ. Test theo owner; frontend `CodexActionAdvice.tsx` hiển thị gợi ý tại request, `CodexAdviceChoice.tsx` hiển thị lựa chọn đầu, `CodexRequestEvent.tsx` giữ overhead; `CodexCacheSummary.tsx` giữ bypass riêng.
 
 Source báo giá sở hữu tại `demo-projects/quotation/source/app/quotation_demo/`, tests tại `source/tests/`, task ở `tasks/expiration/task.json`, descriptor ở `project.json`; Dockerfile của project build từ repo root với allowlist `.dockerignore`. Backend chỉ giữ namespace import tương thích `app.quotation_demo`, không có bản sao implementation. Source/SQL giữ nguyên bytes. Shared PostgreSQL helpers là dependency hạ tầng được Docker lắp ghép tường minh.
 
@@ -62,15 +68,15 @@ Source báo giá sở hữu tại `demo-projects/quotation/source/app/quotation_
 
 ### Lõi và adapter sau refactor 2026-12-03
 
-`cachesec/contracts.py` sở hữu DecisionState/ReadOpportunity/CacheDecision, ActionKey/ToolAction/ActionEntry và DecisionQuery/ActionLookup. CacheEngine cũ nhận ReadDecisionStore; SQLite cũ giữ table/key `read_unique_v1`, `action_memory.py` giữ alias tương thích. ExactActionCache/ScopedActionCache dùng port ActionDecisionStore, adapter RAM/SQLite versioned với TTL/LRU. Core chỉ trả candidate; host xác minh nguồn/quyền hiện tại và dispatch. `agents/codex/cache_binding.py` sở hữu namespace/dependency, `call_graph.py` giữ liên kết request call/result, `cache_observation.py` ghi số đo; `managed_profile.py` quản lý profile private/lease/cleanup để context ổn định qua restart. Read-opportunity cũ vẫn shadow, không tự cấp quyền.
+`agenticache/contracts.py` sở hữu DecisionState/ReadOpportunity/CacheDecision, ActionKey/ToolAction/ActionEntry và DecisionQuery/ActionLookup. CacheEngine cũ nhận ReadDecisionStore; SQLite cũ giữ table/key `read_unique_v1`, `action_memory.py` giữ alias tương thích. ExactActionCache/ScopedActionCache dùng port ActionDecisionStore, adapter RAM/SQLite versioned với TTL/LRU. Core chỉ trả candidate; host xác minh nguồn/quyền hiện tại và dispatch. `agents/codex/cache_binding.py` sở hữu namespace/dependency, `call_graph.py` giữ liên kết request call/result, `cache_observation.py` ghi số đo; `managed_profile.py` quản lý profile private/lease/cleanup để context ổn định qua restart. Read-opportunity cũ vẫn shadow, không tự cấp quyền.
 
-Demo quan sát Codex thuộc `backend/app/agents/codex/observation_demo/`; test ở `backend/tests/agents/codex/test_observation_demo.py`. CLI `scripts/observe_codex.py` lắp ghép root/backend import paths và chỉ chạy provider khi có `--live`. Frontend gọi CLI này. `cachesec/codex_demo/` chỉ giữ hai entrypoint cũ để tương thích lệnh, không còn fixture, MCP server hoặc parser implementation. Các shim cần checkout đầy đủ; chúng không là API của thư viện lõi.
+Demo quan sát Codex thuộc `backend/app/agents/codex/observation_demo/`; test ở `backend/tests/agents/codex/test_observation_demo.py`. CLI `scripts/observe_codex.py` lắp ghép root/backend import paths và chỉ chạy provider khi có `--live`. Frontend gọi CLI này. `agenticache/codex_demo/` cung cấp hai entrypoint chạy từ checkout đầy đủ, không còn fixture, MCP server hoặc parser implementation. Các entrypoint này nằm ngoài danh sách package phân phối của lõi.
 
 Reader và đánh giá trace offline thuộc `research/analysis/workspace_trace.py`, test ở `research/analysis/test_workspace_trace.py`; backend runtime không import research. Engine, matching và verification đã có implementation thực; source báo giá đã tách theo cây ở trên.
 
-`cachesec/tool_prediction.py` sở hữu baseline dự đoán chuyển tiếp tool độc lập host; `research/analysis/workspace_trace.py` là adapter/CLI phân tích offline trace Workspace, test predictor ở `cachesec/tests/test_tool_prediction.py`, test reader ở `research/analysis/test_workspace_trace.py`. [Contract và giới hạn](tool-prediction-shadow.md). Không phụ thuộc backend nghiệp vụ, không dùng làm executor hoặc authorization.
+`agenticache/tool_prediction.py` sở hữu baseline dự đoán chuyển tiếp tool độc lập host; `research/analysis/workspace_trace.py` là adapter/CLI phân tích offline trace Workspace, test predictor ở `agenticache/tests/test_tool_prediction.py`, test reader ở `research/analysis/test_workspace_trace.py`. [Contract và giới hạn](tool-prediction-shadow.md). Không phụ thuộc backend nghiệp vụ, không dùng làm executor hoặc authorization.
 
-`cachesec/live_tool_shadow.py` quan sát và học trong phiên qua callback sự kiện; `app/agents/codex/host.py` lắp ghép vào vòng đời Codex. `CodexShadowSummary.tsx` và timeline hiển thị kết quả; smoke opt-in `--codex-shadow` ở `frontend/scripts/codex-shadow-browser-check.mjs`. Test state/hủy/parallel nằm ở `cachesec/tests/test_live_tool_shadow.py`; test backend kiểm shadow không đổi lời gọi tool hoặc nội dung gửi model.
+`agenticache/live_tool_shadow.py` quan sát và học trong phiên qua callback sự kiện; `app/agents/codex/host.py` lắp ghép vào vòng đời Codex. `CodexShadowSummary.tsx` và timeline hiển thị kết quả; smoke opt-in `--codex-shadow` ở `frontend/scripts/codex-shadow-browser-check.mjs`. Test state/hủy/parallel nằm ở `agenticache/tests/test_live_tool_shadow.py`; test backend kiểm shadow không đổi lời gọi tool hoặc nội dung gửi model.
 
 Launcher local ở `scripts/start-local.ps1`, helper cấu hình private ở `scripts/local_configuration.py`, unit test tại `scripts/tests/`. Đây là tooling phát triển, không phải dependency của backend hoặc runner nghiên cứu. `infra/quotation.compose.yaml` chỉ chạy runtime baseline đã đăng ký với DB local; không mount candidate hoặc source working tree.
 

@@ -4,7 +4,7 @@ import sqlite3
 from dataclasses import astuple
 from pathlib import Path
 
-from cachesec.contracts import DecisionState
+from agenticache.contracts import DecisionState
 
 
 class SqliteReadDecisionStore:

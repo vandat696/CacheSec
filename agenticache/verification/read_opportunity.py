@@ -3,7 +3,7 @@
 This validator does not authenticate caller metadata or grant permission to run a tool.
 """
 
-from cachesec.contracts import ReadOpportunity
+from agenticache.contracts import ReadOpportunity
 
 
 class ReadOpportunityVerifier:

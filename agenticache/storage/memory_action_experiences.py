@@ -3,7 +3,7 @@
 import time
 from collections import OrderedDict
 
-from cachesec.contracts import ActionExperience
+from agenticache.contracts import ActionExperience
 
 
 class MemoryActionExperienceStore:

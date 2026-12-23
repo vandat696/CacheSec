@@ -2,6 +2,12 @@
 
 Cập nhật 2026-12-23. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-23 — Tách lõi kinh nghiệm, giữ Workspace để thử nghiệm
+
+Đổi package Python `cachesec` thành `agenticache` và package web thành `agenticache-web`. [Lõi kinh nghiệm](../system/code-organization.md) nhận quan sát, theo dõi tìm → đọc, đọc → sửa và cập nhật phản hồi. Tách exact/scoped và shadow. Codex vẫn xác minh quyền, nguồn và điều phối request. Giữ UI, cách xếp hạng, TTL 24 giờ, giới hạn 100 bản ghi kinh nghiệm, định dạng SQLite v1 và namespace hiện tại. [Cách chạy và đổi import](setup.md).
+
+225 test Python và 12 kiểm tra con đạt, gồm 14 ca Codex CLI thật với model giả loopback. 187 test frontend, TypeScript, ESLint và Ruff đạt. Đã kiểm tra import lõi độc lập và đọc fixture SQLite v1. Chưa đóng gói bản mới, kiểm trình duyệt, gọi model thật hoặc chạy benchmark. Khi đánh giá cần ghi trạng thái cache ban đầu và đo riêng gợi ý, bypass, chi phí và chất lượng nhiệm vụ.
+
 ## 2026-12-23 — Đổi tên đồ án thành AgentiCache
 
 Trọng tâm là dùng kinh nghiệm thực thi để hỗ trợ Agent chọn công cụ và tệp. Đo riêng exact read. Đã đổi tên trên web, API, lời nhắc Agent và tài liệu. Giữ tên package, header, đường dẫn và dữ liệu hiện có. Nội dung lời nhắc đổi có thể làm thay đổi digest của request.

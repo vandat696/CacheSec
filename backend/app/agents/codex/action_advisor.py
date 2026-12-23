@@ -2,21 +2,21 @@
 
 import hashlib
 import json
-import re
 import threading
 import time
-import unicodedata
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from uuid import uuid4
 
+from agenticache.contracts import ExperienceContext, ToolAction
+from agenticache.experience.cache import ActionExperienceCache
+from agenticache.experience.file_progress import FileProgress, FileProgressTracker
+from agenticache.experience.task_terms import task_terms
 from app.agents.codex import cache_binding
 from app.agents.codex.advice_delivery import AdviceDelivery
 from app.agents.codex.control_tools import ToolFailure
 from app.agents.codex.read_context import ModelReadContext, covers
 from app.agents.codex.responses_wire import canonical, digest, valid_action
 from app.agents.codex.source_read import source_read
-from cachesec.contracts import ActionExperience, ExperienceContext, ToolAction
-from cachesec.engine import ActionExperienceCache
 
 ADVICE_INSTRUCTIONS = """
 Choose tools and files for the current task; do not list the repository on every turn by habit.
@@ -43,13 +43,6 @@ def advice_specification():
     }
 
 
-def task_terms(prompt):
-    words = re.findall(r"\w{3,}", unicodedata.normalize("NFKC", prompt).casefold())
-    # Keep room for action/provenance in the store's 16 KiB evidence envelope.
-    distinct = list(dict.fromkeys(words))[:128]
-    return tuple(sorted(hashlib.sha256(word.encode()).hexdigest() for word in distinct))
-
-
 @dataclass(frozen=True)
 class BeforeAction:
     context: ExperienceContext
@@ -71,8 +64,8 @@ class CodexActionAdvisor:
     def begin_turn(self, prompt):
         with self.lock:
             self.stage, self.focus, self.terms = "start", "", task_terms(prompt)
-            self.reads = {}
-            self.discovery, self.step = None, 0
+            self.progress = FileProgressTracker()
+            self.step = 0
             self.turn_key = uuid4().hex
             self.available = {}
             self.delivery.reset()
@@ -104,8 +97,10 @@ class CodexActionAdvisor:
                 self.step,
             )
 
-    def cache(self):
-        return ActionExperienceCache(self.store(), clock=self.clock)
+    def cache(self) -> ActionExperienceCache:
+        return ActionExperienceCache(
+            self.store(), clock=self.clock, ttl_seconds=cache_binding.TTL_SECONDS
+        )
 
     def observe(self, name, args, result, success, *, before, evidence_id, source, cost):
         with self.lock:
@@ -122,23 +117,18 @@ class CodexActionAdvisor:
             readable = valid_action(name, args, frozenset(self.contents())) and name != "exec"
             if enabled and readable and source == "model":
                 self.tools.check()
-                now = self.clock()
-                evidence = ActionExperience(
-                    evidence_id,
-                    before.context,
-                    action,
-                    before.source_digest,
-                    success,
-                    "unknown",
-                    False,  # Visibility is now proved per actual model input, not tool shape.
-                    cost.get("tool_ms"),
-                    cost.get("model_ms"),
-                    cost.get("input_tokens"),
-                    cost.get("output_tokens"),
-                    now,
-                    now + cache_binding.TTL_SECONDS,
+                evidence = self.cache().observe(
+                    evidence_id=evidence_id,
+                    context=before.context,
+                    action=action,
+                    source_digest=before.source_digest,
+                    success=success,
+                    tool_ms=cost.get("tool_ms"),
+                    model_ms=cost.get("model_ms"),
+                    input_tokens=cost.get("input_tokens"),
+                    output_tokens=cost.get("output_tokens"),
                 )
-                if self.cache().record(evidence):
+                if evidence is not None:
                     if name == "read_file" and success:
                         raw = result.get("content")
                         version = (
@@ -146,7 +136,7 @@ class CodexActionAdvisor:
                             if isinstance(raw, str)
                             else None
                         )
-                        self.reads[args["path"]] = (evidence, version, before.step)
+                        self.progress.remember_read(evidence, args["path"], version, before.step)
                     elif success and name in {"list_files", "search_source"}:
                         items = result.get("files" if name == "list_files" else "matches", [])
                         paths = frozenset(
@@ -154,7 +144,7 @@ class CodexActionAdvisor:
                             for item in items
                             if isinstance(item, dict) and isinstance(item.get("path"), str)
                         )
-                        self.discovery = (evidence, paths, before.step)
+                        self.progress.remember_discovery(evidence, paths, before.step)
                     self.emit(
                         "experience_recorded",
                         {
@@ -183,63 +173,19 @@ class CodexActionAdvisor:
                 return
             if name == "read_file":
                 self.read_context.record(evidence_id, result)
-            if (
-                enabled
-                and name == "read_file"
-                and self.discovery
-                and args["path"] in self.discovery[1]
-                and before.source_digest == self.discovery[0].source_digest
-            ):
-                prior_discovery = self.discovery
-                self.discovery = None
-                self.tools.check()
-                if prior_discovery[0].context.scope != self.scope():
-                    raise ToolFailure("AUTHORITY_CHANGED")
-                supported = replace(
-                    prior_discovery[0],
-                    usefulness="followed_by_read",
-                    steps_to_progress=before.step - prior_discovery[2],
+                if enabled:
+                    self._feedback(
+                        self.progress.after_read(args["path"], before.source_digest, before.step),
+                        call_id,
+                    )
+            if enabled and name == "write_file":
+                path = args["path"]
+                self._feedback(
+                    self.progress.after_write(
+                        path, before.target_digest, lambda: self.target_digest(path), before.step
+                    ),
+                    call_id,
                 )
-                if self.cache().record(supported):
-                    self.emit(
-                        "experience_feedback",
-                        {
-                            "evidence_id": supported.evidence_id,
-                            "read_call_id": call_id,
-                            "usefulness": "followed_by_read",
-                            "quality": "unassessed",
-                            "steps_to_progress": supported.steps_to_progress,
-                        },
-                    )
-            if name == "write_file":
-                self.discovery = None
-                prior = self.reads.pop(args.get("path"), None)
-                if (
-                    enabled
-                    and prior
-                    and prior[1] is not None
-                    and prior[1] == before.target_digest
-                    and self.target_digest(args["path"]) != before.target_digest
-                ):
-                    self.tools.check()
-                    if prior[0].context.scope != self.scope():
-                        raise ToolFailure("AUTHORITY_CHANGED")
-                    evidence = replace(
-                        prior[0],
-                        usefulness="followed_by_edit",
-                        steps_to_progress=before.step - prior[2],
-                    )
-                    if self.cache().record(evidence):
-                        self.emit(
-                            "experience_feedback",
-                            {
-                                "evidence_id": evidence.evidence_id,
-                                "write_call_id": call_id,
-                                "usefulness": "followed_by_edit",
-                                "quality": "unassessed",
-                                "steps_to_progress": evidence.steps_to_progress,
-                            },
-                        )
             self.stage = {
                 "list_files": "after_list",
                 "search_source": "after_search",
@@ -248,6 +194,30 @@ class CodexActionAdvisor:
             }.get(name, self.stage)
             if name in {"read_file", "write_file"}:
                 self.focus = args["path"]
+
+    def _feedback(self, progress: FileProgress | None, call_id: str) -> None:
+        if progress is None:
+            return
+        self.tools.check()
+        if progress.evidence.context.scope != self.scope():
+            raise ToolFailure("AUTHORITY_CHANGED")
+        updated = self.cache().feedback(
+            progress.evidence,
+            usefulness=progress.usefulness,
+            steps_to_progress=progress.steps,
+        )
+        if updated is not None:
+            key = "read_call_id" if progress.usefulness == "followed_by_read" else "write_call_id"
+            self.emit(
+                "experience_feedback",
+                {
+                    "evidence_id": updated.evidence_id,
+                    key: call_id,
+                    "usefulness": updated.usefulness,
+                    "quality": "unassessed",
+                    "steps_to_progress": updated.steps_to_progress,
+                },
+            )
 
     def already_available(self, action):
         if action.name != "read_file":

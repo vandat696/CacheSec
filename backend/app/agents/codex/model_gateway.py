@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from uuid import uuid4
 
+from agenticache.contracts import ActionEntry, ActionKey
+from agenticache.decisions import ExactActionCache
 from app.agents.codex.cache_observation import CacheObservation
 from app.agents.codex.model_errors import model_error_payload, model_failure_code
 from app.agents.codex.responses_wire import (
@@ -26,8 +28,6 @@ from app.agents.codex.responses_wire import (
     response_sse,
     valid_action,
 )
-from cachesec.contracts import ActionEntry, ActionKey
-from cachesec.engine import ExactActionCache
 
 MAX_BODY = 2_000_000
 MAX_RESPONSE = 4_000_000

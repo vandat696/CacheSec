@@ -2,8 +2,8 @@
 
 import json
 
-from cachesec.contracts import DecisionState, ReadOpportunity
-from cachesec.engine import CacheEngine
+from agenticache.contracts import DecisionState, ReadOpportunity
+from agenticache.read_shadow import CacheEngine
 
 from .fixture import CONTRACT, FILES, SNAPSHOT, SYMBOL
 

@@ -5,7 +5,12 @@ from collections import defaultdict
 from collections.abc import Callable
 from statistics import mean
 
-from cachesec.contracts import ActionExperience, ExperienceContext, RankedAction, ToolAction
+from agenticache.contracts import (
+    ActionExperience,
+    ExperienceContext,
+    RankedAction,
+    ToolAction,
+)
 
 
 def rank_experiences(

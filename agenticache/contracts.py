@@ -129,6 +129,6 @@ class ReadOpportunity:
     permitted: frozenset[str]
 
     def target(self) -> str | None:
-        from cachesec.verification.read_opportunity import ReadOpportunityVerifier
+        from agenticache.verification.read_opportunity import ReadOpportunityVerifier
 
         return ReadOpportunityVerifier().target(self)

@@ -6,7 +6,7 @@ line-length = 100
 select = ["E", "F", "I"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "tests"]
+known-first-party = ["agenticache", "app", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

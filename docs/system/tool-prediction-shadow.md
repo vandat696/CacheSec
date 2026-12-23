@@ -4,7 +4,7 @@ Prototype kiểm tra tín hiệu chuyển tiếp, gồm phân tích offline và 
 
 ## Quan sát trực tiếp trên Workspace
 
-Mở Codex → Phiên mới. `cachesec/live_tool_shadow.py` giữ kinh nghiệm trong bộ nhớ của đúng host/phiên, tối đa 100 lượt có tool đã hoàn tất hợp lệ. Phiên mới bắt đầu lạnh; không đọc trace của phiên khác để học, không chia sẻ qua principal. Tắt host mất phần học, nhưng các sự kiện shadow vẫn nằm trong trace private để xem lại. Bản này chưa là cache bền qua phiên.
+Mở Codex → Phiên mới. `agenticache/live_tool_shadow.py` giữ kinh nghiệm trong bộ nhớ của đúng host/phiên, tối đa 100 lượt có tool đã hoàn tất hợp lệ. Phiên mới bắt đầu lạnh; không đọc trace của phiên khác để học, không chia sẻ qua principal. Tắt host mất phần học, nhưng các sự kiện shadow vẫn nằm trong trace private để xem lại. Bản này chưa là cache bền qua phiên.
 
 Host gọi `begin` sau khi Control kiểm source/quyền và trước `turn/start`. Sau mỗi tool, dự đoán kế tiếp được ghi trước khi trả tool result cho Codex. `shadow_match` chỉ đối chiếu dự đoán đã ghi với tên tool được yêu cầu; không dùng args hoặc tên tool tương lai để tạo dự đoán. Dự đoán không đi vào prompt/tool response. Mỗi lượt dùng predictor cố định từ các lượt trước; chỉ học thêm sau terminal completed hợp lệ. Lượt mới có mục tiêu khác vẫn có thể đoán sai vì baseline chưa dùng intent.
 
@@ -12,7 +12,7 @@ Nếu quan sát tool chồng lấp, steering, stop, lỗi quyền/tool/provider 
 
 UI hiển thị Shadow ở cuối lượt và dự đoán trong chi tiết tool: số tool được dự đoán/tổng tool, số khớp/số dự đoán, baseline tần suất và số lượt học. Hiển thị rõ inference được thay bằng 0; lượt không có tool không được thêm vào kinh nghiệm.
 
-Next đặt `PYTHONPATH` tới root repo cho Python host để import lõi `cachesec` độc lập. Chạy host thủ công từ backend cần cùng đường import này; pytest backend đã cấu hình root. Lõi không phụ thuộc Control hoặc nghiệp vụ báo giá; quyền/snapshot vẫn do host và Control kiểm tra.
+Next đặt `PYTHONPATH` tới root repo cho Python host để import lõi `agenticache` độc lập. Chạy host thủ công từ backend cần cùng đường import này; pytest backend đã cấu hình root. Lõi không phụ thuộc Control hoặc nghiệp vụ báo giá; quyền/snapshot vẫn do host và Control kiểm tra.
 
 Smoke tích hợp thật từ frontend:
 
@@ -25,7 +25,7 @@ Smoke gửi ba yêu cầu có chỉ dẫn tool rõ để kiểm cơ chế cold/w
 
 ## Contract và ranh giới
 
-`cachesec/tool_prediction.py` độc lập host/nghiệp vụ: nhận `ToolSequence(source_id, partition, steps)`, mỗi bước có tên tool và outcome. Predictor học tần suất tool tiếp theo theo tối đa hai bước trước (bao gồm outcome). Không có backoff; trạng thái chưa gặp hoặc đồng hạng thì abstain. Trạng thái đầu lượt là lịch sử rỗng. Model học được đóng băng trong lúc đánh giá; không học từ nhãn evaluation.
+`agenticache/tool_prediction.py` độc lập host/nghiệp vụ: nhận `ToolSequence(source_id, partition, steps)`, mỗi bước có tên tool và outcome. Predictor học tần suất tool tiếp theo theo tối đa hai bước trước (bao gồm outcome). Không có backoff; trạng thái chưa gặp hoặc đồng hạng thì abstain. Trạng thái đầu lượt là lịch sử rỗng. Model học được đóng băng trong lúc đánh giá; không học từ nhãn evaluation.
 
 Đây là baseline thống kê, chưa hiểu mục tiêu, tham số hoặc nội dung source. Trùng lựa chọn model chỉ là agreement, không phải oracle tính đúng hoặc bằng chứng hành động nên được thực hiện. Không dùng kết quả để cấp quyền hay phát lại tool. Policy admission cho cache thực thi, semantic matching, binding tham số và threshold nghiên cứu còn mở.
 
@@ -45,7 +45,7 @@ Cùng nội dung trace ở cả hai tập bị từ chối, kể cả đổi tê
 
 Báo cáo ghi số lượt hợp lệ/bị loại, tổng bước, số dự đoán, agreement có mẫu số và từng bước. Baseline đối chiếu là tool phổ biến nhất trong cùng partition (đồng hạng cũng abstain). Đây chưa thay baseline helper cố định cần có khi đánh giá tích hợp. `inference_bypassed=0`, `token_savings=null`; chưa đo latency hay lợi ích toàn nhiệm vụ. Tập rỗng hoặc không có dự đoán trả tỷ lệ null, không báo pass.
 
-Kiểm tra logic từ root: `backend/.venv/Scripts/python.exe -m pytest -c backend/pyproject.toml cachesec/tests research/analysis backend/tests/agents/codex -q`. Lệnh gồm test lõi, reader trace offline và adapter đã chuyển thư mục. Test dùng dữ liệu tổng hợp, không phải thực nghiệm. Chưa chạy benchmark trên trace thật; cần khóa cách chia tập, tiêu chí hợp lệ và baseline trước khi diễn giải kết quả nghiên cứu.
+Kiểm tra logic từ root: `backend/.venv/Scripts/python.exe -m pytest -c backend/pyproject.toml agenticache/tests research/analysis backend/tests/agents/codex -q`. Lệnh gồm test lõi, reader trace offline và adapter đã chuyển thư mục. Test dùng dữ liệu tổng hợp, không phải thực nghiệm. Chưa chạy benchmark trên trace thật; cần khóa cách chia tập, tiêu chí hợp lệ và baseline trước khi diễn giải kết quả nghiên cứu.
 
 ## Tiếp theo
 

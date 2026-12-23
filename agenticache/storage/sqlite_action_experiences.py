@@ -9,7 +9,7 @@ from contextlib import closing, contextmanager
 from dataclasses import asdict
 from pathlib import Path
 
-from cachesec.contracts import ActionExperience, ExperienceContext, ToolAction
+from agenticache.contracts import ActionExperience, ExperienceContext, ToolAction
 
 
 class SqliteActionExperienceStore:

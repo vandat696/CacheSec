@@ -2,9 +2,9 @@ import sqlite3
 
 import pytest
 
-from cachesec.contracts import DecisionState, ReadOpportunity
-from cachesec.engine import CacheEngine
-from cachesec.storage.sqlite_read_decisions import SqliteReadDecisionStore
+from agenticache.contracts import DecisionState, ReadOpportunity
+from agenticache.read_shadow import CacheEngine
+from agenticache.storage.sqlite_read_decisions import SqliteReadDecisionStore
 
 
 class MemoryStore:
