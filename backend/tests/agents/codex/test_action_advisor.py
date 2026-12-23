@@ -129,10 +129,12 @@ def test_only_known_full_results_can_be_deferred_and_new_file_version_clears_tha
     result = read(advisor, tools, "third", full=full)
     request = {
         "input": [
+            {"role": "user", "content": "modify tasks again"},
             {"type": "custom_tool_call_output", "output": json.dumps(result) if full else "ini"}
         ]
     }
-    advisor.before_inference(request, "model-next")
+    prepared = advisor.before_inference(request, "model-next")
+    assert prepared.advice_count == (0 if full else 1)
     assert advisor.recall()["recommendations"][0]["deferred"] is full
     tools.contents["other.py"] = b"unrelated edit"
     assert advisor.recall()["recommendations"][0]["deferred"] is full

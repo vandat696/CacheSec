@@ -11,7 +11,8 @@ from research.analysis.paired_report import render, totals
 @pytest.mark.parametrize("project", PROJECTS)
 def test_oracles(project):
     files, tasks = scenarios(project)
-    assert len(tasks) == 24
+    assert len(tasks) == 50
+    assert tasks[:24] == tasks[24:48]
     assert len({q for _, q, _ in tasks}) == 24
     for kind, _, expected in tasks:
         if kind == "edit":
@@ -84,3 +85,15 @@ def test_failed_tail_is_reported_without_inventing_a_saving():
     assert "100 / 120" in report and "failed" in report and "off 100 token" in report
     with pytest.raises(ValueError):
         render([pair(), failed, pair(step=3)])
+
+
+def test_provider_reuse_needs_known_measurements_and_one_policy():
+    row = pair()
+    row["policy"] = "prefix-v1"
+    row["verified"].update(provider=[[1, 600, 60], [0, 0, 0]], advised=1)
+    assert "| Có | 100 | 60 | 60.00% | 40 | 1 / 1 |" in render([row])
+    row["verified"]["cached"] = None
+    row["verified"]["provider"][0][2] = None
+    assert "| Có | 100 | — | — | — | — |" in render([row])
+    with pytest.raises(ValueError, match="MIXED_CACHE_POLICIES"):
+        render([row, pair(step=2)])

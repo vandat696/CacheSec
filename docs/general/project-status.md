@@ -2,6 +2,10 @@
 
 Cập nhật 2026-12-24. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 2026-12-24 — Giữ tiền tố request và kiểm tra 100 cặp
+
+Chèn context trước message user cuối, bỏ gợi ý lặp trong lượt và giữ thứ tự trường JSON. Mở phiên mới sau khi cập nhật để dùng namespace local mới. [100 cặp gpt-6-luna](../evaluation/paired-prefix-100.md) giảm 5,1% token, 4,3% thời gian, đạt 93/100 so với 95/100. Cần điều tra nhóm cộng hai giá trị trước khi kết luận về chất lượng. 258 test Python và 12 kiểm tra con đạt, gồm kiểm kho đầy 100 nhóm và Codex CLI với model giả.
+
 ## 2026-12-24 — Đối chiếu tự động trên dữ liệu giả
 
 [Bộ chạy và kết quả gpt-6-luna](../evaluation/paired-cache-2026-12-24.md) có 21 cặp hợp lệ trên hai project, một cặp bị chặn vì đầu vào khác nhau và hai cặp chưa chạy. Có cache giảm 4,8% token, chậm hơn 1,4%, đạt 20/21 so với 21/21. Chưa xác lập lợi ích dài hạn. Cần kiểm tra tác động lên cache phía provider và khả năng chọn lọc gợi ý.

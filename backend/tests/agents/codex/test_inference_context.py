@@ -78,7 +78,7 @@ def test_a_trailing_blank_line_is_not_silently_declared_visible():
     assert covers(tracker.available(request(raw.decode()), {"app.py": raw})[0], "app.py", 1, 2)
 
 
-def test_advice_is_prepended_as_data_and_does_not_rewrite_user_or_privileged_instructions():
+def test_advice_before_task_does_not_rewrite_user_or_privileged_instructions():
     events, delivery = [], None
     delivery = AdviceDelivery(lambda *event: events.append(event))
     value = request()
@@ -140,7 +140,8 @@ def test_advice_is_bounded_stable_and_does_not_remove_history_to_fit(monkeypatch
     prepared = delivery.prepare(value, "d1", [], rows)
     assert prepared.advice_count == 3 and prepared.advice_bytes <= 2048
     assert prepared.advice_id == delivery.prepare(value, "d2", [], rows).advice_id
-    assert prepared.request["input"][1:] == value["input"]
+    assert prepared.request["input"][:-2] == value["input"][:-1]
+    assert prepared.request["input"][-1] == value["input"][-1]
     monkeypatch.setattr(advice_delivery, "MAX_BODY", len(canonical(value).encode()))
     omitted = delivery.prepare(value, "d3", [], rows)
     assert omitted.request == value and omitted.advice_count == 0
@@ -205,5 +206,80 @@ def test_authority_guard_runs_before_preparation_and_source_change_during_it_blo
         with pytest.raises(ValueError, match="CACHE_DEPENDENCIES_CHANGED"):
             resolve(gateway)
         assert calls == []
+    finally:
+        gateway.close()
+
+
+def test_late_context_preserves_history_current_task_and_tool_pairs():
+    delivery = AdviceDelivery(lambda *_: None)
+    prefix = [
+        {"type": "additional_tools", "tools": [{"name": "read_file"}]},
+        {"role": "user", "content": "earlier"},
+        {"role": "assistant", "content": "done"},
+    ]
+    tail = [
+        {"role": "user", "content": "current"},
+        {"type": "function_call", "name": "read_file", "call_id": "x"},
+        {"type": "function_call_output", "output": "text", "call_id": "x"},
+    ]
+    for rows in ([], [recommendation()]):
+        value = {"input": prefix + tail}
+        prepared = delivery.prepare(value, "d", [{"path": "known.py"}], rows)
+        items = prepared.request["input"]
+        assert items[: len(prefix)] == prefix
+        assert items[len(prefix) + 1 :] == tail
+        assert value["input"] == prefix + tail
+    no_task = {"input": tail[1:]}
+    assert delivery.prepare(no_task, "x", [], [recommendation()]).request == no_task
+
+
+def test_advice_deduplicates_only_after_acceptance_and_resets_on_new_turn():
+    delivery = AdviceDelivery(lambda *_: None)
+    rows = [recommendation()]
+    first = delivery.prepare(request(), "first", [], rows)
+    delivery.finished("first", first, dispatched=True, status=429, request_digest="failed")
+    retry = delivery.prepare(request(), "retry", [], rows)
+    assert retry.advice_count == 1
+    delivery.finished("retry", retry, dispatched=True, status=200, request_digest="ok")
+    assert delivery.prepare(request(), "repeat", [], rows).request == request()
+    new = delivery.prepare(request(), "new", [], rows + [recommendation("other.py")])
+    assert new.advice_count == 1 and "other.py" in str(new.request)
+    delivery.reset()
+    assert delivery.prepare(request(), "next", [], rows).advice_count == 1
+
+
+def test_one_hundred_candidates_do_not_expand_the_model_context():
+    delivery = AdviceDelivery(lambda *_: None)
+    rows = [recommendation(f"file-{i}.py") for i in range(100)]
+    small = delivery.prepare(request(), "small", [], rows[:3])
+    full = delivery.prepare(request(), "full", [], rows)
+    assert full.request == small.request
+    assert full.advice_count == 3 and full.advice_bytes <= 2048
+
+
+@pytest.mark.parametrize("cached", [0, 4992, None])
+def test_gateway_preserves_schema_order_and_measures_provider_reuse(cached):
+    from app.agents.codex.responses_wire import response_sse
+    from tests.agents.codex.test_model_gateway import fixture_gateway, resolve
+
+    sent = []
+
+    def upstream(body, headers):
+        sent.append(json.loads(body))
+        details = {} if cached is None else {"cached_tokens": cached}
+        response = {"output": [], "usage": {"input_tokens_details": details}}
+        return 200, response_sse(response), None
+
+    gateway, _, events = fixture_gateway(mode="off", upstream=upstream)
+    delivery = AdviceDelivery(lambda *_: None)
+    gateway.prepare_request = lambda value, decision: delivery.prepare(
+        value, decision, [{"path": "app.py"}], []
+    )
+    try:
+        resolve(gateway)
+        assert list(sent[0]["tools"][0]) == ["type", "name"]
+        event = next(item for name, item in events if name == "model_request")
+        assert event["provider_cached_tokens"] == cached
+        assert event["advice_count"] == 0
     finally:
         gateway.close()

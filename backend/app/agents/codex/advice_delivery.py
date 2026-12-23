@@ -21,6 +21,7 @@ class AdviceDelivery:
     def reset(self):
         self.packets, self.choices = {}, {}
         self.stats = Counter()
+        self.delivered_actions = set()
 
     def prepare(self, request, decision_id, source_state, recommendations):
         sources = []
@@ -28,7 +29,11 @@ class AdviceDelivery:
             if len(canonical([*sources, source]).encode()) <= 2048:
                 sources.append(source)
         selected, compact = [], []
-        for item in recommendations[:3]:
+        for item in recommendations:
+            if len(selected) == 3:
+                break
+            if digest(item["action"]) in self.delivered_actions:
+                continue
             row = {
                 key: item[key]
                 for key in (
@@ -48,15 +53,26 @@ class AdviceDelivery:
         data = {"current_source_spans": sources, "historical_alternatives": compact}
         advice_id = digest(data) if selected else None
         text = FRAME + canonical(data)
+        # Preserve the stable prefix and the last genuine user message. Never
+        # interleave a synthetic user message with its following tool calls.
+        inputs = request["input"]
+        position = next(
+            (i for i in reversed(range(len(inputs))) if inputs[i].get("role") == "user"),
+            None,
+        )
+        if position is None:
+            self.emit("advice_omitted", {"decision_id": decision_id, "reason": "no_user_message"})
+            return PreparedInference(request)
         prepared = {
             **request,
             "input": [
+                *inputs[:position],
                 {
                     "type": "message",
                     "role": "user",
                     "content": [{"type": "input_text", "text": text}],
                 },
-                *request["input"],
+                *inputs[position:],
             ],
         }
         if len(canonical(prepared).encode()) > MAX_BODY:
@@ -83,6 +99,8 @@ class AdviceDelivery:
         if not packet:
             return
         packet["delivered"] = dispatched and status == 200
+        if packet["delivered"]:
+            self.delivered_actions.update(digest(r["action"]) for r in packet["recommendations"])
         if not dispatched:
             return  # Prepared hints are not offered to a model on an exact bypass.
         self.stats["advice_input_bytes"] += prepared.advice_bytes

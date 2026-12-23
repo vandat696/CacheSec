@@ -327,3 +327,25 @@ def test_same_focus_transition_breaks_cost_tie(cache):
     assert cache.record(evidence("b", LIST, context=replace(ctx, focus="x.py"), tool_ms=1))
     first = rank(cache, ctx)[0]
     assert first.action == READ and "historical_same_focus" in first.reasons
+
+
+def test_full_default_cache_preserves_capacity_and_evicts_oldest_group(cache):
+    history = ActionExperienceCache(cache.store, clock=lambda: 100)
+    ctx = replace(CONTEXT, turn_key="first")
+    for i in range(100):
+        action = ToolAction("read_file", '{"path":"file-%d.py"}' % i)
+        assert history.observe(
+            evidence_id=str(i), context=ctx, action=action, source_digest="v1", success=True
+        )
+    history.finish_turn(ctx)
+    stored = history.store.list(ctx.scope)
+    assert len(stored) == 100 and all(r.totals.observations == 1 for r in stored)
+    next_ctx = replace(ctx, turn_key="next")
+    assert len(rank(history, next_ctx)) == 5
+    assert rank(history, replace(next_ctx, scope="foreign")) == ()
+    assert history.observe(
+        evidence_id="101", context=next_ctx, action=LIST, source_digest="v1", success=True
+    )
+    history.finish_turn(next_ctx)
+    ids = {r.evidence_id for r in history.store.list(ctx.scope)}
+    assert len(ids) == 100 and "0" not in ids and "101" in ids

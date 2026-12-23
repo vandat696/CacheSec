@@ -309,7 +309,7 @@ class CodexActionAdvisor:
                 request,
                 decision_id,
                 [self.available[k] for k in sorted(self.available)],
-                recommendations,
+                [item for item in recommendations if not item["deferred"]],
             )
 
     def inference_finished(self, *args, **kwargs):

@@ -21,7 +21,7 @@ def namespace(setup, tools, instructions, specifications, cli_version):
         }
     return digest(
         {
-            "policy": POLICY,
+            "policy": POLICY + "-prefix-v1" if getattr(tools, "local_project", False) else POLICY,
             "entry_version": 1,
             "ttl_seconds": EXACT_TTL_SECONDS,
             "cli": cli_version,

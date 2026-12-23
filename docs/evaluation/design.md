@@ -6,6 +6,8 @@ Cập nhật 2026-12-24. Đã có [kiểm tra kỹ thuật trên dữ liệu gi�
 
 ## Chi phí tích lũy của Experience Cache
 
+[Đợt 100 cặp](paired-prefix-100.md) đối chiếu riêng lần đầu và lần lặp prompt với cùng snapshot, cùng model, thread mới mỗi nhánh. Kho lịch sử chỉ tích lũy trong từng project.
+
 Tính từ prompt đầu, kể cả chi phí học ban đầu. Với từng bước, lấy tổng token vào và ra của nhánh Không cache trừ Có cache, cộng dồn theo thứ tự. Làm riêng cho thời gian toàn nhánh. Giá trị dương nghĩa là nhánh Có dùng ít hơn. Sau khi từng âm, mốc bù chi phí quan sát là bước đầu sau lần âm cuối cùng nếu đến cuối chuỗi vẫn không âm. Chưa từng âm, chưa bù hoặc thiếu dữ liệu thì không ghi mốc. Khi có thêm bước, mốc có thể thay đổi.
 
 Trang Số liệu chỉ hiện chuỗi liên tục từ bước 1 trong một phiên so sánh Experience cùng repo/model. Mỗi chỉ số dừng cộng từ bước thiếu số đo hoặc cặp không hoàn tất, không khớp baseline. Hai nhánh có thể khác trạng thái sau bước đầu. Cần đối chiếu test, lỗi và chất lượng theo oracle độc lập, ghi cache đầu kỳ, cấu hình và điều kiện xuất phát. Lượt hoàn tất không chứng minh nhiệm vụ đúng. Báo cáo riêng từng repo trước khi tổng hợp nhiều repo. Chưa có chính sách chuyển kinh nghiệm giữa repo.

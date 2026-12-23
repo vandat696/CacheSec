@@ -14,7 +14,8 @@ from app.agents.codex.local_project_tools import LocalProjectTools
 from app.projects.local_project_source import LocalProjectSource
 
 MODEL = "gpt-6-luna"
-LIMIT = 1_500_000
+LIMIT = 6_000_000
+DEFAULT_BUDGET = 1_500_000
 PROJECTS = ("shipping", "media")
 
 
@@ -50,7 +51,10 @@ def scenarios(project):
                 {**limits, k: new},
             )
         )
-    return files, tasks
+    # Two passes over the same 24 prompts isolate repeated tasks. Offset
+    # the final two so that the 100-pair run has 25 pairs of each task.
+    tail = tasks[:2] if project == "shipping" else tasks[2:4]
+    return files, tasks * 2 + tail
 
 
 class FixtureTools(LocalProjectTools):
@@ -96,6 +100,7 @@ class Trial(CodexComparisonHost):
             self.message = ""
             self.tools = self.advised = self.advice_bytes = self.learned = self.failures = 0
             self.actions = []
+            self.provider = []
         elif kind == "message":
             self.message = data["text"]
         elif kind == "tool_end":
@@ -105,6 +110,14 @@ class Trial(CodexComparisonHost):
         elif kind == "experience_recorded":
             self.learned += 1
         elif kind == "model_request":
+            if data["model_dispatched"]:
+                self.provider.append(
+                    (
+                        data["advice_count"],
+                        data["injected_context_bytes"],
+                        data["provider_cached_tokens"],
+                    )
+                )
             self.advised += int(data["http_status"] == 200 and data["advice_count"] > 0)
             self.advice_bytes += data["advice_input_bytes"]
             if data["http_status"] != 200:
@@ -129,6 +142,7 @@ class Trial(CodexComparisonHost):
                 tools=self.tools,
                 advised=self.advised,
                 actions=self.actions,
+                provider=self.provider,
                 failures=self.failures,
                 learned=self.learned,
                 advice_bytes=self.advice_bytes,
@@ -139,7 +153,7 @@ class Trial(CodexComparisonHost):
             self.row.update(status=data["status"], matched=data["initial_conditions_match"])
 
 
-def run(count, projects=PROJECTS, budget=LIMIT):
+def run(count, projects=PROJECTS, budget=DEFAULT_BUDGET):
     if not uses_chatgpt_login():
         raise RuntimeError("Requires ChatGPT login")
     out = Path("research/results") / ("paired-" + uuid4().hex[:10])
@@ -168,7 +182,13 @@ def run(count, projects=PROJECTS, budget=LIMIT):
                 )
                 for step, (label, prompt, expected) in enumerate(tasks[:count], 1):
                     trial.row = dict(
-                        project=project, step=step, task=label, model=MODEL, cli=VERSION
+                        project=project,
+                        step=step,
+                        task=label,
+                        model=MODEL,
+                        cli=VERSION,
+                        policy="prefix-v1",
+                        capacity=trial.host.experience_store.capacity,
                     )
                     trial.expected = expected
                     trial.run(prompt)
@@ -180,7 +200,7 @@ def run(count, projects=PROJECTS, budget=LIMIT):
                         ).fetchone()[0]
                     with (out / "pairs.jsonl").open("a", encoding="utf8") as f:
                         print(json.dumps(row), file=f)
-                    print(json.dumps(row), flush=True)
+                    print(project, step, row["status"], row["entries"], flush=True)
                     if row.get("status") != "completed" or not row.get("matched"):
                         raise RuntimeError("INCOMPLETE_PAIR")
                     for branch in ("off", "verified"):
@@ -194,9 +214,9 @@ def run(count, projects=PROJECTS, budget=LIMIT):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pairs-per-project", type=int, choices=range(1, 25), required=True)
+    parser.add_argument("--pairs-per-project", type=int, choices=range(1, 51), required=True)
     parser.add_argument("--project", choices=PROJECTS)
-    parser.add_argument("--budget", type=int, default=LIMIT)
+    parser.add_argument("--budget", type=int, default=DEFAULT_BUDGET)
     args = parser.parse_args()
     if not 0 < args.budget <= LIMIT:
         parser.error("Invalid token budget")

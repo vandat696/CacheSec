@@ -207,6 +207,7 @@ class ModelGateway:
             started = time.monotonic()
             decision_id = uuid4().hex
             self.current_decision = {"id": decision_id, "source": "none"}
+            provider_cached_tokens = None
             entry_evidence_id = None
             candidate_rejection = None
             prepared, base_digest = PreparedInference(value), None
@@ -254,9 +255,10 @@ class ModelGateway:
                     if timed("verification_ms", self.dependencies) != dependencies:
                         raise ValueError("CACHE_DEPENDENCIES_CHANGED")
                     if prepared.request != value:
-                        from app.agents.codex.responses_wire import canonical
-
-                        body = canonical(prepared.request).encode()
+                        # Keep the CLI's tool/schema field order on the wire.
+                        body = json.dumps(
+                            prepared.request, separators=(",", ":"), allow_nan=False
+                        ).encode()
                 key = ActionKey(
                     self.namespace,
                     timed("fingerprint_ms", lambda: request_digest(prepared.request)),
@@ -315,13 +317,17 @@ class ModelGateway:
                     )
                     timed("verification_ms", self.check)
                     response = completed_response(payload) if status == 200 else None
+                    usage = (response or {}).get("usage") or {}
+                    details = usage.get("input_tokens_details") or {}
+                    cached = details.get("cached_tokens")
+                    if type(cached) is int and cached >= 0:
+                        provider_cached_tokens = cached
                     action, admission_reason = admission_result(response, self.permitted)
                     if action:
                         self.current_decision["read_action"] = executed_action(
                             action, self.permitted
                         )
                         self.current_decision["model_ms"] = timings["upstream_ms"]
-                        usage = response.get("usage") or {}
                         for field in ("input_tokens", "output_tokens"):
                             measured = usage.get(field)
                             if type(measured) is int and measured >= 0:
@@ -382,6 +388,7 @@ class ModelGateway:
                         "cache_reason": reason,
                         "http_status": status,
                         "provider_error": self.last_failure,
+                        "provider_cached_tokens": provider_cached_tokens,
                         "duration_ms": round((time.monotonic() - started) * 1000, 3),
                         "timings_ms": {k: round(v, 3) for k, v in timings.items()},
                         "request_digest": key.request_digest if key else None,

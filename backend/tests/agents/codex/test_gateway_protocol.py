@@ -362,9 +362,9 @@ def test_real_codex_cache_learns_from_prompts_and_continues(
                     for kind, data in events
                 )
                 assert any(
-                    "current_source_spans" in str(request["input"][0])
-                    and read_path in str(request["input"][0])
+                    "current_source_spans" in str(item) and read_path in str(item)
                     for request in requests
+                    for item in request["input"][1:]
                 )
                 assert any(
                     kind == "action_advice" and data.get("delivery") == "upstream_request"

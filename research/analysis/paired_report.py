@@ -9,6 +9,8 @@ BRANCHES = ("off", "verified")
 def check(rows):
     if not rows or len({(r["model"], r["cli"]) for r in rows}) != 1:
         raise ValueError("EMPTY_OR_MIXED_RUN")
+    if len({(r.get("policy"), r.get("capacity")) for r in rows}) != 1:
+        raise ValueError("MIXED_CACHE_POLICIES")
     last = {}
     for r in rows:
         project = r["project"]
@@ -47,6 +49,36 @@ def change(a, b):
     return f"{100 * (a - b) / a:+.1f}%" if a else "—"
 
 
+def provider_lines(rows):
+    """Keep request hit rates separate from the fraction of input tokens reused."""
+    lines = [
+        "",
+        "## Token được provider tái sử dụng",
+        "",
+        "| Nhánh | Input | Đã cache | Tỷ lệ | Chưa cache | Request có gợi ý và cache / có gợi ý |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for b, label in zip(BRANCHES, ("Không", "Có"), strict=True):
+        summary = totals(rows, b)
+        cached = summary["cached"]
+        size = summary["input"]
+        measured = cached is not None and size > 0
+        rate = f"{cached / size:.2%}" if measured else "—"
+        rest = size - cached if measured else "—"
+        advice = "—"
+        if all("provider" in r[b] for r in rows):
+            samples = [s for r in rows for s in r[b]["provider"] if s[0]]
+            if (
+                len(samples) == summary["advised"]
+                and samples
+                and all(s[2] is not None for s in samples)
+            ):
+                advice = f"{sum(s[2] > 0 for s in samples)} / {len(samples)}"
+        value = cached if cached is not None else "—"
+        lines.append(f"| {label} | {size} | {value} | {rate} | {rest} | {advice} |")
+    return lines
+
+
 def render(rows):
     failed = [r for r in rows if r["status"] != "completed" or r.get("matched") is not True]
     if failed:
@@ -83,6 +115,10 @@ def render(rows):
 
     line("Tất cả", rows)
     line("Từ bước 2", [r for r in rows if r["step"] > 1])
+    if rows[0].get("policy") == "prefix-v1":
+        line("Cả hai cùng đúng", [r for r in rows if all(r[b]["correct"] for b in BRANCHES)])
+        line("Lần đầu", [r for r in rows if r["step"] <= 24])
+        line("Lặp lại", [r for r in rows if 25 <= r["step"] <= 48])
     projects = list(dict.fromkeys(r["project"] for r in rows))
     common = min(sum(r["project"] == p for r in rows) for p in projects) // 4 * 4
     if common and len(projects) > 1:
@@ -90,9 +126,13 @@ def render(rows):
     for project in projects:
         line(project, [r for r in rows if r["project"] == project])
     for start in range(1, max(r["step"] for r in rows) + 1, 4):
-        line(f"Bước {start}–{start + 3}", [r for r in rows if start <= r["step"] < start + 4])
+        group = [r for r in rows if start <= r["step"] < start + 4]
+        end = max(r["step"] for r in group)
+        line(f"Bước {start}–{end}", group)
     for task in dict.fromkeys(r["task"] for r in rows):
         line(task, [r for r in rows if r["task"] == task])
+    if rows[0].get("policy"):
+        lines.extend(provider_lines(rows))
     lines.extend(
         [
             "",
