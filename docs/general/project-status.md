@@ -2,9 +2,23 @@
 
 Cập nhật 2026-12-24. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 24/12/2026 — Mặc định Top-5
+
+[Kiểm thử model thật](../evaluation/top5-developer.md) có 98 cặp liên tục chấm đủ, tiết kiệm 17,3% token và 14,2% thời gian, đúng 94 so với 88. Không có request nhận hơn một gợi ý trong chuỗi này. Docker timeout ở bước 99, hai bài cuối chạy lại riêng với kho trống. Phép thử 5 tệp riêng ghi nhận một lựa chọn trùng hạng 4. Chưa đủ bằng chứng để so hiệu quả của K. Đã giữ SQLite theo lần đo và thêm một lần thử chấm lại nếu Docker client hết hạn. 288 kiểm thử hồi quy đạt.
+
+## 24/12/2026 — Adaptive Top-K
+
+Trước khi đổi mặc định sang Top-5, V2.1 dùng Adaptive để chọn 0–5 gợi ý. Có thể cố định K bằng 1, 3 hoặc 5. [Benchmark](../evaluation/developer-benchmark.md) ghi cấu hình và phân bố số gợi ý, mỗi cấu hình tách phạm vi cache. Kiểm thử 7 tệp cho kết quả 1/3/5 ở ba chế độ cố định, Adaptive chọn 3. Hồi quy 284 ca gồm CLI thật với model giả đạt. Sau khi mở rộng nhận diện nhiều hàm, 87 ca liên quan đạt. Chưa đo hiệu quả từng K với model thật.
+
+## 24/12/2026 — AgentiCache V2
+
+Codex local chuyển sang [strategies-v2](../system/cache.md). Tách kinh nghiệm tệp riêng và hai mẫu tìm rồi đọc dùng chung trong cùng phạm vi quyền, tối đa một gợi ý tự động mỗi request. Mở phiên mới để dùng chính sách mới. Nhóm V1 không được dùng cho V2, vẫn chịu giới hạn dung lượng chung.
+
+273 kiểm thử đạt, gồm Codex CLI với model giả, RAM và SQLite. [Kiểm tra ngoại tuyến](../evaluation/developer-benchmark.md) trên 64 đề xác minh tham số, Docker kiểm 100 bài của biến thể symptoms-v1. Chưa chạy model thật với V2. Cần đo lợi ích ròng và hiệu chỉnh điểm tiến triển trên dữ liệu độc lập.
+
 ## 24/12/2026 — Bộ thử Agent lập trình
 
-[developer-v1](../evaluation/developer-benchmark.md) có 100 đề khác nhau trên 8 dự án nhỏ, lịch 80 + 20, bộ chấm và báo cáo theo cặp. Đã qua 26 kiểm thử offline gồm chạy mô phỏng đủ 100 cặp. Kiểm riêng bằng Python và Node cục bộ cho thấy cả 100 lời giải mẫu đạt, bản giữ nguyên hoặc trống và bản sửa thừa tệp đều bị loại. Docker Linux Engine chưa chạy nên chưa kiểm bộ chấm trong container. Chưa gọi model cho bộ này, chưa có kết luận hiệu quả.
+[developer-v1](../evaluation/developer-benchmark.md) có 100 đề khác nhau trên 8 dự án nhỏ, lịch 80 + 20, bộ chấm và báo cáo theo cặp. Đã qua 26 kiểm thử offline gồm chạy mô phỏng đủ 100 cặp. Kiểm riêng bằng Python và Node cục bộ cho thấy cả 100 lời giải mẫu đạt, bản giữ nguyên hoặc trống và bản sửa thừa tệp đều bị loại. Đã xác minh bộ chấm Docker và [đo 100 cặp với gpt-6-luna](../evaluation/developer-v1-100.md), tiếp tục 3 cặp cuối từ bản sao SQLite sau giới hạn mềm. Bật tăng 3,6% token, tăng 1,6% thời gian, đạt 92 so với 94 bài. Cần rà soát 16 bài tăng số lần gọi model. Chưa thay thuật toán.
 
 ## 2026-12-24 — Giữ tiền tố request và kiểm tra 100 cặp
 

@@ -118,6 +118,9 @@ class OfflineHost:
         self.emit(
             "usage", {"total": {"inputTokens": 10, "outputTokens": 3, "cachedInputTokens": 0}}
         )
+        if self.gateway.mode == "verified":
+            self.emit("advice_choice", {"first_choice": True, "suggestion_rank": 2})
+            self.emit("advice_choice", {"first_choice": False, "suggestion_rank": 1})
         self.emit("message", {"text": "ungraded example"})
         self.emit("turn", {"status": "completed"})
 
@@ -131,6 +134,9 @@ def test_full_dry_run_through_pair_coordinator(plan, monkeypatch, tmp_path):
     store = run.SqliteActionExperienceStore(tmp_path / "test.sqlite")
     run.measure(plan, store, None, out, 2600)
     rows = [json.loads(s) for s in out.getvalue().splitlines()]
+    assert all(r["verified"]["matches"] == 1 and r["off"]["matches"] == 0 for r in rows)
+    assert rows[0]["verified"]["matched_ranks"] == [0, 1, 0, 0, 0]
+    assert rows[0]["sqlite_bytes"] > 0
     assert len(rows) == 100 and all(r["matched"] for r in rows)
     assert all(r["verified"]["correct"] is False for r in rows)
     assert "ungraded example" not in out.getvalue()
@@ -142,14 +148,33 @@ def test_full_dry_run_through_pair_coordinator(plan, monkeypatch, tmp_path):
         initial_entries=0,
         order=["off", "verified"],
         policy=rows[0]["policy"],
+        top_k=rows[0]["top_k"],
         benchmark="developer-v1",
     )
+    assert "khớp cả công cụ và tham số 100 lần" in render(metadata, rows, plan)
     assert "1300 / 1300" in render(metadata, rows, plan)
+    assert "Top-K · 5" in render(metadata, rows, plan)
+    assert "Hạng 2 · 100" in render(metadata, rows, plan)
+    rows[0]["verified"]["matched_ranks"][0] = 1
+    with pytest.raises(ValueError, match="INVALID_RANK_COUNTS"):
+        render(metadata, rows, plan)
+    rows[0]["verified"]["matched_ranks"][0] = 0
+    with pytest.raises(ValueError, match="INVALID_TOP_K_POLICY"):
+        render(dict(metadata, top_k="3"), rows, plan)
+    rows[0]["verified"]["provider"] = [[6, 0, 0]]
+    with pytest.raises(ValueError, match="TOP_K_EXCEEDED"):
+        render(metadata, rows, plan)
+    rows[0]["verified"]["provider"] = []
+    tail = io.StringIO()
+    run.measure(plan, store, None, tail, 2600, completed=97)
+    assert [json.loads(s) for s in tail.getvalue().splitlines()] == rows[97:]
     rows[0]["off"]["correct"] = rows[1]["verified"]["correct"] = True
     rows[2]["off"]["correct"] = rows[2]["verified"]["correct"] = True
     assert "Cùng đạt 1 · Chỉ tắt đạt 1 · Chỉ bật đạt 1 · Cùng sai 97" in render(
         metadata, rows, plan
     )
+    resumed = dict(metadata, resumed_after=97, budget=2520, prior_tokens=2522, extra_budget=80)
+    assert "Tạm dừng sau cặp 97" in render(resumed, rows, plan)
     assert "Chưa đủ" in render(metadata, rows[:-1], plan)
     with pytest.raises(ValueError, match="RUN_MISMATCH"):
         render(metadata, rows[::-1], plan)
@@ -158,3 +183,65 @@ def test_full_dry_run_through_pair_coordinator(plan, monkeypatch, tmp_path):
         render(metadata, rows, plan)
     with pytest.raises(RuntimeError, match="SOFT_BUDGET"):
         run.measure(plan, store, None, io.StringIO(), 10)
+
+
+def test_symptom_variant_preserves_scope_and_oracles(plan):
+    from app.agents.codex.project_advice import identify
+
+    alt = suite.load("symptoms-v1")
+    assert len(alt) == len(plan)
+    assert suite.schedule_digest(alt, "symptoms-v1") != suite.schedule_digest(plan, "developer-v1")
+    for original, case in zip(plan, alt, strict=True):
+        assert original.files == case.files and original.rules == case.rules
+        assert original.task.task_id == case.task.task_id
+        assert original.task.editable_paths == case.task.editable_paths
+        if case.kind == "bug":
+            assert case.task.prompt != original.task.prompt
+            task = identify(case.task.prompt)
+            assert not task.symbol and not task.files
+        else:
+            assert case.task == original.task
+
+
+def test_retry_client_timeout_does_not_rerun_model_or_retry_candidate(plan):
+    import subprocess
+
+    case = next(c for c in plan if c.kind == "bug")
+    outputs = {"verified": reference(case)}
+    attempts, calls = [], []
+
+    def execute(lang, payload):
+        attempts.append(payload)
+        if len(attempts) == 1:
+            raise subprocess.TimeoutExpired("docker", 20)
+        return None
+
+    t = SimpleNamespace(case=case, outputs=outputs, run=calls.append)
+    row = {"verified": {}}
+    run.DeveloperTrial.pair(t, row, execute)
+    assert calls == [case.task.prompt]
+    assert len(attempts) == 2 and attempts[0] == attempts[1]
+    assert row["verified"]["judge_retries"] == 1
+    assert row["verified"]["correct"] is False
+
+    def candidate_timeout(*args):
+        raise TimeoutError("JUDGE_TIMEOUT")
+
+    with pytest.raises(TimeoutError):
+        run.DeveloperTrial.pair(t, {"verified": {}}, candidate_timeout)
+
+
+def test_audio_top_k_questions_use_same_five_files():
+    from app.agents.codex.project_advice import identify
+    from research.devbench.compare_top_k import audio_cases
+
+    cases, _ = audio_cases()
+    first, second = cases
+    files = identify(first.task.prompt).files.intersection(first.files)
+    assert (
+        files == identify(second.task.prompt).files.intersection(second.files) and len(files) == 5
+    )
+    assert files.issubset(first.files)
+    for case in cases:
+        assert grade(case, *reference(case), None)
+        assert not grade(case, "[]", {}, None)

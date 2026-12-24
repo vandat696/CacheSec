@@ -138,7 +138,7 @@ def test_advice_is_bounded_stable_and_does_not_remove_history_to_fit(monkeypatch
     value = request("keep this tool output")
     rows = [recommendation(f"file-{i}.py") for i in range(8)]
     prepared = delivery.prepare(value, "d1", [], rows)
-    assert prepared.advice_count == 3 and prepared.advice_bytes <= 2048
+    assert prepared.advice_count == 5 and prepared.advice_bytes <= 2048
     assert prepared.advice_id == delivery.prepare(value, "d2", [], rows).advice_id
     assert prepared.request["input"][:-2] == value["input"][:-1]
     assert prepared.request["input"][-1] == value["input"][-1]
@@ -251,10 +251,10 @@ def test_advice_deduplicates_only_after_acceptance_and_resets_on_new_turn():
 def test_one_hundred_candidates_do_not_expand_the_model_context():
     delivery = AdviceDelivery(lambda *_: None)
     rows = [recommendation(f"file-{i}.py") for i in range(100)]
-    small = delivery.prepare(request(), "small", [], rows[:3])
+    small = delivery.prepare(request(), "small", [], rows[:5])
     full = delivery.prepare(request(), "full", [], rows)
     assert full.request == small.request
-    assert full.advice_count == 3 and full.advice_bytes <= 2048
+    assert full.advice_count == 5 and full.advice_bytes <= 2048
 
 
 @pytest.mark.parametrize("cached", [0, 4992, None])

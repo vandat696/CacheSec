@@ -115,7 +115,12 @@ def render(rows):
 
     line("Tất cả", rows)
     line("Từ bước 2", [r for r in rows if r["step"] > 1])
-    if rows[0].get("policy") == "prefix-v1":
+    if rows[0].get("policy") in (
+        "prefix-v1",
+        "strategies-v2",
+        "strategies-v2.1-adaptive",
+        "strategies-v2.1-5",
+    ):
         line("Cả hai cùng đúng", [r for r in rows if all(r[b]["correct"] for b in BRANCHES)])
         line("Lần đầu", [r for r in rows if r["step"] <= 24])
         line("Lặp lại", [r for r in rows if 25 <= r["step"] <= 48])

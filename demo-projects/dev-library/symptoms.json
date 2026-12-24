@@ -1,0 +1,5 @@
+{
+  "library-available": "Sao có 2 cuốn mà 3 người đặt trước thì app báo còn âm 1 cuốn? Sửa giúp mình, hết sách cứ hiện 0 thôi.",
+  "library-fine": "Có người trả sách sớm mà tiền phạt lại thành số âm. Sửa giúp mình để trả trước hạn thì không bị phạt gì.",
+  "library-isbn": "Nhập mã sách có dấu gạch nối, khoảng trắng hoặc chữ x ở cuối là không khớp. Sửa cách chuẩn hóa ISBN, bỏ hết dấu gạch nối và khoảng trắng rồi đổi x thành X."
+}

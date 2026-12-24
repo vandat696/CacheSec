@@ -4,19 +4,19 @@ import hashlib
 import json
 import threading
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass, replace
 from uuid import uuid4
 
 from agenticache.contracts import ExperienceContext, ToolAction
 from agenticache.experience.cache import ActionExperienceCache
 from agenticache.experience.file_progress import FileProgress, FileProgressTracker
-from agenticache.experience.task_terms import task_terms
+from agenticache.experience.strategies import record_strategy
 from app.agents.codex import cache_binding
 from app.agents.codex.advice_delivery import AdviceDelivery
 from app.agents.codex.control_tools import ToolFailure
+from app.agents.codex.project_advice import candidates, identify, read_keys, select_advice
 from app.agents.codex.read_context import ModelReadContext, covers
 from app.agents.codex.responses_wire import canonical, digest, valid_action
-from app.agents.codex.source_read import source_read
 
 ADVICE_INSTRUCTIONS = """
 Choose tools and files for the current task; do not list the repository on every turn by habit.
@@ -52,9 +52,24 @@ class BeforeAction:
 
 
 class CodexActionAdvisor:
-    def __init__(self, tools, *, mode, scope, store, emit, clock=time.time):
+    def __init__(
+        self,
+        tools,
+        *,
+        mode,
+        scope,
+        store,
+        emit,
+        clock=time.time,
+        sharing=lambda: None,
+        top_k=cache_binding.DEFAULT_TOP_K,
+    ):
         self.tools, self.mode, self.scope, self.store = tools, mode, scope, store
         self.emit, self.clock = emit, clock
+        if top_k not in cache_binding.TOP_K_MODES:
+            raise ValueError("INVALID_ADVICE_TOP_K")
+        self.top_k = top_k
+        self.sharing = sharing
         self.lock = threading.RLock()
         self.read_context = ModelReadContext()
         self.available = {}
@@ -63,7 +78,11 @@ class CodexActionAdvisor:
 
     def begin_turn(self, prompt):
         with self.lock:
-            self.stage, self.focus, self.terms = "start", "", task_terms(prompt)
+            self.stage, self.focus = "start", ""
+            self.task = identify(prompt)
+            self.match_path = None
+            self.strategy_attempt = None
+            self.progressed = False
             self.progress = FileProgressTracker()
             self.step = 0
             self.turn_key = uuid4().hex
@@ -73,10 +92,10 @@ class CodexActionAdvisor:
     def context(self):
         return ExperienceContext(
             self.scope(),
-            "coding-assistance",
+            self.task.intent,
             self.stage,
             self.focus,
-            self.terms,
+            (self.task.fingerprint,),
             self.turn_key,
         )
 
@@ -115,9 +134,28 @@ class CodexActionAdvisor:
             readable = valid_action(name, args, frozenset(self.contents())) and name != "exec"
             if enabled and readable and source == "model":
                 self.tools.check()
+                context = before.context
+                if context.turn_key != self.turn_key or context.scope != self.scope():
+                    raise ToolFailure("AUTHORITY_CHANGED")
+                self.match_path = None
+                if name == "read_file" and success:
+                    context = replace(context, task_terms=read_keys(self.task, result["content"]))
+                if name == "search_source":
+                    shared = self.sharing()
+                    named = (
+                        before.step == 1 and self.task.symbol and args["query"] == self.task.symbol
+                    )
+                    if not self.task.symbols and success and not result.get("truncated"):
+                        paths = {m["path"] for m in result["matches"]}
+                        if len(paths) == 1:
+                            self.match_path = (paths.pop(), before.source_digest)
+                    if shared and (named or self.match_path) and not self.strategy_attempt:
+                        self.strategy_attempt = (evidence_id, shared, before.context.scope)
+                    # Keep discovery feedback local without persisting literal search strings.
+                    action = ToolAction("search_template", "{}")
                 evidence = self.cache().observe(
                     evidence_id=evidence_id,
-                    context=before.context,
+                    context=context,
                     action=action,
                     source_digest=before.source_digest,
                     success=success,
@@ -205,6 +243,13 @@ class CodexActionAdvisor:
             steps_to_progress=progress.steps,
         )
         if updated is not None:
+            if (
+                self.strategy_attempt
+                and updated.evidence_id == self.strategy_attempt[0]
+                and progress.usefulness == "followed_by_read"
+                and progress.steps == 1
+            ):
+                self.progressed = True
             key = "read_call_id" if progress.usefulness == "followed_by_read" else "write_call_id"
             self.emit(
                 "experience_feedback",
@@ -254,38 +299,32 @@ class CodexActionAdvisor:
                 )
             return result
 
-    def _rank_current(self):
+    def _rank_current(self, *, automatic=False):
         """Internal lookup; caller owns before/after source and authority checks."""
         if self.mode() != "verified":
             return {"status": "disabled", "recommendations": []}
-        contents = self.contents()
-
-        def eligible(action):
-            args = json.loads(action.arguments_json)
-            if action.name == "exec" or not valid_action(action.name, args, frozenset(contents)):
-                return False
-            if action.name == "read_file":
-                try:
-                    source_read(contents[args["path"]], args)
-                except (ToolFailure, UnicodeError):
-                    return False
-            return True
-
-        ranked = self.cache().rank(
-            self.context(), already_available=self.already_available, eligible=eligible
+        context = self.context()
+        shared = self.sharing()
+        revision = cache_binding.dependencies(self.tools)
+        rows = candidates(
+            self.cache(),
+            context,
+            self.task,
+            self.contents(),
+            self.already_available,
+            shared[0] if shared else "",
+            self.match_path[0] if self.match_path and self.match_path[1] == revision else None,
+            revision,
         )
-        recommendations = []
-        for item in ranked:
-            value = asdict(item)
-            value["action"] = {
-                "tool": item.action.name,
-                "arguments": json.loads(item.action.arguments_json),
-            }
-            recommendations.append(value)
+        chosen = select_advice(
+            rows, self.top_k, delivered=self.delivery.delivered_actions if automatic else None
+        )
+        if self.scope() != context.scope or self.sharing() != shared:
+            raise ToolFailure("AUTHORITY_CHANGED")
         return {
-            "status": "advice" if ranked else "no_evidence",
+            "status": "advice" if chosen else "no_evidence",
             "quality": "unassessed",
-            "recommendations": recommendations,
+            "recommendations": chosen,
         }
 
     def before_inference(self, request, decision_id):
@@ -304,12 +343,12 @@ class CodexActionAdvisor:
                     "evidence_ids": sorted(evidence),
                 },
             )
-            recommendations = self._rank_current()["recommendations"]
+            recommendations = self._rank_current(automatic=True)["recommendations"]
             return self.delivery.prepare(
                 request,
                 decision_id,
                 [self.available[k] for k in sorted(self.available)],
-                [item for item in recommendations if not item["deferred"]],
+                recommendations,
             )
 
     def inference_finished(self, *args, **kwargs):
@@ -328,9 +367,15 @@ class CodexActionAdvisor:
         with self.lock:
             if status == "completed" and self.mode() == "verified":
                 self.tools.check()
-                self.cache().finish_turn(self.context())
+                cache = self.cache()
+                cache.finish_turn(self.context())
+                if self.strategy_attempt:
+                    _, sharing, scope = self.strategy_attempt
+                    self.strategy_attempt = None
+                    if self.sharing() == sharing and self.scope() == scope:
+                        record_strategy(cache, *sharing, self.task.intent, self.progressed)
             self.emit("advice_turn_outcome", {**self.delivery.summary(), "status": status})
 
 
 def experience_scope(namespace, model):
-    return digest({"namespace": namespace, "model": model, "experience_policy": "rank-v4"})
+    return digest({"namespace": namespace, "model": model, "experience_policy": "strategies-v2"})

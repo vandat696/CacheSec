@@ -1,0 +1,5 @@
+{
+  "meter-peak": "Hóa đơn lúc 8 giờ tối vẫn bị tính giá cao điểm. Sửa giúp mình, giá cao điểm bắt đầu lúc 17 giờ và dừng ngay lúc 20 giờ.",
+  "meter-average": "Khi chưa có dữ liệu thì phần điện tiêu thụ trung bình bị trống. Mình muốn nó hiện số 0, sửa giúp nhé.",
+  "meter-consumed": "Công tơ nhà mình chạy từ 9998 qua 0002 mà app tính sai. Sửa để tính đúng 4 số điện, công tơ chỉ quay vòng tối đa một lần, hai lần đọc như nhau thì tính 0."
+}

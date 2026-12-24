@@ -29,10 +29,12 @@ class AdviceDelivery:
             if len(canonical([*sources, source]).encode()) <= 2048:
                 sources.append(source)
         selected, compact = [], []
+        seen = set(self.delivered_actions)
         for item in recommendations:
-            if len(selected) == 3:
+            if len(selected) == 5:
                 break
-            if digest(item["action"]) in self.delivered_actions:
+            key = digest(item["action"])
+            if key in seen:
                 continue
             row = {
                 key: item[key]
@@ -45,9 +47,13 @@ class AdviceDelivery:
                 )
             }
             row["utility"] = "unassessed"
+            if "origin" in item:
+                # Keep evidence and scores in the trace, not the model's context.
+                row = {"action": item["action"], "origin": item["origin"]}
             if len(canonical([*compact, row]).encode()) <= 2048:
                 compact.append(row)
                 selected.append(item)
+                seen.add(key)
         if not sources and not selected:
             return PreparedInference(request)
         data = {"current_source_spans": sources, "historical_alternatives": compact}

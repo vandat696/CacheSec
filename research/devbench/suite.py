@@ -3,7 +3,7 @@
 import hashlib
 import json
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from app.projects.local_project_source import LocalProjectSource
@@ -70,7 +70,46 @@ def catalog():
     return projects, cases
 
 
-def load():
+def schedule_digest(plan, variant):
+    digest = hashlib.sha256(LOCK.read_bytes())
+    if variant == "symptoms-v1":
+        digest.update(json.dumps([c.task.prompt for c in plan]).encode())
+    elif variant != "developer-v1":
+        raise ValueError("UNKNOWN_VARIANT")
+    return digest.hexdigest()
+
+
+def with_symptoms(plan):
+    prompts = {}
+    for case in plan:
+        if case.kind != "bug":
+            continue
+        key = case.binding["project_id"]
+        if key not in prompts:
+            data = json.loads((case.project.root / "symptoms.json").read_bytes())
+            expected = {
+                t.task_id for t in case.project.tasks if case.rules[t.task_id]["kind"] == "bug"
+            }
+            if set(data) != expected:
+                raise ValueError("INVALID_SYMPTOM_SET")
+            prompts[key] = data
+    result = [
+        replace(
+            c,
+            task=TaskDescriptor.model_validate(
+                {**c.task.model_dump(), "prompt": prompts[c.binding["project_id"]][c.task.task_id]}
+            ),
+        )
+        if c.kind == "bug"
+        else c
+        for c in plan
+    ]
+    if len({c.task.prompt for c in result}) != len(plan):
+        raise ValueError("DUPLICATE_SYMPTOM")
+    return result
+
+
+def load(variant="developer-v1"):
     lock = json.loads(LOCK.read_bytes())
     projects, cases = catalog()
     order = lock["order"]
@@ -82,6 +121,10 @@ def load():
     for i, case in enumerate(result):
         if projects[case.binding["project_id"]]["holdout"] != (i >= 80):
             raise ValueError("HOLDOUT_ORDER")
+    if variant == "symptoms-v1":
+        return with_symptoms(result)
+    if variant != "developer-v1":
+        raise ValueError("UNKNOWN_VARIANT")
     return result
 
 

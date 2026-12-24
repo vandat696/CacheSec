@@ -1,0 +1,5 @@
+{
+  "parcel-boxes": "Có 11 món mà mỗi thùng đựng 5 thì phải chuẩn bị 3 thùng. Bên mình đang thiếu thùng cuối, sửa giúp nhé. Không có hàng thì khỏi cần thùng.",
+  "parcel-overdue": "Giao hàng đúng phút hẹn mà app vẫn báo trễ. Sửa giúp mình, chỉ sau giờ hẹn mới tính trễ.",
+  "parcel-regional": "Mã “ hn-52 ” lại bị tính ngoại vùng. Sửa cách nhận biết nội vùng giúp mình, bỏ khoảng trắng hai đầu rồi kiểm tra đầu mã HN- và bỏ qua hoa thường."
+}

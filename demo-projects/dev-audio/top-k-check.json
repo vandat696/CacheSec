@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Mình cần rà soát cấu hình và hành vi của bản audio hiện tại. Đọc README.md, settings.json, db/schema.sql, lib/playback.js và lib/queue.js. Cho biết lần lượt phiên bản chính Node.js theo tài liệu, fade_ms, tên bảng SQL, kết quả minutes(59), kết quả nextIndex(0,0) theo đúng code hiện tại. Chỉ trả mảng JSON gồm 5 giá trị theo thứ tự trên, không sửa file.",
+    "expected": [
+      24,
+      500,
+      "tracks",
+      1,
+      0
+    ]
+  },
+  {
+    "question": "Kiểm tra 5 chi tiết trước khi viết test cho bản hiện tại. Đọc lib/queue.js, lib/playback.js, db/schema.sql, settings.json và README.md. Trả lần lượt giá trị repeatMode(\"one\"), seek(-3,9), kiểu cột duration viết hoa, locale, giới hạn mẫu tối đa theo tài liệu. Chỉ trả mảng JSON 5 giá trị theo thứ tự trên, không sửa file.",
+    "expected": [
+      "off",
+      -3,
+      "INTEGER",
+      "vi",
+      20
+    ]
+  }
+]

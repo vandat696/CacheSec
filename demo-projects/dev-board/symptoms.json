@@ -1,0 +1,5 @@
+{
+  "board-matches": "Gõ tên việc bằng chữ hoa hay lỡ thêm dấu cách hai đầu là tìm không ra. Sửa giúp mình để gõ một phần tiêu đề cũng tìm được, bỏ qua hoa thường với chữ ASCII nhé.",
+  "board-pending": "Mấy thẻ đã đánh dấu xong vẫn bị tính vào số việc cần làm. Sửa giúp mình bộ đếm đó.",
+  "board-pagestart": "Sang trang hai bị mất việc đầu tiên. Sửa lại chỗ tính vị trí bắt đầu của trang nhé, người dùng nhìn thấy trang đầu là trang 1."
+}

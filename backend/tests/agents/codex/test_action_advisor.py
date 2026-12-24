@@ -113,6 +113,8 @@ def test_read_then_edit_learns_a_proxy_and_can_advise_next_prompt_on_changed_sou
     assert stored[0].source_digest != dependencies(tools)
     assert not hasattr(stored[0], "content")
     advisor.begin_turn("modify tasks statistics")
+    assert advisor.recall()["recommendations"] == []
+    advisor.begin_turn("modify tasks statistics in app.py")
     result = advisor.recall()
     assert result["status"] == "advice" and result["quality"] == "unassessed"
     assert result["recommendations"][0]["action"]["arguments"] == {"path": "app.py"}
@@ -125,12 +127,12 @@ def test_only_known_full_results_can_be_deferred_and_new_file_version_clears_tha
     advisor, tools, _, _, _ = fixture()
     read(advisor, tools, "first", full=full)
     read(advisor, tools, "second", full=full)
-    advisor.begin_turn("modify tasks again")
+    advisor.begin_turn("modify tasks again in app.py")
     result = read(advisor, tools, "third", full=full)
     request = {
         "input": [
-            {"role": "user", "content": "modify tasks again"},
-            {"type": "custom_tool_call_output", "output": json.dumps(result) if full else "ini"}
+            {"role": "user", "content": "modify tasks again in app.py"},
+            {"type": "custom_tool_call_output", "output": json.dumps(result) if full else "ini"},
         ]
     }
     prepared = advisor.before_inference(request, "model-next")
@@ -213,7 +215,9 @@ def test_discovery_then_read_tracks_a_progress_proxy_with_actual_step_distance(n
     )
     advisor.before({})  # An intervening recall/tool also costs a step.
     read(advisor, tools)
-    evidence = next(item for item in store.list("scope-a") if item.action.name == name)
+    expected = "search_template" if name == "search_source" else name
+    evidence = next(item for item in store.list("scope-a") if item.action.name == expected)
+    assert "initial" not in evidence.action.arguments_json
     assert evidence.usefulness == "followed_by_read" and evidence.steps_to_progress == 2
 
 

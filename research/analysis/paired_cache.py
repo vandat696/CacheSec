@@ -189,7 +189,7 @@ def run(count, projects=PROJECTS, budget=DEFAULT_BUDGET):
                         task=label,
                         model=MODEL,
                         cli=VERSION,
-                        policy="prefix-v1",
+                        policy="strategies-v2.1-5",
                         capacity=trial.host.experience_store.capacity,
                     )
                     trial.expected = expected

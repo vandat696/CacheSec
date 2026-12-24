@@ -6,7 +6,7 @@ Cập nhật 2026-12-24. Đã có [kiểm tra kỹ thuật trên dữ liệu gi�
 
 ## Chi phí tích lũy của Experience Cache
 
-[Benchmark cho Agent lập trình](developer-benchmark.md) dùng 100 đề khác nhau trên 8 dự án. Báo cáo tách theo chặng, dự án và loại việc. Đây là phép thử kỹ thuật riêng, chưa có kết quả model thật.
+[Benchmark cho Agent lập trình](developer-benchmark.md) dùng 100 đề khác nhau trên 8 dự án. Báo cáo tách theo chặng, dự án và loại việc. [Lần đo đầu trên 100 cặp](developer-v1-100.md) ghi nhận tăng 3,6% token và giảm 2 điểm phần trăm số bài đạt khi bật cache.
 
 [Đợt 100 cặp](paired-prefix-100.md) đối chiếu riêng lần đầu và lần lặp prompt với cùng snapshot, cùng model, thread mới mỗi nhánh. Kho lịch sử chỉ tích lũy trong từng project.
 

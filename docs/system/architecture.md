@@ -41,7 +41,7 @@ Web và CLI/IDE cần dùng cùng runner/use case và nguồn kết quả. Đón
 
 ## Kiến trúc Action Cache mục tiêu từ 30/11/2026
 
-Trước khi gọi model, CodexActionAdvisor đối chiếu các đoạn nguồn trong input với phiên bản hiện tại. ActionExperienceCache xếp hạng thao tác từ các lượt trước theo bối cảnh, lỗi và chi phí. Host kiểm quyền và nguồn trước và sau khi chuẩn bị input. AdviceDelivery đưa tối đa ba gợi ý vào request và nối trace với hành động Agent chọn cùng kết quả tool. [Contract và giới hạn](cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
+Trước khi gọi model, CodexActionAdvisor đối chiếu các đoạn nguồn trong input với phiên bản hiện tại. Codex chọn đường dẫn đã xác minh trong project hoặc áp dụng mẫu thao tác chung theo mục tiêu, giai đoạn và điểm tiến triển. Host kiểm quyền và nguồn trước và sau khi chuẩn bị input. AdviceDelivery đưa tối đa 5 gợi ý vào request theo cấu hình Top-K và nối trace với hành động Agent chọn cùng kết quả tool. [Contract và giới hạn](cache.md#xếp-hạng-kinh-nghiệm-thực-thi--2026-12-10).
 
 Với exact read trong Control cũ, host kiểm tra riêng request sau khi thêm ngữ cảnh và các nguồn phụ thuộc. Khi đủ điều kiện, executor chạy tool thật thay cho việc gọi model chọn hành động. Cả hai đường đều kiểm quyền tại executor. Gợi ý không cấp quyền hoặc tự kích hoạt tool.
 

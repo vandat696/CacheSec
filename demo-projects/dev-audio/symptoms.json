@@ -1,0 +1,5 @@
+{
+  "audio-minutes": "Mình nghe có 59 giây mà thống kê đã ghi một phút. Sửa lại để nghe trọn phút nào mới tính phút đó nhé.",
+  "audio-nextindex": "Bấm chuyển bài khi danh sách trống thì app trả vị trí không có thật. Sửa để trả -1 lúc trống, còn đang ở bài cuối thì quay về bài đầu như cũ nhé.",
+  "audio-seek": "Mình tua lùi lúc mới phát mà thanh thời gian nhảy sang số âm. Sửa để tua kiểu gì cũng nằm trong khoảng từ đầu tới hết bài."
+}

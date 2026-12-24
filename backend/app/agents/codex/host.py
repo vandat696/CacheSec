@@ -1,6 +1,7 @@
 """JSON-lines host: stdin commands, stdout filtered trace. No credential in argv."""
 
 import json
+import os
 import sys
 import threading
 import time
@@ -228,7 +229,16 @@ class CodexHost:
             advisor = CodexActionAdvisor(
                 self.tools,
                 mode=lambda: self.gateway.mode,
+                top_k=self.setup.get("advice_top_k", cache_binding.DEFAULT_TOP_K),
                 scope=lambda: experience_scope(self.cache_namespace(), self.model),
+                sharing=lambda: cache_binding.sharing_domain(
+                    self.setup,
+                    self.tools,
+                    self.model,
+                    VERSION,
+                    self.instructions(),
+                    self.tool_specifications(),
+                ),
                 store=store,
                 emit=self.emit,
             )
@@ -588,6 +598,7 @@ def main():
     host = None
     try:
         setup = json.loads(sys.stdin.readline())
+        setup["advice_top_k"] = os.getenv("AGENTICACHE_TOP_K", cache_binding.DEFAULT_TOP_K)
         if (
             setup.get("cache_mode") == "compare"
             and setup.get("sequence_id")

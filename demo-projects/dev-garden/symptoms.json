@@ -1,0 +1,5 @@
+{
+  "garden-valid": "Cảm biến báo đất khô 0% hay ẩm 100% đều bị app coi là lỗi. Sửa cho nhận cả hai mức đó, ngoài khoảng thì vẫn loại giúp mình.",
+  "garden-litres": "Vườn 4 mét vuông, mỗi mét cần 3 lít nước mà app tính ra sai. Sửa giúp mình phần tính tổng số lít theo diện tích và định mức.",
+  "garden-water": "Trời đang mưa mà hệ thống vẫn bật tưới. Sửa để chỉ tưới khi đất khô và trời không mưa nhé."
+}
