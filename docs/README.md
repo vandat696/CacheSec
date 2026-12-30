@@ -10,6 +10,8 @@
 | [Đánh giá](evaluation/design.md)                                          | Fixture/oracle, chỉ số, nguồn đo và protocol                                                  |
 | [Kết quả Top-5](evaluation/top5-developer.md) | 98 cặp liên tục, hai bài chạy riêng và đối chiếu 5 tệp |
 | [Kết quả 100 việc lập trình](evaluation/developer-v1-100.md) | Độ đúng, số lần gọi model, token và thời gian từng nhóm |
+| [Thiết kế prompt cho benchmark](evaluation/benchmark-prompts.md) | Cách dùng tài liệu khảo sát để soạn đề và kiểm tra độ đa dạng |
+| [Hồ sơ developer-v1](evaluation/developer-v1-profile.md) | Ngôn ngữ, quy mô, cách viết 100 prompt, điểm mạnh và giới hạn |
 | [Benchmark cho Agent lập trình](evaluation/developer-benchmark.md) | 100 việc trên 8 dự án, cách chấm và chạy đối chứng |
 | [100 cặp sau khi đổi vị trí gợi ý](evaluation/paired-prefix-100.md) | Provider Cache, token, thời gian và độ đúng khi lặp prompt |
 | [Chi phí AgentiCache 24/12](evaluation/paired-cache-2026-12-24.md) | Cặp Codex thật trên hai project JSON giả lập, kết quả từng bước và cách chạy lại |

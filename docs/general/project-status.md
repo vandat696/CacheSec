@@ -1,6 +1,10 @@
 # Trạng thái AgentiCache
 
-Cập nhật 2026-12-24. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+Cập nhật 2026-12-30. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
+
+## 30/12/2026 — Định hướng đánh giá AgentiCache
+
+Giữ cả hai phạm vi kinh nghiệm, Utility Score và Top-5 hiện tại làm mốc. Ưu tiên [đo lợi ích ròng dài hạn](../evaluation/design.md#đánh-giá-kinh-nghiệm-riêng-và-chung) trước khi đổi thuật toán. Tiếp theo là mở rộng project và [prompt thực tế](../evaluation/benchmark-prompts.md), giữ bộ developer-v1 để đối chiếu. Chưa chốt số dự án, tỷ lệ đề hay tầng cache theo công nghệ. Chưa đo riêng lợi ích tăng thêm của mẫu dùng chung.
 
 ## 24/12/2026 — Mặc định Top-5
 

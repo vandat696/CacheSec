@@ -1,6 +1,6 @@
 # AgentiCache — Cache kinh nghiệm thực thi
 
-Cập nhật 2026-12-23. Action Cache là hướng hiện tại; Context Cache là PoC trước đây còn được tái sử dụng. Hai loại có contract và bằng chứng riêng.
+Cập nhật 2026-12-30. Action Cache là hướng hiện tại. Context Cache là PoC trước đây còn được tái sử dụng. Hai loại có contract và bằng chứng riêng.
 
 ## Nguyên tắc thiết kế
 
@@ -9,6 +9,8 @@ AgentiCache ưu tiên tái sử dụng kinh nghiệm với chi phí thấp. Các
 - **Ghi có chọn lọc.** Chỉ lưu dữ liệu cần cho tái sử dụng, kiểm chứng và truy vết. Ưu tiên cập nhật thống kê gia tăng. Chỉ gộp quan sát khi tương đương về ngữ cảnh, phiên bản và phạm vi quyền, đồng thời giữ được nguồn gốc và số mẫu.
 - **Giới hạn dung lượng.** Tách thời hạn lưu khỏi điều kiện sử dụng lại. Khi đầy, loại bản ghi theo chính sách. Kinh nghiệm còn hạn vẫn phải qua kiểm tra quyền, nguồn và tính toàn vẹn trước khi dùng.
 - **Tra cứu nhẹ.** Ưu tiên thuật toán đơn giản, ít phụ thuộc và tránh gọi thêm LLM để chọn hoặc tổng hợp kinh nghiệm. Khi không có ứng viên phù hợp, bỏ qua gợi ý lịch sử.
+- **Giữ đúng phạm vi kinh nghiệm.** Khi quay lại một project, tận dụng vị trí tệp và định nghĩa đã xác minh lại. Khi chuyển project, chỉ dùng mẫu thao tác tổng hợp đủ bằng chứng trong phạm vi quyền tương thích. Lấy tham số từ project hiện tại. Không đưa đường dẫn, tên hàm hay nội dung riêng từ project cũ vào mẫu chung.
+- **Cho phép không gợi ý.** Top-K là giới hạn trên. Một mẫu dùng chung ít xuất hiện vẫn đáng giữ nếu giúp giảm chi phí ròng qua nhiều nhiệm vụ mà vẫn duy trì chất lượng và quyền truy cập. Không hạ điều kiện chọn chỉ để tăng tần suất. Xem [cách đánh giá từng phạm vi](../evaluation/design.md#đánh-giá-kinh-nghiệm-riêng-và-chung).
 - **Giới hạn đầu vào.** Đặt ngân sách riêng cho số gợi ý và kích thước ngữ cảnh bổ sung trên mỗi request. Kho lớn hơn không tự động làm tăng ngân sách. Đo cả chi phí cộng dồn qua nhiều request trong cùng nhiệm vụ.
 - **Đo lợi ích ròng.** Chấp nhận chi phí học ban đầu nếu lợi ích tích lũy về token và thời gian bù được chi phí đó, đồng thời chất lượng nhiệm vụ được duy trì hoặc cải thiện. Theo dõi [chi phí tích lũy](../evaluation/design.md) từ nhiệm vụ đầu tiên. So sánh cùng điều kiện, tính cả thời gian đọc, ghi, xác minh, xếp hạng, token bổ sung và các lượt sửa sai. Đối chiếu với chất lượng nhiệm vụ. Số lần cache hit hoặc chọn trùng gợi ý chưa đủ để kết luận hiệu quả.
 

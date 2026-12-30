@@ -1,10 +1,12 @@
 # Thiết kế đánh giá
 
-Cập nhật 2026-12-24. Đã có [kiểm tra kỹ thuật trên dữ liệu giả](paired-cache-2026-12-24.md). Chưa chạy nghiên cứu báo giá. [Overview](../general/overview.md) sở hữu yêu cầu; tài liệu này sở hữu oracle, nguồn đo và protocol. [Kế hoạch paper](paper-plan.md) ghi câu hỏi và related work ban đầu, không thay protocol phải khóa trước run.
+Cập nhật 2026-12-30. Đã có [kiểm tra kỹ thuật trên dữ liệu giả](paired-cache-2026-12-24.md). Chưa chạy nghiên cứu báo giá. [Overview](../general/overview.md) sở hữu yêu cầu, tài liệu này sở hữu oracle, nguồn đo và protocol. [Kế hoạch paper](paper-plan.md) ghi câu hỏi và related work ban đầu, không thay protocol phải khóa trước run.
 
 `research/protocols/quotation-study.json` hiện là draft tham chiếu project/task, với fixture/threshold/định nghĩa ngày chưa chốt và `execution_authorized = false`. `demo-projects/quotation/tasks/expiration/task.json` là technical smoke, không là protocol nghiên cứu. Nhiều repo của danh mục sản phẩm không tự mở rộng phạm vi nghiệm thu một repo/một fixture của giảng viên.
 
 ## Chi phí tích lũy của Experience Cache
+
+Khi xây bộ đề cho Coding Agent, dùng [hướng dẫn thiết kế prompt](benchmark-prompts.md) để mô tả thông tin Agent nhận được trước khi tra cache.
 
 [Benchmark cho Agent lập trình](developer-benchmark.md) dùng 100 đề khác nhau trên 8 dự án. Báo cáo tách theo chặng, dự án và loại việc. [Lần đo đầu trên 100 cặp](developer-v1-100.md) ghi nhận tăng 3,6% token và giảm 2 điểm phần trăm số bài đạt khi bật cache.
 
@@ -12,7 +14,15 @@ Cập nhật 2026-12-24. Đã có [kiểm tra kỹ thuật trên dữ liệu gi�
 
 Tính từ prompt đầu, kể cả chi phí học ban đầu. Với từng bước, lấy tổng token vào và ra của nhánh Không cache trừ Có cache, cộng dồn theo thứ tự. Làm riêng cho thời gian toàn nhánh. Giá trị dương nghĩa là nhánh Có dùng ít hơn. Sau khi từng âm, mốc bù chi phí quan sát là bước đầu sau lần âm cuối cùng nếu đến cuối chuỗi vẫn không âm. Chưa từng âm, chưa bù hoặc thiếu dữ liệu thì không ghi mốc. Khi có thêm bước, mốc có thể thay đổi.
 
-Trang Số liệu chỉ hiện chuỗi liên tục từ bước 1 trong một phiên so sánh Experience cùng repo/model. Mỗi chỉ số dừng cộng từ bước thiếu số đo hoặc cặp không hoàn tất, không khớp baseline. Hai nhánh có thể khác trạng thái sau bước đầu. Cần đối chiếu test, lỗi và chất lượng theo oracle độc lập, ghi cache đầu kỳ, cấu hình và điều kiện xuất phát. Lượt hoàn tất không chứng minh nhiệm vụ đúng. Báo cáo riêng từng repo trước khi tổng hợp nhiều repo. Chưa có chính sách chuyển kinh nghiệm giữa repo.
+Trang Số liệu chỉ hiện chuỗi liên tục từ bước 1 trong một phiên so sánh Experience cùng repo/model. Mỗi chỉ số dừng cộng từ bước thiếu số đo hoặc cặp không hoàn tất, không khớp baseline. Hai nhánh có thể khác trạng thái sau bước đầu. Cần đối chiếu test, lỗi và chất lượng theo oracle độc lập, ghi cache đầu kỳ, cấu hình và điều kiện xuất phát. Lượt hoàn tất không chứng minh nhiệm vụ đúng. Báo cáo riêng từng repo trước khi tổng hợp nhiều repo. Codex local có thể dùng [mẫu quy trình chung trong phạm vi tương thích](../system/cache.md).
+
+## Đánh giá kinh nghiệm riêng và chung
+
+**Mục tiêu dài hạn** là giúp Coding Agent hoàn thành công việc chính xác với ít token và thời gian hơn qua nhiều dự án. Tính cả chi phí học ban đầu, tra cứu khi không có gợi ý và sửa sai. Theo dõi riêng độ đúng và kiểm tra quyền. Tần suất gợi ý, tỷ lệ chọn trùng và điểm utility giúp giải thích hành vi. Không đặt chỉ tiêu tối thiểu cho số lần cache chung xuất hiện.
+
+- **Tách dữ liệu thử nghiệm khỏi sản phẩm.** Dùng cùng lõi cache với Workspace. Mỗi đợt độc lập có kho riêng ban đầu trống, không đọc hoặc ghi kho cá nhân. Trong một đợt liên tục, giữ lịch sử nhánh bật khi chuyển project và khi quay lại project cũ.
+- **Đa dạng hóa công việc.** Giữ [developer-v1](developer-v1-profile.md) làm mốc. Dùng lại project và task qua nhiều lịch chạy để so sánh làm việc chuyên một công nghệ với chuyển đổi công nghệ, cách hỏi và mức độ quen dự án. Đánh dấu lần đầu vào project mới, các lần tiếp theo và lần quay lại. Dùng cùng nhiệm vụ đích khi so ảnh hưởng của hai lịch sử khác nhau.
+- **Tách quan sát khỏi kết luận.** Chênh lệch trên các bài nhận gợi ý chung chỉ mô tả nhóm đó. Để ước lượng giá trị tăng thêm của cache chung, đề xuất so cả hai phạm vi với chỉ cache riêng trên toàn bộ cùng lịch, cùng phiên bản, model, hạn mức và điều kiện đầu kỳ. Tính cả khả năng hai nhóm cạnh tranh dung lượng. Có thể bổ sung nhánh chỉ dùng chung và nhánh tắt để phân tích sâu hơn. Đây là thiết kế đề xuất, chưa phải kết quả đã đo.
 
 ## Các phép so sánh
 

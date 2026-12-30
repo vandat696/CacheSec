@@ -1,5 +1,7 @@
 # AgentiCache trên 100 công việc lập trình
 
+[Hồ sơ developer-v1](developer-v1-profile.md) thống kê ngôn ngữ, kích thước dự án, thông tin đề cho sẵn và giới hạn khi diễn giải kết quả.
+
 **Câu hỏi cần đo** — Khi liên tục nhận việc mới, Agent có dùng ít token hơn và hoàn thành nhanh hơn mà vẫn làm đúng ít nhất như khi tắt AgentiCache?
 
 Ví dụ, trong dự án nghe nhạc, đồng nghiệp yêu cầu [viết một ca kiểm thử phát hiện lỗi tua lùi](../../demo-projects/dev-audio/tasks/regression/task.json). Lần khác họ cần [truy vấn hai bài dài nhất](../../demo-projects/dev-audio/tasks/report/task.json). Agent có thể nhớ cách tìm và đọc tệp, nhưng vẫn phải tự giải yêu cầu mới. Mỗi việc được giao hai lần, một lần tắt và một lần bật cache. **100 việc tạo thành 100 cặp, tức 200 lượt Agent** nếu chạy đủ.

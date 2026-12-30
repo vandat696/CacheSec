@@ -3,6 +3,7 @@
 ## 0. Bối cảnh lâu dài và giới hạn nghiên cứu
 
 - Giữ AgentiCache là **cache kinh nghiệm nhẹ, nhanh và có giới hạn**. Ưu tiên dữ liệu tối thiểu, cập nhật gia tăng và gợi ý ngắn. Tránh gọi thêm LLM để quản lý cache. Đánh giá lợi ích ròng sau mọi chi phí của cache, đồng thời kiểm tra chất lượng nhiệm vụ và quyền truy cập. Xem [nguyên tắc thiết kế](docs/system/cache.md#nguyên-tắc-thiết-kế).
+- Ưu tiên lợi ích ròng tích lũy, chất lượng và quyền truy cập. Giữ kinh nghiệm riêng theo project và mẫu quy trình dùng chung có điều kiện. Không tăng số gợi ý để đạt chỉ tiêu hit rate hoặc loại cache chung chỉ vì ít xuất hiện. Trước khi thêm cơ chế, xác định vấn đề bằng [đối chứng phù hợp](docs/evaluation/design.md#đánh-giá-kinh-nghiệm-riêng-và-chung).
 - AgentiCache nghiên cứu **cache kinh nghiệm thực thi (Action Cache) để hỗ trợ Coding Agent chọn công cụ và tệp theo ngữ cảnh**. Agent quyết định hành động. Đo riêng cơ chế exact read có thể thay lượt suy luận. Context Cache trong browser là PoC trước đây. Phân biệt thiết kế và tích hợp đã kiểm chứng theo docs/general/project-status.md.
 - Sản phẩm cần bốn khả năng: quan sát Agent/tool, đối chứng Có cache/Không cache cùng Codex/model/adapter và điều kiện xuất phát, danh mục nhiều project/repo thử nghiệm và số liệu có nguồn. Báo giá là một project mẫu; web là host/giao diện quan sát, không là điều kiện sử dụng lõi cache. Mỗi project sở hữu source/task; dataset nghiên cứu tham chiếu task/snapshot, không chép source sang một cây thứ hai.
 - Kịch bản giảng viên: tiếp nhận/validation báo giá nhà cung cấp giả lập; đúng một thay đổi phần mềm là thêm quy tắc đánh dấu báo giá thiếu ngày hết hạn hợp lệ để con người xem xét. Không mở rộng ERP, không nhầm duyệt code với duyệt báo giá.
@@ -15,6 +16,7 @@
 ## 1. Đọc bối cảnh trước khi làm
 
 - Đọc AGENTS.md, README.md, .github/copilot-instructions.md, docs/README.md và docs/general/project-status.md; theo hướng dẫn lồng trong thư mục nếu có.
+- Khi tạo hoặc mở rộng benchmark cho Coding Agent, đọc [hướng dẫn thiết kế prompt](docs/evaluation/benchmark-prompts.md) và ghi rõ phạm vi trong hồ sơ bộ đề.
 - Đọc tài liệu và code liên quan đến phần bị ảnh hưởng; thay đổi xuyên phần cần xem kiến trúc, API, dữ liệu và quyền tương ứng.
 - Docs chính: general/ cho mục tiêu/yêu cầu/trạng thái, system/ cho thiết kế, frontend/ cho UI, evaluation/ cho đánh giá. Đường dẫn đều nằm dưới docs/.
 - File rỗng là chưa đặc tả; tài liệu cũ hoặc mâu thuẫn phải được nhận diện, không tự coi là quyết định đã chốt.
