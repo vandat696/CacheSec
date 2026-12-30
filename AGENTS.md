@@ -73,3 +73,10 @@
 - Phân biệt đã thống nhất, đã triển khai và đã kiểm thử; chỉ ghi sự thật được xác nhận. Không ghi từng thao tác hoặc toàn bộ hội thoại.
 - README chỉ tổng quan; AGENTS chứa luật; docs chứa thiết kế; project-status chứa trạng thái. Không đưa chi tiết triển khai vào AGENTS.
 - Kết thúc bằng báo cáo ngắn: thay đổi, kiểm tra, tài liệu/trạng thái cập nhật và giới hạn còn lại.
+
+## 7. Phong cách báo cáo nghiên cứu
+
+- Tham khảo [bản viết AgentiCache](docs/evaluation/agenticache-evolution.md) và [bố cục PDF](docs/evaluation/AgentiCache-V1-V2.1.pdf) đã được người dùng duyệt.
+- Viết theo diễn tiến nghiên cứu. Giới thiệu thiết kế ban đầu, cách kiểm thử, kết quả và hạn chế. Giải thích vì sao cần thay đổi, giữ lại hoặc loại bỏ điều gì, rồi đối chiếu kết quả trên cùng bộ đề. Khi đổi benchmark, nêu rõ bộ cũ bỏ sót tình huống nào và bộ mới kiểm tra tình huống đó ra sao.
+- Đánh số mục, đặt tiêu đề ngắn theo chủ đề. Dẫn vào bằng bối cảnh cụ thể, giải thích thuật ngữ khi xuất hiện lần đầu và ưu tiên một ví dụ xuyên suốt để người đọc dễ hiểu, dễ trình bày lại.
+- Trình bày PDF theo phong cách LaTeX, dùng Times New Roman hoặc phông chữ LaTeX, lề và khoảng cách thoáng. Chỉ dùng bảng, biểu đồ và màu khi giúp so sánh hoặc làm rõ kết quả. Để độ dài theo nội dung, tránh ép số trang làm mất lời giải thích.
