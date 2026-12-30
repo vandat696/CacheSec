@@ -10,6 +10,7 @@
 | [Đánh giá](evaluation/design.md)                                          | Fixture/oracle, chỉ số, nguồn đo và protocol                                                  |
 | [Kết quả Top-5](evaluation/top5-developer.md) | 98 cặp liên tục, hai bài chạy riêng và đối chiếu 5 tệp |
 | [Kết quả 100 việc lập trình](evaluation/developer-v1-100.md) | Độ đúng, số lần gọi model, token và thời gian từng nhóm |
+| [AgentiCache từ V1 đến V2.1](evaluation/agenticache-evolution.md) · [PDF](evaluation/AgentiCache-V1-V2.1.pdf) | Vì sao thay đổi lõi cache và kết quả trên hai bộ thử |
 | [Danh mục benchmark](evaluation/benchmarks/README.md) | Các bộ đề có mã số, dữ liệu và trạng thái kiểm chứng |
 | [bench-002 · Python](evaluation/benchmarks/bench-002.md) | 150 prompt, 5 project, đối chứng Docker và cách chạy offline |
 | [Thiết kế prompt cho benchmark](evaluation/benchmark-prompts.md) | Cách dùng tài liệu khảo sát để soạn đề và kiểm tra độ đa dạng |

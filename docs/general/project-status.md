@@ -4,7 +4,7 @@ Cập nhật 2026-12-30. [Phạm vi](overview.md) và [kế hoạch](implementat
 
 ## 30/12/2026 — bench-002 · Python
 
-[150 đề trên 5 project](../evaluation/benchmarks/bench-002.md) đã qua kiểm tra dữ liệu, đối chứng Docker và mô phỏng ghi báo cáo. Có 60 đề không chỉ vị trí, 46 đề trong đó cần sửa mã. Giữ nguyên thuật toán cache và bộ developer-v1. Chưa gọi model thật cho bench-002. Cần rà soát độc lập đáp án và khóa ngân sách trước khi đo.
+[150 đề trên 5 project](../evaluation/benchmarks/bench-002.md) đã qua đối chứng Docker và [đo bằng Codex thật](../evaluation/benchmarks/bench-002-results.md). Trong 149 cặp chính, bật giảm 6,73% token và 2,24% thời gian Agent, cả hai đạt 126 bài. Hai lần gián đoạn, bước 58 chạy riêng. Tính cả thời gian sự cố, nhánh bật chậm hơn. Chưa có gợi ý ở 46 bài sửa mã không chỉ vị trí. Cần kiểm tra riêng khả năng chuyển giao và rà soát độc lập đáp án trước khi suy rộng.
 
 ## 30/12/2026 — Định hướng đánh giá AgentiCache
 

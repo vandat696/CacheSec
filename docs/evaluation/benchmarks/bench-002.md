@@ -2,7 +2,7 @@
 
 **Khi người dùng kể lại một lỗi mà không biết nó nằm ở đâu, kinh nghiệm từ các việc trước có giúp Agent sửa đúng với ít bước hơn không?** Bộ này giữ nguyên ngôn ngữ Python, thay đổi nghiệp vụ và lượng thông tin người dùng cung cấp. Đơn vị so sánh là một cặp chạy cùng yêu cầu, cùng mã gốc, tắt rồi bật AgentiCache.
 
-**Trạng thái ngày 30/12/2026.** Đã kiểm tra đề, chạy năm ứng dụng mẫu, chấm đối chứng bằng Docker và mô phỏng luồng ghi báo cáo. Chưa đo chi phí hay chất lượng của model thật trên bộ này.
+**Trạng thái ngày 30/12/2026.** Đã kiểm tra đề và bộ chấm Docker. [Kết quả model thật](bench-002-results.md) tách 149 cặp hoàn chỉnh trong lịch chính và một cặp chạy lại riêng sau lỗi.
 
 ## Năm chặng
 
