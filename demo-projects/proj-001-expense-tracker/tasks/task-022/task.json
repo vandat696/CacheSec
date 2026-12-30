@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-022",
+  "prompt": "Đổi recent để hiện mã mới nhất trước, cùng ngày giữ thứ tự nhập.",
+  "editable_paths": [
+    "history.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

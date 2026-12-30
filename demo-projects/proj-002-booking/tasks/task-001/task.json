@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-001",
+  "prompt": "Lễ tân báo khách trả phòng lúc 10h, khách sau đến đúng 10h vẫn không đặt được. Xem giúp mình phần kiểm tra hai khoảng trùng nhau, đổi thứ tự hai lượt cũng phải ra cùng kết quả.",
+  "editable_paths": [
+    "availability.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-030",
+  "prompt": "Viết test cho yêu cầu vừa chạm mức tối thiểu đã cần mua thêm, danh sách mã xếp tăng. Trong các bộ đối số [[{\"C\": 2, \"A\": 1, \"B\": 0}, 1], [{}, 1], [{\"X\": 0}, 0], [{\"Y\": 2}, 1]], chọn một bộ làm lộ lỗi của reorder. Ghi vào tests/example.json một object có args (mảng) và expected (giá trị đúng), giữ nguyên mã nguồn.",
+  "editable_paths": [
+    "tests/example.json"
+  ],
+  "test_profile_ref": "bench-002-regression",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,3216 @@
+{
+  "tasks": {
+    "proj-002-task-001": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "availability.overlap"
+      ],
+      "integration": {
+        "app.desk": [
+          {
+            "can_book": true,
+            "schedule": [
+              "a",
+              "b",
+              "c"
+            ],
+            "load": 5
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0
+          },
+          {
+            "can_book": true,
+            "schedule": [
+              "x"
+            ],
+            "load": 0
+          }
+        ],
+        "app.run": [
+          {
+            "can_book": true,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 250000,
+              "deposit": 125000,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 125000
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [
+              "p",
+              "c"
+            ],
+            "load": 10,
+            "quote": {
+              "price": 30,
+              "deposit": 15,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 15
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "p"
+              ],
+              "minutes": 150,
+              "remind": -15,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 87,
+              "deposit": 43,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 44
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-002": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "availability.valid"
+      ],
+      "integration": {
+        "app.desk": [
+          {
+            "can_book": false,
+            "schedule": [
+              "a",
+              "b",
+              "c"
+            ],
+            "load": 5
+          },
+          {
+            "can_book": false,
+            "schedule": [],
+            "load": 0
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "x"
+            ],
+            "load": 0
+          }
+        ],
+        "app.run": [
+          {
+            "can_book": false,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 250000,
+              "deposit": 125000,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 125000
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "p",
+              "c"
+            ],
+            "load": 10,
+            "quote": {
+              "price": 30,
+              "deposit": 15,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 15
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "p"
+              ],
+              "minutes": 150,
+              "remind": -15,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 87,
+              "deposit": 43,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 44
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-003": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "calendar_view.room_schedule"
+      ],
+      "integration": {
+        "app.desk": [
+          {
+            "can_book": false,
+            "schedule": [
+              "a",
+              "b"
+            ],
+            "load": 5
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0
+          },
+          {
+            "can_book": true,
+            "schedule": [
+              "x"
+            ],
+            "load": 0
+          }
+        ],
+        "app.run": [
+          {
+            "can_book": false,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 250000,
+              "deposit": 125000,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 125000
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "p"
+            ],
+            "load": 10,
+            "quote": {
+              "price": 30,
+              "deposit": 15,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 15
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "p"
+              ],
+              "minutes": 150,
+              "remind": -15,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 87,
+              "deposit": 43,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 44
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-004": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "calendar_view.timeline"
+      ]
+    },
+    "proj-002-task-005": {
+      "kind": "change",
+      "level": "unknown",
+      "targets": [
+        "billing.charge"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "can_book": false,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 250000,
+              "deposit": 125000,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 125000
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "p",
+              "c"
+            ],
+            "load": 10,
+            "quote": {
+              "price": 31,
+              "deposit": 15,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 16
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "p"
+              ],
+              "minutes": 150,
+              "remind": -15,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 88,
+              "deposit": 44,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 44
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-006": {
+      "kind": "bug",
+      "level": "area",
+      "targets": [
+        "billing.group_price"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "can_book": false,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 225000,
+              "deposit": 112500,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 112500
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "p",
+              "c"
+            ],
+            "load": 10,
+            "quote": {
+              "price": 30,
+              "deposit": 15,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 15
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "p"
+              ],
+              "minutes": 150,
+              "remind": -15,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 78,
+              "deposit": 39,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 39
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-007": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "waiting.enqueue"
+      ]
+    },
+    "proj-002-task-008": {
+      "kind": "bug",
+      "level": "symbol",
+      "targets": [
+        "waiting.admit"
+      ]
+    },
+    "proj-002-task-009": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "reminders.remind_at"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "can_book": false,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 250000,
+              "deposit": 125000,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 125000
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "p",
+              "c"
+            ],
+            "load": 10,
+            "quote": {
+              "price": 30,
+              "deposit": 15,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 15
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "p"
+              ],
+              "minutes": 150,
+              "remind": 0,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 87,
+              "deposit": 43,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 44
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-010": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "reminders.recipients"
+      ]
+    },
+    "proj-002-task-011": {
+      "kind": "bug",
+      "level": "symbol",
+      "targets": [
+        "holds.expired"
+      ]
+    },
+    "proj-002-task-012": {
+      "kind": "bug",
+      "level": "area",
+      "targets": [
+        "holds.active_ids"
+      ]
+    },
+    "proj-002-task-013": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "occupancy.occupied"
+      ],
+      "integration": {
+        "app.desk": [
+          {
+            "can_book": false,
+            "schedule": [
+              "a",
+              "b",
+              "c"
+            ],
+            "load": 3
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0
+          },
+          {
+            "can_book": true,
+            "schedule": [
+              "x"
+            ],
+            "load": 0
+          }
+        ],
+        "app.run": [
+          {
+            "can_book": false,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 250000,
+              "deposit": 125000,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 125000
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "p",
+              "c"
+            ],
+            "load": 6,
+            "quote": {
+              "price": 30,
+              "deposit": 15,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 15
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "p"
+              ],
+              "minutes": 150,
+              "remind": -15,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 87,
+              "deposit": 43,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 44
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-014": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "occupancy.utilization"
+      ]
+    },
+    "proj-002-task-015": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "codes.room_code"
+      ]
+    },
+    "proj-002-task-016": {
+      "kind": "feature",
+      "level": "unknown",
+      "targets": [
+        "codes.ticket"
+      ]
+    },
+    "proj-002-task-017": {
+      "kind": "bug",
+      "level": "area",
+      "targets": [
+        "openings.starts"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "can_book": false,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 250000,
+              "deposit": 125000,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 125000
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "p",
+              "c"
+            ],
+            "load": 10,
+            "quote": {
+              "price": 30,
+              "deposit": 15,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 15
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "p"
+              ],
+              "minutes": 150,
+              "remind": -15,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 87,
+              "deposit": 43,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 44
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-018": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "openings.minutes_left"
+      ]
+    },
+    "proj-002-task-019": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "refunds.fee"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "can_book": false,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 250000,
+              "deposit": 125000,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 125000
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "p",
+              "c"
+            ],
+            "load": 10,
+            "quote": {
+              "price": 30,
+              "deposit": 15,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 15
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "p"
+              ],
+              "minutes": 150,
+              "remind": -15,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 87,
+              "deposit": 43,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 0
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-020": {
+      "kind": "bug",
+      "level": "symbol",
+      "targets": [
+        "refunds.payout"
+      ]
+    },
+    "proj-002-task-021": {
+      "kind": "workflow",
+      "level": "unknown",
+      "targets": [
+        "calendar_view.confirmed",
+        "occupancy.billed_minutes"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "can_book": false,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 250000,
+              "deposit": 125000,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 125000
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "p",
+              "c"
+            ],
+            "load": 10,
+            "quote": {
+              "price": 30,
+              "deposit": 15,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 15
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": -15,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 87,
+              "deposit": 43,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 44
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-022": {
+      "kind": "workflow",
+      "level": "area",
+      "targets": [
+        "billing.deposit",
+        "refunds.keep_deposit"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "can_book": false,
+            "schedule": [
+              "R1"
+            ],
+            "load": 4,
+            "quote": {
+              "price": 250000,
+              "deposit": 75000,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 125000
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "R1"
+              ],
+              "minutes": 60,
+              "remind": 510,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990
+              ]
+            }
+          },
+          {
+            "can_book": false,
+            "schedule": [
+              "p",
+              "c"
+            ],
+            "load": 10,
+            "quote": {
+              "price": 30,
+              "deposit": 9,
+              "cancel": {
+                "return_deposit": 9,
+                "if_paid_in_full": 15
+              }
+            },
+            "shift": {
+              "confirmed": [
+                "p"
+              ],
+              "minutes": 150,
+              "remind": -15,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          },
+          {
+            "can_book": true,
+            "schedule": [],
+            "load": 0,
+            "quote": {
+              "price": 87,
+              "deposit": 27,
+              "cancel": {
+                "return_deposit": 0,
+                "if_paid_in_full": 44
+              }
+            },
+            "shift": {
+              "confirmed": [],
+              "minutes": 0,
+              "remind": 585,
+              "options": [
+                480,
+                510,
+                540,
+                570,
+                600,
+                630,
+                660,
+                690,
+                720,
+                750,
+                780,
+                810,
+                840,
+                870,
+                900,
+                930,
+                960,
+                990,
+                1020
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-002-task-023": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "refunds.py"
+    },
+    "proj-002-task-024": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "calendar_view.py"
+    },
+    "proj-002-task-025": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "codes.py"
+    },
+    "proj-002-task-026": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": 46,
+      "probe": [
+        "billing.charge",
+        2
+      ]
+    },
+    "proj-002-task-027": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": [],
+      "probe": [
+        "openings.starts",
+        1
+      ]
+    },
+    "proj-002-task-028": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": false,
+      "probe": [
+        "holds.expired",
+        0
+      ]
+    },
+    "proj-002-task-029": {
+      "kind": "regression",
+      "level": "symbol",
+      "target": "availability.overlap"
+    },
+    "proj-002-task-030": {
+      "kind": "regression",
+      "level": "symbol",
+      "target": "billing.group_price"
+    }
+  },
+  "probes": {
+    "availability.overlap": {
+      "args": [
+        [
+          10,
+          20,
+          20,
+          30
+        ],
+        [
+          10,
+          20,
+          5,
+          10
+        ],
+        [
+          5,
+          25,
+          10,
+          20
+        ],
+        [
+          1,
+          2,
+          4,
+          8
+        ],
+        [
+          15,
+          30,
+          10,
+          25
+        ]
+      ],
+      "before": [
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "after": [
+        false,
+        false,
+        true,
+        false,
+        true
+      ],
+      "solution": "def overlap(start, end, other_start, other_end):\n    return start < other_end and other_start < end"
+    },
+    "availability.valid": {
+      "args": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          15
+        ],
+        [
+          15,
+          31
+        ],
+        [
+          1425,
+          1440
+        ],
+        [
+          -15,
+          15
+        ],
+        [
+          30,
+          15
+        ]
+      ],
+      "before": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "after": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "solution": "def valid(start, end):\n    return 0 <= start < end <= 1440 and start % 15 == 0 and end % 15 == 0"
+    },
+    "calendar_view.room_schedule": {
+      "args": [
+        [
+          [
+            [
+              "A",
+              "P1",
+              60,
+              90,
+              "paid"
+            ],
+            [
+              "B",
+              "P1",
+              90,
+              120,
+              "held"
+            ],
+            [
+              "C",
+              "P2",
+              30,
+              120,
+              "cancelled"
+            ]
+          ],
+          "P2"
+        ],
+        [
+          [
+            [
+              "C",
+              "P2",
+              30,
+              120,
+              "cancelled"
+            ],
+            [
+              "A",
+              "P1",
+              60,
+              90,
+              "paid"
+            ],
+            [
+              "B",
+              "P1",
+              90,
+              120,
+              "held"
+            ]
+          ],
+          "P1"
+        ],
+        [
+          [],
+          "P1"
+        ],
+        [
+          [
+            [
+              "A",
+              "P1",
+              60,
+              90,
+              "paid"
+            ],
+            [
+              "C",
+              "P2",
+              30,
+              120,
+              "cancelled"
+            ]
+          ],
+          "P3"
+        ]
+      ],
+      "before": [
+        [
+          "C"
+        ],
+        [
+          "A",
+          "B"
+        ],
+        [],
+        []
+      ],
+      "after": [
+        [],
+        [
+          "A",
+          "B"
+        ],
+        [],
+        []
+      ],
+      "solution": "def room_schedule(rows, room):\n    return [r[0] for r in rows if r[1] == room and r[4] != \"cancelled\"]"
+    },
+    "calendar_view.timeline": {
+      "args": [
+        [
+          [
+            [
+              "A",
+              "P1",
+              60,
+              90,
+              "paid"
+            ],
+            [
+              "B",
+              "P1",
+              90,
+              120,
+              "held"
+            ],
+            [
+              "C",
+              "P2",
+              30,
+              120,
+              "cancelled"
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "C",
+              "P2",
+              30,
+              120,
+              "cancelled"
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "B",
+              "P1",
+              90,
+              120,
+              "held"
+            ],
+            [
+              "A",
+              "P1",
+              60,
+              90,
+              "paid"
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "Z",
+              "A",
+              60,
+              70,
+              "paid"
+            ],
+            [
+              "A",
+              "P1",
+              60,
+              90,
+              "paid"
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "A",
+          "B",
+          "C"
+        ],
+        [
+          "C"
+        ],
+        [],
+        [
+          "A",
+          "B"
+        ],
+        [
+          "A",
+          "Z"
+        ]
+      ],
+      "after": [
+        [
+          "C",
+          "A",
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [],
+        [
+          "A",
+          "B"
+        ],
+        [
+          "A",
+          "Z"
+        ]
+      ],
+      "solution": "def timeline(rows):\n    return [r[0] for r in sorted(rows, key=lambda r: (r[2], r[0]))]"
+    },
+    "billing.charge": {
+      "args": [
+        [
+          1,
+          10
+        ],
+        [
+          60,
+          90
+        ],
+        [
+          90,
+          31
+        ],
+        [
+          0,
+          12
+        ],
+        [
+          119,
+          12
+        ]
+      ],
+      "before": [
+        0,
+        90,
+        46,
+        0,
+        23
+      ],
+      "after": [
+        1,
+        90,
+        47,
+        0,
+        24
+      ],
+      "solution": "def charge(minutes, hourly):\n    return -(-(minutes * hourly) // 60)"
+    },
+    "billing.group_price": {
+      "args": [
+        [
+          101,
+          5
+        ],
+        [
+          100,
+          4
+        ],
+        [
+          150,
+          6
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "before": [
+        101,
+        100,
+        135,
+        0
+      ],
+      "after": [
+        90,
+        100,
+        135,
+        0
+      ],
+      "solution": "def group_price(amount, guests):\n    return amount * 9 // 10 if guests >= 5 else amount"
+    },
+    "waiting.enqueue": {
+      "args": [
+        [
+          [
+            "a"
+          ],
+          "a"
+        ],
+        [
+          [],
+          "b"
+        ],
+        [
+          [
+            "a",
+            "b"
+          ],
+          "a"
+        ],
+        [
+          [
+            "A"
+          ],
+          "a"
+        ]
+      ],
+      "before": [
+        [
+          "a",
+          "a"
+        ],
+        [
+          "b"
+        ],
+        [
+          "a",
+          "b",
+          "a"
+        ],
+        [
+          "A",
+          "a"
+        ]
+      ],
+      "after": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ],
+        [
+          "a",
+          "b"
+        ],
+        [
+          "A",
+          "a"
+        ]
+      ],
+      "solution": "def enqueue(queue, guest):\n    return queue if guest in queue else queue + [guest]"
+    },
+    "waiting.admit": {
+      "args": [
+        [
+          [
+            [
+              "A",
+              3
+            ],
+            [
+              "B",
+              2
+            ],
+            [
+              "C",
+              1
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              "A",
+              5
+            ],
+            [
+              "B",
+              2
+            ]
+          ],
+          2
+        ],
+        [
+          [],
+          4
+        ],
+        [
+          [
+            [
+              "A",
+              2
+            ],
+            [
+              "B",
+              1
+            ]
+          ],
+          0
+        ]
+      ],
+      "before": [
+        [
+          "A",
+          "B",
+          "C"
+        ],
+        [
+          "B"
+        ],
+        [],
+        []
+      ],
+      "after": [
+        [
+          "A",
+          "C"
+        ],
+        [
+          "B"
+        ],
+        [],
+        []
+      ],
+      "solution": "def admit(groups, seats):\n    picked = []\n    for name, count in groups:\n        if count <= seats:\n            picked.append(name)\n            seats -= count\n    return picked"
+    },
+    "reminders.remind_at": {
+      "args": [
+        [
+          10,
+          20
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          30,
+          5
+        ],
+        [
+          1,
+          60
+        ]
+      ],
+      "before": [
+        -10,
+        0,
+        25,
+        -59
+      ],
+      "after": [
+        0,
+        0,
+        25,
+        0
+      ],
+      "solution": "def remind_at(start, lead):\n    return max(0, start - lead)"
+    },
+    "reminders.recipients": {
+      "args": [
+        [
+          [
+            " A@B ",
+            "a@b",
+            ""
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "z",
+            "A"
+          ]
+        ],
+        [
+          [
+            " "
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "",
+          " A@B ",
+          "a@b"
+        ],
+        [],
+        [
+          "A",
+          "z"
+        ],
+        [
+          " "
+        ]
+      ],
+      "after": [
+        [
+          "a@b"
+        ],
+        [],
+        [
+          "a",
+          "z"
+        ],
+        []
+      ],
+      "solution": "def recipients(emails):\n    return sorted({e.strip().lower() for e in emails if e.strip()})"
+    },
+    "holds.expired": {
+      "args": [
+        [
+          10,
+          10
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "before": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "after": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "solution": "def expired(now, deadline):\n    return now >= deadline"
+    },
+    "holds.active_ids": {
+      "args": [
+        [
+          [
+            [
+              "a",
+              10
+            ],
+            [
+              "b",
+              11
+            ]
+          ],
+          10
+        ],
+        [
+          [],
+          9
+        ],
+        [
+          [
+            [
+              "c",
+              1
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              "x",
+              0
+            ]
+          ],
+          0
+        ]
+      ],
+      "before": [
+        [
+          "a",
+          "b"
+        ],
+        [],
+        [],
+        [
+          "x"
+        ]
+      ],
+      "after": [
+        [
+          "b"
+        ],
+        [],
+        [],
+        []
+      ],
+      "solution": "def active_ids(items, now):\n    return [k for k, d in items if d > now]"
+    },
+    "occupancy.occupied": {
+      "args": [
+        [
+          [
+            [
+              "A",
+              "P1",
+              60,
+              90,
+              "paid"
+            ],
+            [
+              "B",
+              "P1",
+              90,
+              120,
+              "held"
+            ],
+            [
+              "C",
+              "P2",
+              30,
+              120,
+              "cancelled"
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "C",
+              "P2",
+              30,
+              120,
+              "cancelled"
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "B",
+              "P1",
+              90,
+              120,
+              "held"
+            ],
+            [
+              "A",
+              "P1",
+              60,
+              90,
+              "paid"
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        150,
+        90,
+        0,
+        60
+      ],
+      "after": [
+        60,
+        0,
+        0,
+        60
+      ],
+      "solution": "def occupied(rows):\n    return sum(r[3] - r[2] for r in rows if r[4] != \"cancelled\")"
+    },
+    "occupancy.utilization": {
+      "args": [
+        [
+          5,
+          0
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "before": [
+        null,
+        133,
+        33,
+        100
+      ],
+      "after": [
+        0,
+        100,
+        33,
+        100
+      ],
+      "solution": "def utilization(used, capacity):\n    return min(100, 100 * used // capacity) if capacity else 0"
+    },
+    "codes.room_code": {
+      "args": [
+        [
+          " p 1 "
+        ],
+        [
+          "A"
+        ],
+        [
+          "b\t2"
+        ],
+        [
+          ""
+        ]
+      ],
+      "before": [
+        "p 1",
+        "A",
+        "b\t2",
+        ""
+      ],
+      "after": [
+        "P1",
+        "A",
+        "B2",
+        ""
+      ],
+      "solution": "def room_code(text):\n    return \"\".join(text.split()).upper()"
+    },
+    "codes.ticket": {
+      "args": [
+        [
+          0
+        ],
+        [
+          12
+        ],
+        [
+          12345
+        ],
+        [
+          123456
+        ]
+      ],
+      "before": [
+        "BK-0",
+        "BK-12",
+        "BK-12345",
+        "BK-123456"
+      ],
+      "after": [
+        "BK-00000",
+        "BK-00012",
+        "BK-12345",
+        "BK-123456"
+      ],
+      "solution": "def ticket(number):\n    return f\"BK-{number:05}\""
+    },
+    "openings.starts": {
+      "args": [
+        [
+          60,
+          120,
+          30,
+          15
+        ],
+        [
+          0,
+          30,
+          30,
+          30
+        ],
+        [
+          5,
+          10,
+          9,
+          3
+        ],
+        [
+          10,
+          70,
+          25,
+          20
+        ]
+      ],
+      "before": [
+        [
+          60,
+          75
+        ],
+        [],
+        [],
+        [
+          10,
+          30
+        ]
+      ],
+      "after": [
+        [
+          60,
+          75,
+          90
+        ],
+        [
+          0
+        ],
+        [],
+        [
+          10,
+          30
+        ]
+      ],
+      "solution": "def starts(begin, close, length, step):\n    return list(range(begin, close - length + 1, step))"
+    },
+    "openings.minutes_left": {
+      "args": [
+        [
+          40,
+          30
+        ],
+        [
+          1,
+          30
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          80,
+          10
+        ]
+      ],
+      "before": [
+        -10,
+        29,
+        0,
+        -70
+      ],
+      "after": [
+        0,
+        29,
+        0,
+        0
+      ],
+      "solution": "def minutes_left(now, close):\n    return max(0, close - now)"
+    },
+    "refunds.fee": {
+      "args": [
+        [
+          99,
+          60
+        ],
+        [
+          99,
+          0
+        ],
+        [
+          99,
+          -1
+        ],
+        [
+          100,
+          120
+        ]
+      ],
+      "before": [
+        49,
+        49,
+        49,
+        0
+      ],
+      "after": [
+        0,
+        49,
+        99,
+        0
+      ],
+      "solution": "def fee(amount, notice):\n    return 0 if notice >= 60 else amount if notice < 0 else amount // 2"
+    },
+    "refunds.payout": {
+      "args": [
+        [
+          5,
+          8
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "before": [
+        -3,
+        3,
+        0,
+        -1
+      ],
+      "after": [
+        0,
+        3,
+        0,
+        0
+      ],
+      "solution": "def payout(paid, penalty):\n    return max(0, paid - penalty)"
+    },
+    "calendar_view.confirmed": {
+      "args": [
+        [
+          [
+            [
+              "a",
+              "P",
+              10,
+              30,
+              "held"
+            ],
+            [
+              "b",
+              "P",
+              20,
+              50,
+              "paid"
+            ],
+            [
+              "c",
+              "P",
+              60,
+              90,
+              "cancelled"
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "w",
+              "Q",
+              40,
+              50,
+              "held"
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "x",
+              "P",
+              1,
+              4,
+              "paid"
+            ]
+          ]
+        ]
+      ],
+      "solution": "def confirmed(rows):\n    return [r[0] for r in rows if r[4] == \"paid\"]",
+      "before": [
+        [
+          "a",
+          "b"
+        ],
+        [],
+        [
+          "w"
+        ],
+        [
+          "x"
+        ]
+      ],
+      "after": [
+        [
+          "b"
+        ],
+        [],
+        [],
+        [
+          "x"
+        ]
+      ]
+    },
+    "occupancy.billed_minutes": {
+      "args": [
+        [
+          [
+            [
+              "a",
+              "P",
+              10,
+              30,
+              "held"
+            ],
+            [
+              "b",
+              "P",
+              20,
+              50,
+              "paid"
+            ],
+            [
+              "c",
+              "P",
+              60,
+              90,
+              "cancelled"
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "w",
+              "Q",
+              40,
+              50,
+              "held"
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "x",
+              "P",
+              1,
+              4,
+              "paid"
+            ]
+          ]
+        ]
+      ],
+      "solution": "def billed_minutes(rows):\n    return sum(r[3] - r[2] for r in rows if r[4] == \"paid\")",
+      "before": [
+        80,
+        0,
+        10,
+        3
+      ],
+      "after": [
+        30,
+        0,
+        0,
+        3
+      ]
+    },
+    "billing.deposit": {
+      "args": [
+        [
+          101
+        ],
+        [
+          20
+        ],
+        [
+          0
+        ],
+        [
+          8
+        ]
+      ],
+      "solution": "def deposit(price):\n    return (price * 3 + 9) // 10",
+      "before": [
+        50,
+        10,
+        0,
+        4
+      ],
+      "after": [
+        31,
+        6,
+        0,
+        3
+      ]
+    },
+    "refunds.keep_deposit": {
+      "args": [
+        [
+          30,
+          30
+        ],
+        [
+          10,
+          29
+        ],
+        [
+          20,
+          -5
+        ],
+        [
+          100,
+          120
+        ]
+      ],
+      "solution": "def keep_deposit(deposit, notice):\n    return deposit if notice < 30 else 0",
+      "before": [
+        30,
+        10,
+        20,
+        100
+      ],
+      "after": [
+        0,
+        10,
+        20,
+        0
+      ]
+    },
+    "app.desk": {
+      "args": [
+        [
+          [
+            [
+              "a",
+              "P",
+              10,
+              30,
+              "held"
+            ],
+            [
+              "b",
+              "P",
+              20,
+              50,
+              "paid"
+            ],
+            [
+              "c",
+              "P",
+              60,
+              90,
+              "cancelled"
+            ]
+          ],
+          "P",
+          50,
+          60
+        ],
+        [
+          [],
+          "Q",
+          0,
+          0
+        ],
+        [
+          [
+            [
+              "x",
+              "P",
+              1,
+              4,
+              "paid"
+            ]
+          ],
+          "P",
+          5,
+          20
+        ]
+      ],
+      "before": [
+        {
+          "can_book": false,
+          "schedule": [
+            "a",
+            "b",
+            "c"
+          ],
+          "load": 5
+        },
+        {
+          "can_book": true,
+          "schedule": [],
+          "load": 0
+        },
+        {
+          "can_book": true,
+          "schedule": [
+            "x"
+          ],
+          "load": 0
+        }
+      ]
+    },
+    "app.run": {
+      "args": [
+        [
+          {
+            "room": "A",
+            "start": 540,
+            "end": 600,
+            "guests": 5,
+            "hourly": 250000,
+            "notice": 15,
+            "rows": [
+              [
+                "R1",
+                "A",
+                480,
+                540,
+                "paid"
+              ],
+              [
+                "R2",
+                "B",
+                530,
+                650,
+                "held"
+              ]
+            ]
+          }
+        ],
+        [
+          {
+            "room": "A",
+            "start": 15,
+            "end": 60,
+            "guests": 2,
+            "hourly": 41,
+            "notice": 30,
+            "rows": [
+              [
+                "p",
+                "A",
+                60,
+                150,
+                "held"
+              ],
+              [
+                "c",
+                "A",
+                150,
+                210,
+                "cancelled"
+              ]
+            ]
+          }
+        ],
+        [
+          {
+            "room": "B",
+            "start": 615,
+            "end": 665,
+            "guests": 5,
+            "hourly": 105,
+            "notice": -1,
+            "rows": []
+          }
+        ]
+      ],
+      "before": [
+        {
+          "can_book": false,
+          "schedule": [
+            "R1"
+          ],
+          "load": 4,
+          "quote": {
+            "price": 250000,
+            "deposit": 125000,
+            "cancel": {
+              "return_deposit": 0,
+              "if_paid_in_full": 125000
+            }
+          },
+          "shift": {
+            "confirmed": [
+              "R1"
+            ],
+            "minutes": 60,
+            "remind": 510,
+            "options": [
+              480,
+              510,
+              540,
+              570,
+              600,
+              630,
+              660,
+              690,
+              720,
+              750,
+              780,
+              810,
+              840,
+              870,
+              900,
+              930,
+              960,
+              990
+            ]
+          }
+        },
+        {
+          "can_book": false,
+          "schedule": [
+            "p",
+            "c"
+          ],
+          "load": 10,
+          "quote": {
+            "price": 30,
+            "deposit": 15,
+            "cancel": {
+              "return_deposit": 0,
+              "if_paid_in_full": 15
+            }
+          },
+          "shift": {
+            "confirmed": [
+              "p"
+            ],
+            "minutes": 150,
+            "remind": -15,
+            "options": [
+              480,
+              510,
+              540,
+              570,
+              600,
+              630,
+              660,
+              690,
+              720,
+              750,
+              780,
+              810,
+              840,
+              870,
+              900,
+              930,
+              960,
+              990,
+              1020
+            ]
+          }
+        },
+        {
+          "can_book": true,
+          "schedule": [],
+          "load": 0,
+          "quote": {
+            "price": 87,
+            "deposit": 43,
+            "cancel": {
+              "return_deposit": 0,
+              "if_paid_in_full": 44
+            }
+          },
+          "shift": {
+            "confirmed": [],
+            "minutes": 0,
+            "remind": 585,
+            "options": [
+              480,
+              510,
+              540,
+              570,
+              600,
+              630,
+              660,
+              690,
+              720,
+              750,
+              780,
+              810,
+              840,
+              870,
+              900,
+              930,
+              960,
+              990,
+              1020
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

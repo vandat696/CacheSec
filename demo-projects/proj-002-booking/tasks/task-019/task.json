@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-019",
+  "prompt": "Đổi quy tắc phí hủy ở refunds.py. Báo trước ít nhất 60 phút thì miễn phí, trễ giờ mất toàn bộ, còn lại mất nửa làm tròn xuống.",
+  "editable_paths": [
+    "refunds.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

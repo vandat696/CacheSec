@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-017",
+  "prompt": "Phần hiển thị tiền trong display.py cần giống “1.200 đ”, số âm vẫn có dấu trừ và số 0 cũng ghi đơn vị.",
+  "editable_paths": [
+    "display.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

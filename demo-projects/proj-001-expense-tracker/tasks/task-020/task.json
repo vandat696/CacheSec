@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-020",
+  "prompt": "Trong targets.py, tiền cần dành mỗi tháng phải làm tròn lên đến đồng để cuối kỳ đủ mục tiêu.",
+  "editable_paths": [
+    "targets.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

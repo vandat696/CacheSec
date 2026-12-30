@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-008",
+  "prompt": "Vừa gặp ca còn 4 ghế, nhóm chờ lần lượt 3, 2, 1 người mà gọi vào cả 6. Sửa hàm admit để trừ ghế sau mỗi nhóm được nhận. Nhóm quá lớn thì bỏ qua, không chặn nhóm nhỏ phía sau.",
+  "editable_paths": [
+    "waiting.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

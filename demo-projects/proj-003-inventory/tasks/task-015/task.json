@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-015",
+  "prompt": "Bảng chênh lệch kiểm kê cần hiện cả mã phát sinh ngoài sổ và bỏ dòng khớp. Giá trị là thực tế trừ sổ, thiếu bên nào thì bên đó là 0.",
+  "editable_paths": [
+    "audit.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

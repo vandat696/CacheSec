@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-002",
+  "prompt": "Trong csv_input.py, chuẩn hóa tên cột bằng cách bỏ BOM đầu chuỗi, cắt khoảng trắng rồi chuyển chữ thường.",
+  "editable_paths": [
+    "csv_input.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

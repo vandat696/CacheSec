@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-011",
+  "prompt": "Chuẩn hóa mã trong catalog.py bằng cách cắt khoảng trắng hai đầu, viết hoa, đổi từng dấu cách ở giữa thành dấu gạch ngang.",
+  "editable_paths": [
+    "catalog.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

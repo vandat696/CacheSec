@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-003",
+  "prompt": "Báo cáo còn lẫn file ẩn bên trong thư mục con. Loại đường dẫn có bất kỳ thành phần ẩn nào, riêng . và .. chỉ là ký hiệu điều hướng.",
+  "editable_paths": [
+    "filters.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

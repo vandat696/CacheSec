@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-018",
+  "prompt": "Hàm mask đang cắt mất độ dài số tài khoản. Thay từng ký tự trước 4 ký tự cuối bằng dấu *, giữ nguyên phần còn lại.",
+  "editable_paths": [
+    "display.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

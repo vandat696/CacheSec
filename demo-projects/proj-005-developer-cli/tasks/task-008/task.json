@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-008",
+  "prompt": "Đổi pass_percent để loại skip khỏi mẫu số. Vẫn tính từng lượt chạy, làm tròn xuống, không có lượt nào được tính thì trả 0.",
+  "editable_paths": [
+    "results.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

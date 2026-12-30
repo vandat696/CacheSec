@@ -203,6 +203,144 @@ def test_symptom_variant_preserves_scope_and_oracles(plan):
             assert case.task == original.task
 
 
+@pytest.fixture(scope="module")
+def python_plan():
+    return suite.load("bench-002")
+
+
+def test_python_inventory_and_oracles(python_plan):
+    assert len(python_plan) == len({c.task.prompt for c in python_plan}) == 150
+    for offset in range(0, 150, 30):
+        block = python_plan[offset : offset + 30]
+        assert len({c.project.root for c in block}) == 1
+        assert sum(c.kind == "workflow" for c in block) == 2
+        assert sum(c.kind == "regression" for c in block) == 2
+        assert sum(c.rules[c.task.task_id]["level"] == "unknown" for c in block) == 12
+        for case in block:
+            task = case.task
+            rule = case.rules[task.task_id]
+            assert all(
+                k.endswith(".py") or k in {"README.md", "tests/example.json"} for k in case.files
+            )
+            message, patch = reference(case)
+            assert not grade(case, message, {**patch, "extra.py": b"1"}, None)
+            if case.kind == "trace":
+                key, index = rule["probe"]
+                assert same(rule["answer"], case.probes[key]["before"][index])
+            if case.kind == "locate":
+                assert rule["answer"] in case.files
+            if "targets" not in rule:
+                assert grade(case, message, patch, None)
+                assert not grade(case, "", {}, None)
+                continue
+            assert set(task.editable_paths) == set(patch)
+            for key in rule["targets"]:
+                test = case.probes[key]
+                assert len(test["args"]) == len(test["before"]) == len(test["after"]) >= 4
+                assert not same(test["before"], test["after"])
+
+
+def test_python_grading_keeps_oracle_outside_container(python_plan):
+    c = next(c for c in python_plan if c.kind == "workflow")
+    targets = c.rules[c.task.task_id]["targets"]
+
+    def fake(runtime, payload):
+        assert runtime == "modules" and set(payload) == {"modules", "calls"}
+        assert set(payload["modules"]) == {p[:-3] for p in c.files if p.endswith(".py")}
+        assert payload["calls"] == {k: t["args"] for k, t in c.probes.items()}
+        expected = {k: t["after" if k in targets else "before"] for k, t in c.probes.items()}
+        return expected | c.rules[c.task.task_id]["integration"]
+
+    message, patch = reference(c)
+    assert grade(c, message, patch, fake)
+
+    def broken(runtime, payload):
+        results = fake(runtime, payload)
+        results["app.dashboard"] = []
+        return results
+
+    assert not grade(c, message, patch, broken)
+    assert not grade(c, message, {**patch, next(iter(patch)): b"\xff"}, None)
+
+
+def test_python_run_and_report(python_plan, monkeypatch, tmp_path):
+    monkeypatch.setattr(run, "FixtureHost", OfflineHost)
+    out = io.StringIO()
+    store = run.SqliteActionExperienceStore(tmp_path / "bench-002.sqlite")
+    run.measure(python_plan, store, None, out, 3900)
+    rows = [json.loads(s) for s in out.getvalue().splitlines()]
+    assert len(rows) == 150
+    assert Counter(r["block"] for r in rows) == {i: 30 for i in range(1, 6)}
+    assert not any(r["holdout"] for r in rows)
+    metadata = dict(
+        benchmark="bench-002",
+        schedule_sha256=suite.schedule_digest(python_plan, "bench-002"),
+        model=run.MODEL,
+        cli=run.VERSION,
+        capacity=100,
+        initial_entries=0,
+        order=["off", "verified"],
+        policy=rows[0]["policy"],
+        top_k=rows[0]["top_k"],
+    )
+    report = render(metadata, rows, python_plan)
+    assert "150/150" in report and "unknown | 60" in report and "Sáu dự án đầu" not in report
+    rows[0]["level"] = "invalid"
+    with pytest.raises(ValueError, match="RUN_MISMATCH"):
+        render(metadata, rows, python_plan)
+
+
+def test_python_snapshot_mismatch(monkeypatch, tmp_path):
+    lock = json.loads(suite.PYTHON_LOCK.read_bytes())
+    spec = next(iter(lock["projects"].values()))
+    spec["snapshot"] = "different"
+    path = tmp_path / "changed.json"
+    path.write_text(json.dumps(lock))
+    monkeypatch.setattr(suite, "PYTHON_LOCK", path)
+    with pytest.raises(ValueError, match="SNAPSHOT_CHANGED"):
+        suite.load("bench-002")
+
+
+def test_python_grader_rejects_useless_regression_example(python_plan):
+    for c in python_plan:
+        if c.kind != "regression":
+            continue
+        test = c.probes[c.rules[c.task.task_id]["target"]]
+        for args, before, after in zip(test["args"], test["before"], test["after"], strict=True):
+            value = {"args": args, "expected": after}
+            staged = {"tests/example.json": json.dumps(value).encode()}
+            assert grade(c, "", staged, None) == (not same(before, after))
+            value["expected"] = before
+            assert not grade(c, "", {"tests/example.json": json.dumps(value).encode()}, None)
+
+
+def test_controls_retry_docker_transport_only(python_plan, capsys):
+    import subprocess
+
+    from research.devbench.controls import verify
+
+    case = next(c for c in python_plan if c.kind == "trace")
+    attempts = []
+
+    def transient(lang, data):
+        attempts.append(data)
+        if len(attempts) == 1:
+            raise subprocess.TimeoutExpired("docker", 20)
+        return {name: test["before"] for name, test in case.probes.items()}
+
+    verify([case], transient)
+    assert len(attempts) == 2 and attempts[0] == attempts[1]
+    assert "Retrying" in capsys.readouterr().out
+
+    def timeout(lang, data):
+        attempts.append(data)
+        raise TimeoutError("JUDGE_TIMEOUT")
+
+    with pytest.raises(TimeoutError, match="JUDGE_TIMEOUT"):
+        verify([case], timeout)
+    assert len(attempts) == 3
+
+
 def test_retry_client_timeout_does_not_rerun_model_or_retry_candidate(plan):
     import subprocess
 

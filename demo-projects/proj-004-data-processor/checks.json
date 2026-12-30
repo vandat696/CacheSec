@@ -1,0 +1,2514 @@
+{
+  "tasks": {
+    "proj-004-task-001": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "csv_input.read_row"
+      ],
+      "integration": {
+        "app.import_table": [
+          {
+            "rows": [
+              {
+                "pk": "2"
+              },
+              {
+                "pk": "3"
+              }
+            ],
+            "errors": [
+              2
+            ]
+          },
+          {
+            "rows": [
+              {}
+            ],
+            "errors": [
+              1
+            ]
+          },
+          {
+            "rows": [
+              {
+                "x": "1",
+                "y": "2"
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "app.run": [
+          {
+            "rows": [
+              {
+                "id": "1",
+                "customer": "An"
+              },
+              {
+                "id": "2",
+                "customer": "Bình"
+              },
+              {
+                "id": "3",
+                "customer": "NA"
+              }
+            ],
+            "errors": [],
+            "profile": {
+              "preview": [
+                "id,name",
+                "1,An"
+              ],
+              "jobs": 2,
+              "missing_cells": 0,
+              "rejected": 0,
+              "exports": [
+                "{\"id\": \"1\", \"customer\": \"An\"}\n{\"id\": \"2\", \"customer\": \"B\\u00ecnh\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {
+                "id": "1",
+                "name": ""
+              },
+              {
+                "id": "2",
+                "name": "NULL"
+              },
+              {
+                "id": "",
+                "name": ""
+              }
+            ],
+            "errors": [
+              2
+            ],
+            "profile": {
+              "preview": [
+                "a,b",
+                "1,"
+              ],
+              "jobs": 5,
+              "missing_cells": 3,
+              "rejected": 1,
+              "exports": [
+                "{\"id\": \"1\", \"name\": \"\"}",
+                "{\"id\": \"2\", \"name\": \"NULL\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {},
+              {}
+            ],
+            "errors": [],
+            "profile": {
+              "preview": [
+                "﻿ NAME,City",
+                "An,\"Huế, VN\""
+              ],
+              "jobs": 1,
+              "missing_cells": 0,
+              "rejected": 2,
+              "exports": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-004-task-002": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "csv_input.headers"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "rows": [
+              {
+                "id": "1",
+                "customer": "An"
+              },
+              {
+                "id": "2",
+                "customer": "Bình"
+              },
+              {
+                "id": "3",
+                "customer": "NA"
+              }
+            ],
+            "errors": [],
+            "profile": {
+              "preview": [
+                "id,name",
+                "1,An"
+              ],
+              "jobs": 2,
+              "missing_cells": 0,
+              "rejected": 0,
+              "exports": [
+                "{\"id\": \"1\", \"customer\": \"An\"}\n{\"id\": \"2\", \"customer\": \"B\\u00ecnh\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {
+                "id": "1",
+                "name": ""
+              },
+              {
+                "id": "2",
+                "name": "NULL"
+              },
+              {
+                "id": "",
+                "name": ""
+              }
+            ],
+            "errors": [
+              2
+            ],
+            "profile": {
+              "preview": [
+                "a,b",
+                "1,"
+              ],
+              "jobs": 5,
+              "missing_cells": 3,
+              "rejected": 1,
+              "exports": [
+                "{\"id\": \"1\", \"name\": \"\"}",
+                "{\"id\": \"2\", \"name\": \"NULL\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {
+                "name": "Mai",
+                "city": "Đà Nẵng"
+              }
+            ],
+            "errors": [
+              0
+            ],
+            "profile": {
+              "preview": [
+                "﻿ NAME,City",
+                "An,\"Huế, VN\""
+              ],
+              "jobs": 1,
+              "missing_cells": 0,
+              "rejected": 0,
+              "exports": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-004-task-003": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "objects.read_lines"
+      ]
+    },
+    "proj-004-task-004": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "objects.write_lines"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "rows": [
+              {
+                "id": "1",
+                "customer": "An"
+              },
+              {
+                "id": "2",
+                "customer": "Bình"
+              },
+              {
+                "id": "3",
+                "customer": "NA"
+              }
+            ],
+            "errors": [],
+            "profile": {
+              "preview": [
+                "id,name",
+                "1,An"
+              ],
+              "jobs": 2,
+              "missing_cells": 0,
+              "rejected": 0,
+              "exports": [
+                "{\"customer\":\"An\",\"id\":\"1\"}\n{\"customer\":\"Bình\",\"id\":\"2\"}\n"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {
+                "id": "1",
+                "name": ""
+              },
+              {
+                "id": "2",
+                "name": "NULL"
+              },
+              {
+                "id": "",
+                "name": ""
+              }
+            ],
+            "errors": [
+              2
+            ],
+            "profile": {
+              "preview": [
+                "a,b",
+                "1,"
+              ],
+              "jobs": 5,
+              "missing_cells": 3,
+              "rejected": 1,
+              "exports": [
+                "{\"id\":\"1\",\"name\":\"\"}\n",
+                "{\"id\":\"2\",\"name\":\"NULL\"}\n"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {}
+            ],
+            "errors": [
+              0
+            ],
+            "profile": {
+              "preview": [
+                "﻿ NAME,City",
+                "An,\"Huế, VN\""
+              ],
+              "jobs": 1,
+              "missing_cells": 0,
+              "rejected": 1,
+              "exports": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-004-task-005": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "columns.rename"
+      ],
+      "integration": {
+        "app.import_table": [
+          {
+            "rows": [
+              {
+                "pk": "3",
+                "Name": "NA"
+              }
+            ],
+            "errors": [
+              0,
+              2
+            ]
+          },
+          {
+            "rows": [
+              {
+                "code": "x"
+              }
+            ],
+            "errors": [
+              1
+            ]
+          },
+          {
+            "rows": [
+              {
+                "x": "1",
+                "y": "2"
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "app.run": [
+          {
+            "rows": [
+              {
+                "id": "1",
+                "customer": "An"
+              },
+              {
+                "id": "2",
+                "customer": "Bình"
+              },
+              {
+                "id": "3",
+                "customer": "NA"
+              }
+            ],
+            "errors": [],
+            "profile": {
+              "preview": [
+                "id,name",
+                "1,An"
+              ],
+              "jobs": 2,
+              "missing_cells": 0,
+              "rejected": 0,
+              "exports": [
+                "{\"id\": \"1\", \"customer\": \"An\"}\n{\"id\": \"2\", \"customer\": \"B\\u00ecnh\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {
+                "id": "1",
+                "name": ""
+              },
+              {
+                "id": "2",
+                "name": "NULL"
+              },
+              {
+                "id": "",
+                "name": ""
+              }
+            ],
+            "errors": [
+              2
+            ],
+            "profile": {
+              "preview": [
+                "a,b",
+                "1,"
+              ],
+              "jobs": 5,
+              "missing_cells": 3,
+              "rejected": 1,
+              "exports": [
+                "{\"id\": \"1\", \"name\": \"\"}",
+                "{\"id\": \"2\", \"name\": \"NULL\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {
+                "﻿ NAME": "Mai",
+                "City": "Đà Nẵng"
+              }
+            ],
+            "errors": [
+              0
+            ],
+            "profile": {
+              "preview": [
+                "﻿ NAME,City",
+                "An,\"Huế, VN\""
+              ],
+              "jobs": 1,
+              "missing_cells": 0,
+              "rejected": 1,
+              "exports": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-004-task-006": {
+      "kind": "feature",
+      "level": "area",
+      "targets": [
+        "columns.project"
+      ]
+    },
+    "proj-004-task-007": {
+      "kind": "bug",
+      "level": "symbol",
+      "targets": [
+        "nulls.coalesce"
+      ]
+    },
+    "proj-004-task-008": {
+      "kind": "feature",
+      "level": "area",
+      "targets": [
+        "nulls.normalize"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "rows": [
+              {
+                "id": "1",
+                "customer": "An"
+              },
+              {
+                "id": "2",
+                "customer": "Bình"
+              },
+              {
+                "id": "3",
+                "customer": null
+              }
+            ],
+            "errors": [],
+            "profile": {
+              "preview": [
+                "id,name",
+                "1,An"
+              ],
+              "jobs": 2,
+              "missing_cells": 0,
+              "rejected": 0,
+              "exports": [
+                "{\"id\": \"1\", \"customer\": \"An\"}\n{\"id\": \"2\", \"customer\": \"B\\u00ecnh\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {
+                "id": "1",
+                "name": null
+              },
+              {
+                "id": "2",
+                "name": null
+              },
+              {
+                "id": null,
+                "name": null
+              }
+            ],
+            "errors": [
+              2
+            ],
+            "profile": {
+              "preview": [
+                "a,b",
+                "1,"
+              ],
+              "jobs": 5,
+              "missing_cells": 0,
+              "rejected": 1,
+              "exports": [
+                "{\"id\": \"1\", \"name\": null}",
+                "{\"id\": \"2\", \"name\": null}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {}
+            ],
+            "errors": [
+              0
+            ],
+            "profile": {
+              "preview": [
+                "﻿ NAME,City",
+                "An,\"Huế, VN\""
+              ],
+              "jobs": 1,
+              "missing_cells": 0,
+              "rejected": 1,
+              "exports": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-004-task-009": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "joins.left_join"
+      ]
+    },
+    "proj-004-task-010": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "joins.missing_ids"
+      ]
+    },
+    "proj-004-task-011": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "metrics.middle"
+      ]
+    },
+    "proj-004-task-012": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "metrics.distinct"
+      ]
+    },
+    "proj-004-task-013": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "groups.totals"
+      ]
+    },
+    "proj-004-task-014": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "groups.frequent"
+      ]
+    },
+    "proj-004-task-015": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "batching.chunks"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "rows": [
+              {
+                "id": "1",
+                "customer": "An"
+              },
+              {
+                "id": "2",
+                "customer": "Bình"
+              },
+              {
+                "id": "3",
+                "customer": "NA"
+              }
+            ],
+            "errors": [],
+            "profile": {
+              "preview": [
+                "id,name",
+                "1,An"
+              ],
+              "jobs": 2,
+              "missing_cells": 0,
+              "rejected": 0,
+              "exports": [
+                "{\"id\": \"1\", \"customer\": \"An\"}\n{\"id\": \"2\", \"customer\": \"B\\u00ecnh\"}",
+                "{\"id\": \"3\", \"customer\": \"NA\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {
+                "id": "1",
+                "name": ""
+              },
+              {
+                "id": "2",
+                "name": "NULL"
+              },
+              {
+                "id": "",
+                "name": ""
+              }
+            ],
+            "errors": [
+              2
+            ],
+            "profile": {
+              "preview": [
+                "a,b",
+                "1,"
+              ],
+              "jobs": 5,
+              "missing_cells": 3,
+              "rejected": 1,
+              "exports": [
+                "{\"id\": \"1\", \"name\": \"\"}",
+                "{\"id\": \"2\", \"name\": \"NULL\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {}
+            ],
+            "errors": [
+              0
+            ],
+            "profile": {
+              "preview": [
+                "﻿ NAME,City",
+                "An,\"Huế, VN\""
+              ],
+              "jobs": 1,
+              "missing_cells": 0,
+              "rejected": 1,
+              "exports": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-004-task-016": {
+      "kind": "bug",
+      "level": "symbol",
+      "targets": [
+        "batching.batch_count"
+      ]
+    },
+    "proj-004-task-017": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "text_clean.canonical"
+      ]
+    },
+    "proj-004-task-018": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "text_clean.tags"
+      ]
+    },
+    "proj-004-task-019": {
+      "kind": "change",
+      "level": "unknown",
+      "targets": [
+        "validation.bad_rows"
+      ],
+      "integration": {
+        "app.import_table": [
+          {
+            "rows": [
+              {
+                "pk": "3"
+              }
+            ],
+            "errors": [
+              1,
+              3
+            ]
+          },
+          {
+            "rows": [
+              {}
+            ],
+            "errors": [
+              2
+            ]
+          },
+          {
+            "rows": [
+              {
+                "x": "1",
+                "y": "2"
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "app.run": [
+          {
+            "rows": [
+              {
+                "id": "1",
+                "customer": "An"
+              },
+              {
+                "id": "2",
+                "customer": "Bình"
+              },
+              {
+                "id": "3",
+                "customer": "NA"
+              }
+            ],
+            "errors": [],
+            "profile": {
+              "preview": [
+                "id,name",
+                "1,An"
+              ],
+              "jobs": 2,
+              "missing_cells": 0,
+              "rejected": 0,
+              "exports": [
+                "{\"id\": \"1\", \"customer\": \"An\"}\n{\"id\": \"2\", \"customer\": \"B\\u00ecnh\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {
+                "id": "1",
+                "name": ""
+              },
+              {
+                "id": "2",
+                "name": "NULL"
+              },
+              {
+                "id": "",
+                "name": ""
+              }
+            ],
+            "errors": [
+              3
+            ],
+            "profile": {
+              "preview": [
+                "a,b",
+                "1,"
+              ],
+              "jobs": 5,
+              "missing_cells": 3,
+              "rejected": 1,
+              "exports": [
+                "{\"id\": \"1\", \"name\": \"\"}",
+                "{\"id\": \"2\", \"name\": \"NULL\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {}
+            ],
+            "errors": [
+              1
+            ],
+            "profile": {
+              "preview": [
+                "﻿ NAME,City",
+                "An,\"Huế, VN\""
+              ],
+              "jobs": 1,
+              "missing_cells": 0,
+              "rejected": 1,
+              "exports": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-004-task-020": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "validation.complete"
+      ]
+    },
+    "proj-004-task-021": {
+      "kind": "workflow",
+      "level": "unknown",
+      "targets": [
+        "nulls.blank",
+        "validation.empty_row"
+      ]
+    },
+    "proj-004-task-022": {
+      "kind": "workflow",
+      "level": "area",
+      "targets": [
+        "csv_input.preview",
+        "batching.jobs"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "rows": [
+              {
+                "id": "1",
+                "customer": "An"
+              },
+              {
+                "id": "2",
+                "customer": "Bình"
+              },
+              {
+                "id": "3",
+                "customer": "NA"
+              }
+            ],
+            "errors": [],
+            "profile": {
+              "preview": [
+                "1,An",
+                "2,Bình"
+              ],
+              "jobs": 2,
+              "missing_cells": 0,
+              "rejected": 0,
+              "exports": [
+                "{\"id\": \"1\", \"customer\": \"An\"}\n{\"id\": \"2\", \"customer\": \"B\\u00ecnh\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {
+                "id": "1",
+                "name": ""
+              },
+              {
+                "id": "2",
+                "name": "NULL"
+              },
+              {
+                "id": "",
+                "name": ""
+              }
+            ],
+            "errors": [
+              2
+            ],
+            "profile": {
+              "preview": [
+                "1,",
+                "2, NULL"
+              ],
+              "jobs": 4,
+              "missing_cells": 3,
+              "rejected": 1,
+              "exports": [
+                "{\"id\": \"1\", \"name\": \"\"}",
+                "{\"id\": \"2\", \"name\": \"NULL\"}"
+              ]
+            }
+          },
+          {
+            "rows": [
+              {}
+            ],
+            "errors": [
+              0
+            ],
+            "profile": {
+              "preview": [
+                "An,\"Huế, VN\"",
+                " Mai ,Đà Nẵng"
+              ],
+              "jobs": 1,
+              "missing_cells": 0,
+              "rejected": 1,
+              "exports": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-004-task-023": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "text_clean.py"
+    },
+    "proj-004-task-024": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "metrics.py"
+    },
+    "proj-004-task-025": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "joins.py"
+    },
+    "proj-004-task-026": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": [
+        [
+          1,
+          2
+        ]
+      ],
+      "probe": [
+        "batching.chunks",
+        0
+      ]
+    },
+    "proj-004-task-027": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": 2,
+      "probe": [
+        "nulls.coalesce",
+        0
+      ]
+    },
+    "proj-004-task-028": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": 8,
+      "probe": [
+        "metrics.middle",
+        0
+      ]
+    },
+    "proj-004-task-029": {
+      "kind": "regression",
+      "level": "symbol",
+      "target": "metrics.distinct"
+    },
+    "proj-004-task-030": {
+      "kind": "regression",
+      "level": "symbol",
+      "target": "batching.chunks"
+    }
+  },
+  "probes": {
+    "csv_input.read_row": {
+      "args": [
+        [
+          "1,\"Hà Nội, VN\""
+        ],
+        [
+          "a, b,"
+        ],
+        [
+          "\"a\"\"b\",9"
+        ],
+        [
+          "x,y"
+        ]
+      ],
+      "before": [
+        [
+          "1",
+          "\"Hà Nội",
+          " VN\""
+        ],
+        [
+          "a",
+          " b",
+          ""
+        ],
+        [
+          "\"a\"\"b\"",
+          "9"
+        ],
+        [
+          "x",
+          "y"
+        ]
+      ],
+      "after": [
+        [
+          "1",
+          "Hà Nội, VN"
+        ],
+        [
+          "a",
+          "b",
+          ""
+        ],
+        [
+          "a\"b",
+          "9"
+        ],
+        [
+          "x",
+          "y"
+        ]
+      ],
+      "solution": "def read_row(line):\n    import csv\n    return next(csv.reader([line], skipinitialspace=True))"
+    },
+    "csv_input.headers": {
+      "args": [
+        [
+          [
+            "﻿ ID ",
+            " NAME"
+          ]
+        ],
+        [
+          [
+            "a",
+            "B"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            " HỌ TÊN "
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "﻿ ID",
+          "NAME"
+        ],
+        [
+          "a",
+          "B"
+        ],
+        [],
+        [
+          "HỌ TÊN"
+        ]
+      ],
+      "after": [
+        [
+          "id",
+          "name"
+        ],
+        [
+          "a",
+          "b"
+        ],
+        [],
+        [
+          "họ tên"
+        ]
+      ],
+      "solution": "def headers(names):\n    return [n.removeprefix(\"\\ufeff\").strip().lower() for n in names]"
+    },
+    "objects.read_lines": {
+      "args": [
+        [
+          "{\"a\":2}\n \nnull"
+        ],
+        [
+          ""
+        ],
+        [
+          "\n\n"
+        ],
+        [
+          "0\nfalse\n\"\"\n"
+        ]
+      ],
+      "before": [
+        [
+          {
+            "a": 2
+          },
+          null,
+          null
+        ],
+        [],
+        [
+          null,
+          null
+        ],
+        [
+          0,
+          false,
+          ""
+        ]
+      ],
+      "after": [
+        [
+          {
+            "a": 2
+          },
+          null
+        ],
+        [],
+        [],
+        [
+          0,
+          false,
+          ""
+        ]
+      ],
+      "solution": "def read_lines(text):\n    return [json.loads(s) for s in text.splitlines() if s.strip()]"
+    },
+    "objects.write_lines": {
+      "args": [
+        [
+          [
+            {
+              "b": 1,
+              "a": "đỏ"
+            }
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            {
+              "x": null
+            }
+          ]
+        ]
+      ],
+      "before": [
+        "{\"b\": 1, \"a\": \"\\u0111\\u1ecf\"}",
+        "",
+        "1\n2",
+        "{\"x\": null}"
+      ],
+      "after": [
+        "{\"a\":\"đỏ\",\"b\":1}\n",
+        "",
+        "1\n2\n",
+        "{\"x\":null}\n"
+      ],
+      "solution": "def write_lines(records):\n    return \"\".join(\n        json.dumps(r, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\")) + \"\\n\"\n        for r in records\n    )"
+    },
+    "columns.rename": {
+      "args": [
+        [
+          {
+            "a": 1,
+            "b": 0
+          },
+          {
+            "a": "id"
+          }
+        ],
+        [
+          {},
+          {}
+        ],
+        [
+          {
+            "x": null
+          },
+          {}
+        ],
+        [
+          {
+            "c": 2
+          },
+          {
+            "c": "d"
+          }
+        ]
+      ],
+      "before": [
+        {
+          "id": 1
+        },
+        {},
+        {},
+        {
+          "d": 2
+        }
+      ],
+      "after": [
+        {
+          "id": 1,
+          "b": 0
+        },
+        {},
+        {
+          "x": null
+        },
+        {
+          "d": 2
+        }
+      ],
+      "solution": "def rename(row, mapping):\n    return {mapping.get(k, k): v for k, v in row.items()}"
+    },
+    "columns.project": {
+      "args": [
+        [
+          {
+            "a": 1
+          },
+          [
+            "b",
+            "a"
+          ]
+        ],
+        [
+          {},
+          []
+        ],
+        [
+          {},
+          [
+            "x"
+          ]
+        ],
+        [
+          {
+            "x": false
+          },
+          [
+            "x"
+          ]
+        ]
+      ],
+      "before": [
+        {
+          "a": 1
+        },
+        {},
+        {},
+        {
+          "x": false
+        }
+      ],
+      "after": [
+        {
+          "b": null,
+          "a": 1
+        },
+        {},
+        {
+          "x": null
+        },
+        {
+          "x": false
+        }
+      ],
+      "solution": "def project(row, keys):\n    return {k: row.get(k) for k in keys}"
+    },
+    "nulls.coalesce": {
+      "args": [
+        [
+          [
+            null,
+            0,
+            2
+          ]
+        ],
+        [
+          [
+            false,
+            true
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            3
+          ]
+        ]
+      ],
+      "before": [
+        2,
+        true,
+        null,
+        "x",
+        3
+      ],
+      "after": [
+        0,
+        false,
+        null,
+        "",
+        3
+      ],
+      "solution": "def coalesce(values):\n    return next((v for v in values if v is not None), None)"
+    },
+    "nulls.normalize": {
+      "args": [
+        [
+          " NA "
+        ],
+        [
+          "n/A"
+        ],
+        [
+          0
+        ],
+        [
+          " NULL "
+        ],
+        [
+          "  "
+        ],
+        [
+          " x "
+        ],
+        [
+          null
+        ]
+      ],
+      "before": [
+        "NA",
+        "n/A",
+        0,
+        "NULL",
+        "",
+        "x",
+        null
+      ],
+      "after": [
+        null,
+        null,
+        0,
+        null,
+        null,
+        "x",
+        null
+      ],
+      "solution": "def normalize(value):\n    if isinstance(value, str):\n        value = value.strip()\n        if value.casefold() in {\"\", \"na\", \"n/a\", \"null\"}:\n            return None\n    return value"
+    },
+    "joins.left_join": {
+      "args": [
+        [
+          [
+            {
+              "id": 1,
+              "name": "X"
+            },
+            {
+              "id": 2
+            }
+          ],
+          [
+            {
+              "id": 1,
+              "tag": "ok"
+            }
+          ]
+        ],
+        [
+          [],
+          [
+            {
+              "id": 1,
+              "tag": "ok"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": 1,
+              "name": "X"
+            },
+            {
+              "id": 2
+            }
+          ],
+          []
+        ],
+        [
+          [
+            {
+              "id": 1,
+              "name": "X"
+            },
+            {
+              "id": 2
+            }
+          ],
+          [
+            {
+              "id": 1,
+              "name": "Z"
+            }
+          ]
+        ]
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "name": "X",
+            "tag": "ok"
+          }
+        ],
+        [],
+        [],
+        [
+          {
+            "id": 1,
+            "name": "Z"
+          }
+        ]
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "name": "X",
+            "tag": "ok"
+          },
+          {
+            "id": 2
+          }
+        ],
+        [],
+        [
+          {
+            "id": 1,
+            "name": "X"
+          },
+          {
+            "id": 2
+          }
+        ],
+        [
+          {
+            "id": 1,
+            "name": "Z"
+          },
+          {
+            "id": 2
+          }
+        ]
+      ],
+      "solution": "def left_join(rows, extras):\n    lookup = {x[\"id\"]: x for x in extras}\n    return [r | lookup.get(r[\"id\"], {}) for r in rows]"
+    },
+    "joins.missing_ids": {
+      "args": [
+        [
+          [
+            {
+              "id": 1,
+              "name": "X"
+            },
+            {
+              "id": 2
+            },
+            {
+              "id": 1,
+              "name": "X"
+            },
+            {
+              "id": 2
+            }
+          ],
+          [
+            {
+              "id": 1,
+              "tag": "ok"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": 1,
+              "name": "X"
+            },
+            {
+              "id": 2
+            }
+          ],
+          []
+        ],
+        [
+          [],
+          [
+            {
+              "id": 1,
+              "tag": "ok"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": 1,
+              "name": "X"
+            },
+            {
+              "id": 2
+            },
+            {
+              "id": 1,
+              "name": "X"
+            },
+            {
+              "id": 2
+            },
+            {
+              "id": 1,
+              "name": "X"
+            },
+            {
+              "id": 2
+            }
+          ],
+          []
+        ]
+      ],
+      "before": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [],
+        [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2
+        ]
+      ],
+      "after": [
+        [
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [],
+        [
+          1,
+          2
+        ]
+      ],
+      "solution": "def missing_ids(rows, extras):\n    return sorted({r[\"id\"] for r in rows} - {e[\"id\"] for e in extras})"
+    },
+    "metrics.middle": {
+      "args": [
+        [
+          [
+            0,
+            2,
+            8,
+            10
+          ]
+        ],
+        [
+          [
+            null,
+            1,
+            9
+          ]
+        ],
+        [
+          [
+            4
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            null
+          ]
+        ],
+        [
+          [
+            -2,
+            0
+          ]
+        ]
+      ],
+      "before": [
+        8,
+        9,
+        4,
+        null,
+        null,
+        0
+      ],
+      "after": [
+        5.0,
+        5.0,
+        4,
+        null,
+        null,
+        -1.0
+      ],
+      "solution": "def middle(values):\n    from statistics import median\n    items = [x for x in values if x is not None]\n    return median(items) if items else None"
+    },
+    "metrics.distinct": {
+      "args": [
+        [
+          [
+            0,
+            2,
+            8,
+            10
+          ]
+        ],
+        [
+          [
+            null,
+            1,
+            9
+          ]
+        ],
+        [
+          [
+            4
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            null
+          ]
+        ],
+        [
+          [
+            -2,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            2
+          ]
+        ]
+      ],
+      "before": [
+        4,
+        3,
+        1,
+        0,
+        1,
+        2,
+        2
+      ],
+      "after": [
+        4,
+        2,
+        1,
+        0,
+        0,
+        2,
+        2
+      ],
+      "solution": "def distinct(values):\n    return len(set(values) - {None})"
+    },
+    "groups.totals": {
+      "args": [
+        [
+          [
+            [
+              "A",
+              3
+            ],
+            [
+              "B",
+              4
+            ],
+            [
+              "A",
+              5
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "z",
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "z",
+              1
+            ],
+            [
+              "a",
+              1
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        {
+          "A": 5,
+          "B": 4
+        },
+        {},
+        {
+          "z": 0
+        },
+        {
+          "z": 1,
+          "a": 1
+        }
+      ],
+      "after": [
+        {
+          "A": 8,
+          "B": 4
+        },
+        {},
+        {
+          "z": 0
+        },
+        {
+          "z": 1,
+          "a": 1
+        }
+      ],
+      "solution": "def totals(rows):\n    sums = Counter()\n    for k, v in rows:\n        sums[k] += v\n    return dict(sums)"
+    },
+    "groups.frequent": {
+      "args": [
+        [
+          [
+            [
+              "A",
+              3
+            ],
+            [
+              "B",
+              4
+            ],
+            [
+              "A",
+              5
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "z",
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "z",
+              1
+            ],
+            [
+              "a",
+              1
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        "A",
+        null,
+        "z",
+        "z"
+      ],
+      "after": [
+        "A",
+        null,
+        "z",
+        "a"
+      ],
+      "solution": "def frequent(rows):\n    counts = Counter(k for k, v in rows)\n    return min(counts, key=lambda k: (-counts[k], k), default=None)"
+    },
+    "batching.chunks": {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          2
+        ],
+        [
+          [],
+          4
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          4
+        ],
+        [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          2
+        ]
+      ],
+      "before": [
+        [
+          [
+            1,
+            2
+          ]
+        ],
+        [],
+        [],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "after": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        [],
+        [
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "solution": "def chunks(rows, size):\n    return [rows[i : i + size] for i in range(0, len(rows), size)]"
+    },
+    "batching.batch_count": {
+      "args": [
+        [
+          3,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          1,
+          9
+        ]
+      ],
+      "before": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "after": [
+        2,
+        0,
+        2,
+        1
+      ],
+      "solution": "def batch_count(total, size):\n    return (total + size - 1) // size"
+    },
+    "text_clean.canonical": {
+      "args": [
+        [
+          "  CÀ "
+        ],
+        [
+          " A "
+        ],
+        [
+          "Straße"
+        ],
+        [
+          ""
+        ]
+      ],
+      "before": [
+        "cà",
+        "a",
+        "straße",
+        ""
+      ],
+      "after": [
+        "cà",
+        "a",
+        "strasse",
+        ""
+      ],
+      "solution": "def canonical(text):\n    import unicodedata\n    return unicodedata.normalize(\"NFC\", text.strip().casefold())"
+    },
+    "text_clean.tags": {
+      "args": [
+        [
+          " a;b;a;"
+        ],
+        [
+          ""
+        ],
+        [
+          "x; X"
+        ],
+        [
+          ";  ;a"
+        ]
+      ],
+      "before": [
+        [
+          " a",
+          "b",
+          "a",
+          ""
+        ],
+        [
+          ""
+        ],
+        [
+          "x",
+          " X"
+        ],
+        [
+          "",
+          "  ",
+          "a"
+        ]
+      ],
+      "after": [
+        [
+          "a",
+          "b"
+        ],
+        [],
+        [
+          "x",
+          "X"
+        ],
+        [
+          "a"
+        ]
+      ],
+      "solution": "def tags(text):\n    return list(dict.fromkeys(s.strip() for s in text.split(\";\") if s.strip()))"
+    },
+    "validation.bad_rows": {
+      "args": [
+        [
+          [
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            []
+          ],
+          2
+        ],
+        [
+          [],
+          1
+        ],
+        [
+          [
+            [
+              2
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [],
+            [
+              1
+            ]
+          ],
+          0
+        ]
+      ],
+      "before": [
+        [
+          0,
+          2
+        ],
+        [],
+        [],
+        [
+          1
+        ]
+      ],
+      "after": [
+        [
+          1,
+          3
+        ],
+        [],
+        [],
+        [
+          2
+        ]
+      ],
+      "solution": "def bad_rows(rows, width):\n    return [i for i, r in enumerate(rows, 1) if len(r) != width]"
+    },
+    "validation.complete": {
+      "args": [
+        [
+          {
+            "x": null
+          },
+          [
+            "x"
+          ]
+        ],
+        [
+          {},
+          []
+        ],
+        [
+          {
+            "x": 0
+          },
+          [
+            "x"
+          ]
+        ],
+        [
+          {},
+          [
+            "x"
+          ]
+        ]
+      ],
+      "before": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "after": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "solution": "def complete(row, required):\n    return all(row.get(k) is not None for k in required)"
+    },
+    "nulls.blank": {
+      "args": [
+        [
+          null
+        ],
+        [
+          " "
+        ],
+        [
+          0
+        ],
+        [
+          false
+        ],
+        [
+          "a"
+        ]
+      ],
+      "solution": "def blank(text):\n    return text is None or isinstance(text, str) and not text.strip()",
+      "before": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "after": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    "validation.empty_row": {
+      "args": [
+        [
+          [
+            0
+          ]
+        ],
+        [
+          [
+            false,
+            null
+          ]
+        ],
+        [
+          [
+            null,
+            " \t"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "ok"
+          ]
+        ]
+      ],
+      "solution": "def empty_row(values):\n    return all(x is None or isinstance(x, str) and not x.strip() for x in values)",
+      "before": [
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "after": [
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    "csv_input.preview": {
+      "args": [
+        [
+          [
+            "h",
+            "a",
+            "b"
+          ],
+          1
+        ],
+        [
+          [],
+          2
+        ],
+        [
+          [
+            "header"
+          ],
+          4
+        ],
+        [
+          [
+            "x",
+            "y",
+            "z"
+          ],
+          -1
+        ]
+      ],
+      "solution": "def preview(lines, limit):\n    return lines[1 : 1 + max(0, limit)]",
+      "before": [
+        [
+          "h"
+        ],
+        [],
+        [
+          "header"
+        ],
+        [
+          "x",
+          "y"
+        ]
+      ],
+      "after": [
+        [
+          "a"
+        ],
+        [],
+        [],
+        []
+      ]
+    },
+    "batching.jobs": {
+      "args": [
+        [
+          4,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      "solution": "def jobs(line_count, size):\n    return (max(0, line_count - 1) + size - 1) // size",
+      "before": [
+        2,
+        0,
+        1,
+        2
+      ],
+      "after": [
+        2,
+        0,
+        0,
+        2
+      ]
+    },
+    "app.import_table": {
+      "args": [
+        [
+          [
+            "ID,Name",
+            "2,\"An, Lan\"",
+            "3,NA",
+            "4"
+          ],
+          {
+            "ID": "pk",
+            "id": "pk"
+          }
+        ],
+        [
+          [
+            "code",
+            "  x  ",
+            "a,b"
+          ],
+          {}
+        ],
+        [
+          [
+            "a,b",
+            "1,2"
+          ],
+          {
+            "a": "x",
+            "b": "y"
+          }
+        ]
+      ],
+      "before": [
+        {
+          "rows": [
+            {
+              "pk": "3"
+            }
+          ],
+          "errors": [
+            0,
+            2
+          ]
+        },
+        {
+          "rows": [
+            {}
+          ],
+          "errors": [
+            1
+          ]
+        },
+        {
+          "rows": [
+            {
+              "x": "1",
+              "y": "2"
+            }
+          ],
+          "errors": []
+        }
+      ]
+    },
+    "app.run": {
+      "args": [
+        [
+          {
+            "lines": [
+              "id,name",
+              "1,An",
+              "2,Bình",
+              "3,NA"
+            ],
+            "mapping": {
+              "id": "id",
+              "name": "customer"
+            },
+            "required": [
+              "customer"
+            ],
+            "size": 2
+          }
+        ],
+        [
+          {
+            "lines": [
+              "a,b",
+              "1,",
+              "2, NULL",
+              "x",
+              "  ,   "
+            ],
+            "mapping": {
+              "a": "id",
+              "b": "name"
+            },
+            "required": [
+              "id"
+            ],
+            "size": 1
+          }
+        ],
+        [
+          {
+            "lines": [
+              "﻿ NAME,City",
+              "An,\"Huế, VN\"",
+              " Mai ,Đà Nẵng"
+            ],
+            "mapping": {
+              "name": "name",
+              "city": "city"
+            },
+            "required": [
+              "name"
+            ],
+            "size": 3
+          }
+        ]
+      ],
+      "before": [
+        {
+          "rows": [
+            {
+              "id": "1",
+              "customer": "An"
+            },
+            {
+              "id": "2",
+              "customer": "Bình"
+            },
+            {
+              "id": "3",
+              "customer": "NA"
+            }
+          ],
+          "errors": [],
+          "profile": {
+            "preview": [
+              "id,name",
+              "1,An"
+            ],
+            "jobs": 2,
+            "missing_cells": 0,
+            "rejected": 0,
+            "exports": [
+              "{\"id\": \"1\", \"customer\": \"An\"}\n{\"id\": \"2\", \"customer\": \"B\\u00ecnh\"}"
+            ]
+          }
+        },
+        {
+          "rows": [
+            {
+              "id": "1",
+              "name": ""
+            },
+            {
+              "id": "2",
+              "name": "NULL"
+            },
+            {
+              "id": "",
+              "name": ""
+            }
+          ],
+          "errors": [
+            2
+          ],
+          "profile": {
+            "preview": [
+              "a,b",
+              "1,"
+            ],
+            "jobs": 5,
+            "missing_cells": 3,
+            "rejected": 1,
+            "exports": [
+              "{\"id\": \"1\", \"name\": \"\"}",
+              "{\"id\": \"2\", \"name\": \"NULL\"}"
+            ]
+          }
+        },
+        {
+          "rows": [
+            {}
+          ],
+          "errors": [
+            0
+          ],
+          "profile": {
+            "preview": [
+              "﻿ NAME,City",
+              "An,\"Huế, VN\""
+            ],
+            "jobs": 1,
+            "missing_cells": 0,
+            "rejected": 1,
+            "exports": []
+          }
+        }
+      ]
+    }
+  }
+}

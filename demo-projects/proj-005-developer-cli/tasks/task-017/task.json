@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-017",
+  "prompt": "Cho phép alias trỏ tiếp tới alias khác tới khi gặp tên cuối. Nếu có vòng lặp trả null, đừng để CLI treo.",
+  "editable_paths": [
+    "aliases.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-009",
+  "prompt": "Chia đều hóa đơn cho nhóm hay bị hụt vài đồng. Phát phần dư mỗi người một đồng từ đầu danh sách. Nhóm luôn có người.",
+  "editable_paths": [
+    "split.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

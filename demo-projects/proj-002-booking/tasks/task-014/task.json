@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-014",
+  "prompt": "Giới hạn utilization tối đa 100%, công suất bằng 0 thì trả 0 thay vì null. Vẫn lấy phần nguyên xuống.",
+  "editable_paths": [
+    "occupancy.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

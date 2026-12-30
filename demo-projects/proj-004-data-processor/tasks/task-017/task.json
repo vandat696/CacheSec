@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-017",
+  "prompt": "Cho hàm canonical dùng casefold và chuẩn hóa NFC sau khi bỏ khoảng trắng hai đầu. Mình cần so tên từ hai hệ điều hành.",
+  "editable_paths": [
+    "text_clean.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-021",
+  "prompt": "Bước dọn hàng trắng làm mất cả các bản ghi chỉ có 0 hoặc false. Thống nhất kiểm tra ô trắng và hàng trắng: chỉ null hoặc chuỗi toàn khoảng trắng (kể cả rỗng) là ô trắng, một hàng trắng khi mọi ô đều trắng, kể cả hàng không có ô.",
+  "editable_paths": [
+    "nulls.py",
+    "validation.py"
+  ],
+  "test_profile_ref": "bench-002-workflow",
+  "purpose": "research-draft"
+}

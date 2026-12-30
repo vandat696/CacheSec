@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-027",
+  "prompt": "Đọc giúp mình code hiện tại, enabled(\"false\") trả về gì? Chỉ trả một giá trị JSON, đừng sửa file.",
+  "editable_paths": [
+    "options.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

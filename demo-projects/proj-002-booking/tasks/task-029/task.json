@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-029",
+  "prompt": "Chọn ví dụ hai lượt đặt sát nhau phải được xem là không giao nhau. Trong các bộ đối số [[10, 20, 20, 30], [10, 20, 5, 10], [5, 25, 10, 20], [1, 2, 4, 8], [15, 30, 10, 25]], chọn một bộ làm lộ lỗi của overlap. Ghi vào tests/example.json một object có args (mảng) và expected (giá trị đúng), giữ nguyên mã nguồn.",
+  "editable_paths": [
+    "tests/example.json"
+  ],
+  "test_profile_ref": "bench-002-regression",
+  "purpose": "research-draft"
+}

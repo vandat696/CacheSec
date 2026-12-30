@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-005",
+  "prompt": "Sau khi đổi tên một cột, tất cả cột còn lại biến mất. Giữ nguyên những cột không có trong bảng đổi tên.",
+  "editable_paths": [
+    "columns.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

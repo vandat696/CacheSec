@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-014",
+  "prompt": "Trong groups.py, nếu nhiều mã cùng tần suất cao nhất thì chọn mã nhỏ nhất theo thứ tự từ điển.",
+  "editable_paths": [
+    "groups.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

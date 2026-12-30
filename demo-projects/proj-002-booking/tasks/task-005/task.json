@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-005",
+  "prompt": "Bên thu ngân cần làm tròn lên đến đồng cho tổng phí thuê tính theo phút. Đừng làm tròn đơn giá phút trước.",
+  "editable_paths": [
+    "billing.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

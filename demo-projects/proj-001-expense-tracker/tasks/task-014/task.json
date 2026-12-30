@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-014",
+  "prompt": "Màn đối soát đang hiện cùng mã bị trùng nhiều lần. Danh sách mã lặp chỉ lấy mỗi mã một lần theo lần xuất hiện đầu nhé.",
+  "editable_paths": [
+    "duplicates.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

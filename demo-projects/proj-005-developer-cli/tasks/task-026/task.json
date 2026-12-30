@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-026",
+  "prompt": "Đọc code xem relative(\"/work/app2/a\", \"/work/app\") đang trả gì. Chỉ trả giá trị JSON hiện tại, không sửa mã.",
+  "editable_paths": [
+    "paths.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

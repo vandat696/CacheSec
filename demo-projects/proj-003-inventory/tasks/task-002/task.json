@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-002",
+  "prompt": "Trong stock.py, tính tổng lượng còn thiếu theo từng mã, đừng bù hàng dư của mã khác vào. Mã chưa có coi như tồn 0.",
+  "editable_paths": [
+    "stock.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

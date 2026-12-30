@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-004",
+  "prompt": "Danh sách phải tiêu hủy ở batches.py chỉ tính lô còn hàng và đã qua hẳn hạn, giữ thứ tự nhập.",
+  "editable_paths": [
+    "batches.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

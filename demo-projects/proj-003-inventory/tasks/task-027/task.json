@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-027",
+  "prompt": "Cho mình biết fits(5,5) đang nhận kiện hay từ chối. Chỉ trả giá trị JSON hiện tại, không sửa mã.",
+  "editable_paths": [
+    "packing.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

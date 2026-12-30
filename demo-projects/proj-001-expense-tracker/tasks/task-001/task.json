@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-001",
+  "prompt": "Hôm qua hủy một khoản chi 50 nghìn, lịch sử có ghi đã hủy mà số dư vẫn hụt đúng 50 nghìn. Kiểm tra giúp mình, cả khoản thu hủy cũng không được tính vào số dư tổng nhé.",
+  "editable_paths": [
+    "ledger.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

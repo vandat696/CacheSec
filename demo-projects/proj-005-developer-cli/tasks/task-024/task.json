@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-024",
+  "prompt": "Chỗ quyết định chờ bao lâu giữa các lần thử lại nằm ở đâu? Chỉ gửi đường dẫn tương đối, không sửa code.",
+  "editable_paths": [
+    "runner.py"
+  ],
+  "test_profile_ref": "bench-002-locate",
+  "purpose": "research-draft"
+}

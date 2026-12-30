@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-022",
+  "prompt": "Trong stock.py trừ hàng hỏng để tính lượng bán được, thấp nhất 0. Ở purchases.py, nếu đủ hàng sử dụng được thì số phải mua bù bằng 0, nếu thiếu thì trả phần thiếu.",
+  "editable_paths": [
+    "stock.py",
+    "purchases.py"
+  ],
+  "test_profile_ref": "bench-002-workflow",
+  "purpose": "research-draft"
+}

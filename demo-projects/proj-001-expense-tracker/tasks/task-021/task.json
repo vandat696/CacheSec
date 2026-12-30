@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-021",
+  "prompt": "Mở trang 1 của lịch sử lại mất mấy giao dịch đầu. Sửa phân trang theo quy ước hiện có, trang cuối có thể không đầy.",
+  "editable_paths": [
+    "history.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

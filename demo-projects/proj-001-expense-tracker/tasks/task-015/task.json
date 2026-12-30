@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-015",
+  "prompt": "Trong rules.py, tìm từ khóa phân loại giao dịch không phân biệt hoa thường bằng casefold, vẫn lấy quy tắc khớp đầu tiên.",
+  "editable_paths": [
+    "rules.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

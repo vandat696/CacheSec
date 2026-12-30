@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-008",
+  "prompt": "Bổ sung chuẩn hóa trong nulls.py. Sau khi trim, coi chuỗi trống, NA, N/A và null là thiếu, không phân biệt hoa thường. Giá trị khác giữ cách xử lý cũ.",
+  "editable_paths": [
+    "nulls.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

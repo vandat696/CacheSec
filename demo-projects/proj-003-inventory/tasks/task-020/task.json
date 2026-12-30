@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-020",
+  "prompt": "Trên tem, caption thay số 0 bằng chữ “hết hàng”, vẫn giữ nguyên mã và dấu phân cách.",
+  "editable_paths": [
+    "labels.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

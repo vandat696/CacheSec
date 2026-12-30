@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-010",
+  "prompt": "Làm sạch danh sách nhận trong reminders.py. Bỏ khoảng trắng hai đầu, về chữ thường rồi bỏ trống, loại trùng và xếp tăng.",
+  "editable_paths": [
+    "reminders.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

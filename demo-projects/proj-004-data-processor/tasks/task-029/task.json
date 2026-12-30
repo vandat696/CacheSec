@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-029",
+  "prompt": "Chọn trường hợp chứng minh lỗi tính số giá trị khác nhau phải bỏ null. Trong các bộ đối số [[[0, 2, 8, 10]], [[null, 1, 9]], [[4]], [[]], [[null]], [[-2, 0]], [[0, 0, 2]]], chọn một bộ làm lộ lỗi của distinct. Ghi vào tests/example.json một object có args (mảng) và expected (giá trị đúng), giữ nguyên mã nguồn.",
+  "editable_paths": [
+    "tests/example.json"
+  ],
+  "test_profile_ref": "bench-002-regression",
+  "purpose": "research-draft"
+}

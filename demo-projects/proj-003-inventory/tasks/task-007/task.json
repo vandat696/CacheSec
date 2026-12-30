@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-007",
+  "prompt": "Log nhận phiếu là [[\"p1\",\"A\",8],[\"p2\",\"B\",-2],[\"p1\",\"A\",8]]. Tồn A tăng 16 thay vì 8. Khi cập nhật tồn trong một đợt chỉ nhận lần đầu của mỗi mã phiếu, kể cả dữ liệu gửi lại khác.",
+  "editable_paths": [
+    "movements.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

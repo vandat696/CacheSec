@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-029",
+  "prompt": "Chọn ca log cần giữ toàn bộ nội dung sau dấu hai chấm đầu và trim hai đầu. Trong các bộ đối số [[\"ERR: C:/src:2\"], [\" no prefix \"], [\"INFO: ok\"], [\"x:\"]], chọn một bộ làm lộ lỗi của message. Ghi vào tests/example.json một object có args (mảng) và expected (giá trị đúng), giữ nguyên mã nguồn.",
+  "editable_paths": [
+    "tests/example.json"
+  ],
+  "test_profile_ref": "bench-002-regression",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-013",
+  "prompt": "Nhóm doanh số theo mã mà thấy chỉ giữ lần ghi cuối. Cộng dồn tất cả dòng, giữ cả nhóm có tổng bằng 0.",
+  "editable_paths": [
+    "groups.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

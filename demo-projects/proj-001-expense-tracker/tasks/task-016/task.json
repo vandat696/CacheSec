@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-016",
+  "prompt": "Sửa clean_label để co mọi chuỗi khoảng trắng thành một dấu cách, bỏ ở hai đầu. Rỗng thì gán \"Khác\".",
+  "editable_paths": [
+    "rules.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

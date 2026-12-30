@@ -37,6 +37,8 @@ def grade(case, message, staged, execute):
     rule = case.rules[task.task_id]
     kind = rule["kind"]
     paths = task.editable_paths
+    if case.probes is not None and kind not in ("trace", "locate"):
+        return grade_python(case, rule, staged, execute)
     if kind in ("trace", "locate"):
         if staged:
             return False
@@ -86,3 +88,37 @@ def grade(case, message, staged, execute):
             calls.append([item["function"], args])
             answers.append(result if task.task_id == sibling.task_id else item["baseline"][i])
     return same(execute(paths[0].split(".")[-1], dict(code=code, calls=calls)), answers)
+
+
+def python_outputs(case, staged, execute):
+    try:
+        modules = {
+            path[:-3]: staged.get(path, source).decode("utf-8-sig")
+            for path, source in case.files.items()
+            if path.endswith(".py")
+        }
+    except UnicodeDecodeError:
+        return None
+    calls = {key: test["args"] for key, test in case.probes.items()}
+    return execute("modules", dict(modules=modules, calls=calls))
+
+
+def grade_python(case, rule, staged, execute):
+    if set(staged) != set(case.task.editable_paths):
+        return False
+    if case.kind == "regression":
+        try:
+            value = json.loads(staged["tests/example.json"].decode("utf-8-sig"))
+        except (ValueError, RecursionError):
+            return False
+        test = case.probes[rule["target"]]
+        return any(
+            not same(before, after) and same(value, dict(args=args, expected=after))
+            for args, before, after in zip(test["args"], test["before"], test["after"], strict=True)
+        )
+    expected = {
+        key: test["after" if key in rule["targets"] else "before"]
+        for key, test in case.probes.items()
+    }
+    expected.update(rule.get("integration", {}))
+    return same(python_outputs(case, staged, execute), expected)

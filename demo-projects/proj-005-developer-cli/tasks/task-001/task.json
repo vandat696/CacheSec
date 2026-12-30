@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-001",
+  "prompt": "Báo cáo cắt nhầm tiền tố /work/app khỏi /work/app2. Chỉ rút gọn khi thuộc đúng cây thư mục, chính thư mục gốc hiện dấu chấm. Đường dẫn tuyệt đối POSIX đã chuẩn hóa.",
+  "editable_paths": [
+    "paths.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

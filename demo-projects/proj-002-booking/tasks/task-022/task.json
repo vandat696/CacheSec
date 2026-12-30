@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-022",
+  "prompt": "Áp dụng chính sách đặt cọc mới trong billing.py và refunds.py. Cọc 30% giá đặt, làm tròn lên đến đồng. Nếu báo hủy trước ít nhất 30 phút thì giữ lại 0, trễ hơn giữ toàn bộ cọc. Không đổi phí hủy.",
+  "editable_paths": [
+    "billing.py",
+    "refunds.py"
+  ],
+  "test_profile_ref": "bench-002-workflow",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-003",
+  "prompt": "Chọn lô xuất ưu tiên hạn gần nhất trong các lô còn bán được, cùng hạn lấy mã nhỏ nhất. Không có lô phù hợp vẫn trả null.",
+  "editable_paths": [
+    "batches.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

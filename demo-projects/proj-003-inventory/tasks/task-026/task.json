@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-026",
+  "prompt": "Hiện tại average([[10,1],[20,2]]) tính giá vốn bao nhiêu? Chỉ trả giá trị JSON hiện tại, không sửa mã.",
+  "editable_paths": [
+    "pricing.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

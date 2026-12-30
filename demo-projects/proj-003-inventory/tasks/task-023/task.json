@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-023",
+  "prompt": "Tôi muốn thay đổi đường đi giữa các kệ khi nhặt hàng, cần đọc tệp nào? Chỉ gửi đường dẫn tương đối, không sửa code.",
+  "editable_paths": [
+    "aisles.py"
+  ],
+  "test_profile_ref": "bench-002-locate",
+  "purpose": "research-draft"
+}

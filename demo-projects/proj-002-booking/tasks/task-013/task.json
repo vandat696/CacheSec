@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-013",
+  "prompt": "Mình hủy cả buổi mà báo cáo công suất vẫn tính phút sử dụng. Chỉ cộng phút của lượt đang giữ và đã thanh toán.",
+  "editable_paths": [
+    "occupancy.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

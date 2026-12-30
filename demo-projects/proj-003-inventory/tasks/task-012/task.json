@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-012",
+  "prompt": "Tìm theo tiền tố mã hàng không phân biệt hoa thường (casefold). Hiển thị mã gốc theo thứ tự ban đầu.",
+  "editable_paths": [
+    "catalog.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

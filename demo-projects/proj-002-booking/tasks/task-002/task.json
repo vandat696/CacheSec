@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-002",
+  "prompt": "Trong availability.py, chỉ nhận khung giờ có thời lượng dương, cả hai đầu nằm trên lưới 15 phút trong ngày. Cho phép kết thúc lúc 24h.",
+  "editable_paths": [
+    "availability.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-023",
+  "prompt": "Mình chuyển tiền giữa ví mà báo cáo dòng tiền lại ghi thành thu nhập. Ở cả tổng thuần có dấu lẫn cặp tổng thu/chi, bỏ nhóm transfer và mọi khoản đã hủy. Giữ cách tính số dư ví và chi theo nhóm hiện tại.",
+  "editable_paths": [
+    "ledger.py",
+    "reports.py"
+  ],
+  "test_profile_ref": "bench-002-workflow",
+  "purpose": "research-draft"
+}

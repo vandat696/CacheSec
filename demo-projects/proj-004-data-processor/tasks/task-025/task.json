@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-025",
+  "prompt": "Chỗ tìm mã không khớp giữa hai bảng ở đâu? Chỉ gửi đường dẫn tương đối, không sửa code.",
+  "editable_paths": [
+    "joins.py"
+  ],
+  "test_profile_ref": "bench-002-locate",
+  "purpose": "research-draft"
+}

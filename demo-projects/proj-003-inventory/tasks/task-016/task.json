@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-016",
+  "prompt": "Khi so khớp toàn kho trong audit.py hãy coi mã có lượng bằng 0 tương đương mã vắng mặt.",
+  "editable_paths": [
+    "audit.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

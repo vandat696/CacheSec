@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-023",
+  "prompt": "Quy định tính phí hủy theo thời gian báo trước ở tệp nào? Chỉ gửi đường dẫn tương đối, không sửa code.",
+  "editable_paths": [
+    "refunds.py"
+  ],
+  "test_profile_ref": "bench-002-locate",
+  "purpose": "research-draft"
+}

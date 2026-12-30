@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-002",
+  "prompt": "Ở ledger.py, hỗ trợ bộ lọc ví bằng None để xem mã tất cả giao dịch theo thứ tự nhập, kể cả đã hủy.",
+  "editable_paths": [
+    "ledger.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

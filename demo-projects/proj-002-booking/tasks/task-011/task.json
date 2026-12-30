@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-011",
+  "prompt": "Hàm expired phải báo hết hạn ngay đúng phút chốt.",
+  "editable_paths": [
+    "holds.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-023",
+  "prompt": "Tìm giúp tệp chuẩn hóa tên văn bản trước khi đối chiếu Unicode. Chỉ gửi đường dẫn tương đối, không sửa code.",
+  "editable_paths": [
+    "text_clean.py"
+  ],
+  "test_profile_ref": "bench-002-locate",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-024",
+  "prompt": "Ở budget.py, tính tiền được dùng mỗi ngày bằng phần còn lại không âm chia lấy phần nguyên xuống cho số ngày. Hết ngày hoặc số ngày âm trả None. Trong display.py, hiển thị None là “Hết kỳ”, còn số thì dạng “1200 đ/ngày” không tách nghìn.",
+  "editable_paths": [
+    "budget.py",
+    "display.py"
+  ],
+  "test_profile_ref": "bench-002-workflow",
+  "purpose": "research-draft"
+}

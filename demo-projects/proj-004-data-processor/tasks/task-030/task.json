@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-030",
+  "prompt": "Cần test đảm bảo dữ liệu lẻ ở cuối cũng tạo thành một lô. Trong các bộ đối số [[[1, 2, 3], 2], [[], 4], [[1, 2], 4], [[1, 2, 3, 4], 2]], chọn một bộ làm lộ lỗi của chunks. Ghi vào tests/example.json một object có args (mảng) và expected (giá trị đúng), giữ nguyên mã nguồn.",
+  "editable_paths": [
+    "tests/example.json"
+  ],
+  "test_profile_ref": "bench-002-regression",
+  "purpose": "research-draft"
+}

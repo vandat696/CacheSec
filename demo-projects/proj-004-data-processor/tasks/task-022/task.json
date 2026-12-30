@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-022",
+  "prompt": "Sửa bản xem trước ở csv_input.py để lấy tối đa số dòng yêu cầu sau khi bỏ dòng tiêu đề, giới hạn âm coi là 0. Cả dự toán số job trong batching.py cũng trừ header trước rồi tính cả lô lẻ. File rỗng không có job.",
+  "editable_paths": [
+    "csv_input.py",
+    "batching.py"
+  ],
+  "test_profile_ref": "bench-002-workflow",
+  "purpose": "research-draft"
+}

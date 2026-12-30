@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-005",
+  "prompt": "Lọc từ 28/2 tới 29/2 lại mất ngày cuối, kể cả khi mình chọn cùng một ngày. Mình cần giữ cả hai đầu khoảng.",
+  "editable_paths": [
+    "periods.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

@@ -1,4 +1,4 @@
-"""Load only the eight pinned teaching projects. No CLI, Docker or provider at import."""
+"""Load pinned benchmark projects. No CLI, Docker or provider at import."""
 
 import hashlib
 import json
@@ -11,6 +11,7 @@ from app.projects.project_catalog import CatalogProject, TaskDescriptor, load_pr
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = ROOT / "research/protocols/developer-v1.json"
+PYTHON_LOCK = ROOT / "research/protocols/bench-002.json"
 PROJECTS = ("parcel", "cinema", "library", "audio", "meter", "board", "garden", "bakery")
 HOLDOUT = PROJECTS[-2:]
 
@@ -22,6 +23,7 @@ class Case:
     binding: dict
     files: dict
     rules: dict
+    probes: dict | None = None
 
     @property
     def kind(self):
@@ -71,6 +73,8 @@ def catalog():
 
 
 def schedule_digest(plan, variant):
+    if variant == "bench-002":
+        return hashlib.sha256(PYTHON_LOCK.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     digest = hashlib.sha256(LOCK.read_bytes())
     if variant == "symptoms-v1":
         digest.update(json.dumps([c.task.prompt for c in plan]).encode())
@@ -109,7 +113,62 @@ def with_symptoms(plan):
     return result
 
 
+def load_python():
+    lock = json.loads(PYTHON_LOCK.read_bytes())
+    source = LocalProjectSource(ROOT / "demo-projects")
+    plan = []
+    prompts = set()
+    if lock["version"] != "bench-002" or len(lock["projects"]) != 5:
+        raise ValueError("INVALID_PYTHON_SCHEDULE")
+    for index, (key, spec) in enumerate(lock["projects"].items(), 1):
+        project = load_project(source.folder(key))
+        binding, files = source.capture(key)
+        raw = (project.root / "checks.json").read_bytes()
+        if (
+            project.descriptor.project_id != key
+            or not key.startswith(f"proj-{index:03}-")
+            or fingerprint(project, files, raw) != spec["snapshot"]
+        ):
+            raise ValueError("BENCHMARK_SNAPSHOT_CHANGED")
+        data = json.loads(raw)
+        tasks = {t.task_id: t for t in project.tasks}
+        if (
+            len(tasks) != 30
+            or len(spec["order"]) != 30
+            or tasks.keys() != data["tasks"].keys()
+            or set(spec["order"]) != tasks.keys()
+        ):
+            raise ValueError("INVALID_SCHEDULE")
+        for uid in spec["order"]:
+            task = tasks[uid]
+            case = Case(project, task, binding, files, data["tasks"], data["probes"])
+            rule = case.rules[uid]
+            if (
+                task.test_profile_ref != "bench-002-" + case.kind
+                or rule["level"] not in ("unknown", "area", "symbol")
+                or not uid.startswith(f"proj-{index:03}-task-")
+            ):
+                raise ValueError("INVALID_PYTHON_TASK")
+            prompts.add(" ".join(task.prompt.casefold().split()))
+            plan.append(case)
+    if len(prompts) != len(plan):
+        raise ValueError("DUPLICATE_PROMPT")
+    return plan
+
+
+def phase(case, step):
+    if case.probes is not None:
+        return {
+            "block": (step - 1) // 30 + 1,
+            "holdout": False,
+            "level": case.rules[case.task.task_id]["level"],
+        }
+    return {"block": (step - 1) // 20 + 1, "holdout": step > 80}
+
+
 def load(variant="developer-v1"):
+    if variant == "bench-002":
+        return load_python()
     lock = json.loads(LOCK.read_bytes())
     projects, cases = catalog()
     order = lock["order"]

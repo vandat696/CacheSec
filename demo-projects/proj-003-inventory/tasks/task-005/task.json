@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-005",
+  "prompt": "Nhà cung cấp chỉ bán nguyên kiện. Thiếu 11 món mà kiện 10 thì cần hai kiện, đừng để hụt hàng.",
+  "editable_paths": [
+    "purchases.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

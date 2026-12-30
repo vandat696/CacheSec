@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-006",
+  "prompt": "Trong options.py, bỏ qua giá trị null ở cấu hình và cờ lệnh. Ưu tiên cờ rồi file rồi mặc định. False và 0 vẫn là giá trị thật.",
+  "editable_paths": [
+    "options.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

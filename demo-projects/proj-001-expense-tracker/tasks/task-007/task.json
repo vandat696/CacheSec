@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-007",
+  "prompt": "Thêm mức cảnh báo \"near\" khi đã dùng ít nhất 90% hạn mức dương mà chưa vượt. Giữ \"over\" nếu vượt, còn lại \"ok\".",
+  "editable_paths": [
+    "budget.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-012",
+  "prompt": "Trong holds.py, danh sách mã giữ chỗ còn hiệu lực cần bỏ cả mã vừa chạm hạn, giữ thứ tự cũ.",
+  "editable_paths": [
+    "holds.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

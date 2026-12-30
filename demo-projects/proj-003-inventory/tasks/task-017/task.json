@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-017",
+  "prompt": "Đường đi nhặt hàng nhảy từ A1 sang A10 rồi mới đến A2. Sắp theo chữ khu trước, rồi số kệ tăng dần.",
+  "editable_paths": [
+    "aisles.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

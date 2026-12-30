@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-014",
+  "prompt": "Sửa by_root để cộng số byte theo thư mục cấp một, file ngay gốc gom vào nhóm \".\". Giữ cả nhóm có 0 byte.",
+  "editable_paths": [
+    "manifest.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-029",
+  "prompt": "Cần một ca hồi quy chứng minh trang đầu phải lấy từ phần tử đầu, trang đánh số từ 1. Trong các bộ đối số [[[\"a\", \"b\", \"c\"], 1, 2], [[\"a\", \"b\", \"c\"], 2, 2], [[], 1, 5], [[\"x\"], 3, 1]], chọn một bộ làm lộ lỗi của page. Ghi vào tests/example.json một object có args (mảng) và expected (giá trị đúng), giữ nguyên mã nguồn.",
+  "editable_paths": [
+    "tests/example.json"
+  ],
+  "test_profile_ref": "bench-002-regression",
+  "purpose": "research-draft"
+}

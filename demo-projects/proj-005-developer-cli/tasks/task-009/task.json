@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-009",
+  "prompt": "CLI thoát với mã 1 dù chạy lại thành công. Trong runner.py chỉ xét kết quả mới nhất từng test, có fail trả 1 còn lại 0.",
+  "editable_paths": [
+    "runner.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

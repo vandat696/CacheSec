@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-020",
+  "prompt": "Hàm numbered bắt đầu đánh số từ 1 giống khi xem log, kể cả dòng trống.",
+  "editable_paths": [
+    "console.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

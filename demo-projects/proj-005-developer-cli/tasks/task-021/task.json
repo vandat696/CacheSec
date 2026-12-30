@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-021",
+  "prompt": "Mình chạy -q vẫn thấy log bình thường nhưng --quiet lại nuốt mất lỗi. Cho cả hai cờ riêng lẻ bật chế độ im lặng. Khi bật chỉ giữ dòng bắt đầu đúng bằng ERROR: theo thứ tự cũ. Không gộp cờ ngắn.",
+  "editable_paths": [
+    "options.py",
+    "console.py"
+  ],
+  "test_profile_ref": "bench-002-workflow",
+  "purpose": "research-draft"
+}

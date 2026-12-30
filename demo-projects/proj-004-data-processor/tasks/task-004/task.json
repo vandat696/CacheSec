@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-004",
+  "prompt": "Đổi write_lines thành JSON Lines gọn, sắp khóa tăng, không escape tiếng Việt, không khoảng trắng thừa và kết thúc từng dòng bằng LF. Rỗng trả chuỗi rỗng.",
+  "editable_paths": [
+    "objects.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-015",
+  "prompt": "Trong log_reader.py, chuẩn hóa mức log trước dấu hai chấm đầu thành chữ hoa, cắt khoảng trắng, thiếu dấu phân cách thì mặc định INFO.",
+  "editable_paths": [
+    "log_reader.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

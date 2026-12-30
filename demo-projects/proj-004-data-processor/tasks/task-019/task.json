@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-019",
+  "prompt": "Thông báo lỗi sai số cột đang tính từ dòng 0. Báo theo số dòng dữ liệu từ 1, không tính header.",
+  "editable_paths": [
+    "validation.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-013",
+  "prompt": "Gặp hai file lớn nhất cùng kích thước, cho mình đường dẫn nhỏ nhất theo thứ tự chuỗi Python. Đầu vào rỗng vẫn trả null.",
+  "editable_paths": [
+    "manifest.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

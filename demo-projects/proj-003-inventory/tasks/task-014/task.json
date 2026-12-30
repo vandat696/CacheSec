@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-014",
+  "prompt": "Hàm fits đang từ chối kiện vừa đúng tải trọng. Cho nhận cả trường hợp bằng giới hạn.",
+  "editable_paths": [
+    "packing.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

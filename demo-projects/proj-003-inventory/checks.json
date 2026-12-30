@@ -1,0 +1,2443 @@
+{
+  "tasks": {
+    "proj-003-task-001": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "stock.available"
+      ],
+      "integration": {
+        "app.reconcile": [
+          {
+            "free": {
+              "x": 0
+            },
+            "short": 1,
+            "buy": []
+          },
+          {
+            "free": {
+              "Y": 4,
+              "Z": 0
+            },
+            "short": 4,
+            "buy": [
+              "Z"
+            ]
+          },
+          {
+            "free": {},
+            "short": 0,
+            "buy": []
+          }
+        ],
+        "app.run": [
+          {
+            "orders": {
+              "A": {
+                "usable": 8,
+                "units": 4,
+                "boxes": 1
+              }
+            },
+            "audit": {
+              "balanced": true,
+              "differences": {
+                "A": 0
+              },
+              "sequence": [
+                "R1"
+              ],
+              "net": -2
+            },
+            "book": {
+              "free": {
+                "A": 6
+              },
+              "short": 0,
+              "buy": []
+            }
+          },
+          {
+            "orders": {
+              "X": {
+                "usable": 5,
+                "units": -3,
+                "boxes": -1
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {
+                "X": -1
+              },
+              "sequence": [
+                "a",
+                "a"
+              ],
+              "net": 3
+            },
+            "book": {
+              "free": {
+                "X": 0
+              },
+              "short": 2,
+              "buy": []
+            }
+          },
+          {
+            "orders": {
+              "Y": {
+                "usable": 0,
+                "units": 3,
+                "boxes": 0
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {},
+              "sequence": [],
+              "net": 0
+            },
+            "book": {
+              "free": {},
+              "short": 0,
+              "buy": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-003-task-002": {
+      "kind": "bug",
+      "level": "area",
+      "targets": [
+        "stock.shortage"
+      ],
+      "integration": {
+        "app.reconcile": [
+          {
+            "free": {
+              "x": -1
+            },
+            "short": 1,
+            "buy": [
+              "x"
+            ]
+          },
+          {
+            "free": {
+              "Y": 4,
+              "Z": -8
+            },
+            "short": 8,
+            "buy": [
+              "Z"
+            ]
+          },
+          {
+            "free": {},
+            "short": 0,
+            "buy": []
+          }
+        ]
+      }
+    },
+    "proj-003-task-003": {
+      "kind": "change",
+      "level": "unknown",
+      "targets": [
+        "batches.pick"
+      ]
+    },
+    "proj-003-task-004": {
+      "kind": "bug",
+      "level": "area",
+      "targets": [
+        "batches.discard_ids"
+      ]
+    },
+    "proj-003-task-005": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "purchases.boxes"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "orders": {
+              "A": {
+                "usable": 8,
+                "units": 4,
+                "boxes": 2
+              }
+            },
+            "audit": {
+              "balanced": true,
+              "differences": {
+                "A": 0
+              },
+              "sequence": [
+                "R1"
+              ],
+              "net": -2
+            },
+            "book": {
+              "free": {
+                "A": 6
+              },
+              "short": 0,
+              "buy": []
+            }
+          },
+          {
+            "orders": {
+              "X": {
+                "usable": 5,
+                "units": -3,
+                "boxes": 0
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {
+                "X": -1
+              },
+              "sequence": [
+                "a",
+                "a"
+              ],
+              "net": 3
+            },
+            "book": {
+              "free": {
+                "X": -2
+              },
+              "short": 2,
+              "buy": [
+                "X"
+              ]
+            }
+          },
+          {
+            "orders": {
+              "Y": {
+                "usable": 0,
+                "units": 3,
+                "boxes": 1
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {},
+              "sequence": [],
+              "net": 0
+            },
+            "book": {
+              "free": {},
+              "short": 0,
+              "buy": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-003-task-006": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "purchases.reorder"
+      ],
+      "integration": {
+        "app.reconcile": [
+          {
+            "free": {
+              "x": -1
+            },
+            "short": 1,
+            "buy": [
+              "x"
+            ]
+          },
+          {
+            "free": {
+              "Y": 4,
+              "Z": -8
+            },
+            "short": 4,
+            "buy": [
+              "Y",
+              "Z"
+            ]
+          },
+          {
+            "free": {},
+            "short": 0,
+            "buy": []
+          }
+        ]
+      }
+    },
+    "proj-003-task-007": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "movements.apply"
+      ],
+      "integration": {
+        "app.reconcile": [
+          {
+            "free": {
+              "x": -2
+            },
+            "short": 2,
+            "buy": [
+              "x"
+            ]
+          },
+          {
+            "free": {
+              "Y": 4,
+              "Z": -6
+            },
+            "short": 2,
+            "buy": [
+              "Z"
+            ]
+          },
+          {
+            "free": {},
+            "short": 0,
+            "buy": []
+          }
+        ],
+        "app.run": [
+          {
+            "orders": {
+              "A": {
+                "usable": 8,
+                "units": 4,
+                "boxes": 1
+              }
+            },
+            "audit": {
+              "balanced": true,
+              "differences": {
+                "A": 0
+              },
+              "sequence": [
+                "R1"
+              ],
+              "net": -2
+            },
+            "book": {
+              "free": {
+                "A": 6
+              },
+              "short": 0,
+              "buy": []
+            }
+          },
+          {
+            "orders": {
+              "X": {
+                "usable": 5,
+                "units": -3,
+                "boxes": -1
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {
+                "X": 1
+              },
+              "sequence": [
+                "a",
+                "a"
+              ],
+              "net": 3
+            },
+            "book": {
+              "free": {
+                "X": -4
+              },
+              "short": 4,
+              "buy": [
+                "X"
+              ]
+            }
+          },
+          {
+            "orders": {
+              "Y": {
+                "usable": 0,
+                "units": 3,
+                "boxes": 0
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {},
+              "sequence": [],
+              "net": 0
+            },
+            "book": {
+              "free": {},
+              "short": 0,
+              "buy": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-003-task-008": {
+      "kind": "bug",
+      "level": "area",
+      "targets": [
+        "dispatch.outbound"
+      ]
+    },
+    "proj-003-task-009": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "pricing.average"
+      ]
+    },
+    "proj-003-task-010": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "pricing.storage_cost"
+      ]
+    },
+    "proj-003-task-011": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "catalog.sku"
+      ]
+    },
+    "proj-003-task-012": {
+      "kind": "feature",
+      "level": "unknown",
+      "targets": [
+        "catalog.lookup"
+      ]
+    },
+    "proj-003-task-013": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "packing.billable"
+      ]
+    },
+    "proj-003-task-014": {
+      "kind": "bug",
+      "level": "symbol",
+      "targets": [
+        "packing.fits"
+      ]
+    },
+    "proj-003-task-015": {
+      "kind": "feature",
+      "level": "unknown",
+      "targets": [
+        "audit.variance"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "orders": {
+              "A": {
+                "usable": 8,
+                "units": 4,
+                "boxes": 1
+              }
+            },
+            "audit": {
+              "balanced": true,
+              "differences": {},
+              "sequence": [
+                "R1"
+              ],
+              "net": -2
+            },
+            "book": {
+              "free": {
+                "A": 6
+              },
+              "short": 0,
+              "buy": []
+            }
+          },
+          {
+            "orders": {
+              "X": {
+                "usable": 5,
+                "units": -3,
+                "boxes": -1
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {
+                "X": -1
+              },
+              "sequence": [
+                "a",
+                "a"
+              ],
+              "net": 3
+            },
+            "book": {
+              "free": {
+                "X": -2
+              },
+              "short": 2,
+              "buy": [
+                "X"
+              ]
+            }
+          },
+          {
+            "orders": {
+              "Y": {
+                "usable": 0,
+                "units": 3,
+                "boxes": 0
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {},
+              "sequence": [],
+              "net": 0
+            },
+            "book": {
+              "free": {},
+              "short": 0,
+              "buy": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-003-task-016": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "audit.accuracy"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "orders": {
+              "A": {
+                "usable": 8,
+                "units": 4,
+                "boxes": 1
+              }
+            },
+            "audit": {
+              "balanced": true,
+              "differences": {
+                "A": 0
+              },
+              "sequence": [
+                "R1"
+              ],
+              "net": -2
+            },
+            "book": {
+              "free": {
+                "A": 6
+              },
+              "short": 0,
+              "buy": []
+            }
+          },
+          {
+            "orders": {
+              "X": {
+                "usable": 5,
+                "units": -3,
+                "boxes": -1
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {
+                "X": -1
+              },
+              "sequence": [
+                "a",
+                "a"
+              ],
+              "net": 3
+            },
+            "book": {
+              "free": {
+                "X": -2
+              },
+              "short": 2,
+              "buy": [
+                "X"
+              ]
+            }
+          },
+          {
+            "orders": {
+              "Y": {
+                "usable": 0,
+                "units": 3,
+                "boxes": 0
+              }
+            },
+            "audit": {
+              "balanced": true,
+              "differences": {},
+              "sequence": [],
+              "net": 0
+            },
+            "book": {
+              "free": {},
+              "short": 0,
+              "buy": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-003-task-017": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "aisles.route"
+      ]
+    },
+    "proj-003-task-018": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "aisles.zones"
+      ]
+    },
+    "proj-003-task-019": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "labels.valid_code"
+      ]
+    },
+    "proj-003-task-020": {
+      "kind": "feature",
+      "level": "symbol",
+      "targets": [
+        "labels.caption"
+      ]
+    },
+    "proj-003-task-021": {
+      "kind": "workflow",
+      "level": "unknown",
+      "targets": [
+        "movements.replay",
+        "dispatch.net_units"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "orders": {
+              "A": {
+                "usable": 8,
+                "units": 4,
+                "boxes": 1
+              }
+            },
+            "audit": {
+              "balanced": true,
+              "differences": {
+                "A": 0
+              },
+              "sequence": [
+                "R1"
+              ],
+              "net": -2
+            },
+            "book": {
+              "free": {
+                "A": 6
+              },
+              "short": 0,
+              "buy": []
+            }
+          },
+          {
+            "orders": {
+              "X": {
+                "usable": 5,
+                "units": -3,
+                "boxes": -1
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {
+                "X": -1
+              },
+              "sequence": [
+                "a"
+              ],
+              "net": 2
+            },
+            "book": {
+              "free": {
+                "X": -2
+              },
+              "short": 2,
+              "buy": [
+                "X"
+              ]
+            }
+          },
+          {
+            "orders": {
+              "Y": {
+                "usable": 0,
+                "units": 3,
+                "boxes": 0
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {},
+              "sequence": [],
+              "net": 0
+            },
+            "book": {
+              "free": {},
+              "short": 0,
+              "buy": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-003-task-022": {
+      "kind": "workflow",
+      "level": "area",
+      "targets": [
+        "stock.sellable",
+        "purchases.replacement"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "orders": {
+              "A": {
+                "usable": 7,
+                "units": 5,
+                "boxes": 1
+              }
+            },
+            "audit": {
+              "balanced": true,
+              "differences": {
+                "A": 0
+              },
+              "sequence": [
+                "R1"
+              ],
+              "net": -2
+            },
+            "book": {
+              "free": {
+                "A": 6
+              },
+              "short": 0,
+              "buy": []
+            }
+          },
+          {
+            "orders": {
+              "X": {
+                "usable": 3,
+                "units": 0,
+                "boxes": 0
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {
+                "X": -1
+              },
+              "sequence": [
+                "a",
+                "a"
+              ],
+              "net": 3
+            },
+            "book": {
+              "free": {
+                "X": -2
+              },
+              "short": 2,
+              "buy": [
+                "X"
+              ]
+            }
+          },
+          {
+            "orders": {
+              "Y": {
+                "usable": 0,
+                "units": 3,
+                "boxes": 0
+              }
+            },
+            "audit": {
+              "balanced": false,
+              "differences": {},
+              "sequence": [],
+              "net": 0
+            },
+            "book": {
+              "free": {},
+              "short": 0,
+              "buy": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-003-task-023": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "aisles.py"
+    },
+    "proj-003-task-024": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "audit.py"
+    },
+    "proj-003-task-025": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "batches.py"
+    },
+    "proj-003-task-026": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": 15,
+      "probe": [
+        "pricing.average",
+        0
+      ]
+    },
+    "proj-003-task-027": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": false,
+      "probe": [
+        "packing.fits",
+        0
+      ]
+    },
+    "proj-003-task-028": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": [
+        "A10",
+        "A2",
+        "B1"
+      ],
+      "probe": [
+        "aisles.route",
+        0
+      ]
+    },
+    "proj-003-task-029": {
+      "kind": "regression",
+      "level": "symbol",
+      "target": "packing.billable"
+    },
+    "proj-003-task-030": {
+      "kind": "regression",
+      "level": "symbol",
+      "target": "purchases.reorder"
+    }
+  },
+  "probes": {
+    "stock.available": {
+      "args": [
+        [
+          {
+            "A": 10,
+            "B": 1
+          },
+          {
+            "A": 3,
+            "B": 2
+          }
+        ],
+        [
+          {},
+          {}
+        ],
+        [
+          {
+            "X": 2
+          },
+          {}
+        ],
+        [
+          {
+            "A": 1
+          },
+          {
+            "B": 2
+          }
+        ]
+      ],
+      "before": [
+        {
+          "A": 7,
+          "B": -1
+        },
+        {},
+        {
+          "X": 2
+        },
+        {
+          "A": 1
+        }
+      ],
+      "after": [
+        {
+          "A": 7,
+          "B": 0
+        },
+        {},
+        {
+          "X": 2
+        },
+        {
+          "A": 1
+        }
+      ],
+      "solution": "def available(stock, reserved):\n    return {k: max(0, v - reserved.get(k, 0)) for k, v in stock.items()}"
+    },
+    "stock.shortage": {
+      "args": [
+        [
+          {
+            "A": 10,
+            "B": 1
+          },
+          {
+            "A": 3,
+            "B": 2
+          }
+        ],
+        [
+          {},
+          {}
+        ],
+        [
+          {
+            "X": 2
+          },
+          {}
+        ],
+        [
+          {
+            "A": 1
+          },
+          {
+            "B": 2
+          }
+        ]
+      ],
+      "before": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "after": [
+        1,
+        0,
+        0,
+        2
+      ],
+      "solution": "def shortage(stock, reserved):\n    return sum(max(0, v - stock.get(k, 0)) for k, v in reserved.items())"
+    },
+    "batches.pick": {
+      "args": [
+        [
+          [
+            [
+              "ab",
+              "2025-01-10",
+              3
+            ],
+            [
+              "zz",
+              "2025-01-02",
+              2
+            ],
+            [
+              "xy",
+              "2025-01-01",
+              0
+            ]
+          ],
+          "2025-01-01"
+        ],
+        [
+          [
+            [
+              "ab",
+              "2025-01-10",
+              3
+            ],
+            [
+              "zz",
+              "2025-01-02",
+              2
+            ],
+            [
+              "xy",
+              "2025-01-01",
+              0
+            ]
+          ],
+          "2025-01-10"
+        ],
+        [
+          [],
+          "2025-01-10"
+        ],
+        [
+          [
+            [
+              "z",
+              "2024-02-03",
+              2
+            ],
+            [
+              "a",
+              "2024-02-03",
+              1
+            ]
+          ],
+          "2024-02-01"
+        ]
+      ],
+      "before": [
+        "ab",
+        "ab",
+        null,
+        "z"
+      ],
+      "after": [
+        "zz",
+        "ab",
+        null,
+        "a"
+      ],
+      "solution": "def pick(lots, today):\n    return min(((d, k) for k, d, n in lots if d >= today and n), default=(None, None))[\n        1\n    ]"
+    },
+    "batches.discard_ids": {
+      "args": [
+        [
+          [
+            [
+              "ab",
+              "2025-01-10",
+              3
+            ],
+            [
+              "zz",
+              "2025-01-02",
+              2
+            ],
+            [
+              "xy",
+              "2025-01-01",
+              0
+            ]
+          ],
+          "2025-01-02"
+        ],
+        [
+          [
+            [
+              "ab",
+              "2025-01-10",
+              3
+            ],
+            [
+              "zz",
+              "2025-01-02",
+              2
+            ],
+            [
+              "xy",
+              "2025-01-01",
+              0
+            ]
+          ],
+          "2025-01-10"
+        ],
+        [
+          [
+            [
+              "ab",
+              "2025-01-10",
+              3
+            ],
+            [
+              "zz",
+              "2025-01-02",
+              2
+            ],
+            [
+              "xy",
+              "2025-01-01",
+              0
+            ]
+          ],
+          "2026-01-01"
+        ],
+        [
+          [],
+          "2025-01-10"
+        ]
+      ],
+      "before": [
+        [
+          "zz",
+          "xy"
+        ],
+        [
+          "ab",
+          "zz",
+          "xy"
+        ],
+        [
+          "ab",
+          "zz",
+          "xy"
+        ],
+        []
+      ],
+      "after": [
+        [],
+        [
+          "zz"
+        ],
+        [
+          "ab",
+          "zz"
+        ],
+        []
+      ],
+      "solution": "def discard_ids(lots, today):\n    return [k for k, d, n in lots if d < today and n > 0]"
+    },
+    "purchases.boxes": {
+      "args": [
+        [
+          11,
+          10
+        ],
+        [
+          12,
+          3
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "before": [
+        1,
+        4,
+        0,
+        0
+      ],
+      "after": [
+        2,
+        4,
+        1,
+        0
+      ],
+      "solution": "def boxes(missing, size):\n    return (missing + size - 1) // size"
+    },
+    "purchases.reorder": {
+      "args": [
+        [
+          {
+            "C": 2,
+            "A": 1,
+            "B": 0
+          },
+          1
+        ],
+        [
+          {},
+          1
+        ],
+        [
+          {
+            "X": 0
+          },
+          0
+        ],
+        [
+          {
+            "Y": 2
+          },
+          1
+        ]
+      ],
+      "before": [
+        [
+          "B"
+        ],
+        [],
+        [],
+        []
+      ],
+      "after": [
+        [
+          "A",
+          "B"
+        ],
+        [],
+        [
+          "X"
+        ],
+        []
+      ],
+      "solution": "def reorder(stock, minimum):\n    return sorted(k for k, v in stock.items() if v <= minimum)"
+    },
+    "movements.apply": {
+      "args": [
+        [
+          {},
+          [
+            [
+              "p1",
+              "A",
+              8
+            ],
+            [
+              "p2",
+              "B",
+              -2
+            ],
+            [
+              "p1",
+              "A",
+              8
+            ],
+            [
+              "p3",
+              "A",
+              -5
+            ]
+          ]
+        ],
+        [
+          {
+            "B": 2
+          },
+          [
+            [
+              "p1",
+              "A",
+              8
+            ],
+            [
+              "p2",
+              "B",
+              -2
+            ]
+          ]
+        ],
+        [
+          {},
+          []
+        ],
+        [
+          {},
+          [
+            [
+              "a",
+              "X",
+              1
+            ],
+            [
+              "a",
+              "Y",
+              3
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        {
+          "A": 11,
+          "B": -2
+        },
+        {
+          "B": 0,
+          "A": 8
+        },
+        {},
+        {
+          "X": 1,
+          "Y": 3
+        }
+      ],
+      "after": [
+        {
+          "A": 3,
+          "B": -2
+        },
+        {
+          "B": 0,
+          "A": 8
+        },
+        {},
+        {
+          "X": 1
+        }
+      ],
+      "solution": "def apply(stock, slips):\n    result = stock.copy()\n    seen = set()\n    for ref, sku, delta in slips:\n        if ref not in seen:\n            result[sku] = result.get(sku, 0) + delta\n            seen.add(ref)\n    return result"
+    },
+    "dispatch.outbound": {
+      "args": [
+        [
+          [
+            [
+              "p1",
+              "A",
+              8
+            ],
+            [
+              "p2",
+              "B",
+              -2
+            ],
+            [
+              "p1",
+              "A",
+              8
+            ],
+            [
+              "p3",
+              "A",
+              -5
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "p1",
+              "A",
+              8
+            ],
+            [
+              "p2",
+              "B",
+              -2
+            ],
+            [
+              "p1",
+              "A",
+              8
+            ],
+            [
+              "p3",
+              "A",
+              -5
+            ],
+            [
+              "p2",
+              "B",
+              -2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "P",
+              "X",
+              1
+            ],
+            [
+              "P",
+              "Y",
+              -3
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        7,
+        0,
+        9,
+        3
+      ],
+      "after": [
+        7,
+        0,
+        7,
+        0
+      ],
+      "solution": "def outbound(slips):\n    return sum(-v for v in {r: v for r, k, v in reversed(slips)}.values() if v < 0)"
+    },
+    "pricing.average": {
+      "args": [
+        [
+          [
+            [
+              10,
+              1
+            ],
+            [
+              20,
+              2
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              4,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              4
+            ],
+            [
+              7,
+              4
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        15,
+        0,
+        4,
+        6
+      ],
+      "after": [
+        16,
+        0,
+        0,
+        6
+      ],
+      "solution": "def average(lots):\n    units = sum(q for p, q in lots)\n    return sum(p * q for p, q in lots) // units if units else 0"
+    },
+    "pricing.storage_cost": {
+      "args": [
+        [
+          5,
+          1,
+          20
+        ],
+        [
+          2,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          0,
+          7,
+          2
+        ]
+      ],
+      "before": [
+        100,
+        40,
+        6,
+        0
+      ],
+      "after": [
+        0,
+        10,
+        0,
+        0
+      ],
+      "solution": "def storage_cost(units, days, rate):\n    return units * max(0, days - 3) * rate"
+    },
+    "catalog.sku": {
+      "args": [
+        [
+          " ab 2 "
+        ],
+        [
+          "B-01"
+        ],
+        [
+          "  "
+        ],
+        [
+          "abc"
+        ]
+      ],
+      "before": [
+        " AB 2 ",
+        "B-01",
+        "  ",
+        "ABC"
+      ],
+      "after": [
+        "AB-2",
+        "B-01",
+        "",
+        "ABC"
+      ],
+      "solution": "def sku(raw):\n    return raw.strip().upper().replace(\" \", \"-\")"
+    },
+    "catalog.lookup": {
+      "args": [
+        [
+          [
+            "Ab",
+            "a2",
+            "Ba"
+          ],
+          "a"
+        ],
+        [
+          [],
+          "A"
+        ],
+        [
+          [
+            "X",
+            "Y"
+          ],
+          ""
+        ],
+        [
+          [
+            "ß1"
+          ],
+          "SS"
+        ]
+      ],
+      "before": [
+        [
+          "a2"
+        ],
+        [],
+        [
+          "X",
+          "Y"
+        ],
+        []
+      ],
+      "after": [
+        [
+          "Ab",
+          "a2"
+        ],
+        [],
+        [
+          "X",
+          "Y"
+        ],
+        [
+          "ß1"
+        ]
+      ],
+      "solution": "def lookup(codes, prefix):\n    return [s for s in codes if s.casefold().startswith(prefix.casefold())]"
+    },
+    "packing.billable": {
+      "args": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          1000
+        ],
+        [
+          1501
+        ]
+      ],
+      "before": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "after": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "solution": "def billable(grams):\n    return (grams + 999) // 1000"
+    },
+    "packing.fits": {
+      "args": [
+        [
+          5,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "before": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "after": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "solution": "def fits(weight, limit):\n    return weight <= limit"
+    },
+    "audit.variance": {
+      "args": [
+        [
+          {
+            "A": 10,
+            "B": 1
+          },
+          {
+            "A": 3,
+            "B": 2
+          }
+        ],
+        [
+          {},
+          {}
+        ],
+        [
+          {
+            "X": 2
+          },
+          {}
+        ],
+        [
+          {
+            "A": 1
+          },
+          {
+            "B": 2
+          }
+        ],
+        [
+          {
+            "B": 2
+          },
+          {
+            "B": 2
+          }
+        ]
+      ],
+      "before": [
+        {
+          "A": -7,
+          "B": 1
+        },
+        {},
+        {
+          "X": -2
+        },
+        {
+          "A": -1
+        },
+        {
+          "B": 0
+        }
+      ],
+      "after": [
+        {
+          "B": 1,
+          "A": -7
+        },
+        {},
+        {
+          "X": -2
+        },
+        {
+          "B": 2,
+          "A": -1
+        },
+        {}
+      ],
+      "solution": "def variance(book, actual):\n    return {\n        k: actual.get(k, 0) - book.get(k, 0)\n        for k in book.keys() | actual.keys()\n        if actual.get(k, 0) != book.get(k, 0)\n    }"
+    },
+    "audit.accuracy": {
+      "args": [
+        [
+          {},
+          {
+            "A": 0
+          }
+        ],
+        [
+          {
+            "A": 0
+          },
+          {}
+        ],
+        [
+          {},
+          {}
+        ],
+        [
+          {
+            "B": 1
+          },
+          {}
+        ]
+      ],
+      "before": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "after": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "solution": "def accuracy(expected, counted):\n    return all(\n        expected.get(k, 0) == counted.get(k, 0)\n        for k in expected.keys() | counted.keys()\n    )"
+    },
+    "aisles.route": {
+      "args": [
+        [
+          [
+            "B1",
+            "A10",
+            "A2"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "A1",
+            "A1"
+          ]
+        ],
+        [
+          [
+            "Z11",
+            "Z9"
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "A10",
+          "A2",
+          "B1"
+        ],
+        [],
+        [
+          "A1",
+          "A1"
+        ],
+        [
+          "Z11",
+          "Z9"
+        ]
+      ],
+      "after": [
+        [
+          "A2",
+          "A10",
+          "B1"
+        ],
+        [],
+        [
+          "A1",
+          "A1"
+        ],
+        [
+          "Z9",
+          "Z11"
+        ]
+      ],
+      "solution": "def route(racks):\n    return sorted(racks, key=lambda k: (k[0], int(k[1:])))"
+    },
+    "aisles.zones": {
+      "args": [
+        [
+          [
+            "B1",
+            "A10",
+            "B3"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "X2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "A1"
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "B",
+          "A",
+          "B"
+        ],
+        [],
+        [
+          "X"
+        ],
+        [
+          "A",
+          "A"
+        ]
+      ],
+      "after": [
+        [
+          "B",
+          "A"
+        ],
+        [],
+        [
+          "X"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "solution": "def zones(racks):\n    return list(dict.fromkeys(k[0] for k in racks))"
+    },
+    "labels.valid_code": {
+      "args": [
+        [
+          "123"
+        ],
+        [
+          "12345678"
+        ],
+        [
+          "１２３４５６７８"
+        ],
+        [
+          "1234567890123"
+        ],
+        [
+          "a2345678"
+        ]
+      ],
+      "before": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "after": [
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "solution": "def valid_code(code):\n    return code.isascii() and code.isdigit() and len(code) in (8, 13)"
+    },
+    "labels.caption": {
+      "args": [
+        [
+          "A",
+          0
+        ],
+        [
+          "b",
+          1
+        ],
+        [
+          "X-2",
+          5
+        ],
+        [
+          "M",
+          0
+        ]
+      ],
+      "before": [
+        "A: 0",
+        "b: 1",
+        "X-2: 5",
+        "M: 0"
+      ],
+      "after": [
+        "A: hết hàng",
+        "b: 1",
+        "X-2: 5",
+        "M: hết hàng"
+      ],
+      "solution": "def caption(sku, n):\n    return f\"{sku}: {n}\" if n else f\"{sku}: hết hàng\""
+    },
+    "movements.replay": {
+      "args": [
+        [
+          [
+            [
+              "A",
+              "x",
+              10
+            ],
+            [
+              "A",
+              "x",
+              1
+            ],
+            [
+              "B",
+              "x",
+              -3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "c",
+              "Z",
+              -5
+            ],
+            [
+              "c",
+              "Z",
+              -2
+            ],
+            [
+              "a",
+              "Y",
+              3
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "A",
+              "x",
+              10
+            ],
+            [
+              "A",
+              "x",
+              1
+            ],
+            [
+              "B",
+              "x",
+              -3
+            ],
+            [
+              "A",
+              "x",
+              10
+            ]
+          ]
+        ]
+      ],
+      "solution": "def replay(slips):\n    return list(dict.fromkeys(r[0] for r in reversed(slips)))[::-1]",
+      "before": [
+        [
+          "A",
+          "A",
+          "B"
+        ],
+        [
+          "c",
+          "c",
+          "a"
+        ],
+        [],
+        [
+          "A",
+          "A",
+          "B",
+          "A"
+        ]
+      ],
+      "after": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "c",
+          "a"
+        ],
+        [],
+        [
+          "B",
+          "A"
+        ]
+      ]
+    },
+    "dispatch.net_units": {
+      "args": [
+        [
+          [
+            [
+              "A",
+              "x",
+              10
+            ],
+            [
+              "A",
+              "x",
+              1
+            ],
+            [
+              "B",
+              "x",
+              -3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "c",
+              "Z",
+              -5
+            ],
+            [
+              "c",
+              "Z",
+              -2
+            ],
+            [
+              "a",
+              "Y",
+              3
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "A",
+              "x",
+              10
+            ],
+            [
+              "A",
+              "x",
+              1
+            ],
+            [
+              "B",
+              "x",
+              -3
+            ],
+            [
+              "A",
+              "x",
+              10
+            ]
+          ]
+        ]
+      ],
+      "solution": "def net_units(slips):\n    return sum({ref: delta for ref, sku, delta in slips}.values())",
+      "before": [
+        8,
+        -4,
+        0,
+        18
+      ],
+      "after": [
+        -2,
+        1,
+        0,
+        7
+      ]
+    },
+    "stock.sellable": {
+      "args": [
+        [
+          10,
+          4
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "solution": "def sellable(qty, damaged):\n    return max(0, qty - damaged)",
+      "before": [
+        10,
+        0,
+        5,
+        1
+      ],
+      "after": [
+        6,
+        0,
+        5,
+        0
+      ]
+    },
+    "purchases.replacement": {
+      "args": [
+        [
+          8,
+          10
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "solution": "def replacement(goal, usable):\n    return max(0, goal - usable)",
+      "before": [
+        -2,
+        8,
+        0,
+        -1
+      ],
+      "after": [
+        0,
+        8,
+        0,
+        0
+      ]
+    },
+    "app.reconcile": {
+      "args": [
+        [
+          {},
+          [
+            [
+              "A",
+              "x",
+              10
+            ],
+            [
+              "A",
+              "x",
+              1
+            ],
+            [
+              "B",
+              "x",
+              -3
+            ]
+          ],
+          {
+            "x": 9
+          },
+          0
+        ],
+        [
+          {
+            "Y": 1
+          },
+          [
+            [
+              "c",
+              "Z",
+              -5
+            ],
+            [
+              "c",
+              "Z",
+              -2
+            ],
+            [
+              "a",
+              "Y",
+              3
+            ]
+          ],
+          {
+            "Z": 1
+          },
+          4
+        ],
+        [
+          {},
+          [],
+          {},
+          1
+        ]
+      ],
+      "before": [
+        {
+          "free": {
+            "x": -1
+          },
+          "short": 1,
+          "buy": [
+            "x"
+          ]
+        },
+        {
+          "free": {
+            "Y": 4,
+            "Z": -8
+          },
+          "short": 4,
+          "buy": [
+            "Z"
+          ]
+        },
+        {
+          "free": {},
+          "short": 0,
+          "buy": []
+        }
+      ]
+    },
+    "app.run": {
+      "args": [
+        [
+          {
+            "stock": {
+              "A": 10
+            },
+            "slips": [
+              [
+                "R1",
+                "A",
+                -2
+              ]
+            ],
+            "counted": {
+              "A": 8
+            },
+            "damaged": {
+              "A": 1
+            },
+            "goals": {
+              "A": 12
+            },
+            "sizes": {
+              "A": 3
+            },
+            "reserved": {
+              "A": 2
+            },
+            "threshold": 3
+          }
+        ],
+        [
+          {
+            "stock": {
+              "X": 3
+            },
+            "slips": [
+              [
+                "a",
+                "X",
+                1
+              ],
+              [
+                "a",
+                "X",
+                2
+              ]
+            ],
+            "counted": {
+              "X": 5
+            },
+            "damaged": {
+              "X": 2
+            },
+            "goals": {
+              "X": 2
+            },
+            "sizes": {
+              "X": 12
+            },
+            "reserved": {
+              "X": 8
+            },
+            "threshold": 0
+          }
+        ],
+        [
+          {
+            "stock": {},
+            "slips": [],
+            "counted": {
+              "Y": 0
+            },
+            "damaged": {
+              "Y": 1
+            },
+            "goals": {
+              "Y": 3
+            },
+            "sizes": {
+              "Y": 4
+            },
+            "reserved": {},
+            "threshold": 0
+          }
+        ]
+      ],
+      "before": [
+        {
+          "orders": {
+            "A": {
+              "usable": 8,
+              "units": 4,
+              "boxes": 1
+            }
+          },
+          "audit": {
+            "balanced": true,
+            "differences": {
+              "A": 0
+            },
+            "sequence": [
+              "R1"
+            ],
+            "net": -2
+          },
+          "book": {
+            "free": {
+              "A": 6
+            },
+            "short": 0,
+            "buy": []
+          }
+        },
+        {
+          "orders": {
+            "X": {
+              "usable": 5,
+              "units": -3,
+              "boxes": -1
+            }
+          },
+          "audit": {
+            "balanced": false,
+            "differences": {
+              "X": -1
+            },
+            "sequence": [
+              "a",
+              "a"
+            ],
+            "net": 3
+          },
+          "book": {
+            "free": {
+              "X": -2
+            },
+            "short": 2,
+            "buy": [
+              "X"
+            ]
+          }
+        },
+        {
+          "orders": {
+            "Y": {
+              "usable": 0,
+              "units": 3,
+              "boxes": 0
+            }
+          },
+          "audit": {
+            "balanced": false,
+            "differences": {},
+            "sequence": [],
+            "net": 0
+          },
+          "book": {
+            "free": {},
+            "short": 0,
+            "buy": []
+          }
+        }
+      ]
+    }
+  }
+}

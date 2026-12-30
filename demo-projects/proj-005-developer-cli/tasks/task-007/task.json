@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-007",
+  "prompt": "CI báo lần 1 fail, retry pass mà báo cáo vẫn liệt kê tên test đó trong nhóm lỗi. Chỉ lấy lượt cuối mỗi tên rồi xếp các tên còn fail tăng dần.",
+  "editable_paths": [
+    "results.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

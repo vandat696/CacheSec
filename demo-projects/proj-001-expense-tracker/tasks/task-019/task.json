@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-019",
+  "prompt": "Thanh tiến độ tiết kiệm bị tràn khi mình gửi dư và có thể âm sau khi rút. Giới hạn phần trăm trong khoảng 0 đến 100, vẫn làm tròn xuống.",
+  "editable_paths": [
+    "targets.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

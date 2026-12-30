@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-021",
+  "prompt": "Đối soát cuối ngày đang lẫn cả khách mới giữ chỗ. Danh sách xác nhận theo thứ tự gốc và tổng phút tính tiền chỉ lấy lượt đã thanh toán. Lịch phòng và báo cáo công suất bình thường vẫn giữ logic cũ.",
+  "editable_paths": [
+    "calendar_view.py",
+    "occupancy.py"
+  ],
+  "test_profile_ref": "bench-002-workflow",
+  "purpose": "research-draft"
+}

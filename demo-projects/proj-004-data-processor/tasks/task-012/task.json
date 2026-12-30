@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-012",
+  "prompt": "Ở metrics.py, thống kê số giá trị khác nhau không tính null nhưng vẫn phải tính số 0.",
+  "editable_paths": [
+    "metrics.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

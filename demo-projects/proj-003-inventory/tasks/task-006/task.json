@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-006",
+  "prompt": "Sửa reorder để mã vừa chạm mức tối thiểu cũng có trong đề xuất mua, thứ tự mã tăng như cũ.",
+  "editable_paths": [
+    "purchases.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

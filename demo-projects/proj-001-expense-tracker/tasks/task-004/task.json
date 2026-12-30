@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-004",
+  "prompt": "Nếu hai nhóm đứng đầu có cùng tổng tiền thì largest_group chọn tên nhỏ hơn theo thứ tự chuỗi Python, đừng phụ thuộc thứ tự nhập.",
+  "editable_paths": [
+    "reports.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

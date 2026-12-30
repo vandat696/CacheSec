@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-012",
+  "prompt": "Import sao kê bị lệch cột. Dòng mẫu là \"cà phê, sữa\",25000 mà nhận thành ba cột. Hỗ trợ CSV chuẩn cả trường có dấu nháy kép bên trong.",
+  "editable_paths": [
+    "bank.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

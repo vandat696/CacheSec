@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-013",
+  "prompt": "Trong packing.py, hãng vận chuyển tính mỗi kg lẻ thành một kg tròn, kiện rỗng tính 0.",
+  "editable_paths": [
+    "packing.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

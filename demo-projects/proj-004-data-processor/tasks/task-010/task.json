@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-010",
+  "prompt": "Danh sách mã thiếu trong missing_ids dài bất thường nếu bên trái lặp đơn. Trả từng mã thiếu đúng một lần, thứ tự tăng dần.",
+  "editable_paths": [
+    "joins.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

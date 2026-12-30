@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-018",
+  "prompt": "Trong text_clean.py, tách tag theo chấm phẩy, trim rồi loại trống và trùng theo thứ tự gặp đầu tiên, phân biệt chữ hoa.",
+  "editable_paths": [
+    "text_clean.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-003",
+  "prompt": "Trên lịch của từng phòng còn thấy mã đã hủy. Ẩn chúng đi nhưng vẫn để các lượt đang giữ chỗ.",
+  "editable_paths": [
+    "calendar_view.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

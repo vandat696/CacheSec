@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-026",
+  "prompt": "Với chunks([1,2,3],2), các lô hiện tại sẽ ra sao? Chỉ trả giá trị JSON hiện tại, không sửa mã.",
+  "editable_paths": [
+    "batching.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

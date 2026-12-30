@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-022",
+  "prompt": "Khi nhận manifest từ Windows, phần lấy tên cuối trong paths.py phải hiểu cả / lẫn dấu gạch chéo ngược. Trong filters.py, bộ lọc Python lấy cả .py và .pyi bất kể hoa thường, giữ nguyên đường dẫn gốc và thứ tự.",
+  "editable_paths": [
+    "paths.py",
+    "filters.py"
+  ],
+  "test_profile_ref": "bench-002-workflow",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-008",
+  "prompt": "Chỗ tính tiền còn được chi trong budget.py đang hiện số âm. Mình muốn thấp nhất là 0.",
+  "editable_paths": [
+    "budget.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-011",
+  "prompt": "File ngân hàng mới dùng dấu chấm hoặc dấu cách để phân nhóm hàng nghìn. Sửa phần đọc số tiền trong bank.py, giữ được cả dấu âm.",
+  "editable_paths": [
+    "bank.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

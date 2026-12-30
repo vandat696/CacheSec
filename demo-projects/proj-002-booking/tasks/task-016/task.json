@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-016",
+  "prompt": "Phiếu in mới cần dạng BK-00042, tối thiểu năm chữ số và không cắt mã lớn. Số phiếu không âm.",
+  "editable_paths": [
+    "codes.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

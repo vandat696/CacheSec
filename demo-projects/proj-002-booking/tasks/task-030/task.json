@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-030",
+  "prompt": "Cho mình ca test nhóm từ 5 người phải được giảm 10%, lấy phần nguyên xuống. Trong các bộ đối số [[101, 5], [100, 4], [150, 6], [0, 5]], chọn một bộ làm lộ lỗi của group_price. Ghi vào tests/example.json một object có args (mảng) và expected (giá trị đúng), giữ nguyên mã nguồn.",
+  "editable_paths": [
+    "tests/example.json"
+  ],
+  "test_profile_ref": "bench-002-regression",
+  "purpose": "research-draft"
+}

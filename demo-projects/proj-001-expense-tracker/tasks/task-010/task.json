@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-010",
+  "prompt": "Đổi weighted để dồn số dư sau khi chia theo trọng số và làm tròn xuống cho người cuối cùng. Danh sách có ít nhất một người.",
+  "editable_paths": [
+    "split.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

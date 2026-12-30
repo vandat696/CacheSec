@@ -1,0 +1,2618 @@
+{
+  "tasks": {
+    "proj-001-task-001": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "ledger.balance"
+      ],
+      "integration": {
+        "app.dashboard": [
+          {
+            "balance": "-40",
+            "largest": "food",
+            "warning": "ok",
+            "recent": [
+              "a",
+              "c"
+            ]
+          },
+          {
+            "balance": "40",
+            "largest": "food",
+            "warning": "ok",
+            "recent": [
+              "b",
+              "a"
+            ]
+          },
+          {
+            "balance": "0",
+            "largest": null,
+            "warning": "ok",
+            "recent": []
+          }
+        ],
+        "app.run": [
+          {
+            "summary": {
+              "balance": "-50000",
+              "largest": "food",
+              "warning": "ok",
+              "recent": [
+                "a"
+              ]
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": -50000,
+              "flow": {
+                "in": 0,
+                "out": 50000
+              },
+              "left": 450000,
+              "daily": "22500"
+            }
+          },
+          {
+            "summary": {
+              "balance": "0",
+              "largest": null,
+              "warning": "ok",
+              "recent": []
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": 0,
+              "flow": {
+                "in": 0,
+                "out": 0
+              },
+              "left": 100,
+              "daily": "3"
+            }
+          },
+          {
+            "summary": {
+              "balance": "0",
+              "largest": "transfer",
+              "warning": "over",
+              "recent": [
+                "V"
+              ]
+            },
+            "period": {
+              "since": "2025-03-01",
+              "net": -79,
+              "flow": {
+                "in": 0,
+                "out": 79
+              },
+              "left": -29,
+              "daily": "-2"
+            }
+          }
+        ]
+      }
+    },
+    "proj-001-task-002": {
+      "kind": "feature",
+      "level": "area",
+      "targets": [
+        "ledger.wallet_ids"
+      ]
+    },
+    "proj-001-task-003": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "reports.by_category"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "summary": {
+              "balance": "-50000",
+              "largest": "food",
+              "warning": "ok",
+              "recent": [
+                "a"
+              ]
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": -50000,
+              "flow": {
+                "in": 0,
+                "out": 50000
+              },
+              "left": 450000,
+              "daily": "22500"
+            }
+          },
+          {
+            "summary": {
+              "balance": "0",
+              "largest": null,
+              "warning": "ok",
+              "recent": []
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": 0,
+              "flow": {
+                "in": 0,
+                "out": 0
+              },
+              "left": 100,
+              "daily": "3"
+            }
+          },
+          {
+            "summary": {
+              "balance": "-79",
+              "largest": null,
+              "warning": "ok",
+              "recent": [
+                "V"
+              ]
+            },
+            "period": {
+              "since": "2025-03-01",
+              "net": -79,
+              "flow": {
+                "in": 0,
+                "out": 79
+              },
+              "left": -29,
+              "daily": "-2"
+            }
+          }
+        ]
+      }
+    },
+    "proj-001-task-004": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "reports.largest_group"
+      ]
+    },
+    "proj-001-task-005": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "periods.in_range"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "summary": {
+              "balance": "-55000",
+              "largest": "food",
+              "warning": "ok",
+              "recent": [
+                "a",
+                "b"
+              ]
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": -55000,
+              "flow": {
+                "in": 0,
+                "out": 55000
+              },
+              "left": 445000,
+              "daily": "22250"
+            }
+          },
+          {
+            "summary": {
+              "balance": "0",
+              "largest": null,
+              "warning": "ok",
+              "recent": []
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": 0,
+              "flow": {
+                "in": 0,
+                "out": 0
+              },
+              "left": 100,
+              "daily": "3"
+            }
+          },
+          {
+            "summary": {
+              "balance": "-79",
+              "largest": "transfer",
+              "warning": "over",
+              "recent": [
+                "V"
+              ]
+            },
+            "period": {
+              "since": "2025-03-01",
+              "net": -79,
+              "flow": {
+                "in": 0,
+                "out": 79
+              },
+              "left": -29,
+              "daily": "-2"
+            }
+          }
+        ]
+      }
+    },
+    "proj-001-task-006": {
+      "kind": "bug",
+      "level": "area",
+      "targets": [
+        "periods.cycle_start"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "summary": {
+              "balance": "-50000",
+              "largest": "food",
+              "warning": "ok",
+              "recent": [
+                "a"
+              ]
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": -50000,
+              "flow": {
+                "in": 0,
+                "out": 50000
+              },
+              "left": 450000,
+              "daily": "22500"
+            }
+          },
+          {
+            "summary": {
+              "balance": "-39",
+              "largest": "snack",
+              "warning": "ok",
+              "recent": [
+                "M"
+              ]
+            },
+            "period": {
+              "since": "2025-03-05",
+              "net": -39,
+              "flow": {
+                "in": 0,
+                "out": 39
+              },
+              "left": 61,
+              "daily": "20"
+            }
+          },
+          {
+            "summary": {
+              "balance": "-79",
+              "largest": "transfer",
+              "warning": "over",
+              "recent": [
+                "V"
+              ]
+            },
+            "period": {
+              "since": "2025-03-01",
+              "net": -79,
+              "flow": {
+                "in": 0,
+                "out": 79
+              },
+              "left": -29,
+              "daily": "-2"
+            }
+          }
+        ]
+      }
+    },
+    "proj-001-task-007": {
+      "kind": "feature",
+      "level": "unknown",
+      "targets": [
+        "budget.warning"
+      ],
+      "integration": {
+        "app.dashboard": [
+          {
+            "balance": "-80",
+            "largest": "food",
+            "warning": "near",
+            "recent": [
+              "a",
+              "c"
+            ]
+          },
+          {
+            "balance": "40",
+            "largest": "food",
+            "warning": "near",
+            "recent": [
+              "b",
+              "a"
+            ]
+          },
+          {
+            "balance": "0",
+            "largest": null,
+            "warning": "ok",
+            "recent": []
+          }
+        ]
+      }
+    },
+    "proj-001-task-008": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "budget.remaining"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "summary": {
+              "balance": "-50000",
+              "largest": "food",
+              "warning": "ok",
+              "recent": [
+                "a"
+              ]
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": -50000,
+              "flow": {
+                "in": 0,
+                "out": 50000
+              },
+              "left": 450000,
+              "daily": "22500"
+            }
+          },
+          {
+            "summary": {
+              "balance": "0",
+              "largest": null,
+              "warning": "ok",
+              "recent": []
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": 0,
+              "flow": {
+                "in": 0,
+                "out": 0
+              },
+              "left": 100,
+              "daily": "3"
+            }
+          },
+          {
+            "summary": {
+              "balance": "-79",
+              "largest": "transfer",
+              "warning": "over",
+              "recent": [
+                "V"
+              ]
+            },
+            "period": {
+              "since": "2025-03-01",
+              "net": -79,
+              "flow": {
+                "in": 0,
+                "out": 79
+              },
+              "left": 0,
+              "daily": "0"
+            }
+          }
+        ]
+      }
+    },
+    "proj-001-task-009": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "split.even"
+      ]
+    },
+    "proj-001-task-010": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "split.weighted"
+      ]
+    },
+    "proj-001-task-011": {
+      "kind": "feature",
+      "level": "area",
+      "targets": [
+        "bank.parse_amount"
+      ]
+    },
+    "proj-001-task-012": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "bank.columns"
+      ]
+    },
+    "proj-001-task-013": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "duplicates.unique_ids"
+      ]
+    },
+    "proj-001-task-014": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "duplicates.repeated"
+      ]
+    },
+    "proj-001-task-015": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "rules.match"
+      ]
+    },
+    "proj-001-task-016": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "rules.clean_label"
+      ]
+    },
+    "proj-001-task-017": {
+      "kind": "feature",
+      "level": "area",
+      "targets": [
+        "display.money"
+      ],
+      "integration": {
+        "app.dashboard": [
+          {
+            "balance": "-80 đ",
+            "largest": "food",
+            "warning": "ok",
+            "recent": [
+              "a",
+              "c"
+            ]
+          },
+          {
+            "balance": "40 đ",
+            "largest": "food",
+            "warning": "ok",
+            "recent": [
+              "b",
+              "a"
+            ]
+          },
+          {
+            "balance": "0 đ",
+            "largest": null,
+            "warning": "ok",
+            "recent": []
+          }
+        ],
+        "app.run": [
+          {
+            "summary": {
+              "balance": "-50.000 đ",
+              "largest": "food",
+              "warning": "ok",
+              "recent": [
+                "a"
+              ]
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": -50000,
+              "flow": {
+                "in": 0,
+                "out": 50000
+              },
+              "left": 450000,
+              "daily": "22500"
+            }
+          },
+          {
+            "summary": {
+              "balance": "0 đ",
+              "largest": null,
+              "warning": "ok",
+              "recent": []
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": 0,
+              "flow": {
+                "in": 0,
+                "out": 0
+              },
+              "left": 100,
+              "daily": "3"
+            }
+          },
+          {
+            "summary": {
+              "balance": "-79 đ",
+              "largest": "transfer",
+              "warning": "over",
+              "recent": [
+                "V"
+              ]
+            },
+            "period": {
+              "since": "2025-03-01",
+              "net": -79,
+              "flow": {
+                "in": 0,
+                "out": 79
+              },
+              "left": -29,
+              "daily": "-2"
+            }
+          }
+        ]
+      }
+    },
+    "proj-001-task-018": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "display.mask"
+      ]
+    },
+    "proj-001-task-019": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "targets.progress"
+      ]
+    },
+    "proj-001-task-020": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "targets.per_month"
+      ]
+    },
+    "proj-001-task-021": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "history.page"
+      ]
+    },
+    "proj-001-task-022": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "history.recent"
+      ]
+    },
+    "proj-001-task-023": {
+      "kind": "workflow",
+      "level": "unknown",
+      "targets": [
+        "ledger.signed_total",
+        "reports.cashflow"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "summary": {
+              "balance": "-50000",
+              "largest": "food",
+              "warning": "ok",
+              "recent": [
+                "a"
+              ]
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": -50000,
+              "flow": {
+                "in": 0,
+                "out": 50000
+              },
+              "left": 450000,
+              "daily": "22500"
+            }
+          },
+          {
+            "summary": {
+              "balance": "0",
+              "largest": null,
+              "warning": "ok",
+              "recent": []
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": 0,
+              "flow": {
+                "in": 0,
+                "out": 0
+              },
+              "left": 100,
+              "daily": "3"
+            }
+          },
+          {
+            "summary": {
+              "balance": "-79",
+              "largest": "transfer",
+              "warning": "over",
+              "recent": [
+                "V"
+              ]
+            },
+            "period": {
+              "since": "2025-03-01",
+              "net": 0,
+              "flow": {
+                "in": 0,
+                "out": 0
+              },
+              "left": 50,
+              "daily": "2"
+            }
+          }
+        ]
+      }
+    },
+    "proj-001-task-024": {
+      "kind": "workflow",
+      "level": "area",
+      "targets": [
+        "budget.daily",
+        "display.allowance"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "summary": {
+              "balance": "-50000",
+              "largest": "food",
+              "warning": "ok",
+              "recent": [
+                "a"
+              ]
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": -50000,
+              "flow": {
+                "in": 0,
+                "out": 50000
+              },
+              "left": 450000,
+              "daily": "22500 đ/ngày"
+            }
+          },
+          {
+            "summary": {
+              "balance": "0",
+              "largest": null,
+              "warning": "ok",
+              "recent": []
+            },
+            "period": {
+              "since": "2025-04-05",
+              "net": 0,
+              "flow": {
+                "in": 0,
+                "out": 0
+              },
+              "left": 100,
+              "daily": "3 đ/ngày"
+            }
+          },
+          {
+            "summary": {
+              "balance": "-79",
+              "largest": "transfer",
+              "warning": "over",
+              "recent": [
+                "V"
+              ]
+            },
+            "period": {
+              "since": "2025-03-01",
+              "net": -79,
+              "flow": {
+                "in": 0,
+                "out": 79
+              },
+              "left": -29,
+              "daily": "0 đ/ngày"
+            }
+          }
+        ]
+      }
+    },
+    "proj-001-task-025": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "periods.py"
+    },
+    "proj-001-task-026": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "rules.py"
+    },
+    "proj-001-task-027": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": [
+        33,
+        33,
+        33
+      ],
+      "probe": [
+        "split.even",
+        0
+      ]
+    },
+    "proj-001-task-028": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": "ok",
+      "probe": [
+        "budget.warning",
+        1
+      ]
+    },
+    "proj-001-task-029": {
+      "kind": "regression",
+      "level": "symbol",
+      "target": "history.page"
+    },
+    "proj-001-task-030": {
+      "kind": "regression",
+      "level": "symbol",
+      "target": "periods.cycle_start"
+    }
+  },
+  "probes": {
+    "ledger.balance": {
+      "args": [
+        [
+          [
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g2",
+              "amount": 900,
+              "kind": "in",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g3",
+              "amount": 50,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "void"
+            },
+            {
+              "id": "g4",
+              "amount": 70,
+              "kind": "out",
+              "wallet": "bank",
+              "category": "bus",
+              "day": "2024-02-01",
+              "status": "posted"
+            }
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            {
+              "id": "g3",
+              "amount": 50,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "void"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g4",
+              "amount": 70,
+              "kind": "out",
+              "wallet": "bank",
+              "category": "bus",
+              "day": "2024-02-01",
+              "status": "posted"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": "g2",
+              "amount": 900,
+              "kind": "in",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            }
+          ]
+        ]
+      ],
+      "before": [
+        675,
+        0,
+        -50,
+        -175,
+        900
+      ],
+      "after": [
+        725,
+        0,
+        0,
+        -175,
+        900
+      ],
+      "solution": "def balance(entries):\n    return sum(\n        x[\"amount\"] * (1 if x[\"kind\"] == \"in\" else -1)\n        for x in entries\n        if x[\"status\"] == \"posted\"\n    )"
+    },
+    "ledger.wallet_ids": {
+      "args": [
+        [
+          [
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g2",
+              "amount": 900,
+              "kind": "in",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g3",
+              "amount": 50,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "void"
+            },
+            {
+              "id": "g4",
+              "amount": 70,
+              "kind": "out",
+              "wallet": "bank",
+              "category": "bus",
+              "day": "2024-02-01",
+              "status": "posted"
+            }
+          ],
+          null
+        ],
+        [
+          [
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g4",
+              "amount": 70,
+              "kind": "out",
+              "wallet": "bank",
+              "category": "bus",
+              "day": "2024-02-01",
+              "status": "posted"
+            }
+          ],
+          "cash"
+        ],
+        [
+          [],
+          null
+        ],
+        [
+          [
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            }
+          ],
+          "card"
+        ]
+      ],
+      "before": [
+        [],
+        [
+          "g1"
+        ],
+        [],
+        []
+      ],
+      "after": [
+        [
+          "g1",
+          "g2",
+          "g3",
+          "g4"
+        ],
+        [
+          "g1"
+        ],
+        [],
+        []
+      ],
+      "solution": "def wallet_ids(entries, wallet):\n    return [e[\"id\"] for e in entries if wallet is None or e[\"wallet\"] == wallet]"
+    },
+    "reports.by_category": {
+      "args": [
+        [
+          [
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g2",
+              "amount": 900,
+              "kind": "in",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g3",
+              "amount": 50,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "void"
+            },
+            {
+              "id": "g4",
+              "amount": 70,
+              "kind": "out",
+              "wallet": "bank",
+              "category": "bus",
+              "day": "2024-02-01",
+              "status": "posted"
+            }
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            {
+              "id": "g3",
+              "amount": 50,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "void"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g4",
+              "amount": 70,
+              "kind": "out",
+              "wallet": "bank",
+              "category": "bus",
+              "day": "2024-02-01",
+              "status": "posted"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": "g2",
+              "amount": 900,
+              "kind": "in",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g5",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            }
+          ]
+        ]
+      ],
+      "before": [
+        {
+          "food": 155,
+          "bus": 70
+        },
+        {},
+        {
+          "food": 50
+        },
+        {
+          "food": 105,
+          "bus": 70
+        },
+        {},
+        {
+          "food": 210
+        }
+      ],
+      "after": [
+        {
+          "food": 105,
+          "bus": 70
+        },
+        {},
+        {},
+        {
+          "food": 105,
+          "bus": 70
+        },
+        {},
+        {
+          "food": 210
+        }
+      ],
+      "solution": "def by_category(entries):\n    totals = Counter()\n    for e in entries:\n        if e[\"kind\"] == \"out\" and e[\"status\"] == \"posted\":\n            totals[e[\"category\"]] += e[\"amount\"]\n    return dict(totals)"
+    },
+    "reports.largest_group": {
+      "args": [
+        [
+          {
+            "xe": 7,
+            "an": 7
+          }
+        ],
+        [
+          {}
+        ],
+        [
+          {
+            "a": 4,
+            "b": 9
+          }
+        ],
+        [
+          {
+            "x": 1
+          }
+        ]
+      ],
+      "before": [
+        "xe",
+        null,
+        "b",
+        "x"
+      ],
+      "after": [
+        "an",
+        null,
+        "b",
+        "x"
+      ],
+      "solution": "def largest_group(totals):\n    return min(totals, key=lambda k: (-totals[k], k), default=None)"
+    },
+    "periods.in_range": {
+      "args": [
+        [
+          [
+            "2024-02-28",
+            "2024-02-29"
+          ],
+          "2024-02-28",
+          "2024-02-29"
+        ],
+        [
+          [
+            "2025-01-01"
+          ],
+          "2025-01-01",
+          "2025-01-01"
+        ],
+        [
+          [],
+          "a",
+          "b"
+        ],
+        [
+          [
+            "2023-12-31",
+            "2024-01-02"
+          ],
+          "2024-01-01",
+          "2024-01-31"
+        ]
+      ],
+      "before": [
+        [
+          "2024-02-28"
+        ],
+        [],
+        [],
+        [
+          "2024-01-02"
+        ]
+      ],
+      "after": [
+        [
+          "2024-02-28",
+          "2024-02-29"
+        ],
+        [
+          "2025-01-01"
+        ],
+        [],
+        [
+          "2024-01-02"
+        ]
+      ],
+      "solution": "def in_range(days, start, end):\n    return [d for d in days if start <= d <= end]"
+    },
+    "periods.cycle_start": {
+      "args": [
+        [
+          "2024-01-02",
+          5
+        ],
+        [
+          "2024-03-01",
+          28
+        ],
+        [
+          "2025-02-15",
+          15
+        ],
+        [
+          "2023-11-25",
+          1
+        ]
+      ],
+      "before": [
+        "2024-01-05",
+        "2024-03-28",
+        "2025-02-15",
+        "2023-11-01"
+      ],
+      "after": [
+        "2023-12-05",
+        "2024-02-28",
+        "2025-02-15",
+        "2023-11-01"
+      ],
+      "solution": "def cycle_start(day, cutoff):\n    from datetime import date, timedelta\n    current = date.fromisoformat(day)\n    if current.day < cutoff:\n        current = current.replace(day=1) - timedelta(days=1)\n    return current.replace(day=cutoff).isoformat()"
+    },
+    "budget.warning": {
+      "args": [
+        [
+          90,
+          100
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          101,
+          100
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          9
+        ]
+      ],
+      "before": [
+        "ok",
+        "ok",
+        "over",
+        "ok",
+        "ok"
+      ],
+      "after": [
+        "near",
+        "near",
+        "over",
+        "ok",
+        "ok"
+      ],
+      "solution": "def warning(spent, limit):\n    return (\n        \"over\"\n        if spent > limit\n        else \"near\"\n        if limit > 0 and spent * 10 >= limit * 9\n        else \"ok\"\n    )"
+    },
+    "budget.remaining": {
+      "args": [
+        [
+          4,
+          9
+        ],
+        [
+          100,
+          99
+        ],
+        [
+          50,
+          50
+        ],
+        [
+          0,
+          20
+        ]
+      ],
+      "before": [
+        -5,
+        1,
+        0,
+        -20
+      ],
+      "after": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "solution": "def remaining(limit, spent):\n    return max(0, limit - spent)"
+    },
+    "split.even": {
+      "args": [
+        [
+          100,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          81,
+          9
+        ]
+      ],
+      "before": [
+        [
+          33,
+          33,
+          33
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ]
+      ],
+      "after": [
+        [
+          34,
+          33,
+          33
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ]
+      ],
+      "solution": "def even(total, people):\n    return [total // people + (i < total % people) for i in range(people)]"
+    },
+    "split.weighted": {
+      "args": [
+        [
+          5,
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          12,
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          2,
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          0,
+          [
+            5
+          ]
+        ]
+      ],
+      "before": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4,
+          6
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "after": [
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4,
+          6
+        ],
+        [
+          0,
+          0,
+          2
+        ],
+        [
+          0
+        ]
+      ],
+      "solution": "def weighted(total, weights):\n    parts = [total * w // sum(weights) for w in weights]\n    parts[-1] += total - sum(parts)\n    return parts"
+    },
+    "bank.parse_amount": {
+      "args": [
+        [
+          "1.250.000"
+        ],
+        [
+          " 42 "
+        ],
+        [
+          "-2 000"
+        ],
+        [
+          "0"
+        ]
+      ],
+      "before": [
+        0,
+        42,
+        0,
+        0
+      ],
+      "after": [
+        1250000,
+        42,
+        -2000,
+        0
+      ],
+      "solution": "def parse_amount(raw):\n    return int(raw.strip().replace(\".\", \"\").replace(\" \", \"\"))"
+    },
+    "bank.columns": {
+      "args": [
+        [
+          "\"cà phê, sữa\",25000"
+        ],
+        [
+          "thu,90"
+        ],
+        [
+          "\"a\"\"b\",1"
+        ],
+        [
+          ",2,"
+        ]
+      ],
+      "before": [
+        [
+          "\"cà phê",
+          " sữa\"",
+          "25000"
+        ],
+        [
+          "thu",
+          "90"
+        ],
+        [
+          "\"a\"\"b\"",
+          "1"
+        ],
+        [
+          "",
+          "2",
+          ""
+        ]
+      ],
+      "after": [
+        [
+          "cà phê, sữa",
+          "25000"
+        ],
+        [
+          "thu",
+          "90"
+        ],
+        [
+          "a\"b",
+          "1"
+        ],
+        [
+          "",
+          "2",
+          ""
+        ]
+      ],
+      "solution": "def columns(line):\n    import csv\n    return next(csv.reader([line]))"
+    },
+    "duplicates.unique_ids": {
+      "args": [
+        [
+          [
+            "b",
+            "a",
+            "b"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "x"
+          ]
+        ],
+        [
+          [
+            "z",
+            "c",
+            "a"
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "a",
+          "b"
+        ],
+        [],
+        [
+          "x"
+        ],
+        [
+          "a",
+          "c",
+          "z"
+        ]
+      ],
+      "after": [
+        [
+          "b",
+          "a"
+        ],
+        [],
+        [
+          "x"
+        ],
+        [
+          "z",
+          "c",
+          "a"
+        ]
+      ],
+      "solution": "def unique_ids(ids):\n    return list(dict.fromkeys(ids))"
+    },
+    "duplicates.repeated": {
+      "args": [
+        [
+          [
+            "b",
+            "a",
+            "a",
+            "b"
+          ]
+        ],
+        [
+          [
+            "z",
+            "z",
+            "z"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "b",
+            "a"
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "b",
+          "a",
+          "a",
+          "b"
+        ],
+        [
+          "z",
+          "z",
+          "z"
+        ],
+        [],
+        []
+      ],
+      "after": [
+        [
+          "b",
+          "a"
+        ],
+        [
+          "z"
+        ],
+        [],
+        []
+      ],
+      "solution": "def repeated(ids):\n    return list(dict.fromkeys(x for x in ids if ids.count(x) > 1))"
+    },
+    "rules.match": {
+      "args": [
+        [
+          "CÀ PHÊ",
+          {
+            "cà": "ăn"
+          }
+        ],
+        [
+          "taxi",
+          {
+            "x": "a",
+            "taxi": "b"
+          }
+        ],
+        [
+          "a",
+          {}
+        ],
+        [
+          "SS",
+          {
+            "ß": "other"
+          }
+        ]
+      ],
+      "before": [
+        null,
+        "a",
+        null,
+        null
+      ],
+      "after": [
+        "ăn",
+        "a",
+        null,
+        "other"
+      ],
+      "solution": "def match(note, mapping):\n    return next(\n        (v for k, v in mapping.items() if k.casefold() in note.casefold()), None\n    )"
+    },
+    "rules.clean_label": {
+      "args": [
+        [
+          "  đi  lại "
+        ],
+        [
+          "  "
+        ],
+        [
+          "mua\tđồ"
+        ],
+        [
+          "Quà"
+        ]
+      ],
+      "before": [
+        "đi  lại",
+        "",
+        "mua\tđồ",
+        "Quà"
+      ],
+      "after": [
+        "đi lại",
+        "Khác",
+        "mua đồ",
+        "Quà"
+      ],
+      "solution": "def clean_label(text):\n    return \" \".join(text.split()) or \"Khác\""
+    },
+    "display.money": {
+      "args": [
+        [
+          0
+        ],
+        [
+          1000
+        ],
+        [
+          -10200
+        ],
+        [
+          9000000
+        ]
+      ],
+      "before": [
+        "0",
+        "1000",
+        "-10200",
+        "9000000"
+      ],
+      "after": [
+        "0 đ",
+        "1.000 đ",
+        "-10.200 đ",
+        "9.000.000 đ"
+      ],
+      "solution": "def money(value):\n    return f\"{value:,}\".replace(\",\", \".\") + \" đ\""
+    },
+    "display.mask": {
+      "args": [
+        [
+          "123456"
+        ],
+        [
+          "123"
+        ],
+        [
+          "1234"
+        ],
+        [
+          ""
+        ]
+      ],
+      "before": [
+        "3456",
+        "123",
+        "1234",
+        ""
+      ],
+      "after": [
+        "**3456",
+        "123",
+        "1234",
+        ""
+      ],
+      "solution": "def mask(account):\n    return \"*\" * max(0, len(account) - 4) + account[-4:]"
+    },
+    "targets.progress": {
+      "args": [
+        [
+          120,
+          100
+        ],
+        [
+          -1,
+          10
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          20,
+          20
+        ]
+      ],
+      "before": [
+        120,
+        -10,
+        33,
+        100
+      ],
+      "after": [
+        100,
+        0,
+        33,
+        100
+      ],
+      "solution": "def progress(saved, goal):\n    return min(100, max(0, saved * 100 // goal))"
+    },
+    "targets.per_month": {
+      "args": [
+        [
+          101,
+          10
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          300,
+          6
+        ],
+        [
+          1,
+          12
+        ]
+      ],
+      "before": [
+        10,
+        0,
+        50,
+        0
+      ],
+      "after": [
+        11,
+        0,
+        50,
+        1
+      ],
+      "solution": "def per_month(needed, months):\n    return -(-needed // months)"
+    },
+    "history.page": {
+      "args": [
+        [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          1,
+          2
+        ],
+        [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          2,
+          2
+        ],
+        [
+          [],
+          1,
+          5
+        ],
+        [
+          [
+            "x"
+          ],
+          3,
+          1
+        ]
+      ],
+      "before": [
+        [
+          "c"
+        ],
+        [],
+        [],
+        []
+      ],
+      "after": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c"
+        ],
+        [],
+        []
+      ],
+      "solution": "def page(ids, number, size):\n    return ids[(number - 1) * size : number * size]"
+    },
+    "history.recent": {
+      "args": [
+        [
+          [
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g2",
+              "amount": 900,
+              "kind": "in",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g3",
+              "amount": 50,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "void"
+            },
+            {
+              "id": "g4",
+              "amount": 70,
+              "kind": "out",
+              "wallet": "bank",
+              "category": "bus",
+              "day": "2024-02-01",
+              "status": "posted"
+            }
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            {
+              "id": "g3",
+              "amount": 50,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "void"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g4",
+              "amount": 70,
+              "kind": "out",
+              "wallet": "bank",
+              "category": "bus",
+              "day": "2024-02-01",
+              "status": "posted"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": "g2",
+              "amount": 900,
+              "kind": "in",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": "g4",
+              "amount": 70,
+              "kind": "out",
+              "wallet": "bank",
+              "category": "bus",
+              "day": "2024-02-01",
+              "status": "posted"
+            },
+            {
+              "id": "g1",
+              "amount": 105,
+              "kind": "out",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            },
+            {
+              "id": "g2",
+              "amount": 900,
+              "kind": "in",
+              "wallet": "cash",
+              "category": "food",
+              "day": "2024-02-29",
+              "status": "posted"
+            }
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "g4",
+          "g1",
+          "g2",
+          "g3"
+        ],
+        [],
+        [
+          "g3"
+        ],
+        [
+          "g4",
+          "g1"
+        ],
+        [
+          "g2"
+        ],
+        [
+          "g4",
+          "g1",
+          "g2"
+        ]
+      ],
+      "after": [
+        [
+          "g1",
+          "g2",
+          "g3",
+          "g4"
+        ],
+        [],
+        [
+          "g3"
+        ],
+        [
+          "g1",
+          "g4"
+        ],
+        [
+          "g2"
+        ],
+        [
+          "g1",
+          "g2",
+          "g4"
+        ]
+      ],
+      "solution": "def recent(entries):\n    return [x[\"id\"] for x in sorted(entries, key=lambda e: e[\"day\"], reverse=True)]"
+    },
+    "ledger.signed_total": {
+      "args": [
+        [
+          [
+            {
+              "id": "a",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "out",
+              "category": "food",
+              "status": "posted"
+            },
+            {
+              "id": "b",
+              "day": "2025-04-01",
+              "amount": 80,
+              "wallet": "m",
+              "kind": "in",
+              "category": "transfer",
+              "status": "posted"
+            },
+            {
+              "id": "c",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "out",
+              "category": "food",
+              "status": "void"
+            }
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            {
+              "id": "b",
+              "day": "2025-04-01",
+              "amount": 80,
+              "wallet": "m",
+              "kind": "in",
+              "category": "transfer",
+              "status": "posted"
+            },
+            {
+              "id": "b",
+              "day": "2025-04-01",
+              "amount": 9,
+              "wallet": "m",
+              "kind": "out",
+              "category": "transfer",
+              "status": "posted"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": "a",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "in",
+              "category": "food",
+              "status": "posted"
+            },
+            {
+              "id": "c",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "out",
+              "category": "food",
+              "status": "void"
+            }
+          ]
+        ]
+      ],
+      "solution": "def signed_total(entries):\n    return sum(\n        e[\"amount\"] if e[\"kind\"] == \"in\" else -e[\"amount\"]\n        for e in entries\n        if e[\"category\"] != \"transfer\" and e[\"status\"] == \"posted\"\n    )",
+      "before": [
+        0,
+        0,
+        71,
+        0
+      ],
+      "after": [
+        -40,
+        0,
+        0,
+        40
+      ]
+    },
+    "reports.cashflow": {
+      "args": [
+        [
+          [
+            {
+              "id": "a",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "out",
+              "category": "food",
+              "status": "posted"
+            },
+            {
+              "id": "b",
+              "day": "2025-04-01",
+              "amount": 80,
+              "wallet": "m",
+              "kind": "in",
+              "category": "transfer",
+              "status": "posted"
+            },
+            {
+              "id": "c",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "out",
+              "category": "food",
+              "status": "void"
+            }
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            {
+              "id": "b",
+              "day": "2025-04-01",
+              "amount": 80,
+              "wallet": "m",
+              "kind": "in",
+              "category": "transfer",
+              "status": "posted"
+            },
+            {
+              "id": "b",
+              "day": "2025-04-01",
+              "amount": 9,
+              "wallet": "m",
+              "kind": "out",
+              "category": "transfer",
+              "status": "posted"
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "id": "a",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "in",
+              "category": "food",
+              "status": "posted"
+            },
+            {
+              "id": "c",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "out",
+              "category": "food",
+              "status": "void"
+            }
+          ]
+        ]
+      ],
+      "solution": "def cashflow(entries):\n    return {\n        kind: sum(\n            e[\"amount\"]\n            for e in entries\n            if e[\"kind\"] == kind\n            and e[\"category\"] != \"transfer\"\n            and e[\"status\"] == \"posted\"\n        )\n        for kind in (\"in\", \"out\")\n    }",
+      "before": [
+        {
+          "in": 80,
+          "out": 80
+        },
+        {
+          "in": 0,
+          "out": 0
+        },
+        {
+          "in": 80,
+          "out": 9
+        },
+        {
+          "in": 40,
+          "out": 40
+        }
+      ],
+      "after": [
+        {
+          "in": 0,
+          "out": 40
+        },
+        {
+          "in": 0,
+          "out": 0
+        },
+        {
+          "in": 0,
+          "out": 0
+        },
+        {
+          "in": 40,
+          "out": 0
+        }
+      ]
+    },
+    "budget.daily": {
+      "args": [
+        [
+          40,
+          3
+        ],
+        [
+          -10,
+          3
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          5,
+          -1
+        ]
+      ],
+      "solution": "def daily(left, days):\n    return max(0, left) // days if days > 0 else None",
+      "before": [
+        13,
+        -4,
+        0,
+        -5
+      ],
+      "after": [
+        13,
+        0,
+        null,
+        null
+      ]
+    },
+    "display.allowance": {
+      "args": [
+        [
+          null
+        ],
+        [
+          0
+        ],
+        [
+          10
+        ],
+        [
+          1234
+        ]
+      ],
+      "solution": "def allowance(value):\n    return \"Hết kỳ\" if value is None else f\"{value} đ/ngày\"",
+      "before": [
+        "None",
+        "0",
+        "10",
+        "1234"
+      ],
+      "after": [
+        "Hết kỳ",
+        "0 đ/ngày",
+        "10 đ/ngày",
+        "1234 đ/ngày"
+      ]
+    },
+    "app.dashboard": {
+      "args": [
+        [
+          [
+            {
+              "id": "a",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "out",
+              "category": "food",
+              "status": "posted"
+            },
+            {
+              "id": "c",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "out",
+              "category": "food",
+              "status": "void"
+            }
+          ],
+          80
+        ],
+        [
+          [
+            {
+              "id": "b",
+              "day": "2025-04-01",
+              "amount": 80,
+              "wallet": "m",
+              "kind": "in",
+              "category": "transfer",
+              "status": "posted"
+            },
+            {
+              "id": "a",
+              "day": "2025-04-01",
+              "amount": 40,
+              "wallet": "m",
+              "kind": "out",
+              "category": "food",
+              "status": "posted"
+            }
+          ],
+          42
+        ],
+        [
+          [],
+          0
+        ]
+      ],
+      "before": [
+        {
+          "balance": "-80",
+          "largest": "food",
+          "warning": "ok",
+          "recent": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "balance": "40",
+          "largest": "food",
+          "warning": "ok",
+          "recent": [
+            "b",
+            "a"
+          ]
+        },
+        {
+          "balance": "0",
+          "largest": null,
+          "warning": "ok",
+          "recent": []
+        }
+      ]
+    },
+    "app.run": {
+      "args": [
+        [
+          {
+            "as_of": "2025-04-15",
+            "cutoff": 5,
+            "limit": 500000,
+            "entries": [
+              {
+                "id": "a",
+                "amount": 50000,
+                "kind": "out",
+                "day": "2025-04-05",
+                "wallet": "cash",
+                "category": "food",
+                "status": "posted"
+              },
+              {
+                "id": "b",
+                "amount": 5000,
+                "kind": "out",
+                "day": "2025-04-15",
+                "wallet": "cash",
+                "category": "food",
+                "status": "posted"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "as_of": "2025-04-02",
+            "cutoff": 5,
+            "limit": 100,
+            "entries": [
+              {
+                "id": "M",
+                "day": "2025-03-31",
+                "amount": 39,
+                "category": "snack",
+                "kind": "out",
+                "wallet": "cash",
+                "status": "posted"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "as_of": "2025-03-12",
+            "cutoff": 1,
+            "limit": 50,
+            "entries": [
+              {
+                "id": "V",
+                "day": "2025-03-05",
+                "amount": 79,
+                "category": "transfer",
+                "kind": "out",
+                "wallet": "bank",
+                "status": "void"
+              }
+            ]
+          }
+        ]
+      ],
+      "before": [
+        {
+          "summary": {
+            "balance": "-50000",
+            "largest": "food",
+            "warning": "ok",
+            "recent": [
+              "a"
+            ]
+          },
+          "period": {
+            "since": "2025-04-05",
+            "net": -50000,
+            "flow": {
+              "in": 0,
+              "out": 50000
+            },
+            "left": 450000,
+            "daily": "22500"
+          }
+        },
+        {
+          "summary": {
+            "balance": "0",
+            "largest": null,
+            "warning": "ok",
+            "recent": []
+          },
+          "period": {
+            "since": "2025-04-05",
+            "net": 0,
+            "flow": {
+              "in": 0,
+              "out": 0
+            },
+            "left": 100,
+            "daily": "3"
+          }
+        },
+        {
+          "summary": {
+            "balance": "-79",
+            "largest": "transfer",
+            "warning": "over",
+            "recent": [
+              "V"
+            ]
+          },
+          "period": {
+            "since": "2025-03-01",
+            "net": -79,
+            "flow": {
+              "in": 0,
+              "out": 79
+            },
+            "left": -29,
+            "daily": "-2"
+          }
+        }
+      ]
+    }
+  }
+}

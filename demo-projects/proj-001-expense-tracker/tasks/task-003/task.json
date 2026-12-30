@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-003",
+  "prompt": "Báo cáo từng nhóm chi vẫn cộng cả giao dịch đã hủy. Sửa phần tổng theo nhóm giúp mình, nhóm không còn khoản chi hợp lệ thì ẩn luôn.",
+  "editable_paths": [
+    "reports.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

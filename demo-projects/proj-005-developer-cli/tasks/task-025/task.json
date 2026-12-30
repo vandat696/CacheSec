@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-025",
+  "prompt": "Tìm vị trí giới hạn độ dài dòng khi in ra terminal. Chỉ gửi đường dẫn tương đối, không sửa code.",
+  "editable_paths": [
+    "console.py"
+  ],
+  "test_profile_ref": "bench-002-locate",
+  "purpose": "research-draft"
+}

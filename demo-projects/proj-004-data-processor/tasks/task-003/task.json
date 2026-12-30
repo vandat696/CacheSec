@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-003",
+  "prompt": "Nhập JSON Lines đang sinh thêm bản ghi null ở chỗ dòng trống. Bỏ dòng trắng nhưng đừng bỏ dòng viết rõ null, false hay 0.",
+  "editable_paths": [
+    "objects.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

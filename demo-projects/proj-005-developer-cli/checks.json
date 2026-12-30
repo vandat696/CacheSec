@@ -1,0 +1,2593 @@
+{
+  "tasks": {
+    "proj-005-task-001": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "paths.relative"
+      ]
+    },
+    "proj-005-task-002": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "paths.extension"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "0. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "vendor/.env",
+            "failed": [
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [
+                "",
+                "py"
+              ],
+              "sizes": {
+                "vendor": 40,
+                "lib\\A.PY": 13
+              }
+            },
+            "feedback": {
+              "pass": 33,
+              "slow": [],
+              "lines": [
+                "0. INFO: 1120ms",
+                "1. ERROR: a"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "b",
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-003": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "filters.visible"
+      ],
+      "integration": {
+        "app.summary": [
+          {
+            "largest": "a",
+            "failed": [
+              "t"
+            ],
+            "status": 1
+          },
+          {
+            "largest": "z",
+            "failed": [],
+            "status": 0
+          },
+          {
+            "largest": null,
+            "failed": [
+              "X"
+            ],
+            "status": 1
+          }
+        ],
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "0. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "lib\\A.PY",
+            "failed": [
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [
+                "PY"
+              ],
+              "sizes": {
+                "vendor": 40,
+                "lib\\A.PY": 13
+              }
+            },
+            "feedback": {
+              "pass": 33,
+              "slow": [],
+              "lines": [
+                "0. INFO: 1120ms",
+                "1. ERROR: a"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "b",
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-004": {
+      "kind": "bug",
+      "level": "symbol",
+      "targets": [
+        "filters.exclude"
+      ]
+    },
+    "proj-005-task-005": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "options.enabled"
+      ]
+    },
+    "proj-005-task-006": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "options.merge"
+      ]
+    },
+    "proj-005-task-007": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "results.failures"
+      ],
+      "integration": {
+        "app.summary": [
+          {
+            "largest": "lib/.env",
+            "failed": [],
+            "status": 1
+          },
+          {
+            "largest": "z",
+            "failed": [],
+            "status": 0
+          },
+          {
+            "largest": null,
+            "failed": [
+              "X"
+            ],
+            "status": 1
+          }
+        ],
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "0. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "vendor/.env",
+            "failed": [],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [
+                "env",
+                "PY"
+              ],
+              "sizes": {
+                "vendor": 40,
+                "lib\\A.PY": 13
+              }
+            },
+            "feedback": {
+              "pass": 33,
+              "slow": [],
+              "lines": [
+                "0. INFO: 1120ms"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "a",
+              "b"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-008": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "results.pass_percent"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "0. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "vendor/.env",
+            "failed": [
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [
+                "env",
+                "PY"
+              ],
+              "sizes": {
+                "vendor": 40,
+                "lib\\A.PY": 13
+              }
+            },
+            "feedback": {
+              "pass": 50,
+              "slow": [],
+              "lines": [
+                "0. INFO: 1120ms",
+                "1. ERROR: a"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "b",
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-009": {
+      "kind": "bug",
+      "level": "area",
+      "targets": [
+        "runner.exit_code"
+      ],
+      "integration": {
+        "app.summary": [
+          {
+            "largest": "lib/.env",
+            "failed": [
+              "t"
+            ],
+            "status": 0
+          },
+          {
+            "largest": "z",
+            "failed": [],
+            "status": 0
+          },
+          {
+            "largest": null,
+            "failed": [
+              "X"
+            ],
+            "status": 1
+          }
+        ],
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "0. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "vendor/.env",
+            "failed": [
+              "a"
+            ],
+            "status": 0,
+            "files": {
+              "python": [],
+              "extensions": [
+                "env",
+                "PY"
+              ],
+              "sizes": {
+                "vendor": 40,
+                "lib\\A.PY": 13
+              }
+            },
+            "feedback": {
+              "pass": 33,
+              "slow": [],
+              "lines": [
+                "0. INFO: 1120ms",
+                "1. ERROR: a"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "b",
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-010": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "runner.delays"
+      ]
+    },
+    "proj-005-task-011": {
+      "kind": "feature",
+      "level": "area",
+      "targets": [
+        "timing.duration"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "0. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "vendor/.env",
+            "failed": [
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [
+                "env",
+                "PY"
+              ],
+              "sizes": {
+                "vendor": 40,
+                "lib\\A.PY": 13
+              }
+            },
+            "feedback": {
+              "pass": 33,
+              "slow": [],
+              "lines": [
+                "0. INFO: 1.120s",
+                "1. ERROR: a"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "b",
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-012": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "timing.slow"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "0. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "vendor/.env",
+            "failed": [
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [
+                "env",
+                "PY"
+              ],
+              "sizes": {
+                "vendor": 40,
+                "lib\\A.PY": 13
+              }
+            },
+            "feedback": {
+              "pass": 33,
+              "slow": [
+                "a"
+              ],
+              "lines": [
+                "0. INFO: 1120ms",
+                "1. ERROR: a"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "b",
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-013": {
+      "kind": "change",
+      "level": "unknown",
+      "targets": [
+        "manifest.largest"
+      ],
+      "integration": {
+        "app.summary": [
+          {
+            "largest": "lib/.env",
+            "failed": [
+              "t"
+            ],
+            "status": 1
+          },
+          {
+            "largest": "a",
+            "failed": [],
+            "status": 0
+          },
+          {
+            "largest": null,
+            "failed": [
+              "X"
+            ],
+            "status": 1
+          }
+        ]
+      }
+    },
+    "proj-005-task-014": {
+      "kind": "bug",
+      "level": "symbol",
+      "targets": [
+        "manifest.by_root"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "0. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "vendor/.env",
+            "failed": [
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [
+                "env",
+                "PY"
+              ],
+              "sizes": {
+                "vendor": 40,
+                ".": 13
+              }
+            },
+            "feedback": {
+              "pass": 33,
+              "slow": [],
+              "lines": [
+                "0. INFO: 1120ms",
+                "1. ERROR: a"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "b",
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-015": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "log_reader.level"
+      ]
+    },
+    "proj-005-task-016": {
+      "kind": "bug",
+      "level": "unknown",
+      "targets": [
+        "log_reader.message"
+      ]
+    },
+    "proj-005-task-017": {
+      "kind": "feature",
+      "level": "unknown",
+      "targets": [
+        "aliases.resolve"
+      ]
+    },
+    "proj-005-task-018": {
+      "kind": "change",
+      "level": "area",
+      "targets": [
+        "aliases.names"
+      ]
+    },
+    "proj-005-task-019": {
+      "kind": "feature",
+      "level": "area",
+      "targets": [
+        "console.clip"
+      ]
+    },
+    "proj-005-task-020": {
+      "kind": "change",
+      "level": "symbol",
+      "targets": [
+        "console.numbered"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "1. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "vendor/.env",
+            "failed": [
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [
+                "env",
+                "PY"
+              ],
+              "sizes": {
+                "vendor": 40,
+                "lib\\A.PY": 13
+              }
+            },
+            "feedback": {
+              "pass": 33,
+              "slow": [],
+              "lines": [
+                "1. INFO: 1120ms",
+                "2. ERROR: a"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "b",
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-021": {
+      "kind": "workflow",
+      "level": "unknown",
+      "targets": [
+        "options.quiet",
+        "console.emit"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "0. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "vendor/.env",
+            "failed": [
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [
+                "env",
+                "PY"
+              ],
+              "sizes": {
+                "vendor": 40,
+                "lib\\A.PY": 13
+              }
+            },
+            "feedback": {
+              "pass": 33,
+              "slow": [],
+              "lines": [
+                "0. ERROR: a"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "b",
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": [
+                "0. ERROR: b",
+                "1. ERROR: a"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-022": {
+      "kind": "workflow",
+      "level": "area",
+      "targets": [
+        "paths.basename",
+        "filters.python_files"
+      ],
+      "integration": {
+        "app.run": [
+          {
+            "largest": "src/a.py",
+            "failed": [],
+            "status": 0,
+            "files": {
+              "python": [
+                "a.py",
+                "b.pyi"
+              ],
+              "extensions": [
+                "py",
+                "pyi"
+              ],
+              "sizes": {
+                "src": 42,
+                "lib": 8
+              }
+            },
+            "feedback": {
+              "pass": 100,
+              "slow": [
+                "smoke"
+              ],
+              "lines": [
+                "0. INFO: 500ms"
+              ]
+            }
+          },
+          {
+            "largest": "vendor/.env",
+            "failed": [
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [
+                "A.PY"
+              ],
+              "extensions": [
+                "env",
+                "PY"
+              ],
+              "sizes": {
+                "vendor": 40,
+                "lib\\A.PY": 13
+              }
+            },
+            "feedback": {
+              "pass": 33,
+              "slow": [],
+              "lines": [
+                "0. INFO: 1120ms",
+                "1. ERROR: a"
+              ]
+            }
+          },
+          {
+            "largest": null,
+            "failed": [
+              "b",
+              "a"
+            ],
+            "status": 1,
+            "files": {
+              "python": [],
+              "extensions": [],
+              "sizes": {}
+            },
+            "feedback": {
+              "pass": 0,
+              "slow": [
+                "a"
+              ],
+              "lines": []
+            }
+          }
+        ]
+      }
+    },
+    "proj-005-task-023": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "aliases.py"
+    },
+    "proj-005-task-024": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "runner.py"
+    },
+    "proj-005-task-025": {
+      "kind": "locate",
+      "level": "unknown",
+      "answer": "console.py"
+    },
+    "proj-005-task-026": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": "2/a",
+      "probe": [
+        "paths.relative",
+        0
+      ]
+    },
+    "proj-005-task-027": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": true,
+      "probe": [
+        "options.enabled",
+        0
+      ]
+    },
+    "proj-005-task-028": {
+      "kind": "trace",
+      "level": "symbol",
+      "answer": "1000ms",
+      "probe": [
+        "timing.duration",
+        2
+      ]
+    },
+    "proj-005-task-029": {
+      "kind": "regression",
+      "level": "symbol",
+      "target": "log_reader.message"
+    },
+    "proj-005-task-030": {
+      "kind": "regression",
+      "level": "symbol",
+      "target": "runner.delays"
+    }
+  },
+  "probes": {
+    "paths.relative": {
+      "args": [
+        [
+          "/work/app2/a",
+          "/work/app"
+        ],
+        [
+          "/work/app/a",
+          "/work/app"
+        ],
+        [
+          "/x",
+          "/x"
+        ],
+        [
+          "/other/a",
+          "/root"
+        ]
+      ],
+      "before": [
+        "2/a",
+        "a",
+        "",
+        "other/a"
+      ],
+      "after": [
+        "/work/app2/a",
+        "a",
+        ".",
+        "/other/a"
+      ],
+      "solution": "def relative(path, root):\n    from pathlib import PurePosixPath\n    target = PurePosixPath(path)\n    return str(target.relative_to(root)) if target.is_relative_to(root) else path"
+    },
+    "paths.extension": {
+      "args": [
+        [
+          "a.tar.GZ"
+        ],
+        [
+          "readme"
+        ],
+        [
+          ".env"
+        ],
+        [
+          "lib.py/foo"
+        ],
+        [
+          "x.py"
+        ]
+      ],
+      "before": [
+        "GZ",
+        "readme",
+        "env",
+        "py/foo",
+        "py"
+      ],
+      "after": [
+        "gz",
+        "",
+        "",
+        "",
+        "py"
+      ],
+      "solution": "def extension(path):\n    from pathlib import PurePosixPath\n    return PurePosixPath(path).suffix.lower().lstrip(\".\")"
+    },
+    "filters.visible": {
+      "args": [
+        [
+          [
+            "a/x.py",
+            "vendor/x.py",
+            "vendor-old/a",
+            "app/vendor/b"
+          ]
+        ],
+        [
+          [
+            ".git/config",
+            "a/.env",
+            "a/b.py"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "foo.bar",
+            "a/./z"
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "a/x.py",
+          "vendor/x.py",
+          "vendor-old/a",
+          "app/vendor/b"
+        ],
+        [
+          "a/.env",
+          "a/b.py"
+        ],
+        [],
+        [
+          "foo.bar",
+          "a/./z"
+        ]
+      ],
+      "after": [
+        [
+          "a/x.py",
+          "vendor/x.py",
+          "vendor-old/a",
+          "app/vendor/b"
+        ],
+        [
+          "a/b.py"
+        ],
+        [],
+        [
+          "foo.bar",
+          "a/./z"
+        ]
+      ],
+      "solution": "def visible(paths):\n    return [\n        p\n        for p in paths\n        if not any(\n            part.startswith(\".\") and part not in (\".\", \"..\") for part in p.split(\"/\")\n        )\n    ]"
+    },
+    "filters.exclude": {
+      "args": [
+        [
+          [
+            "a/x.py",
+            "vendor/x.py",
+            "vendor-old/a",
+            "app/vendor/b"
+          ],
+          "vendor"
+        ],
+        [
+          [],
+          "out"
+        ],
+        [
+          [
+            "dist/a",
+            "dist2/b"
+          ],
+          "dist"
+        ],
+        [
+          [
+            "x/src/y"
+          ],
+          "src"
+        ]
+      ],
+      "before": [
+        [
+          "a/x.py",
+          "app/vendor/b"
+        ],
+        [],
+        [],
+        [
+          "x/src/y"
+        ]
+      ],
+      "after": [
+        [
+          "a/x.py",
+          "vendor-old/a",
+          "app/vendor/b"
+        ],
+        [],
+        [
+          "dist2/b"
+        ],
+        [
+          "x/src/y"
+        ]
+      ],
+      "solution": "def exclude(paths, folder):\n    return [p for p in paths if not p.startswith(folder + \"/\")]"
+    },
+    "options.enabled": {
+      "args": [
+        [
+          "false"
+        ],
+        [
+          " OFF "
+        ],
+        [
+          " YES "
+        ],
+        [
+          "1"
+        ],
+        [
+          null
+        ],
+        [
+          "ON"
+        ],
+        [
+          "true"
+        ],
+        [
+          "0"
+        ]
+      ],
+      "before": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "after": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "solution": "def enabled(value):\n    return str(value).strip().lower() in {\"1\", \"yes\", \"true\", \"on\"}"
+    },
+    "options.merge": {
+      "args": [
+        [
+          {
+            "a": 3
+          },
+          {
+            "a": 2
+          },
+          {
+            "a": null
+          }
+        ],
+        [
+          {},
+          {
+            "x": null
+          },
+          {
+            "b": false
+          }
+        ],
+        [
+          {
+            "y": 7
+          },
+          {},
+          {
+            "y": 0
+          }
+        ],
+        [
+          {},
+          {},
+          {}
+        ]
+      ],
+      "before": [
+        {
+          "a": null
+        },
+        {
+          "x": null,
+          "b": false
+        },
+        {
+          "y": 0
+        },
+        {}
+      ],
+      "after": [
+        {
+          "a": 2
+        },
+        {
+          "b": false
+        },
+        {
+          "y": 0
+        },
+        {}
+      ],
+      "solution": "def merge(defaults, config, flags):\n    return (\n        defaults\n        | {k: v for k, v in config.items() if v is not None}\n        | {k: v for k, v in flags.items() if v is not None}\n    )"
+    },
+    "results.failures": {
+      "args": [
+        [
+          [
+            [
+              "a",
+              "fail",
+              2
+            ],
+            [
+              "b",
+              "skip",
+              1
+            ],
+            [
+              "a",
+              "pass",
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "x",
+              "skip",
+              1
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "b",
+              "fail",
+              9
+            ],
+            [
+              "a",
+              "fail",
+              1
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "a"
+        ],
+        [],
+        [],
+        [
+          "b",
+          "a"
+        ]
+      ],
+      "after": [
+        [],
+        [],
+        [],
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "solution": "def failures(runs):\n    return sorted(n for n, s in {n: s for n, s, t in runs}.items() if s == \"fail\")"
+    },
+    "results.pass_percent": {
+      "args": [
+        [
+          [
+            [
+              "a",
+              "fail",
+              2
+            ],
+            [
+              "b",
+              "skip",
+              1
+            ],
+            [
+              "a",
+              "pass",
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "x",
+              "skip",
+              1
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "b",
+              "fail",
+              9
+            ],
+            [
+              "a",
+              "fail",
+              1
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        33,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        50,
+        0,
+        0,
+        0
+      ],
+      "solution": "def pass_percent(runs):\n    states = [s for n, s, t in runs if s != \"skip\"]\n    return 100 * states.count(\"pass\") // len(states) if states else 0"
+    },
+    "runner.exit_code": {
+      "args": [
+        [
+          [
+            [
+              "a",
+              "fail",
+              2
+            ],
+            [
+              "b",
+              "skip",
+              1
+            ],
+            [
+              "a",
+              "pass",
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "x",
+              "skip",
+              1
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "b",
+              "fail",
+              9
+            ],
+            [
+              "a",
+              "fail",
+              1
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "solution": "def exit_code(runs):\n    return int(\"fail\" in {n: s for n, s, t in runs}.values())"
+    },
+    "runner.delays": {
+      "args": [
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          10
+        ]
+      ],
+      "before": [
+        [
+          1,
+          2,
+          4,
+          8
+        ],
+        [],
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          4
+        ]
+      ],
+      "after": [
+        [
+          1,
+          2,
+          3,
+          3
+        ],
+        [],
+        [
+          0
+        ],
+        [
+          1,
+          2,
+          4
+        ]
+      ],
+      "solution": "def delays(attempts, cap):\n    return [min(cap, 2**i) for i in range(attempts)]"
+    },
+    "timing.duration": {
+      "args": [
+        [
+          0
+        ],
+        [
+          999
+        ],
+        [
+          1000
+        ],
+        [
+          2005
+        ],
+        [
+          1500
+        ]
+      ],
+      "before": [
+        "0ms",
+        "999ms",
+        "1000ms",
+        "2005ms",
+        "1500ms"
+      ],
+      "after": [
+        "0ms",
+        "999ms",
+        "1.000s",
+        "2.005s",
+        "1.500s"
+      ],
+      "solution": "def duration(ms):\n    return f\"{ms}ms\" if ms < 1000 else f\"{ms // 1000}.{ms % 1000:03}s\""
+    },
+    "timing.slow": {
+      "args": [
+        [
+          [
+            [
+              "a",
+              "fail",
+              2
+            ],
+            [
+              "b",
+              "skip",
+              1
+            ],
+            [
+              "a",
+              "pass",
+              3
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              "a",
+              "fail",
+              2
+            ],
+            [
+              "b",
+              "skip",
+              1
+            ],
+            [
+              "a",
+              "pass",
+              3
+            ]
+          ],
+          3
+        ],
+        [
+          [],
+          0
+        ],
+        [
+          [
+            [
+              "x",
+              "skip",
+              1
+            ]
+          ],
+          0
+        ]
+      ],
+      "before": [
+        [
+          "a",
+          "a"
+        ],
+        [],
+        [],
+        [
+          "x"
+        ]
+      ],
+      "after": [
+        [
+          "a",
+          "a"
+        ],
+        [
+          "a"
+        ],
+        [],
+        []
+      ],
+      "solution": "def slow(runs, threshold):\n    return [n for n, s, t in runs if t >= threshold and s != \"skip\"]"
+    },
+    "manifest.largest": {
+      "args": [
+        [
+          [
+            [
+              "a.py",
+              3
+            ],
+            [
+              "b.js",
+              7
+            ],
+            [
+              "x/a.py",
+              8
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "z",
+              5
+            ],
+            [
+              "a",
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "a/f",
+              0
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        "x/a.py",
+        null,
+        "z",
+        "a/f"
+      ],
+      "after": [
+        "x/a.py",
+        null,
+        "a",
+        "a/f"
+      ],
+      "solution": "def largest(entries):\n    return min(entries, key=lambda e: (-e[1], e[0]))[0] if entries else None"
+    },
+    "manifest.by_root": {
+      "args": [
+        [
+          [
+            [
+              "a.py",
+              3
+            ],
+            [
+              "b.js",
+              7
+            ],
+            [
+              "x/a.py",
+              8
+            ]
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            [
+              "z",
+              5
+            ],
+            [
+              "a",
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "a/f",
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              "a/b",
+              4
+            ],
+            [
+              "a/c",
+              7
+            ]
+          ]
+        ]
+      ],
+      "before": [
+        {
+          "a.py": 3,
+          "b.js": 7,
+          "x": 8
+        },
+        {},
+        {
+          "z": 5,
+          "a": 5
+        },
+        {
+          "a": 0
+        },
+        {
+          "a": 7
+        }
+      ],
+      "after": [
+        {
+          ".": 10,
+          "x": 8
+        },
+        {},
+        {
+          ".": 10
+        },
+        {
+          "a": 0
+        },
+        {
+          "a": 11
+        }
+      ],
+      "solution": "def by_root(entries):\n    from collections import Counter\n    sizes = Counter()\n    for path, size in entries:\n        sizes[path.split(\"/\")[0] if \"/\" in path else \".\"] += size\n    return dict(sizes)"
+    },
+    "log_reader.level": {
+      "args": [
+        [
+          "  warn : retry"
+        ],
+        [
+          "no prefix"
+        ],
+        [
+          "error: x:y"
+        ],
+        [
+          "DEBUG:"
+        ]
+      ],
+      "before": [
+        "  warn ",
+        "no prefix",
+        "error",
+        "DEBUG"
+      ],
+      "after": [
+        "WARN",
+        "INFO",
+        "ERROR",
+        "DEBUG"
+      ],
+      "solution": "def level(line):\n    return line.partition(\":\")[0].strip().upper() if \":\" in line else \"INFO\""
+    },
+    "log_reader.message": {
+      "args": [
+        [
+          "ERR: C:/src:2"
+        ],
+        [
+          " no prefix "
+        ],
+        [
+          "INFO: ok"
+        ],
+        [
+          "x:"
+        ]
+      ],
+      "before": [
+        "2",
+        "no prefix",
+        "ok",
+        ""
+      ],
+      "after": [
+        "C:/src:2",
+        "no prefix",
+        "ok",
+        ""
+      ],
+      "solution": "def message(line):\n    return line.split(\":\", 1)[-1].strip()"
+    },
+    "aliases.resolve": {
+      "args": [
+        [
+          "x",
+          {
+            "x": "y",
+            "y": "z"
+          }
+        ],
+        [
+          "x",
+          {
+            "x": "x"
+          }
+        ],
+        [
+          "a",
+          {}
+        ],
+        [
+          "a",
+          {
+            "a": "b",
+            "b": "a"
+          }
+        ]
+      ],
+      "before": [
+        "y",
+        "x",
+        "a",
+        "b"
+      ],
+      "after": [
+        "z",
+        null,
+        "a",
+        null
+      ],
+      "solution": "def resolve(name, aliases):\n    seen = set()\n    while name in aliases:\n        if name in seen:\n            return None\n        seen.add(name)\n        name = aliases[name]\n    return name"
+    },
+    "aliases.names": {
+      "args": [
+        [
+          {
+            "z": "z",
+            "A": "a"
+          }
+        ],
+        [
+          {}
+        ],
+        [
+          {
+            "a": "x",
+            "A": "x"
+          }
+        ],
+        [
+          {
+            "a": "1",
+            "B": "2"
+          }
+        ]
+      ],
+      "before": [
+        [
+          "z",
+          "A"
+        ],
+        [],
+        [
+          "a",
+          "A"
+        ],
+        [
+          "a",
+          "B"
+        ]
+      ],
+      "after": [
+        [
+          "A",
+          "z"
+        ],
+        [],
+        [
+          "A",
+          "a"
+        ],
+        [
+          "a",
+          "B"
+        ]
+      ],
+      "solution": "def names(aliases):\n    return sorted(aliases, key=lambda k: (k.casefold(), k))"
+    },
+    "console.clip": {
+      "args": [
+        [
+          "abcdef",
+          3
+        ],
+        [
+          "ab",
+          2
+        ],
+        [
+          "long",
+          1
+        ],
+        [
+          "",
+          5
+        ]
+      ],
+      "before": [
+        "abc",
+        "ab",
+        "l",
+        ""
+      ],
+      "after": [
+        "ab…",
+        "ab",
+        "…",
+        ""
+      ],
+      "solution": "def clip(text, width):\n    return text if len(text) <= width else text[: width - 1] + \"…\""
+    },
+    "console.numbered": {
+      "args": [
+        [
+          [
+            "a",
+            "b"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            ""
+          ]
+        ],
+        [
+          [
+            "one"
+          ]
+        ]
+      ],
+      "before": [
+        [
+          "0. a",
+          "1. b"
+        ],
+        [],
+        [
+          "0. "
+        ],
+        [
+          "0. one"
+        ]
+      ],
+      "after": [
+        [
+          "1. a",
+          "2. b"
+        ],
+        [],
+        [
+          "1. "
+        ],
+        [
+          "1. one"
+        ]
+      ],
+      "solution": "def numbered(lines):\n    return [f\"{i}. {line}\" for i, line in enumerate(lines, 1)]"
+    },
+    "options.quiet": {
+      "args": [
+        [
+          [
+            "-q"
+          ]
+        ],
+        [
+          [
+            "--quiet"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "-qa"
+          ]
+        ]
+      ],
+      "solution": "def quiet(flags):\n    return \"--quiet\" in flags or \"-q\" in flags",
+      "before": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "after": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    "console.emit": {
+      "args": [
+        [
+          [
+            "WARN: a",
+            "ERROR: b"
+          ],
+          true
+        ],
+        [
+          [
+            "ERROR: x",
+            "ok"
+          ],
+          false
+        ],
+        [
+          [],
+          true
+        ],
+        [
+          [
+            "error: x",
+            "ERROR:"
+          ],
+          true
+        ]
+      ],
+      "solution": "def emit(lines, quiet):\n    return [s for s in lines if not quiet or s.startswith(\"ERROR:\")]",
+      "before": [
+        [],
+        [
+          "ERROR: x",
+          "ok"
+        ],
+        [],
+        []
+      ],
+      "after": [
+        [
+          "ERROR: b"
+        ],
+        [
+          "ERROR: x",
+          "ok"
+        ],
+        [],
+        [
+          "ERROR:"
+        ]
+      ]
+    },
+    "paths.basename": {
+      "args": [
+        [
+          "a\\b.py"
+        ],
+        [
+          "lib/x.js"
+        ],
+        [
+          "c:\\z/a\\y"
+        ],
+        [
+          "a"
+        ]
+      ],
+      "solution": "def basename(path):\n    return path.replace(chr(92), \"/\").split(\"/\")[-1]",
+      "before": [
+        "a\\b.py",
+        "x.js",
+        "a\\y",
+        "a"
+      ],
+      "after": [
+        "b.py",
+        "x.js",
+        "y",
+        "a"
+      ]
+    },
+    "filters.python_files": {
+      "args": [
+        [
+          [
+            "x.PY",
+            "y.pYi",
+            "no.pyc"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "dir\\x.py",
+            "z.pyw"
+          ]
+        ],
+        [
+          [
+            "a.pyi",
+            "A.PY"
+          ]
+        ]
+      ],
+      "solution": "def python_files(paths):\n    return [p for p in paths if p.lower().endswith((\".py\", \".pyi\"))]",
+      "before": [
+        [],
+        [],
+        [
+          "dir\\x.py"
+        ],
+        []
+      ],
+      "after": [
+        [
+          "x.PY",
+          "y.pYi"
+        ],
+        [],
+        [
+          "dir\\x.py"
+        ],
+        [
+          "a.pyi",
+          "A.PY"
+        ]
+      ]
+    },
+    "app.summary": {
+      "args": [
+        [
+          {
+            "files": [
+              [
+                "lib/.env",
+                12
+              ],
+              [
+                "a",
+                4
+              ]
+            ],
+            "runs": [
+              [
+                "t",
+                "fail",
+                1
+              ],
+              [
+                "t",
+                "pass",
+                2
+              ]
+            ]
+          }
+        ],
+        [
+          {
+            "files": [
+              [
+                "z",
+                5
+              ],
+              [
+                "a",
+                5
+              ]
+            ],
+            "runs": []
+          }
+        ],
+        [
+          {
+            "files": [],
+            "runs": [
+              [
+                "X",
+                "fail",
+                9
+              ]
+            ]
+          }
+        ]
+      ],
+      "before": [
+        {
+          "largest": "lib/.env",
+          "failed": [
+            "t"
+          ],
+          "status": 1
+        },
+        {
+          "largest": "z",
+          "failed": [],
+          "status": 0
+        },
+        {
+          "largest": null,
+          "failed": [
+            "X"
+          ],
+          "status": 1
+        }
+      ]
+    },
+    "app.run": {
+      "args": [
+        [
+          {
+            "files": [
+              [
+                "src/a.py",
+                42
+              ],
+              [
+                "lib/b.pyi",
+                8
+              ]
+            ],
+            "runs": [
+              [
+                "smoke",
+                "pass",
+                500
+              ]
+            ],
+            "flags": [],
+            "threshold": 300
+          }
+        ],
+        [
+          {
+            "files": [
+              [
+                "vendor/.env",
+                40
+              ],
+              [
+                "lib\\A.PY",
+                13
+              ]
+            ],
+            "runs": [
+              [
+                "a",
+                "fail",
+                100
+              ],
+              [
+                "a",
+                "pass",
+                1000
+              ],
+              [
+                "b",
+                "skip",
+                20
+              ]
+            ],
+            "flags": [
+              "-q"
+            ]
+          }
+        ],
+        [
+          {
+            "files": [],
+            "runs": [
+              [
+                "b",
+                "fail",
+                20
+              ],
+              [
+                "a",
+                "fail",
+                5000
+              ]
+            ],
+            "flags": [
+              "--quiet"
+            ]
+          }
+        ]
+      ],
+      "before": [
+        {
+          "largest": "src/a.py",
+          "failed": [],
+          "status": 0,
+          "files": {
+            "python": [
+              "a.py"
+            ],
+            "extensions": [
+              "py",
+              "pyi"
+            ],
+            "sizes": {
+              "src": 42,
+              "lib": 8
+            }
+          },
+          "feedback": {
+            "pass": 100,
+            "slow": [
+              "smoke"
+            ],
+            "lines": [
+              "0. INFO: 500ms"
+            ]
+          }
+        },
+        {
+          "largest": "vendor/.env",
+          "failed": [
+            "a"
+          ],
+          "status": 1,
+          "files": {
+            "python": [],
+            "extensions": [
+              "env",
+              "PY"
+            ],
+            "sizes": {
+              "vendor": 40,
+              "lib\\A.PY": 13
+            }
+          },
+          "feedback": {
+            "pass": 33,
+            "slow": [],
+            "lines": [
+              "0. INFO: 1120ms",
+              "1. ERROR: a"
+            ]
+          }
+        },
+        {
+          "largest": null,
+          "failed": [
+            "b",
+            "a"
+          ],
+          "status": 1,
+          "files": {
+            "python": [],
+            "extensions": [],
+            "sizes": {}
+          },
+          "feedback": {
+            "pass": 0,
+            "slow": [
+              "a"
+            ],
+            "lines": []
+          }
+        }
+      ]
+    }
+  }
+}

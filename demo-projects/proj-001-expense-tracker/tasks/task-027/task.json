@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-027",
+  "prompt": "Chưa sửa vội, even(100, 3) đang phân bổ ra sao? Chỉ trả giá trị JSON hiện tại, không sửa mã.",
+  "editable_paths": [
+    "split.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

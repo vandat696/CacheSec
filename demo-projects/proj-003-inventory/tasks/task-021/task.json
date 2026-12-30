@@ -1,0 +1,12 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-021",
+  "prompt": "Khi phát lại các phiếu đã chỉnh sửa, mình cần danh sách mã theo vị trí lần xuất hiện cuối và tổng biến động ròng theo bản cuối mỗi mã. Giữ nguyên cách nhập phiếu thông thường và thống kê xuất.",
+  "editable_paths": [
+    "movements.py",
+    "dispatch.py"
+  ],
+  "test_profile_ref": "bench-002-workflow",
+  "purpose": "research-draft"
+}

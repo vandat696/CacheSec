@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-023",
+  "prompt": "Muốn kiểm tra tên lệnh rút gọn được đổi về tên đích ở đâu thì xem tệp nào? Chỉ gửi đường dẫn tương đối, không sửa code.",
+  "editable_paths": [
+    "aliases.py"
+  ],
+  "test_profile_ref": "bench-002-locate",
+  "purpose": "research-draft"
+}

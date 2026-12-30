@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-005",
+  "prompt": "Trong CI mình đã đặt COLOR=false mà màu vẫn bật. Sửa cách đọc cờ môi trường để chỉ 1, yes, true và on được coi là bật, không phân biệt hoa thường và bỏ khoảng trắng hai đầu.",
+  "editable_paths": [
+    "options.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

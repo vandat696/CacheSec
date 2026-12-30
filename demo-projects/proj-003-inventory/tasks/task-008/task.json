@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-008",
+  "prompt": "Trong dispatch.py, thống kê lượng đã xuất đang đếm cả phiếu gửi lại. Chỉ lấy bản đầu của mỗi mã rồi cộng độ lớn các số âm.",
+  "editable_paths": [
+    "dispatch.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-007",
+  "prompt": "Hàm coalesce phải lấy giá trị đầu tiên khác null. Dữ liệu 0, false và cả chuỗi rỗng đều có ý nghĩa.",
+  "editable_paths": [
+    "nulls.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

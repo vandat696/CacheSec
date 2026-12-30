@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-019",
+  "prompt": "Bộ đọc mã trong labels.py chỉ được nhận chuỗi đúng 8 hoặc 13 chữ số ASCII, chặn cả số dạng full-width.",
+  "editable_paths": [
+    "labels.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

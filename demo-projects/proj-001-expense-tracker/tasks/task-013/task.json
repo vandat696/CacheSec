@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-013",
+  "prompt": "Trong duplicates.py, khi loại mã trùng hãy giữ thứ tự gặp lần đầu thay vì sắp theo chữ.",
+  "editable_paths": [
+    "duplicates.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

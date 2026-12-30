@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-015",
+  "prompt": "Job nhập 101 dòng với cỡ lô 50 chỉ xuất được 100. Đừng bỏ mất lô cuối nếu chưa đầy, cũng đừng sinh lô rỗng.",
+  "editable_paths": [
+    "batching.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

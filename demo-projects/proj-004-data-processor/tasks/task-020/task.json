@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-020",
+  "prompt": "Kiểm tra complete cần từ chối cả trường bắt buộc có giá trị null, vẫn chấp nhận 0 và chuỗi rỗng.",
+  "editable_paths": [
+    "validation.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

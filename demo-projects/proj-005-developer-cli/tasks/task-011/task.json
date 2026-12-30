@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-011",
+  "prompt": "Trong timing.py, từ 1000ms trở lên hãy hiện giây đủ ba số thập phân như 2.005s, dưới đó giữ định dạng cũ.",
+  "editable_paths": [
+    "timing.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

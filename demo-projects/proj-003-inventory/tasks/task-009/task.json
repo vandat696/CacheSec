@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-009",
+  "prompt": "Giá vốn bình quân đang coi lô một món ngang với lô trăm món. Dữ liệu là [đơn giá, số lượng], lấy bình quân theo số lượng rồi làm tròn xuống, hết hàng thì 0.",
+  "editable_paths": [
+    "pricing.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

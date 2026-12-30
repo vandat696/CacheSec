@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-004",
+  "prompt": "Hàm exclude chỉ nên loại tệp dưới đúng thư mục tương đối tính từ gốc. Bỏ dist thì vẫn phải thấy dist2 và packages/dist. Tên thư mục nhập không có / cuối.",
+  "editable_paths": [
+    "filters.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

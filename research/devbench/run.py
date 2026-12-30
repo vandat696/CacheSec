@@ -13,7 +13,7 @@ from app.projects.local_project_source import LocalProjectSource
 from research.analysis.paired_cache import MODEL, VERSION, FixtureHost, Trial
 from research.devbench.controls import verify
 from research.devbench.grading import grade
-from research.devbench.suite import ROOT, load, schedule_digest
+from research.devbench.suite import ROOT, load, phase, schedule_digest
 from research.devbench.worker import DockerJudge
 
 
@@ -23,7 +23,9 @@ class DeveloperTrial(Trial):
         self.case = case
         super().__init__(
             dict(
-                token="developer-v1-synthetic",
+                token="bench-002-synthetic"
+                if case.probes is not None
+                else "developer-v1-synthetic",
                 local_project=case.binding,
                 source=LocalProjectSource(ROOT / "demo-projects"),
                 cache_mode="compare",
@@ -86,11 +88,10 @@ def measure(plan, store, execute, output, budget, *, completed=0, top_k=DEFAULT_
     for step, case in enumerate(plan[completed:], completed + 1):
         row = dict(
             step=step,
-            block=(step - 1) // 20 + 1,
+            **phase(case, step),
             project=case.binding["project_id"],
             task=case.task.task_id,
             kind=case.kind,
-            holdout=step > 80,
             manifest=case.binding["snapshot"]["manifest_digest"],
             model=MODEL,
             cli=VERSION,
@@ -149,31 +150,43 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--live", action="store_true")
     mode.add_argument("--check-judge", action="store_true")
+    mode.add_argument(
+        "--list-prompts", action="store_true", help="Print prompts in execution order"
+    )
     parser.add_argument("--top-k", choices=TOP_K_MODES, default=DEFAULT_TOP_K)
     parser.add_argument("--budget", type=int)
     parser.add_argument(
-        "--variant", choices=["developer-v1", "symptoms-v1"], default="developer-v1"
+        "--variant", choices=["developer-v1", "symptoms-v1", "bench-002"], default="developer-v1"
     )
     args = parser.parse_args()
     if args.live and (not args.budget or args.budget < 1):
         parser.error("--live requires a positive --budget in tokens")
     plan = load(args.variant)
+    if args.list_prompts:
+        for step, case in enumerate(plan, 1):
+            info = phase(case, step)
+            label = f"{case.kind} {info.get('level', '')}".strip()
+            print(f"{step:03} [{case.task.task_id}] {label} · {case.task.prompt}")
+        return
     print(args.variant, len(plan), "tasks validated", "top-k", args.top_k)
     if not args.live and not args.check_judge:
         return
     try:
-        execute = DockerJudge()
+        execute = DockerJudge(python_only=args.variant == "bench-002")
     except (OSError, subprocess.SubprocessError):
         parser.exit(
             2,
-            "Check Docker and images python:3.12-slim and node:24-slim. No model called.\n",
+            "Check Docker and local images (Python 3.12 slim, plus Node 24 slim for V1). "
+            "No model called.\n",
         )
     verify(plan, execute)
+    print("Judge controls passed for", len(plan), "tasks", flush=True)
     if not args.live:
         return
     if not uses_chatgpt_login():
         raise RuntimeError("CHATGPT_LOGIN_REQUIRED")
-    root = ROOT / "research/results" / ("developer-" + uuid4().hex)
+    prefix = "bench-002-" if args.variant == "bench-002" else "developer-"
+    root = ROOT / "research/results" / (prefix + uuid4().hex)
     root.mkdir(parents=True)
     print(root, flush=True)
     metadata = dict(

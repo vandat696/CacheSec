@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-025",
+  "prompt": "Mình cần xem quy tắc xác định ngày đầu kỳ sao kê nằm ở đâu. Chỉ gửi đường dẫn tương đối, không sửa code.",
+  "editable_paths": [
+    "periods.py"
+  ],
+  "test_profile_ref": "bench-002-locate",
+  "purpose": "research-draft"
+}

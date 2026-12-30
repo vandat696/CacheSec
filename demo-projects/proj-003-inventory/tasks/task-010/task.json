@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-010",
+  "prompt": "Chính sách mới miễn ba ngày đầu. Cập nhật storage_cost để chỉ thu phí phần vượt.",
+  "editable_paths": [
+    "pricing.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

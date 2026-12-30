@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-002",
+  "prompt": "Trong paths.py, lấy đuôi cuối không dấu chấm, viết thường. Tệp ẩn chỉ có dấu chấm đầu và tệp không đuôi trả chuỗi rỗng.",
+  "editable_paths": [
+    "paths.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

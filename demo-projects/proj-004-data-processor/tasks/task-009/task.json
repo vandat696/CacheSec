@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-009",
+  "prompt": "Bên trái 200 đơn, ghép thêm thông tin khách lại còn 180. Mình muốn giữ mọi hàng bên trái đúng thứ tự, trường trùng vẫn ưu tiên bên phải.",
+  "editable_paths": [
+    "joins.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-026",
+  "prompt": "Nếu thuê 90 phút với giá 31 đồng mỗi giờ thì charge(90, 31) hiện tính mấy đồng? Chỉ trả giá trị JSON hiện tại, không sửa mã.",
+  "editable_paths": [
+    "billing.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

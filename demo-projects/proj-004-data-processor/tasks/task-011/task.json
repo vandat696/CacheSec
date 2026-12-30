@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-011",
+  "prompt": "Trung vị cột số đang lấy phần tử giữa bên phải với mẫu chẵn. Lấy trung bình hai số giữa, bỏ null, không có số thì trả null.",
+  "editable_paths": [
+    "metrics.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

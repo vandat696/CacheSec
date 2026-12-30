@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-027",
+  "prompt": "Xem giúp starts(0,30,30,30) đang trả danh sách nào. Chỉ trả giá trị JSON hiện tại, không sửa mã.",
+  "editable_paths": [
+    "openings.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

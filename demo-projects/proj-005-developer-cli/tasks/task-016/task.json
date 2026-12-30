@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-016",
+  "prompt": "Phần nội dung log đang mất cả đường dẫn khi có nhiều dấu hai chấm. Chỉ tách mức ở dấu đầu, trim nội dung. Nếu không có dấu thì trim cả dòng.",
+  "editable_paths": [
+    "log_reader.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

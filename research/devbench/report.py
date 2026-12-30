@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app.agents.codex.cache_binding import local_policy
 from research.analysis.paired_report import BRANCHES, change, totals
-from research.devbench.suite import load, schedule_digest
+from research.devbench.suite import load, phase, schedule_digest
 
 
 def describe(name, group):
@@ -66,8 +66,7 @@ def render(metadata, rows, plan):
             or row["task"] != case.task.task_id
             or row["kind"] != case.kind
             or row["project"] != case.binding["project_id"]
-            or row["block"] != 1 + i // 20
-            or row["holdout"] != (i >= 80)
+            or any(row.get(k) != v for k, v in phase(case, i + 1).items())
             or row["capacity"] != metadata["capacity"]
             or row["model"] != metadata["model"]
             or row["cli"] != metadata["cli"]
@@ -121,13 +120,15 @@ def render(metadata, rows, plan):
             "| Token provider cache | Gợi ý |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
             describe("Tất cả", rows),
-            describe("Sáu dự án đầu", rows[:80]),
         ]
     )
+    python_suite = metadata["benchmark"] == "bench-002"
+    if not python_suite:
+        lines.append(describe("Sáu dự án đầu", rows[:80]))
     both = [r for r in rows if all(r[b]["correct"] for b in BRANCHES)]
     if both:
         lines.append(describe("Cả hai cùng đạt", both))
-    for key in ("block", "project", "kind"):
+    for key in ("level", "project", "kind") if python_suite else ("block", "project", "kind"):
         for val in dict.fromkeys(r[key] for r in rows):
             label = f"Chặng {val}" if key == "block" else val
             lines.append(describe(label, [r for r in rows if r[key] == val]))

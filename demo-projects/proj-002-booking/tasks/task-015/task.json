@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-015",
+  "prompt": "Trong codes.py, khi khách nhập mã phòng thì bỏ toàn bộ khoảng trắng và đổi thành chữ hoa.",
+  "editable_paths": [
+    "codes.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

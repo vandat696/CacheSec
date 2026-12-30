@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-028",
+  "prompt": "Theo code cũ, middle([0,2,8,10]) là bao nhiêu? Chỉ trả giá trị JSON hiện tại, không sửa mã.",
+  "editable_paths": [
+    "metrics.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

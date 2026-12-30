@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-018",
+  "prompt": "Qua giờ đóng cửa rồi mà đồng hồ đếm ngược vẫn chạy âm. Cho nó dừng ở 0.",
+  "editable_paths": [
+    "openings.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

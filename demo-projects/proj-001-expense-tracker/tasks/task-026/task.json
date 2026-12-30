@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-026",
+  "prompt": "Muốn đổi cách tự gợi ý nhóm từ nội dung giao dịch thì mở tệp nào? Chỉ gửi đường dẫn tương đối, không sửa code.",
+  "editable_paths": [
+    "rules.py"
+  ],
+  "test_profile_ref": "bench-002-locate",
+  "purpose": "research-draft"
+}

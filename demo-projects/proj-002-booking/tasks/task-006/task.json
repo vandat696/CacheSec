@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-006",
+  "prompt": "Trong billing.py, nhóm đúng 5 người cũng được giảm 10%, số phải trả lấy phần nguyên xuống như cũ.",
+  "editable_paths": [
+    "billing.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

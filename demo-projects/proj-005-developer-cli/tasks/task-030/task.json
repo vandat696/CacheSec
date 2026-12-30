@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-030",
+  "prompt": "Cho một ca hồi quy kiểm tra dãy thời gian 1,2,4,… bị chặn ở trần đối số thứ hai. Trong các bộ đối số [[4, 3], [0, 1], [1, 0], [3, 10]], chọn một bộ làm lộ lỗi của delays. Ghi vào tests/example.json một object có args (mảng) và expected (giá trị đúng), giữ nguyên mã nguồn.",
+  "editable_paths": [
+    "tests/example.json"
+  ],
+  "test_profile_ref": "bench-002-regression",
+  "purpose": "research-draft"
+}

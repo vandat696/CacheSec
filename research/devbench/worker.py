@@ -36,7 +36,33 @@ print(json.dumps(output,allow_nan=False))
 """
 
 
+MODULES = """
+import copy, importlib, json, sys
+from pathlib import Path
+
+data = json.load(sys.stdin)
+root = Path("/results/source")
+root.mkdir()
+for name, body in data["modules"].items():
+    if not name.isidentifier():
+        raise ValueError("INVALID_MODULE")
+    (root / (name + ".py")).write_text(body, encoding="utf8")
+sys.path.insert(0, str(root))
+answers = {}
+for key, cases in data["calls"].items():
+    module, function = key.split(".")
+    run = getattr(importlib.import_module(module), function)
+    original = copy.deepcopy(cases)
+    answers[key] = [run(*args) for args in cases]
+    if original != cases:
+        raise ValueError("MUTATED_INPUT")
+print(json.dumps(answers, allow_nan=False))
+"""
+
+
 def command(lang):
+    if lang == "modules":
+        return ["python", "-I", "-B", "-S", "-c", MODULES]
     if lang == "js":
         return ["node", "-e", JAVASCRIPT]
     if lang in ("py", "sql"):
@@ -47,13 +73,16 @@ def command(lang):
 class DockerJudge:
     """No host mounts, secrets, network or image pulls. Pin local image IDs per run."""
 
-    def __init__(self):
+    def __init__(self, *, python_only=False):
         self.images = {}
         for key, tag in (("py", "python:3.12-slim"), ("js", "node:24-slim")):
+            if key == "js" and python_only:
+                continue
             self.images[key] = subprocess.check_output(
                 ["docker", "image", "inspect", tag, "--format", "{{.Id}}"], text=True, timeout=15
             ).strip()
         self.images["sql"] = self.images["py"]
+        self.images["modules"] = self.images["py"]
 
     def __call__(self, lang, payload):
         args = [

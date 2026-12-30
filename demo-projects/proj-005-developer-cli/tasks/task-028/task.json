@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-028",
+  "prompt": "Cho mình chuỗi mà duration(1000) đang in. Chỉ trả giá trị JSON hiện tại, không sửa mã.",
+  "editable_paths": [
+    "timing.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

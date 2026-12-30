@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-004",
+  "prompt": "Sắp xếp timeline toàn hệ thống theo giờ bắt đầu tăng dần rồi mã tăng dần, gồm cả lịch sử hủy.",
+  "editable_paths": [
+    "calendar_view.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

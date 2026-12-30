@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-016",
+  "prompt": "Sửa batch_count để ước tính cả lô cuối chưa đầy.",
+  "editable_paths": [
+    "batching.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-010",
+  "prompt": "Lịch chờ giữa các lần thử lại đang vượt trần. Vẫn tăng 1, 2, 4… nhưng từng lần không được vượt giới hạn đã truyền.",
+  "editable_paths": [
+    "runner.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

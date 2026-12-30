@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-007",
+  "prompt": "Khách bấm nút vào hàng chờ hai lần bị xếp hai chỗ. Nếu mã đã có thì giữ nguyên vị trí, mã phân biệt hoa thường nhé.",
+  "editable_paths": [
+    "waiting.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

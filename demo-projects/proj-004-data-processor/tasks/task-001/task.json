@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-001",
+  "prompt": "Mở file từ đối tác, cột địa chỉ có dấu phẩy bị tách đôi. Đọc một dòng đúng CSV, bỏ khoảng trắng ngay sau dấu phẩy ngoài chuỗi trích dẫn.",
+  "editable_paths": [
+    "csv_input.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

@@ -2,6 +2,10 @@
 
 Cập nhật 2026-12-30. [Phạm vi](overview.md) và [kế hoạch](implementation-plan.md) quản lý yêu cầu và việc tiếp theo.
 
+## 30/12/2026 — bench-002 · Python
+
+[150 đề trên 5 project](../evaluation/benchmarks/bench-002.md) đã qua kiểm tra dữ liệu, đối chứng Docker và mô phỏng ghi báo cáo. Có 60 đề không chỉ vị trí, 46 đề trong đó cần sửa mã. Giữ nguyên thuật toán cache và bộ developer-v1. Chưa gọi model thật cho bench-002. Cần rà soát độc lập đáp án và khóa ngân sách trước khi đo.
+
 ## 30/12/2026 — Định hướng đánh giá AgentiCache
 
 Giữ cả hai phạm vi kinh nghiệm, Utility Score và Top-5 hiện tại làm mốc. Ưu tiên [đo lợi ích ròng dài hạn](../evaluation/design.md#đánh-giá-kinh-nghiệm-riêng-và-chung) trước khi đổi thuật toán. Tiếp theo là mở rộng project và [prompt thực tế](../evaluation/benchmark-prompts.md), giữ bộ developer-v1 để đối chiếu. Chưa chốt số dự án, tỷ lệ đề hay tầng cache theo công nghệ. Chưa đo riêng lợi ích tăng thêm của mẫu dùng chung.

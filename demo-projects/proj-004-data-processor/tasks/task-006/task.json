@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-004-task-006",
+  "prompt": "Ở columns.py, bước chọn cột cần điền null cho khóa thiếu để mọi hàng cùng schema, giữ các giá trị falsy.",
+  "editable_paths": [
+    "columns.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

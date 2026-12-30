@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-019",
+  "prompt": "Trong console.py, nếu phải cắt chữ thì giữ chỗ cho một ký tự … ở cuối, cả dòng không vượt độ rộng.",
+  "editable_paths": [
+    "console.py"
+  ],
+  "test_profile_ref": "bench-002-feature",
+  "purpose": "research-draft"
+}

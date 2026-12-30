@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-001",
+  "prompt": "Trên bảng hàng có thể bán đôi lúc hiện số âm vì khách đặt trước. Hiển thị ít nhất 0 cho từng mã có trong kho, giữ đủ cả mã hết hàng.",
+  "editable_paths": [
+    "stock.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

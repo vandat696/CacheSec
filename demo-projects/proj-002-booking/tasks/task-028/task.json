@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-028",
+  "prompt": "Đến đúng phút chốt, expired(10,10) hiện trả về gì? Chỉ trả giá trị JSON hiện tại, không sửa mã.",
+  "editable_paths": [
+    "holds.py"
+  ],
+  "test_profile_ref": "bench-002-trace",
+  "purpose": "research-draft"
+}

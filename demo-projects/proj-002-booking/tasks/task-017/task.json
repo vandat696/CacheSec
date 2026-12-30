@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-017",
+  "prompt": "Ca vừa khít giờ đóng cửa bị thiếu trong openings.py. Liệt kê mọi giờ bắt đầu cách nhau đúng bước từ lúc mở, miễn kết thúc không trễ hơn giờ đóng.",
+  "editable_paths": [
+    "openings.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

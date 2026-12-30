@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-003-task-018",
+  "prompt": "Cho zones trả về mỗi khu đúng một lần theo thứ tự gặp đầu tiên.",
+  "editable_paths": [
+    "aisles.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}

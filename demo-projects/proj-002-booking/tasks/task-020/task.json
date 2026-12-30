@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-002-task-020",
+  "prompt": "Khi phí phạt vượt tiền đã thu, hàm payout phải trả 0.",
+  "editable_paths": [
+    "refunds.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

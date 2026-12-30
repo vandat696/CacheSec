@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-001-task-006",
+  "prompt": "Trong periods.py, ngày bắt đầu kỳ phải lùi về tháng trước nếu ngày xem chưa đến ngày chốt. Ngày chốt luôn từ 1 đến 28, chú ý tháng 1.",
+  "editable_paths": [
+    "periods.py"
+  ],
+  "test_profile_ref": "bench-002-bug",
+  "purpose": "research-draft"
+}

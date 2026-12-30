@@ -1,0 +1,11 @@
+{
+  "kind": "cachesec-task",
+  "schema_version": 1,
+  "task_id": "proj-005-task-012",
+  "prompt": "Hàm slow phải tính cả lần chạy bằng ngưỡng, loại skip. Giữ thứ tự log và cho phép lặp tên.",
+  "editable_paths": [
+    "timing.py"
+  ],
+  "test_profile_ref": "bench-002-change",
+  "purpose": "research-draft"
+}
