@@ -1,194 +1,178 @@
-# AgentiCache · Từ ghi nhớ thao tác đến gợi ý đúng lúc
+# AgentiCache
 
-## Làm sao để AI bớt tìm lại từ đầu?
+## 1. Cache V1
 
-Một người mới vào làm thường mất thời gian tìm tài liệu. Lần sau, dù câu hỏi đã khác, họ vẫn nhớ nên mở tập hồ sơ nào. Tôi muốn trợ lý AI khi lập trình cũng tận dụng được kinh nghiệm như vậy.
+Khi nhận yêu cầu sửa lỗi, trợ lý lập trình AI (Agent) thường phải tìm mã, mở tệp rồi mới sửa. Nếu lần trước đã đọc đúng tệp đó, liệu lần sau Agent có thể bỏ qua bước tìm kiếm?
 
-### Ví dụ từ ứng dụng thu chi
+**Thiết kế ban đầu.** V1 ghi lại Agent đã tìm gì, đọc tệp nào, dùng công cụ nào và có gặp lỗi hay không. Khi có yêu cầu mới trong cùng dự án, V1 tìm các lần làm việc có từ khóa, loại công việc và bước xử lý tương tự. Sau đó, cache xếp hạng các thao tác cũ và gợi ý bước tiếp theo. Agent tự quyết định có dùng gợi ý hay không.
 
-> File ngân hàng mới dùng dấu chấm hoặc dấu cách để phân nhóm hàng nghìn. Sửa phần đọc số tiền trong bank.py, giữ được cả dấu âm.
+**Ví dụ.** Trong dự án rạp phim, Agent đã mở tệp seats.js để sửa cách đánh số ghế. Sau đó, người dùng muốn tìm một dãy ghế trống liền nhau. Cả hai việc đều cần đọc seats.js, dù cách người dùng mô tả rất khác nhau.
 
-Tôi giao việc này hai lần cho Codex, trợ lý AI có thể tự tìm, đọc và sửa các tệp của phần mềm. Một lần, tôi bật **AgentiCache**, bộ nhớ nhỏ gợi ý bước tiếp theo dựa trên kinh nghiệm cũ. Lần còn lại, tôi tắt bộ nhớ này.
+## 2. Benchmark kiểm thử V1
 
-| Lượt thử | Các bước AI đã làm | Token | Thời gian |
-|---|---|---:|---:|
-| Tắt cache | Tìm kiếm → Liệt kê tệp → Đọc → Sửa | 41.929 | 12,7 giây |
-| Bật cache | Đọc → Sửa | 22.907 | 9,8 giây |
+### 2.1. Thiết kế
 
-**Cả hai đều sửa đúng.** Người dùng đã nêu tên tệp. Lượt có gợi ý đọc ngay tệp đó, bớt hai thao tác và dùng ít hơn 19.022 token. Để đánh giá công bằng, tôi tính cả những bài AI làm sai, tốn thêm hoặc không nhận gợi ý.
+Benchmark 1 gồm 100 yêu cầu tiếng Việt trên 8 dự án giả lập, chia đều cho Python và JavaScript. Agent phải sửa lỗi, thêm chức năng, thay đổi quy tắc hoặc tìm và đọc mã. Mục tiêu là xem kinh nghiệm tích lũy có giúp Agent bớt thao tác mà vẫn làm đúng hay không.
 
-### Vì sao bớt thao tác lại tiết kiệm?
+Mỗi đề chạy hai lần với cùng mô hình gpt-6-luna và mã gốc. Lượt đầu tắt cache, lượt sau bật V1. Mỗi lượt bắt đầu bằng phiên mới. Riêng kho kinh nghiệm của V1 bắt đầu trống rồi tích lũy qua các đề, tối đa 100 mục.
 
-AI đọc và viết văn bản theo từng mảnh nhỏ gọi là **token**. Sau mỗi bước, AI có thể phải đọc lại yêu cầu, mã đã xem và kết quả vừa nhận để quyết định bước tiếp theo. Bớt một bước có thể tránh được cả một lần đọc lại.
+### 2.2. Kết quả
 
-> **Kết quả chính** · Phiên bản đầu khiến AI dùng thêm 3,63% token trên bộ 1. Bản hiện tại giảm 17,28% trên 98 bài của bộ 1 và 6,73% trên 149 bài của bộ 2. Hiệu quả rõ nhất khi người dùng đã biết khu vực cần sửa.
-
-Nguồn ví dụ · [Đề thu chi số 011](../../demo-projects/proj-001-expense-tracker/tasks/task-011/task.json), bước 4 trong [nhật ký bộ 2](benchmarks/bench-002-results.csv).
-
-## Bản đầu ghi nhớ được gì và vướng ở đâu?
-
-Ban đầu tôi thử lưu lại những đoạn mã AI đã đọc để có thể đưa chúng trở lại khi cần. Nhưng trong công việc hằng ngày, người dùng hiếm khi hỏi lại nguyên câu cũ. Điều có thể dùng lại thường là kinh nghiệm tìm đúng chỗ để bắt đầu.
-
-### V1 · Học từ những thao tác trước
-
-Tôi chuyển trọng tâm sang ghi nhận AI đã dùng công cụ nào, mở tệp nào, thao tác thành công hay gặp lỗi. Khi nhận việc mới, bản V1 tìm trong lịch sử cùng dự án và ưu tiên những thao tác có từ ngữ, tệp đang xem và giai đoạn làm việc gần với tình huống hiện tại.
-
-Ví dụ, trong phần mềm rạp phim, một việc là sửa cách đánh số ghế. Việc khác là tìm một dãy ghế trống liền nhau. Hai yêu cầu dùng nhiều từ khác nhau, nhưng cả hai phần xử lý nằm trong cùng tệp **seats.js**. Chỉ so lời yêu cầu sẽ khó nhận ra mối liên hệ này.
-
-### Kết quả đầu tiên khiến tôi xem lại cách chọn gợi ý
-
-Tôi giao 100 việc trên 8 dự án nhỏ viết bằng Python và JavaScript. Mỗi việc chạy hai lần từ cùng bản mã. Tôi dùng bộ kiểm tra tự động để chấm hai kết quả theo cùng tiêu chí.
-
-| Bộ 1 · V1 | Tắt cache | Bật cache | Khi bật |
+| Chỉ số trên 100 cặp | Tắt cache | Bật V1 | Thay đổi |
 |---|---:|---:|---:|
-| Bài làm đúng | 94/100 | 92/100 | Ít hơn 2 bài |
 | Tổng token | 3.047.387 | 3.158.116 | Tăng 3,63% |
-| Thời gian AI | 992,19 giây | 1.008,25 giây | Tăng 1,62% |
-| Lần hỏi mô hình AI | 396 | 405 | Thêm 9 lần |
-| Thao tác công cụ | 300 | 309 | Thêm 9 bước |
+| Thời gian Agent | 992,19 giây | 1.008,25 giây | Tăng 1,62% |
+| Lượt gọi mô hình | 396 | 405 | Thêm 9 lượt |
+| Lượt gọi công cụ | 300 | 309 | Thêm 9 lượt |
+| Bài đúng | 94/100 | 92/100 | Giảm 2 bài |
 
-Trong 16 bài mà bên bật hỏi mô hình nhiều lần hơn, tổng phát sinh thêm **181.468 token**. Trong 11 bài hỏi ít lần hơn, bên bật chỉ tiết kiệm được 99.708 token. Trên 73 bài còn lại, số lần hỏi bằng nhau nhưng bên bật vẫn tốn thêm 28.969 token.
+### 2.3. Hạn chế
 
-> **Điều tôi rút ra** · Mỗi lời nhắc đều khiến AI phải đọc thêm. Tôi cần biết gợi ý nào có thể giúp bỏ được một bước, và khi nào nên để AI tự làm.
+**Bật V1 tốn thêm 110.729 token.** Token là đơn vị đo lượng văn bản AI đọc và viết. Nếu Agent đọc thêm gợi ý mà vẫn phải tự tìm tệp, phần gợi ý trở thành chi phí phát sinh.
 
-Nguồn · [Kết quả V1 trên 100 cặp](developer-v1-100.md). Bộ này có tên kỹ thuật developer-v1, nay được gọi là bench-001.
+Ở bài tìm ghế trống, V1 gửi gợi ý hai lần. Agent vẫn gọi công cụ 3 lần như khi tắt cache và phải hỏi mô hình thêm một lần. Cả hai lượt đều đúng, nhưng lượt bật tốn thêm 8.369 token. Trên toàn bộ 87 bài mà hai lượt cùng đúng, V1 vẫn tốn thêm 4,3%.
 
-## Tôi đã thay đổi cách AI nhớ lại ra sao?
+---
 
-Tôi tách điều chỉ đúng trong một dự án khỏi kinh nghiệm có thể dùng ở nhiều nơi. Sau đó, tôi đổi cách chọn lời nhắc và giới hạn lượng thông tin gửi cho AI.
+## 3. Cache V2
 
-### 01 · Nhớ đúng chỗ trong từng dự án
+Bài tìm ghế trống cho thấy một gợi ý có thể trùng với bước Agent định làm mà vẫn không giúp giảm công việc. Vì vậy, V2 ưu tiên kinh nghiệm có thể giúp Agent **bỏ qua một thao tác thừa.** Phiên bản dùng để kiểm thử là V2.1.
 
-Khi AI đọc mã, cache ghi nhận những hàm đã thấy trong tệp. Một **hàm** là đoạn chương trình phụ trách một việc cụ thể. Khi đề mới nêu tên hàm, cache kiểm tra tệp hiện tại còn chứa hàm đó và AI còn quyền đọc trước khi gợi ý.
+### 3.1. Cách tìm kinh nghiệm
 
-Ở bài đầu của dự án rạp phim, AI từng đọc tệp xử lý ghế. Đến bài 25 về dãy ghế trống, lượt có cache nhận một gợi ý riêng và đọc tệp ngay. Lượt tắt liệt kê tệp trước. Hai lượt cùng đúng, lần lượt dùng **23.298 và 32.741 token**.
+**Phần giữ lại.** V2 vẫn ghi nhận thao tác, kết quả và lỗi của công cụ. Agent vẫn tự quyết định hành động. Hệ thống không gọi thêm mô hình AI để quản lý cache.
 
-### 02 · Chia sẻ cách làm giữa các dự án
+**Thay đổi cách tìm.** V2 giảm phụ thuộc vào các từ trùng nhau giữa hai yêu cầu. Quy tắc tiếng Việt và tiếng Anh giúp tách mục đích (sửa lỗi, đọc mã, viết kiểm thử) khỏi đối tượng cần xử lý (hàm hoặc tệp). Hai yêu cầu khác nhau vẫn có thể tận dụng cùng một vị trí mã.
 
-Khi chuyển từ rạp phim sang ứng dụng nghe nhạc, đường dẫn của rạp phim không còn ích gì. Tôi chỉ giữ lại thống kê về cách tìm kiếm, chẳng hạn khi kết quả tìm kiếm đầy đủ chỉ có một tệp thì thử đọc tệp ấy.
+**Tách hai phạm vi kinh nghiệm.** Cache riêng lưu thông tin cụ thể của một dự án. Cache chung chỉ giữ cách dùng công cụ có thể áp dụng ở dự án khác.
 
-Hiện có hai mẫu, gồm tìm theo tên hàm rồi đọc kết quả và đọc tệp duy nhất vừa tìm thấy. Một mẫu chỉ được dùng khi đã giúp đi từ bước tìm sang bước đọc ở ít nhất hai dự án có quyền và cấu hình tương thích. Tên hàm, đường dẫn và mã riêng không đi vào mẫu chung.
+| Phạm vi | Kinh nghiệm có thể dùng lại |
+|---|---|
+| Cache riêng | Khi đọc seats.js, Agent thấy cả hàm đánh số ghế và hàm block để tìm ghế trống. Lần sau, nếu đề nhắc đến block, cache có thể gợi ý mở thẳng seats.js sau khi kiểm tra lại tệp và quyền đọc. |
+| Cache chung | Hai mẫu hiện có là tìm tên hàm rồi đọc tệp chứa hàm, hoặc đọc tệp duy nhất tìm được. Mỗi mẫu cần có dấu hiệu hữu ích ở ít nhất hai dự án. Tên hàm và đường dẫn của dự án cũ không đi theo. |
 
-### 03 · Chọn lọc trước khi nhắc
+### 3.2. Điểm hữu ích
 
-Trước hết, cache dùng từ khóa để nhận ra người dùng muốn sửa, tìm hiểu hay viết kiểm thử. Sau đó nó xem người dùng có nhắc tới tệp hoặc hàm cụ thể nào không. Cache ưu tiên những hành động thường giúp tiến thêm một bước và giảm điểm khi có ít bằng chứng hoặc nhiều lần thất bại.
+V2 dùng Utility Score để loại gợi ý yếu. Gọi n là số lần quan sát và m là số lần không có tiến triển, chẳng hạn tìm thấy tệp nhưng không chuyển sang đọc kết quả. Điểm này chưa đo trực tiếp số token tiết kiệm hay độ chính xác cuối cùng.
 
-Điểm hữu ích này vẫn là quy tắc thử nghiệm. Đọc được một tệp chưa chắc giúp giải quyết đúng yêu cầu. Vì vậy tôi đo riêng kết quả cuối cùng của từng bài.
+**U = (n − 2m) / (n + 2) − 0,25**
 
-> **Giữ cache nhẹ** · V2.1 giữ tối đa 100 mục cho cả hai phạm vi. Mỗi lần suy luận, AI nhận từ 0 đến 5 gợi ý ngắn. Cache bỏ qua bước đã nhắc hoặc phần mã đã có. AI tự quyết định và vẫn phải qua cùng bộ kiểm tra.
+Cộng 2 vào mẫu số giúp tránh đánh giá quá cao khi còn ít dữ liệu. Trừ 0,25 để tính đến chi phí gửi gợi ý. Với 10 lần quan sát, nếu chỉ 1 lần không tiến triển thì U = 0,417, có thể gợi ý. Nếu có 4 lần thì U = −0,083, bỏ qua.
 
-Nguồn · [Nguyên tắc và cách xếp hạng](../system/cache.md) · [Nhật ký bộ 1](top5-developer.csv), bước 1 và 25.
+### 3.3. Bộ lọc gợi ý
 
-## Bộ 1 · Sau khi sửa lõi, điều gì thay đổi?
+V2 loại thao tác trùng, thông tin đã có và gợi ý có điểm không dương. Nếu đã xác định được tệp chứa hàm, cache bỏ bước gợi ý tìm lại tên hàm.
 
-Để so hai phiên bản, tôi chỉ giữ **98 bài đầu giống nhau, đúng cùng thứ tự** của hai đợt. Trong mỗi đợt, tôi so lúc bật với lúc tắt. Hai đợt dùng cùng loại AI nhưng AI có thể chọn các bước khác nhau ngay cả khi tắt cache.
+V2.1 xếp hạng các thao tác còn lại rồi gửi tối đa 5 gợi ý (Top-5), giới hạn 2.048 byte cho phần lịch sử. Nếu không có gợi ý phù hợp, Agent tiếp tục làm việc bình thường.
 
-### Kết quả trên cùng 98 bài
+---
 
-| Chỉ số | V1 tắt | V1 bật | V2.1 tắt | V2.1 bật |
-|---|---:|---:|---:|---:|
-| Bài làm đúng | 92 | 90 | 88 | 94 |
-| Tổng token | 3.002.190 | 3.111.973 | 3.301.586 | 2.731.020 |
-| Thời gian AI (giây) | 978,92 | 995,41 | 1.220,86 | 1.047,70 |
-| Lần hỏi mô hình | 390 | 399 | 416 | 352 |
-| Thao tác công cụ | 296 | 305 | 313 | 251 |
+## 4. Kiểm thử lại trên benchmark 1
 
-| Khi bật so với tắt trong cùng đợt | Bản đầu V1 | Bản hiện tại V2.1 |
-|---|---:|---:|
-| Lượng token | Tăng 3,66% | Giảm 17,28% |
-| Thời gian AI | Tăng 1,68% | Giảm 14,18% |
-| Số bài đúng | Ít hơn 2 bài | Nhiều hơn 6 bài |
+Để kiểm tra thay đổi trong lõi cache, V2.1 chạy lại bộ đề của V1. Lỗi ở bước chấm bài thứ 99 khiến hai bài cuối phải chạy riêng. Phần so sánh dưới đây chỉ dùng **98 bài đầu** có đủ kết quả ở cả hai đợt.
 
-### Ít lời nhắc hơn, ít bước hơn
+### 4.1. Kết quả đối chứng
 
-Trong 98 bài, V1 gửi gợi ý ở 226 lượt hỏi mô hình. V2.1 chỉ gửi ở 62 lượt. Trong số các lượt có gợi ý rồi AI chọn công cụ, hành động đầu tiên trùng với gợi ý **61/209 lần ở V1** và **55/58 lần ở V2.1**. Việc trùng khớp chưa chứng minh AI làm theo lời nhắc.
-
-Ở V2.1, bật cache giúp giảm tổng cộng 64 lần hỏi mô hình và 570.566 token. Trong 86 bài mà cả hai bên đều làm đúng, mức giảm token vẫn là 17,53%. Có 8 bài chỉ bên bật đúng và 2 bài chỉ bên tắt đúng. Một đợt chạy chưa đủ để kết luận độ chính xác luôn tăng.
-
-> **Điểm cần thử lại** · 92 trong 100 đề gốc đã cho sẵn tên hàm hoặc tệp. Nếu người dùng chỉ kể rằng phần mềm đang gặp lỗi, liệu AI còn biết phải mở tệp nào?
-
-Ghi chú · [Đợt V2.1](top5-developer.md) gặp lỗi chấm ở bài 99. Hai bài cuối chạy riêng từ kho trống nên không ghép vào 98 cặp trên.
-
-## Bộ 2 · Khi người dùng chỉ kể triệu chứng
-
-Tôi giữ một ngôn ngữ lập trình là Python và tăng độ đa dạng của công việc. Năm dự án có 150 đề tiếng Việt, từ thu chi, đặt phòng, quản lý kho đến xử lý bảng dữ liệu và báo cáo kiểm thử. Mỗi dự án có 14–15 tệp, so với 6–7 tệp ở bộ 1.
-
-> “Lễ tân báo khách trả phòng lúc 10h, khách sau đến đúng 10h vẫn không đặt được. Xem giúp mình phần kiểm tra hai khoảng trùng nhau, đổi thứ tự hai lượt cũng phải ra cùng kết quả.”
-
-Người dùng biết tình huống nào sai. AI phải tự tìm nơi phần mềm so sánh hai khoảng thời gian. Tôi chia đề theo lượng thông tin người dùng cung cấp để xem khi nào kinh nghiệm cũ có thể giúp ích.
-
-### 149 cặp hoàn tất trong lịch chính
-
-| Chỉ số | Tắt cache | Bật V2.1 | Khi bật |
+| Chỉ số trên 98 cặp | Tắt cache | Bật V2.1 | Thay đổi |
 |---|---:|---:|---:|
-| Bài làm đúng | 126/149 | 126/149 | Cùng 84,56% |
+| Tổng token | 3.301.586 | 2.731.020 | Giảm 17,28% |
+| Thời gian Agent | 1.220,9 giây | 1.047,7 giây | Giảm 14,18% |
+| Lượt gọi mô hình | 416 | 352 | Giảm 15,38% |
+| Lượt gọi công cụ | 313 | 251 | Giảm 19,81% |
+| Bài đúng | 88/98 | 94/98 | Tăng 6 bài |
+
+**V2.1 tiết kiệm 570.566 token.** Có 77 bài dùng ít token hơn, 17 bài dùng nhiều hơn và 4 bài không đổi. Tổng token giảm ở cả 8 dự án. Nếu bỏ 5 bài tiết kiệm nhiều nhất, mức giảm vẫn đạt 14,08%. Nếu chỉ tính 86 bài cả hai lượt cùng đúng, mức giảm là 17,53%.
+
+### 4.2. So sánh hai phiên bản
+
+Hai đợt chạy có kết quả khác nhau ngay cả khi tắt cache. Vì vậy, mỗi phiên bản được so với lượt tắt của chính đợt đó. Con số 3,66% của V1 dưới đây tính trên 98 bài, còn 3,63% ở mục 2 tính đủ 100 bài.
+
+| Mức thay đổi khi bật cache | V1 | V2.1 |
+|---|---:|---:|
+| Tổng token | Tăng 3,66% | Giảm 17,28% |
+| Thời gian Agent | Tăng 1,68% | Giảm 14,18% |
+
+**Bài tìm ghế trống.** Ở lần thử V1, bật cache tốn thêm 8.369 token. Khi thử V2.1, lượt tắt liệt kê tệp, đọc rồi sửa. Lượt bật mở thẳng seats.js theo gợi ý rồi sửa, tiết kiệm 9.443 token. Cả bốn lượt đều làm đúng.
+
+### 4.3. Chất lượng gợi ý
+
+Số lượt có gợi ý giảm gần 73%, từ 226 xuống 62. Số lần thao tác đầu tiên trùng gợi ý chỉ giảm từ 61 xuống 55. Dù cấu hình cho phép tối đa 5 gợi ý, mỗi lần V2.1 chỉ gửi một gợi ý trong đợt này.
+
+Trong 352 lượt gọi mô hình của V2.1, **62 lượt có gợi ý (17,6%).** Agent chọn công cụ ở 58 lượt trong số đó, với **55/58 thao tác đầu tiên trùng gợi ý (94,83%),** so với 61/209 ở V1 (29,19%). Agent vẫn có thể tự chọn như vậy dù không được nhắc.
+
+---
+
+## 5. Hạn chế của benchmark 1
+
+Kết quả ở bộ đầu cho thấy Agent có thể tìm lại tệp nhanh hơn. Tuy nhiên, bài tìm ghế trống đã nêu sẵn tên hàm block. Nếu người dùng chỉ nói “không đặt được ba ghế liền nhau”, cache còn biết nên gợi ý mở tệp nào?
+
+**Đề bài cho sẵn nhiều manh mối.** Có 92/100 yêu cầu nêu tên hàm hoặc tệp. Tám đề còn lại chỉ yêu cầu tìm tệp. Không có bài nào vừa buộc Agent tự định vị lỗi, vừa yêu cầu sửa mã.
+
+**Phạm vi mã hẹp.** Mỗi dự án chỉ có hai tệp mã ứng dụng. Cả 64 bài lập trình tập trung vào 16 tệp. Khi nhiều bài cùng quay lại một tệp, cache riêng có nhiều cơ hội phát huy tác dụng.
+
+Trong 98 bài, 49 bài nhận gợi ý riêng, 13 bài nhận gợi ý chung và 36 bài không có gợi ý. Nhóm nhận gợi ý riêng chiếm 524.991 trong 570.566 token tiết kiệm (92%). Đây là cách phân nhóm sau khi chạy, chưa tách được tác động của từng loại cache.
+
+## 6. Thiết kế benchmark 2
+
+Bộ thứ hai tập trung vào Python để khảo sát nhiều kiểu công việc trong cùng một ngôn ngữ. Năm dự án gồm quản lý thu chi, đặt phòng, quản lý kho, xử lý dữ liệu và công cụ dòng lệnh. Mỗi dự án có 30 yêu cầu.
+
+| Đặc điểm | Benchmark 1 | Benchmark 2 |
+|---|---:|---:|
+| Tổng số đề | 100 | 150 |
+| Số tệp mỗi dự án | 6–7 | 14–15 |
+| Số dòng mã mỗi dự án | 28–34 | 171–213 |
+| Đề không nêu vị trí | 8% | 40% |
+| Bài sửa mã phải tự tìm vị trí | 0 | 46 |
+| Bài phải sửa logic ở hai tệp | 0 | 10 |
+
+### 6.1. Cách viết yêu cầu
+
+Bộ đề có 60 yêu cầu chưa chỉ vị trí, 40 yêu cầu nêu khu vực hoặc tệp và 50 yêu cầu nêu hàm hoặc điểm xử lý. Ví dụ sau thuộc nhóm đầu.
+
+> “Job nhập 101 dòng với cỡ lô 50 chỉ xuất được 100. Đừng bỏ mất lô cuối nếu chưa đầy, cũng đừng sinh lô rỗng.”
+
+Agent phải tự tìm phần chia dữ liệu thành từng lô, xác định vì sao mất dòng cuối và sửa đúng chỗ. Đây là tình huống bộ đầu chưa kiểm tra.
+
+### 6.2. Cách chấm
+
+Bộ chấm sử dụng 549 đầu vào kiểm thử. Trước khi chạy Agent, bộ chấm nhận đủ 150 lời giải mẫu và loại các bản để trống, giữ nguyên hoặc sửa thừa tệp. Với 10 bài cần sửa hai tệp, cả 20 bản chỉ sửa một nửa đều bị loại.
+
+---
+
+## 7. Kiểm thử trên benchmark 2
+
+V2.1 giữ nguyên mô hình, giới hạn 100 mục và cách chạy tắt trước, bật sau. Kho kinh nghiệm bắt đầu trống. Một bài đặt phòng bị gián đoạn và chạy lại riêng, nên bảng chính gồm 149 cặp hoàn tất.
+
+### 7.1. Kết quả
+
+| Chỉ số trên 149 cặp | Tắt cache | Bật V2.1 | Thay đổi |
+|---|---:|---:|---:|
 | Tổng token | 6.322.237 | 5.896.603 | Giảm 6,73% |
-| Thời gian AI | 2.235,47 giây | 2.185,50 giây | Giảm 2,24% |
-| Lần hỏi mô hình | 733 | 692 | Bớt 41 lần |
-| Thao tác công cụ | 591 | 547 | Bớt 44 bước |
+| Thời gian Agent | 2.235,47 giây | 2.185,50 giây | Giảm 2,24% |
+| Lượt gọi mô hình | 733 | 692 | Giảm 5,59% |
+| Lượt gọi công cụ | 591 | 547 | Giảm 7,45% |
+| Bài đúng | 126/149 | 126/149 | Không đổi |
 
-### Thông tin nào giúp cache phát huy tác dụng?
+**V2.1 tiết kiệm 425.634 token** và giữ tỷ lệ làm đúng ở 84,56%. Tổng token giảm ở 4/5 dự án. Tuy nhiên, ở dự án xử lý dữ liệu, số bài đúng giảm từ 29 xuống 26. Ở dự án dòng lệnh, Agent làm đúng thêm 2 bài nhưng tốn thêm 2,57% token.
 
-| Người dùng cho biết | Số bài | Bài có gợi ý | Đúng tắt / bật | Token khi bật |
-|---|---:|---:|---:|---:|
-| Chưa chỉ vị trí | 60 | 1 | 45 / 46 | Tăng 0,40% |
-| Khu vực hoặc tệp | 39 | 22 | 38 / 38 | Giảm 22,62% |
-| Hàm hoặc đoạn xử lý | 50 | 13 | 43 / 42 | Giảm 3,60% |
+### 7.2. Ảnh hưởng của cách viết yêu cầu
 
-Nhóm biết khu vực hoặc tệp đóng góp khoảng **88% lượng token giảm ròng**. Trong 60 bài chưa chỉ vị trí, 14 bài chỉ yêu cầu tìm tệp. Cả 46 bài còn lại yêu cầu sửa mã đều không nhận được gợi ý. Đây là khoảng trống lớn nhất của phiên bản hiện tại.
+| Thông tin trong đề | Số cặp | Bài có gợi ý | Thay đổi token |
+|---|---:|---:|---:|
+| Chưa chỉ vị trí | 60 | 1 | Tăng 0,40% |
+| Nêu khu vực hoặc tệp | 39 | 22 | Giảm 22,62% |
+| Nêu hàm hoặc điểm xử lý | 50 | 13 | Giảm 3,60% |
 
-Ghi chú · Bài 58 được chấm lại riêng. Khi tính cả hai lần gián đoạn, tổng thời gian bên bật dài hơn. Xem chi tiết ở trang 7 và [báo cáo bộ 2](benchmarks/bench-002-results.md).
+Nhóm nêu khu vực hoặc tệp tiết kiệm 374.042 trong tổng số 425.634 token. Ngược lại, **cả 46 bài sửa mã không nêu vị trí đều không nhận được gợi ý.** Đây là giới hạn mà benchmark 1 chưa thể phát hiện.
 
-## Điều gì thực sự đáng giữ lại?
+### 7.3. Giới hạn phép đo
 
-Một lời nhắc hiếm khi dùng vẫn đáng giữ nếu nó giúp AI làm đúng và tiết kiệm nhiều hơn chi phí tạo, lưu và gửi lời nhắc.
+Bảng chỉ tính thời gian Agent ở các cặp hoàn tất. Nếu cộng cả hai lần gián đoạn, lượt tắt mất 37 phút 38 giây, lượt bật mất 47 phút 27 giây. Mức giảm token cũng chưa thể quy ra tiền vì nhà cung cấp có giá riêng cho phần đầu vào được tái sử dụng.
 
-### Kinh nghiệm riêng cho thấy tín hiệu rõ nhất
+## 8. Kết luận
 
-Bảng này nhóm các bài theo loại gợi ý mà AI thực sự nhận khi bật. Mỗi tỷ lệ so sánh tổng token của cùng các bài đó khi bật và tắt.
+V1 tốn thêm token trên bộ đầu. V2.1 tiết kiệm 17,28% ở bộ đầu và 6,73% ở bộ sau. Hai bộ có độ khó khác nhau. Kết quả nổi bật là khả năng tìm lại mã khi đã biết khu vực cần sửa. Với yêu cầu chỉ mô tả lỗi, Agent vẫn gần như phải tự tìm từ đầu.
 
-| Gợi ý AI nhận được | Bộ 1 · V2.1 | Token khi bật | Bộ 2 · V2.1 | Token khi bật |
-|---|---:|---:|---:|---:|
-| Riêng dự án | 49 bài | Giảm 31,17% | 33 bài | Giảm 35,52% |
-| Dùng chung | 13 bài | Giảm 6,96% | 3 bài | Tăng 0,45% |
-| Không có gợi ý | 36 bài | Giảm 1,16% | 113 bài | Tăng 1,65% |
+Ở bộ thứ hai, 33 bài nhận gợi ý riêng nhưng chỉ 3 bài nhận gợi ý chung. Cần thử lại 46 bài chưa được hỗ trợ và so sánh chế độ chỉ bật cache riêng với chế độ bật cả hai để đo lợi ích tăng thêm của cache chung.
 
-Những bài dễ xác định vị trí cũng dễ nhận gợi ý hơn. Chưa thể quy toàn bộ chênh lệch cho cache. Ba bài dùng kinh nghiệm chung ở bộ 2 đều thuộc dự án cuối và cộng lại tốn thêm 267 token. Mẫu này quá nhỏ để quyết định bỏ tính năng.
-
-### Ba điều dễ hiểu nhầm
-
-**Ít token hơn không có nghĩa mọi bài đều tốt hơn.** Ở bộ 2, có 72 bài dùng ít token hơn, 74 bài dùng nhiều hơn và 3 bài bằng nhau. Tổng vẫn giảm vì những lần tiết kiệm có mức giảm lớn hơn.
-
-**Cùng điểm không có nghĩa cùng làm đúng một bộ bài.** Hai bên cùng đúng 118 bài, cùng sai 15 bài. Mỗi bên giải được 8 bài mà bên kia không giải được. Trong 118 bài cùng đúng, lượng token giảm 5,60%.
-
-**Cho phép năm gợi ý không có nghĩa đã cần tới năm.** Bộ 1 có tối đa một gợi ý mỗi lượt. Trong 692 lượt hỏi mô hình ở bộ 2, có 656 lượt không nhận gợi ý, 32 lượt nhận một và 4 lượt nhận hai. Chưa thể kết luận cho phép năm gợi ý tốt hơn một.
-
-> **Bước tiếp theo** · Tôi đề xuất kiểm tra vì sao 46 bài sửa mã chưa chỉ vị trí đều không nhận gợi ý. Để đo giá trị chia sẻ giữa các dự án, hãy chạy cùng bộ đề hai lần, một lần chỉ dùng kinh nghiệm riêng và một lần dùng cả hai loại.
-
-## Cách đọc và kiểm chứng số liệu
-
-Hai bộ thử dùng Codex CLI 0.164.0 với mô hình gpt-6-luna, mức suy luận trung bình. Một **cặp** gồm hai lượt nhận cùng yêu cầu và mã nguồn ban đầu. Lượt tắt chạy trước, lượt bật chạy sau. Mỗi bài bắt đầu cuộc trò chuyện mới. Chỉ bên bật tích lũy kinh nghiệm giữa các bài. Bộ chấm tự động đối chiếu kết quả và phạm vi tệp được sửa.
-
-### Bộ 2 theo từng dự án
-
-| Dự án | Bài | Đúng tắt / bật | Token khi bật | Thời gian khi bật |
-|---|---:|---:|---:|---:|
-| Thu chi | 30 | 25 / 27 | Giảm 3,86% | Giảm 1,87% |
-| Đặt phòng | 29 | 22 / 21 | Giảm 11,89% | Giảm 6,87% |
-| Quản lý kho | 30 | 24 / 24 | Giảm 12,68% | Giảm 7,68% |
-| Xử lý dữ liệu | 30 | 29 / 26 | Giảm 6,73% | Giảm 2,95% |
-| Công cụ lập trình | 30 | 26 / 28 | Tăng 2,57% | Tăng 8,64% |
-
-### Thời gian và sự cố
-
-Bộ 2 gặp gián đoạn ở bài 58 sau khi bên bật đã ghi ba quan sát. Tôi giữ lịch sử đó cho bài 59. Riêng bài 58 chạy lại với kho trống, cả hai bên đều đạt. Bài 106 gặp lỗi dịch vụ trước khi bên bật bắt đầu nên tôi chạy lại cả cặp và chỉ tính lần hoàn tất.
-
-Nếu cộng thời gian hai lần lỗi vào lịch chính, bên tắt mất **37 phút 38 giây**, bên bật mất **47 phút 27 giây**. Tổng cả đợt, kể cả lỗi và bài riêng, là 12.401.660 token. Thời gian AI không gồm chấm bài hay chờ khôi phục.
-
-### Giới hạn của phép đo
-
-Tỷ lệ giảm bằng chênh lệch giữa tổng khi tắt và tổng khi bật, chia cho tổng khi tắt. Token gồm đầu vào và đầu ra, kể cả đầu vào nhà cung cấp đã lưu đệm. Tiền thực trả có thể giảm theo tỷ lệ khác. Dự án và lời giao việc đều giả lập. Các bài có độ khó khác nhau, thứ tự chạy cố định và AI có thể thay đổi cách làm giữa hai lượt.
-
-### Dữ liệu trong thư mục docs/evaluation
-
-[Bộ 1 · V1](developer-v1-100.csv) — developer-v1-100.csv, đủ 100 cặp. Lấy 98 cặp đầu khi đối chiếu phiên bản. [Bộ 1 · V2.1](top5-developer.csv) — top5-developer.csv, chọn continuous và bỏ cặp lỗi. [Bộ 2 · V2.1](benchmarks/bench-002-results.csv) — benchmarks/bench-002-results.csv, chọn included=True.
+Nguồn dữ liệu · [V1](developer-v1-100.csv) · [V2.1 trên benchmark 1](top5-developer.csv) · [V2.1 trên benchmark 2](benchmarks/bench-002-results.csv)
